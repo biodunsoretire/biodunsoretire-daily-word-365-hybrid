@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "resources": [
+    {
+      "id": "KJV-GEN",
+      "translationId": "KJV",
+      "displayName": "King James Version",
+      "language": "en",
+      "coverage": { "book": "GEN", "chapters": 50 },
+      "format": "gzip-json",
+      "asset": "offline-library/bible/KJV/GEN.json.gz",
+      "source": "Bolls Life static KJV text, reconciled against the eBible.org standardized 1769 KJV reference by the source app's audit_kjv.py",
+      "sourceUrl": "https://bolls.life/static/translations/KJV.json",
+      "license": "Public Domain",
+      "licenseUrl": "https://ebible.org/eng-kjv/copyright.htm",
+      "changes": "Single-book pilot copied from the existing app's compressed chapter JSON; Strong's markers are hidden in the pilot reader. Source pack also contains paragraph and section-heading metadata.",
+      "sourceRepository": "https://github.com/biodunsoretire/bible-study-app",
+      "sourcePath": "offline-library/bible/KJV/GEN.json.gz",
+      "sourceBlob": "ca93f011a9f9c80c8c9a9756e7150524d5d0c464"
+    }
+  ]
+}
