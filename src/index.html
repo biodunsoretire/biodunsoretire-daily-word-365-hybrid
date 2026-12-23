@@ -24,15 +24,22 @@
     button:disabled { opacity: .55; }
     .status { margin-top: 12px; padding: 12px; border-radius: 12px; background: #f2f4f8; color: #485368; font-size: .9rem; line-height: 1.45; }
     .small { font-size: .82rem; }
-    .reader-toolbar { display: grid; grid-template-columns: minmax(0,1fr) auto auto; gap: 8px; align-items: end; }
-    .reader-toolbar label { margin-top: 8px; }
-    .reader-toolbar select { width: 100%; min-height: 46px; border: 1px solid #d8dce4; border-radius: 12px; padding: 8px; background: #fff; color: #172033; font: inherit; }
+    .reader-toolbar { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 20; background: #fff; padding: 9px 0 11px; box-shadow: 0 7px 10px -10px #14213b66; }
+    .reader-toolbar { display: grid; grid-template-columns: minmax(0, 1.8fr) minmax(0, .75fr) minmax(0, .75fr); gap: 8px; align-items: end; }
+    .reader-toolbar label { min-width: 0; margin-top: 8px; }
+    .reader-toolbar select { display: block; width: 100%; min-width: 0; min-height: 46px; border: 1px solid #d8dce4; border-radius: 12px; padding: 8px 7px; background: #fff; color: #172033; font: inherit; font-size: .9rem; }
     .reader-toolbar button { width: auto; min-width: 48px; margin: 0; padding: 10px 14px; }
+    .verse-toolbar { margin-top: 10px; max-width: 180px; }
+    .verse-toolbar label { margin: 0 0 7px; }
+    .verse-toolbar select { width: 100%; min-height: 46px; border: 1px solid #d8dce4; border-radius: 12px; padding: 8px 12px; background: #fff; color: #172033; font: inherit; }
+    .verse-toolbar select:disabled { opacity: .55; }
+    .verse-row.selected-verse { background: #fff3cf; border-radius: 8px; outline: 2px solid #e7c46a; outline-offset: 3px; padding: 5px 8px; margin-left: -8px; margin-right: -8px; }
     #bible-verses { margin-top: 16px; color: #222b3a; line-height: 1.85; }
     .verse-row { margin: 0 0 8px; }
     .verse-number { display: inline-block; min-width: 1.6em; color: #8a681d; font-size: .75em; font-weight: 800; vertical-align: super; }
     .verse-heading { margin: 18px 0 7px; color: #102858; font-weight: 750; }
     .reader-status { margin-top: 12px; }
+    #bible-verses { touch-action: pan-y; }
   </style>
 </head>
 <body>
@@ -51,8 +58,9 @@
         <label for="bible-chapter">Chapter
           <select id="bible-chapter" aria-label="Bible chapter"></select>
         </label>
-        <button id="bible-previous" class="secondary" type="button" aria-label="Previous chapter" disabled>‹</button>
-        <button id="bible-next" class="secondary" type="button" aria-label="Next chapter" disabled>›</button>
+        <label for="bible-verse">Verse
+          <select id="bible-verse" aria-label="Bible verse" disabled></select>
+        </label>
       </div>
       <div id="bible-reader-status" class="status reader-status" role="status" aria-live="polite">Preparing the offline Bible reader…</div>
       <div id="bible-verses" aria-live="polite"></div>
