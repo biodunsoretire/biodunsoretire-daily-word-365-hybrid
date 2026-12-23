@@ -17,6 +17,9 @@ for (const name of await readdir(sourceKjv)) {
   const compressed = await readFile(new URL(name, sourceKjv));
   const json = gunzipSync(compressed);
   await writeFile(new URL(name.slice(0, -3), outputKjv), json);
+  // Do not package both .json and .json.gz: Android asset merging treats
+  // these as duplicate resources. Keep compressed originals in src/ only.
+  await rm(new URL(name, outputKjv), { force: true });
   console.log(`Expanded offline Bible asset: ${name}`);
 }
 
