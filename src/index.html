@@ -24,7 +24,7 @@
     button:disabled { opacity: .55; }
     .status { margin-top: 12px; padding: 12px; border-radius: 12px; background: #f2f4f8; color: #485368; font-size: .9rem; line-height: 1.45; }
     .small { font-size: .82rem; }
-    .reader-toolbar { display: grid; grid-template-columns: 1fr auto auto; gap: 8px; align-items: end; }
+    .reader-toolbar { display: grid; grid-template-columns: minmax(0,1fr) auto auto; gap: 8px; align-items: end; }
     .reader-toolbar label { margin-top: 8px; }
     .reader-toolbar select { width: 100%; min-height: 46px; border: 1px solid #d8dce4; border-radius: 12px; padding: 8px; background: #fff; color: #172033; font: inherit; }
     .reader-toolbar button { width: auto; min-width: 48px; margin: 0; padding: 10px 14px; }
@@ -41,13 +41,15 @@
     <h1>Daily Word 365</h1>
     <p class="sub">Hybrid edition · Native Android foundation</p>
 
-
     <section class="panel" id="bible-reader">
       <h2>Bible Reader</h2>
-      <p class="small">Offline reading pilot · King James Version · Genesis</p>
+      <p class="small">Offline reading · King James Version · Pentateuch</p>
       <div class="reader-toolbar">
-        <label for="bible-chapter">Genesis chapter
-          <select id="bible-chapter" aria-label="Genesis chapter"></select>
+        <label for="bible-book">Book
+          <select id="bible-book" aria-label="Bible book"></select>
+        </label>
+        <label for="bible-chapter">Chapter
+          <select id="bible-chapter" aria-label="Bible chapter"></select>
         </label>
         <button id="bible-previous" class="secondary" type="button" aria-label="Previous chapter" disabled>‹</button>
         <button id="bible-next" class="secondary" type="button" aria-label="Next chapter" disabled>›</button>
@@ -76,8 +78,7 @@
   <script src="./bible-reader.js" defer></script>
   <script>
     (() => {
-      const plugin = window.Capacitor && window.Capacitor.Plugins
-        ? window.Capacitor.Plugins.LocalNotifications : null;
+      const plugin = window.Capacitor && window.Capacitor.Plugins ? window.Capacitor.Plugins.LocalNotifications : null;
       const timeInput = document.getElementById('reminder-time');
       const referenceInput = document.getElementById('memory-reference');
       const status = document.getElementById('reminder-status');
@@ -85,99 +86,52 @@
       const disable = document.getElementById('disable-reminder');
       const REMINDER_ID = 37002;
       const CHANNEL_ID = 'dw365_memory_reminder';
-
       function message(text) { status.textContent = text; }
-      function setBusy(busy) {
-        enable.disabled = busy;
-        disable.disabled = busy;
-      }
-
+      function setBusy(busy) { enable.disabled = busy; disable.disabled = busy; }
       async function ensureNotificationPermission() {
         let permission = await plugin.checkPermissions();
-        if (permission.display !== 'granted') {
-          permission = await plugin.requestPermissions();
-        }
-        if (permission.display !== 'granted') {
-          throw new Error('Notification permission was not granted. Enable notifications for Daily Word 365 in Android settings.');
-        }
+        if (permission.display !== 'granted') permission = await plugin.requestPermissions();
+        if (permission.display !== 'granted') throw new Error('Notification permission was not granted. Enable notifications for Daily Word 365 in Android settings.');
       }
-
       enable.addEventListener('click', async () => {
-        if (!plugin) {
-          message('Native notifications are available in the installed Android hybrid app, not in a regular browser preview.');
-          return;
-        }
+        if (!plugin) { message('Native notifications are available in the installed Android hybrid app, not in a regular browser preview.'); return; }
         setBusy(true);
         try {
           await ensureNotificationPermission();
-          await plugin.createChannel({
-            id: CHANNEL_ID,
-            name: 'Memory Verse reminders',
-            description: 'Daily reminders to review your weekly Memory Verse',
-            importance: 4,
-            visibility: 1,
-            vibration: true
-          });
-          const parts = (timeInput.value || '07:00').split(':').map(Number);
-          const hour = parts[0], minute = parts[1];
-          if (!Number.isInteger(hour) || hour < 0 || hour > 23 || !Number.isInteger(minute) || minute < 0 || minute > 59) {
-            throw new Error('Please choose a valid reminder time.');
-          }
+          await plugin.createChannel({ id: CHANNEL_ID, name: 'Memory Verse reminders', description: 'Daily reminders to review your weekly Memory Verse', importance: 4, visibility: 1, vibration: true });
+          const [hour, minute] = (timeInput.value || '07:00').split(':').map(Number);
+          if (!Number.isInteger(hour) || hour < 0 || hour > 23 || !Number.isInteger(minute) || minute < 0 || minute > 59) throw new Error('Please choose a valid reminder time.');
           const reference = referenceInput.value.trim();
-          const body = reference
-            ? 'Take a moment to review ' + reference + '.'
-            : 'Take a moment to review this week’s memory verse.';
+          const body = reference ? 'Take a moment to review ' + reference + '.' : 'Take a moment to review this week’s memory verse.';
           await plugin.cancel({ notifications: [{ id: REMINDER_ID }] });
-          const result = await plugin.schedule({
-            notifications: [{
-              id: REMINDER_ID,
-              title: 'Daily Word 365 · Memory Verse',
-              body,
-              channelId: CHANNEL_ID,
-              schedule: { on: { hour, minute }, allowWhileIdle: true },
-              isExactNotification: true,
-              extra: { destination: 'memory-verse', reference }
-            }]
-          });
+          const result = await plugin.schedule({ notifications: [{ id: REMINDER_ID, title: 'Daily Word 365 · Memory Verse', body, channelId: CHANNEL_ID, schedule: { on: { hour, minute }, allowWhileIdle: true }, isExactNotification: true, extra: { destination: 'memory-verse', reference } }] });
           localStorage.setItem('dw365-reminder-time', timeInput.value);
           localStorage.setItem('dw365-reminder-reference', reference);
           localStorage.setItem('dw365-reminder-enabled', 'true');
           const warning = result && result.warning ? ' Android reported: ' + result.warning.message : '';
-          message('Daily reminder scheduled for ' + timeInput.value + '.' +
-            (warning || ' Exact-alarm access was accepted for this schedule.') +
-            ' Keep notifications enabled for this app.');
-        } catch (error) {
-          message(error && error.message ? error.message : 'The reminder could not be scheduled. Please try again.');
-        } finally {
-          setBusy(false);
-        }
+          message('Daily reminder scheduled for ' + timeInput.value + '.' + (warning || ' Exact-alarm access was accepted for this schedule.') + ' Keep notifications enabled for this app.');
+        } catch (error) { message(error && error.message ? error.message : 'The reminder could not be scheduled. Please try again.'); }
+        finally { setBusy(false); }
       });
-
       disable.addEventListener('click', async () => {
-        if (!plugin) {
-          message('Open the installed Android hybrid app to manage native reminders.');
-          return;
-        }
+        if (!plugin) { message('Open the installed Android hybrid app to manage native reminders.'); return; }
         setBusy(true);
         try {
           await plugin.cancel({ notifications: [{ id: REMINDER_ID }] });
           localStorage.setItem('dw365-reminder-enabled', 'false');
           message('Daily memory verse reminder turned off.');
-        } catch (error) {
-          message(error && error.message ? error.message : 'The reminder could not be cancelled.');
-        } finally {
-          setBusy(false);
-        }
+        } catch (error) { message(error && error.message ? error.message : 'The reminder could not be cancelled.'); }
+        finally { setBusy(false); }
       });
-
       timeInput.value = localStorage.getItem('dw365-reminder-time') || '07:00';
       referenceInput.value = localStorage.getItem('dw365-reminder-reference') || '';
       async function restoreReminderForCurrentLocalTime() {
         if (!plugin || localStorage.getItem('dw365-reminder-enabled') !== 'true') return;
         try {
           await plugin.createChannel({ id: CHANNEL_ID, name: 'Memory Verse reminders', description: 'Daily reminders to review your weekly Memory Verse', importance: 4, visibility: 1, vibration: true });
-          const parts = (timeInput.value || '07:00').split(':').map(Number);
-          await plugin.schedule({ notifications: [{ id: REMINDER_ID, title: 'Daily Word 365 · Memory Verse', body: referenceInput.value.trim() ? 'Take a moment to review ' + referenceInput.value.trim() + '.' : 'Take a moment to review this week’s memory verse.', channelId: CHANNEL_ID, schedule: { on: { hour: parts[0], minute: parts[1] }, allowWhileIdle: true }, isExactNotification: true, extra: { destination: 'memory-verse', reference: referenceInput.value.trim() } }] });
+          const [hour, minute] = (timeInput.value || '07:00').split(':').map(Number);
+          const reference = referenceInput.value.trim();
+          await plugin.schedule({ notifications: [{ id: REMINDER_ID, title: 'Daily Word 365 · Memory Verse', body: reference ? 'Take a moment to review ' + reference + '.' : 'Take a moment to review this week’s memory verse.', channelId: CHANNEL_ID, schedule: { on: { hour, minute }, allowWhileIdle: true }, isExactNotification: true, extra: { destination: 'memory-verse', reference } }] });
         } catch (error) { message('Your saved reminder needs attention: ' + (error && error.message ? error.message : 'please review notification permissions.')); }
       }
       if (plugin) {

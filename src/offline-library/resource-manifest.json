@@ -6,17 +6,100 @@
       "translationId": "KJV",
       "displayName": "King James Version",
       "language": "en",
-      "coverage": { "book": "GEN", "chapters": 50 },
+      "coverage": {
+        "book": "GEN",
+        "chapters": 50
+      },
       "format": "gzip-json",
       "asset": "offline-library/bible/KJV/GEN.json.gz",
       "source": "Bolls Life static KJV text, reconciled against the eBible.org standardized 1769 KJV reference by the source app's audit_kjv.py",
       "sourceUrl": "https://bolls.life/static/translations/KJV.json",
       "license": "Public Domain",
       "licenseUrl": "https://ebible.org/eng-kjv/copyright.htm",
-      "changes": "Single-book pilot copied from the existing app's compressed chapter JSON; Strong's markers are hidden in the pilot reader. Source pack also contains paragraph and section-heading metadata.",
+      "changes": "Compressed chapter JSON copied unchanged from the source application's offline pack; reader suppresses Strong's markup and displays section/paragraph metadata where present.",
       "sourceRepository": "https://github.com/biodunsoretire/bible-study-app",
       "sourcePath": "offline-library/bible/KJV/GEN.json.gz",
       "sourceBlob": "ca93f011a9f9c80c8c9a9756e7150524d5d0c464"
+    },
+    {
+      "id": "KJV-EXO",
+      "translationId": "KJV",
+      "displayName": "King James Version",
+      "language": "en",
+      "coverage": {
+        "book": "EXO",
+        "chapters": 40
+      },
+      "format": "gzip-json",
+      "asset": "offline-library/bible/KJV/EXO.json.gz",
+      "source": "Bolls Life static KJV text, reconciled against the eBible.org standardized 1769 KJV reference by the source app's audit_kjv.py",
+      "sourceUrl": "https://bolls.life/static/translations/KJV.json",
+      "license": "Public Domain",
+      "licenseUrl": "https://ebible.org/eng-kjv/copyright.htm",
+      "changes": "Compressed chapter JSON copied unchanged from the source application's offline pack; reader suppresses Strong's markup and displays section/paragraph metadata where present.",
+      "sourceRepository": "https://github.com/biodunsoretire/bible-study-app",
+      "sourcePath": "offline-library/bible/KJV/EXO.json.gz",
+      "sourceBlob": "f859ae2e44301e47eea1a030be37bb54e2521bc6"
+    },
+    {
+      "id": "KJV-LEV",
+      "translationId": "KJV",
+      "displayName": "King James Version",
+      "language": "en",
+      "coverage": {
+        "book": "LEV",
+        "chapters": 27
+      },
+      "format": "gzip-json",
+      "asset": "offline-library/bible/KJV/LEV.json.gz",
+      "source": "Bolls Life static KJV text, reconciled against the eBible.org standardized 1769 KJV reference by the source app's audit_kjv.py",
+      "sourceUrl": "https://bolls.life/static/translations/KJV.json",
+      "license": "Public Domain",
+      "licenseUrl": "https://ebible.org/eng-kjv/copyright.htm",
+      "changes": "Compressed chapter JSON copied unchanged from the source application's offline pack; reader suppresses Strong's markup and displays section/paragraph metadata where present.",
+      "sourceRepository": "https://github.com/biodunsoretire/bible-study-app",
+      "sourcePath": "offline-library/bible/KJV/LEV.json.gz",
+      "sourceBlob": "15dfdb73d8a138758555c77b7db3b994a1bd0f79"
+    },
+    {
+      "id": "KJV-NUM",
+      "translationId": "KJV",
+      "displayName": "King James Version",
+      "language": "en",
+      "coverage": {
+        "book": "NUM",
+        "chapters": 36
+      },
+      "format": "gzip-json",
+      "asset": "offline-library/bible/KJV/NUM.json.gz",
+      "source": "Bolls Life static KJV text, reconciled against the eBible.org standardized 1769 KJV reference by the source app's audit_kjv.py",
+      "sourceUrl": "https://bolls.life/static/translations/KJV.json",
+      "license": "Public Domain",
+      "licenseUrl": "https://ebible.org/eng-kjv/copyright.htm",
+      "changes": "Compressed chapter JSON copied unchanged from the source application's offline pack; reader suppresses Strong's markup and displays section/paragraph metadata where present.",
+      "sourceRepository": "https://github.com/biodunsoretire/bible-study-app",
+      "sourcePath": "offline-library/bible/KJV/NUM.json.gz",
+      "sourceBlob": "41fc317405964044a2b8d66698122e5c77286e98"
+    },
+    {
+      "id": "KJV-DEU",
+      "translationId": "KJV",
+      "displayName": "King James Version",
+      "language": "en",
+      "coverage": {
+        "book": "DEU",
+        "chapters": 34
+      },
+      "format": "gzip-json",
+      "asset": "offline-library/bible/KJV/DEU.json.gz",
+      "source": "Bolls Life static KJV text, reconciled against the eBible.org standardized 1769 KJV reference by the source app's audit_kjv.py",
+      "sourceUrl": "https://bolls.life/static/translations/KJV.json",
+      "license": "Public Domain",
+      "licenseUrl": "https://ebible.org/eng-kjv/copyright.htm",
+      "changes": "Compressed chapter JSON copied unchanged from the source application's offline pack; reader suppresses Strong's markup and displays section/paragraph metadata where present.",
+      "sourceRepository": "https://github.com/biodunsoretire/bible-study-app",
+      "sourcePath": "offline-library/bible/KJV/DEU.json.gz",
+      "sourceBlob": "0a1079d1915bfd9a3fe28ef9ce8f465c8c3afed4"
     }
   ]
 }
