@@ -116,10 +116,11 @@
           });
           localStorage.setItem('dw365-reminder-time', timeInput.value);
           localStorage.setItem('dw365-reminder-reference', reference);
-          const warning = result && result.notifications && result.notifications[0] && result.notifications[0].schedule
-            ? '' : '';
-          message('Daily reminder scheduled for ' + timeInput.value + '. ' +
-            'If Android does not allow exact alarms, delivery may be less precise. Keep notifications enabled for this app.' + warning);
+          localStorage.setItem('dw365-reminder-enabled', 'true');
+          const warning = result && result.warning ? ' Android reported: ' + result.warning.message : '';
+          message('Daily reminder scheduled for ' + timeInput.value + '.' +
+            (warning || ' Exact-alarm access was accepted for this schedule.') +
+            ' Keep notifications enabled for this app.');
         } catch (error) {
           message(error && error.message ? error.message : 'The reminder could not be scheduled. Please try again.');
         } finally {
@@ -135,6 +136,7 @@
         setBusy(true);
         try {
           await plugin.cancel({ notifications: [{ id: REMINDER_ID }] });
+          localStorage.setItem('dw365-reminder-enabled', 'false');
           message('Daily memory verse reminder turned off.');
         } catch (error) {
           message(error && error.message ? error.message : 'The reminder could not be cancelled.');
@@ -145,7 +147,18 @@
 
       timeInput.value = localStorage.getItem('dw365-reminder-time') || '07:00';
       referenceInput.value = localStorage.getItem('dw365-reminder-reference') || '';
-      if (!plugin) message('Reminder controls become active in the installed Android hybrid app.');
+      async function restoreReminderForCurrentLocalTime() {
+        if (!plugin || localStorage.getItem('dw365-reminder-enabled') !== 'true') return;
+        try {
+          await plugin.createChannel({ id: CHANNEL_ID, name: 'Memory Verse reminders', description: 'Daily reminders to review your weekly Memory Verse', importance: 4, visibility: 1, vibration: true });
+          const parts = (timeInput.value || '07:00').split(':').map(Number);
+          await plugin.schedule({ notifications: [{ id: REMINDER_ID, title: 'Daily Word 365 · Memory Verse', body: referenceInput.value.trim() ? 'Take a moment to review ' + referenceInput.value.trim() + '.' : 'Take a moment to review this week’s memory verse.', channelId: CHANNEL_ID, schedule: { on: { hour: parts[0], minute: parts[1] }, allowWhileIdle: true }, isExactNotification: true, extra: { destination: 'memory-verse', reference: referenceInput.value.trim() } }] });
+        } catch (error) { message('Your saved reminder needs attention: ' + (error && error.message ? error.message : 'please review notification permissions.')); }
+      }
+      if (plugin) {
+        restoreReminderForCurrentLocalTime();
+        document.addEventListener('visibilitychange', () => { if (!document.hidden) restoreReminderForCurrentLocalTime(); });
+      } else message('Reminder controls become active in the installed Android hybrid app.');
     })();
   </script>
 </body>
