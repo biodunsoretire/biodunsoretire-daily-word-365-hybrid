@@ -38,11 +38,9 @@
   async function loadGenesis() {
     if (genesisPack) return genesisPack;
     status.textContent = "Loading the bundled Genesis data…";
-    const response = await fetch("./offline-library/bible/KJV/GEN.json.gz");
+    const response = await fetch("./offline-library/bible/KJV/GEN.json");
     if (!response.ok) throw new Error("The Genesis offline data could not be opened (" + response.status + ").");
-    if (typeof DecompressionStream !== "function") throw new Error("This Android WebView does not support the required gzip decompression.");
-    const stream = response.body.pipeThrough(new DecompressionStream("gzip"));
-    genesisPack = await new Response(stream).json();
+    genesisPack = await response.json();
     if (!genesisPack || !Array.isArray(genesisPack["1"])) throw new Error("The Genesis data pack is incomplete or has an unexpected format.");
     return genesisPack;
   }
