@@ -4,29 +4,149 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#07152f">
-  <meta name="color-scheme" content="light dark">
+  <meta name="color-scheme" content="light">
   <title>Daily Word 365 – Hybrid</title>
   <style>
-    :root { color-scheme: light; font-family: system-ui, sans-serif; background: #faf8f5; color: #172033; }
+    :root { font-family: system-ui, sans-serif; background: #f7f5f0; color: #172033; }
     * { box-sizing: border-box; }
-    body { margin: 0; min-height: 100vh; padding: max(24px, env(safe-area-inset-top)) 20px max(24px, env(safe-area-inset-bottom)); }
-    main { width: min(100%, 680px); margin: 8vh auto 0; }
-    .mark { width: 64px; height: 64px; display: grid; place-items: center; border-radius: 20px; background: #071a45; color: #f6c957; font-size: 30px; }
-    h1 { margin: 24px 0 8px; font-size: clamp(2rem, 8vw, 3rem); letter-spacing: -.04em; }
-    p { color: #5b6474; line-height: 1.65; }
-    .status { margin-top: 28px; padding: 16px; border: 1px solid #e4dfd5; border-radius: 16px; background: #fff; }
-    .status strong { display: block; margin-bottom: 5px; }
+    body { margin: 0; min-height: 100vh; padding: max(22px, env(safe-area-inset-top)) 18px max(28px, env(safe-area-inset-bottom)); }
+    main { width: min(100%, 620px); margin: 5vh auto 0; }
+    .mark { width: 58px; height: 58px; display: grid; place-items: center; border-radius: 18px; background: #071a45; color: #f6c957; font-size: 28px; }
+    h1 { margin: 20px 0 5px; font-size: clamp(2rem, 8vw, 2.8rem); letter-spacing: -.045em; }
+    .sub { margin: 0 0 25px; color: #687184; }
+    .panel { margin: 16px 0; padding: 19px; border: 1px solid #e5e0d6; border-radius: 18px; background: #fff; box-shadow: 0 8px 28px #14213b0a; }
+    h2 { margin: 0 0 8px; font-size: 1.12rem; }
+    p { color: #606a7b; line-height: 1.55; }
+    label { display: block; margin: 16px 0 7px; font-weight: 650; font-size: .92rem; }
+    input { width: 100%; min-height: 48px; border: 1px solid #d8dce4; border-radius: 12px; padding: 10px 13px; background: #fff; color: #172033; font: inherit; }
+    button { width: 100%; min-height: 48px; margin-top: 14px; border: 0; border-radius: 12px; padding: 12px 16px; background: #102858; color: #fff; font: inherit; font-weight: 700; }
+    button.secondary { background: #eef1f6; color: #172033; }
+    button:disabled { opacity: .55; }
+    .status { margin-top: 12px; padding: 12px; border-radius: 12px; background: #f2f4f8; color: #485368; font-size: .9rem; line-height: 1.45; }
+    .small { font-size: .82rem; }
   </style>
 </head>
 <body>
   <main>
     <div class="mark" aria-hidden="true">✝</div>
     <h1>Daily Word 365</h1>
-    <p>Hybrid edition</p>
-    <section class="status" aria-live="polite">
-      <strong>Independent app foundation</strong>
-      The hybrid app shell is running. Bible reading, offline resources, reminders and study tools will be integrated in staged, tested modules.
+    <p class="sub">Hybrid edition · Native Android foundation</p>
+
+    <section class="panel">
+      <h2>Daily Memory Verse Reminder</h2>
+      <p>Set a daily reminder to return to your weekly memory verse. Android schedules this notification locally, so it does not depend on the app remaining open.</p>
+      <label for="reminder-time">Reminder time</label>
+      <input id="reminder-time" type="time" value="07:00">
+      <label for="memory-reference">Verse reference (optional)</label>
+      <input id="memory-reference" type="text" maxlength="80" placeholder="e.g. Psalm 119:11">
+      <button id="enable-reminder" type="button">Enable daily reminder</button>
+      <button id="disable-reminder" class="secondary" type="button">Turn reminder off</button>
+      <div id="reminder-status" class="status" role="status" aria-live="polite">Reminder is not yet configured on this device.</div>
+    </section>
+
+    <section class="panel">
+      <h2>Hybrid app foundation</h2>
+      <p class="small">This is an early technical build. Bible reading, translations, offline resources, reading plans and study tools will be integrated in separate tested stages.</p>
     </section>
   </main>
+  <script>
+    (() => {
+      const plugin = window.Capacitor && window.Capacitor.Plugins
+        ? window.Capacitor.Plugins.LocalNotifications : null;
+      const timeInput = document.getElementById('reminder-time');
+      const referenceInput = document.getElementById('memory-reference');
+      const status = document.getElementById('reminder-status');
+      const enable = document.getElementById('enable-reminder');
+      const disable = document.getElementById('disable-reminder');
+      const REMINDER_ID = 37002;
+      const CHANNEL_ID = 'dw365_memory_reminder';
+
+      function message(text) { status.textContent = text; }
+      function setBusy(busy) {
+        enable.disabled = busy;
+        disable.disabled = busy;
+      }
+
+      async function ensureNotificationPermission() {
+        let permission = await plugin.checkPermissions();
+        if (permission.display !== 'granted') {
+          permission = await plugin.requestPermissions();
+        }
+        if (permission.display !== 'granted') {
+          throw new Error('Notification permission was not granted. Enable notifications for Daily Word 365 in Android settings.');
+        }
+      }
+
+      enable.addEventListener('click', async () => {
+        if (!plugin) {
+          message('Native notifications are available in the installed Android hybrid app, not in a regular browser preview.');
+          return;
+        }
+        setBusy(true);
+        try {
+          await ensureNotificationPermission();
+          await plugin.createChannel({
+            id: CHANNEL_ID,
+            name: 'Memory Verse reminders',
+            description: 'Daily reminders to review your weekly Memory Verse',
+            importance: 4,
+            visibility: 1,
+            vibration: true
+          });
+          const parts = (timeInput.value || '07:00').split(':').map(Number);
+          const hour = parts[0], minute = parts[1];
+          if (!Number.isInteger(hour) || hour < 0 || hour > 23 || !Number.isInteger(minute) || minute < 0 || minute > 59) {
+            throw new Error('Please choose a valid reminder time.');
+          }
+          const reference = referenceInput.value.trim();
+          const body = reference
+            ? 'Take a moment to review ' + reference + '.'
+            : 'Take a moment to review this week’s memory verse.';
+          await plugin.cancel({ notifications: [{ id: REMINDER_ID }] });
+          const result = await plugin.schedule({
+            notifications: [{
+              id: REMINDER_ID,
+              title: 'Daily Word 365 · Memory Verse',
+              body,
+              channelId: CHANNEL_ID,
+              schedule: { on: { hour, minute }, allowWhileIdle: true },
+              isExactNotification: true,
+              extra: { destination: 'memory-verse', reference }
+            }]
+          });
+          localStorage.setItem('dw365-reminder-time', timeInput.value);
+          localStorage.setItem('dw365-reminder-reference', reference);
+          const warning = result && result.notifications && result.notifications[0] && result.notifications[0].schedule
+            ? '' : '';
+          message('Daily reminder scheduled for ' + timeInput.value + '. ' +
+            'If Android does not allow exact alarms, delivery may be less precise. Keep notifications enabled for this app.' + warning);
+        } catch (error) {
+          message(error && error.message ? error.message : 'The reminder could not be scheduled. Please try again.');
+        } finally {
+          setBusy(false);
+        }
+      });
+
+      disable.addEventListener('click', async () => {
+        if (!plugin) {
+          message('Open the installed Android hybrid app to manage native reminders.');
+          return;
+        }
+        setBusy(true);
+        try {
+          await plugin.cancel({ notifications: [{ id: REMINDER_ID }] });
+          message('Daily memory verse reminder turned off.');
+        } catch (error) {
+          message(error && error.message ? error.message : 'The reminder could not be cancelled.');
+        } finally {
+          setBusy(false);
+        }
+      });
+
+      timeInput.value = localStorage.getItem('dw365-reminder-time') || '07:00';
+      referenceInput.value = localStorage.getItem('dw365-reminder-reference') || '';
+      if (!plugin) message('Reminder controls become active in the installed Android hybrid app.');
+    })();
+  </script>
 </body>
 </html>
