@@ -1,26 +1,6 @@
-import { cp, mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises';
-import { gunzipSync } from 'node:zlib';
-
-const source = new URL('../src/', import.meta.url);
-const output = new URL('../www/', import.meta.url);
-
-await rm(output, { recursive: true, force: true });
-await mkdir(output, { recursive: true });
-await cp(source, output, { recursive: true });
-
-// The app fetches readable JSON assets at runtime. Keep the compressed source
-// assets in the package and also materialise their JSON counterparts for WebView fetch().
-const sourceKjv = new URL('offline-library/bible/KJV/', source);
-const outputKjv = new URL('offline-library/bible/KJV/', output);
-for (const name of await readdir(sourceKjv)) {
-  if (!name.endsWith('.json.gz')) continue;
-  const compressed = await readFile(new URL(name, sourceKjv));
-  const json = gunzipSync(compressed);
-  await writeFile(new URL(name.slice(0, -3), outputKjv), json);
-  // Do not package both .json and .json.gz: Android asset merging treats
-  // these as duplicate resources. Keep compressed originals in src/ only.
-  await rm(new URL(name, outputKjv), { force: true });
-  console.log(`Expanded offline Bible asset: ${name}`);
-}
-
-console.log('Prepared hybrid web assets in www/.');
+import {cp,mkdir,readdir,readFile,rm,writeFile} from 'node:fs/promises';import{gunzipSync}from'node:zlib';
+const source=new URL('../src/',import.meta.url),output=new URL('../www/',import.meta.url),input=new URL('offline-library/bible/KJV/',source),dest=new URL('offline-library/bible/KJV/',output);
+const expected={"GEN":50,"EXO":40,"LEV":27,"NUM":36,"DEU":34,"JOS":24,"JDG":21,"RUT":4,"1SA":31,"2SA":24,"1KI":22,"2KI":25,"1CH":29,"2CH":36,"EZR":10,"NEH":13,"EST":10,"JOB":42,"PSA":150,"PRO":31,"ECC":12,"SNG":8,"ISA":66,"JER":52,"LAM":5,"EZK":48,"DAN":12,"HOS":14,"JOL":3,"AMO":9,"OBA":1,"JON":4,"MIC":7,"NAM":3,"HAB":3,"ZEP":3,"HAG":2,"ZEC":14,"MAL":4,"MAT":28,"MRK":16,"LUK":24,"JHN":21,"ACT":28,"ROM":16,"1CO":16,"2CO":13,"GAL":6,"EPH":6,"PHP":4,"COL":4,"1TH":5,"2TH":3,"1TI":6,"2TI":4,"TIT":3,"PHM":1,"HEB":13,"JAS":5,"1PE":5,"2PE":3,"1JN":5,"2JN":1,"3JN":1,"JUD":1,"REV":22},names=Object.keys(expected).map(id=>id+'.json.gz'),available=await readdir(input),missing=names.filter(n=>!available.includes(n));if(missing.length)throw Error('Missing KJV source assets: '+missing.join(', '));
+await rm(output,{recursive:true,force:true});await mkdir(output,{recursive:true});await cp(source,output,{recursive:true});let expanded=0;
+for(const name of names){const gz=await readFile(new URL(name,input));let pack;try{pack=JSON.parse(gunzipSync(gz).toString('utf8'));}catch(e){throw Error(name+' failed gzip/JSON validation: '+e.message);}const id=name.slice(0,-8),keys=Object.keys(pack||{}).filter(k=>/^\d+$/.test(k));if(keys.length!==expected[id])throw Error(id+' chapter count mismatch: '+keys.length+' / '+expected[id]);for(let n=1;n<=expected[id];n++){const verses=pack[String(n)];if(!Array.isArray(verses)||!verses.length||!verses.every(v=>v&&v.verse!==undefined&&typeof v.text==='string'))throw Error(id+' chapter '+n+' has invalid verse records.');}const json=gunzipSync(gz);expanded+=json.length;await writeFile(new URL(name.slice(0,-3),dest),json);await rm(new URL(name,dest),{force:true});console.log('Validated '+id+' ('+expected[id]+' chapters)');}
+console.log('Validated all '+names.length+' KJV books; expanded payload '+expanded+' bytes.');
