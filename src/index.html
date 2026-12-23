@@ -41,6 +41,21 @@
     <h1>Daily Word 365</h1>
     <p class="sub">Hybrid edition · Native Android foundation</p>
 
+
+    <section class="panel" id="bible-reader">
+      <h2>Bible Reader</h2>
+      <p class="small">Offline reading pilot · King James Version · Genesis</p>
+      <div class="reader-toolbar">
+        <label for="bible-chapter">Genesis chapter
+          <select id="bible-chapter" aria-label="Genesis chapter"></select>
+        </label>
+        <button id="bible-previous" class="secondary" type="button" aria-label="Previous chapter" disabled>‹</button>
+        <button id="bible-next" class="secondary" type="button" aria-label="Next chapter" disabled>›</button>
+      </div>
+      <div id="bible-reader-status" class="status reader-status" role="status" aria-live="polite">Preparing the offline Bible reader…</div>
+      <div id="bible-verses" aria-live="polite"></div>
+    </section>
+
     <section class="panel">
       <h2>Daily Memory Verse Reminder</h2>
       <p>Set a daily reminder to return to your weekly memory verse. Android schedules this notification locally, so it does not depend on the app remaining open.</p>
@@ -58,6 +73,7 @@
       <p class="small">This is an early technical build. Bible reading, translations, offline resources, reading plans and study tools will be integrated in separate tested stages.</p>
     </section>
   </main>
+  <script src="./bible-reader.js" defer></script>
   <script>
     (() => {
       const plugin = window.Capacitor && window.Capacitor.Plugins
