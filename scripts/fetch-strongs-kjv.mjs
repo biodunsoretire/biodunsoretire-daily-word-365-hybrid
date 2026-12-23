@@ -42,7 +42,7 @@ async function worker() {
         const response = await fetch(url, { headers: { "Accept": "application/json" } });
         if (!response.ok) throw new Error("HTTP " + response.status);
         const data = await response.json();
-        const keys = Object.keys(data || {}).filter(key => /^\\d+$/.test(key));
+        const keys = Object.keys(data || {}).filter(key => /^\d+$/.test(key));
         if (keys.length !== job.expected) {
           throw new Error("Expected " + job.expected + " verses, received " + keys.length);
         }
@@ -58,7 +58,7 @@ async function worker() {
             if (!Array.isArray(token) || typeof token[0] !== "string" || !Array.isArray(token[1])) {
               throw new Error("Verse " + verse + " contains an invalid word-tag record");
             }
-            if (token[1].some(code => !/^[HG]\\d+$/.test(String(code)))) {
+            if (token[1].some(code => !/^[HG]\d+$/.test(String(code)))) {
               throw new Error("Verse " + verse + " contains an invalid Strong's code");
             }
           }
@@ -82,7 +82,7 @@ async function worker() {
 }
 await Promise.all(Array.from({ length: 6 }, () => worker()));
 if (failures.length) {
-  throw new Error("Strong's KJV import failed for " + failures.length + " chapters:\\n" + failures.slice(0, 20).join("\\n"));
+  throw new Error("Strong's KJV import failed for " + failures.length + " chapters:\n" + failures.slice(0, 20).join("\n"));
 }
 await fs.writeFile(new URL("manifest.json", output), JSON.stringify({
   source: "BibleEngine KJV with Strong's",
