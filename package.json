@@ -1,0 +1,19 @@
+{
+  "name": "daily-word-365-hybrid",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Independent hybrid-native edition of Daily Word 365",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "cap:sync": "npx cap sync android",
+    "android:open": "npx cap open android",
+    "android:debug": "npx cap run android"
+  },
+  "dependencies": {
+    "@capacitor/android": "^9.2.0",
+    "@capacitor/core": "^9.2.0"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^9.2.0"
+  }
+}
