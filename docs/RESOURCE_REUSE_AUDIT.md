@@ -12,8 +12,8 @@ Do not copy the entire offline library or the monolithic web-app entry point int
 
 | Resource | Existing source status | Hybrid decision |
 |---|---|---|
-| KJV / KJV Lite | Present in the existing app inventory. KJV is historically public domain, but the exact source/provenance and any added editorial material in the existing compressed pack still need confirmation. | First pilot candidate only after verifying the exact pack source and its notice. KJV Lite must be generated from the cleared KJV text and independently checked to contain no Strong's markup. |
-| BSB | Present in the existing app. The current translation catalogue does not establish a clear redistribution licence for the exact bundled edition. | Hold. Do not bundle or copy until the exact text edition, publisher terms and redistribution permission are documented. |
+| KJV / KJV Lite | Present in the existing app inventory. the source builder identifies the base text as public domain, supplied by Bolls Life and reconciled against the eBible.org standardized 1769 KJV reference. The exact Genesis compressed pack was copied unchanged for the pilot. | Genesis is now the first pilot pack. Its source blob is recorded in the resource manifest and a resource notice accompanies it. KJV Lite must be generated from cleared KJV text and independently checked to contain no Strong's markup. |
+| BSB | Present in the existing app. The current translation catalogue is incomplete/out of date on this point; the source app's offline-library builder explicitly records BSB as CC0. Keep the source builder's notice and verify that this status applies to the exact text and any publisher material before expanding the pack. | Hold. Do not bundle or copy until the exact text edition, publisher terms and redistribution permission are documented. |
 | OYCB | Catalogue identifies CC BY-SA 4.0 and Biblica attribution/trademark requirements. | Eligible only with exact notices, source identification, ShareAlike compliance and change disclosure. |
 | Bíbélì Mímọ́ (YOR) | Catalogue explicitly says its rights/source must be confirmed separately; do not infer rights from OYCB. | Hold pending exact source and permission. |
 | IBO, HAU and other eBible texts | Catalogue lists individual eligible CC BY-SA editions and coverage; the catalogue also identifies editions that are non-commercial or otherwise excluded. | Evaluate one edition at a time; preserve each notice, licence, trademark requirements and exact canon/coverage. Never treat the eBible catalogue as a blanket licence. |
@@ -26,7 +26,7 @@ Do not copy the entire offline library or the monolithic web-app entry point int
 - **Webster 1828:** the existing dictionary README identifies the source project and CC BY-SA 4.0 terms. Preserve attribution and ShareAlike for redistributed adapted data.
 - **Strong's lexicon:** the existing README identifies James Strong's 1890/1894 work as public-domain text sourced from Open Scriptures. Preserve source attribution; verify the exact extraction and schema before porting.
 - **ISBE:** the repository contains compressed encyclopedia data and headings, but this pass has not established the exact edition/source licence notice. Hold until that notice is located and reviewed.
-- **Matthew Henry and John Gill:** the works are historical, but the exact digital editions/transcriptions and source notices in the current app still need to be traced. Do not assume every modern transcription/database is automatically public domain.
+- **Matthew Henry and John Gill:** the works are historical, but the source builder identifies the commentary texts as public domain and points to the HelloAO API terms. Preserve the source/edition attribution and verify the terms for the actual digital payload before redistribution.
 
 ## Technical integration boundary
 
@@ -54,4 +54,5 @@ Only after that pilot passes should the same loader be extended to additional bo
 - `bible-study-app/offline-library/manifest.json`
 - `bible-study-app/dictionaries/README.md`
 - `bible-study-app/dictionaries/WEBSTER-1828-LICENSE.txt`
+- `bible-study-app/scripts/build_offline_library.py` (KJV/BSB provenance and manifest notes)
 - `bible-study-app/index.html` (file inventory/entry-point size only)
