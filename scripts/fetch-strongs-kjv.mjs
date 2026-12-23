@@ -54,6 +54,8 @@ async function worker() {
           if (!row.t.trim() || !row.w.length) {
             throw new Error("Verse " + verse + " has no text or word tags");
           }
+          let wordCursor = 0;
+          const verseTextLower = row.t.toLocaleLowerCase();
           for (const token of row.w) {
             if (!Array.isArray(token) || typeof token[0] !== "string" || !Array.isArray(token[1])) {
               throw new Error("Verse " + verse + " contains an invalid word-tag record");
@@ -61,6 +63,17 @@ async function worker() {
             if (token[1].some(code => !/^[HG]\d+$/.test(String(code)))) {
               throw new Error("Verse " + verse + " contains an invalid Strong's code");
             }
+            let matchedWord = token[0];
+            let wordIndex = verseTextLower.indexOf(matchedWord.toLocaleLowerCase(), wordCursor);
+            if (wordIndex < 0) {
+              matchedWord = matchedWord.replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}'’\-]+$/gu, "");
+              if (matchedWord) wordIndex = verseTextLower.indexOf(matchedWord.toLocaleLowerCase(), wordCursor);
+            }
+            if (wordIndex < 0) {
+              if (token[1].length) throw new Error("Verse " + verse + " has a Strong's-tagged word that cannot be aligned: " + token[0]);
+              continue;
+            }
+            wordCursor = wordIndex + matchedWord.length;
           }
         }
         const target = new URL(path, output);
