@@ -38,3 +38,16 @@ test("verse one is never treated as an internal paragraph boundary", () => {
   assert.deepEqual(result.rows.map(v=>v.paragraphStart),[false,false]);
   assert.equal(result.source,"verse-fallback");
 });
+
+test("reference boundaries are rejected when book or chapter context differs", () => {
+  const target=[{verse:1},{verse:2},{verse:3}];
+  const reference=[{verse:1},{verse:2,paragraphStart:true},{verse:3}];
+  const result=resolveParagraphLayout(target,reference,{
+    allowReferenceLayout:true,
+    targetContext:{book:"GEN",chapter:1},
+    referenceContext:{book:"EXO",chapter:1}
+  });
+  assert.equal(result.contextMatches,false);
+  assert.equal(result.source,"verse-fallback");
+  assert.deepEqual(result.rows.map(v=>v.paragraphStart),[false,false,false]);
+});
