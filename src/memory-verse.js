@@ -12,7 +12,7 @@ import { BOOKS } from "./data/programme-365.mjs";
     MSG: { id: "6f11a7de016f942e-01", name: "The Message" }
   };
   let target = null, plainText = "", hidden = false, cueVisible = true;
-  let blankAnswers = [], orderWords = [], orderSelected = [], audioPaused = false;
+  let blankAnswers = [], orderWords = [], orderPool = [], orderSelected = [], audioPaused = false;
   const audio = window.Capacitor?.Plugins?.DailyWordTts || null;
   const normalize = value => String(value || "").normalize("NFKC").toLocaleLowerCase().replace(/[^\p{L}\p{N}]+/gu, "");
   const splitWords = value => String(value || "").trim().split(/\s+/).filter(Boolean);
@@ -60,10 +60,10 @@ import { BOOKS } from "./data/programme-365.mjs";
       chip.textContent=word;chip.addEventListener("click",()=>{orderSelected.splice(index,1);renderOrder();});
       built.append(chip);
     });
-    orderWords.forEach((word,index)=>{
-      if(orderSelected.includes(index))return;
+    orderPool.forEach(item=>{
+      if(orderSelected.includes(item.index))return;
       const chip=document.createElement("button");chip.type="button";chip.className="memory-word-chip";
-      chip.textContent=word;chip.addEventListener("click",()=>{orderSelected.push(index);renderOrder();});
+      chip.textContent=item.word;chip.addEventListener("click",()=>{orderSelected.push(item.index);renderOrder();});
       pool.append(chip);
     });
   }
@@ -82,6 +82,8 @@ import { BOOKS } from "./data/programme-365.mjs";
     $("memory-audio-status").textContent="Memory verse ready.";
     orderWords=splitWords(plainText);
     if(orderWords.length>18){const chunks=[];for(let i=0;i<orderWords.length;i+=2)chunks.push(orderWords.slice(i,i+2).join(" "));orderWords=chunks;}
+    orderPool=orderWords.map((word,index)=>({word,index}));
+    for(let i=orderPool.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[orderPool[i],orderPool[j]]=[orderPool[j],orderPool[i]];}
     renderBlanks();renderCue();renderOrder();
     $("memory-compare-box").hidden=true;
     $("memory-compare-box").classList.remove("memory-verse-text-hidden");
