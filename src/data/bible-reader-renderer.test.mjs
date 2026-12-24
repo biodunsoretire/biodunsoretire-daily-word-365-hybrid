@@ -44,3 +44,10 @@ test("a verse-one marker alone is not mistaken for paragraph structure", () => {
   assert.deepEqual(blocks.map(block=>block.verses.map(v=>v.verse)), [[1],[2],[3],[4]]);
   assert.equal(inspectParagraphCoverage(rows).midChapterStarts,0);
 });
+
+test("paragraph renderer can use explicitly supplied BSB reference boundaries", () => {
+  const target=[{verse:1},{verse:2},{verse:3},{verse:4}];
+  const reference=[{verse:1},{verse:2},{verse:3,paragraphStart:true},{verse:4}];
+  const blocks=groupBibleVerses(target,"paragraph",{referenceRows:reference,referenceEdition:"BSB"});
+  assert.deepEqual(blocks.map(block=>block.verses.map(v=>v.verse)),[[1,2],[3,4]]);
+});
