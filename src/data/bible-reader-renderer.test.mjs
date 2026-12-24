@@ -51,3 +51,12 @@ test("paragraph renderer can use explicitly supplied BSB reference boundaries", 
   const blocks=groupBibleVerses(target,"paragraph",{referenceRows:reference,referenceEdition:"BSB"});
   assert.deepEqual(blocks.map(block=>block.verses.map(v=>v.verse)),[[1,2],[3,4]]);
 });
+
+test("paragraph renderer reads canonical book/chapter boundaries from generated BSB map", () => {
+  const target=[{verse:1},{verse:2},{verse:3},{verse:4},{verse:5}];
+  const referenceMap={schemaVersion:1,referenceEdition:"BSB",books:{GEN:{"1":[3,5]}}};
+  const blocks=groupBibleVerses(target,"paragraph",{referenceMap,targetContext:{book:"GEN",chapter:1}});
+  assert.deepEqual(blocks.map(block=>block.verses.map(v=>v.verse)),[[1,2],[3,4],[5]]);
+  const wrongChapter=groupBibleVerses(target,"paragraph",{referenceMap,targetContext:{book:"GEN",chapter:2}});
+  assert.deepEqual(wrongChapter.map(block=>block.verses.map(v=>v.verse)),[[1],[2],[3],[4],[5]]);
+});
