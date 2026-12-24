@@ -37,3 +37,10 @@ test("paragraph mode groups only where source markers establish boundaries", () 
   assert.deepEqual(groupBibleVerses(rows,"paragraph").map(block=>block.verses.map(v=>v.verse)), [[1,2],[3,4]]);
   assert.deepEqual(groupBibleVerses(rows,"verse").map(block=>block.verses.map(v=>v.verse)), [[1],[2],[3],[4]]);
 });
+
+test("a verse-one marker alone is not mistaken for paragraph structure", () => {
+  const rows=[{verse:1,paragraphStart:true},{verse:2},{verse:3},{verse:4}];
+  const blocks=groupBibleVerses(rows,"paragraph");
+  assert.deepEqual(blocks.map(block=>block.verses.map(v=>v.verse)), [[1],[2],[3],[4]]);
+  assert.equal(inspectParagraphCoverage(rows).midChapterStarts,0);
+});
