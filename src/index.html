@@ -27,7 +27,7 @@
 
     .app-screen { display:none; width:100%; min-width:0; animation: dw365-screen-enter .22s ease-out; }
     .app-screen.is-active { display:block; }
-    main.screen-deck { overflow-x:clip; touch-action:pan-y; overscroll-behavior-x:contain; }
+    main.screen-deck { overflow-x:hidden; touch-action:pan-y; overscroll-behavior-x:contain; }
     @keyframes dw365-screen-enter { from { opacity:.7; transform:translateX(18px); } to { opacity:1; transform:translateX(0); } }
     .memory-verse-text-hidden { filter:blur(9px); user-select:none; pointer-events:none; }
     .programme-panel { border-color: #d8dfeb; }
@@ -64,7 +64,7 @@
     .deep-study-webster-link:hover,.deep-study-webster-link:focus { background:#fff1c8; outline:1px solid #d5ad50; border-radius:2px; }
     .deep-study-isbe-link { color:#8a6415; text-decoration:underline; text-decoration-style:dotted; text-underline-offset:3px; font-weight:600; }
     .deep-study-isbe-link:hover,.deep-study-isbe-link:focus { background:#fff1c8; outline:1px solid #d5ad50; border-radius:2px; }
-    .deep-study-reference-link { display:inline; border:0; padding:0; margin:0; background:transparent; color:#8a6415; font:inherit; text-decoration:underline; text-decoration-style:dotted; text-underline-offset:3px; cursor:pointer; }
+    .deep-study-reference-link { display:inline-block!important; width:auto!important; min-width:0!important; min-height:0!important; height:auto!important; margin:0 .12em!important; padding:0!important; vertical-align:baseline!important; white-space:normal!important; line-height:inherit!important; border:0; background:transparent; color:#8a6415; font:inherit; text-decoration:underline; text-decoration-style:dotted; text-underline-offset:3px; cursor:pointer; }
     .deep-study-commentary-links { display:flex; gap:6px; margin-top:7px; }
     .deep-study-commentary-link { width:auto; min-height:26px; margin:0; padding:2px 9px; border:1px solid #d8c99e; border-radius:7px; background:#fbf7ec; color:#71551b; font:600 .72rem system-ui,sans-serif; cursor:pointer; }
     .deep-study-commentary-link:focus,.deep-study-commentary-link:hover { background:#f2e4bd; outline:1px solid #c5a65d; }
@@ -153,6 +153,14 @@
     .ministry-commentary-active.is-speaking{background:#fff2c9;outline:2px solid #d6a83f;box-shadow:0 0 0 4px rgba(214,168,63,.15);}
     .deep-study-reference-body p{margin:0 0 13px;line-height:1.85;}
     .scripture-verse-focus{background:#fff0b8!important;outline:2px solid #d39a24;border-radius:8px;padding:9px 10px;scroll-margin:35vh;}
+    /* Keep every app screen explicitly renderable in Android WebView after navigation. */
+    .app-screen[aria-hidden="false"]{display:block!important;visibility:visible!important;}
+    .app-screen[aria-hidden="true"]{display:none!important;}
+    /* Apply the reading treatment to instructions, guides and explanatory copy too. */
+    .app-screen p,.app-screen .small,.app-screen .status,.app-screen .programme-theme,.app-screen .programme-memory-text,.app-screen .ministry-entry{ text-align:justify; text-justify:inter-word; hyphens:auto; overflow-wrap:break-word; line-height:1.75; }
+    .app-screen h2 + p,.app-screen .programme-panel > p{max-width:70ch;}
+    .ministry-commentary-text{white-space:normal!important;line-height:1.85;}
+    .deep-study-reference-modal .deep-study-reference-link{display:inline-block!important;width:auto!important;min-width:0!important;min-height:0!important;height:auto!important;margin:0 .12em!important;padding:0!important;vertical-align:baseline!important;white-space:normal!important;line-height:inherit!important;}
 </style>
 </head>
 <body>
