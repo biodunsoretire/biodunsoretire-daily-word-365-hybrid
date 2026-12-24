@@ -59,10 +59,10 @@ for (const permission of permissions) {
 }
 if (!manifest.includes("DailyWordWidgetProvider")) {
   manifest = manifest.replace("</application>",
-    '        <receiver android:name=".DailyWordWidgetProvider" android:exported="true">\\n' +
-    '            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>\\n' +
-    '            <meta-data android:name="android.appwidget.provider" android:resource="@xml/dw365_daily_widget_info" />\\n' +
-    '        </receiver>\\n</application>');
+    '        <receiver android:name=".DailyWordWidgetProvider" android:exported="true">\n' +
+    '            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>\n' +
+    '            <meta-data android:name="android.appwidget.provider" android:resource="@xml/dw365_daily_widget_info" />\n' +
+    '        </receiver>\n</application>');
 }
 if (!manifest.includes("BackgroundTtsService")) {
   manifest = manifest.replace("</application>",
