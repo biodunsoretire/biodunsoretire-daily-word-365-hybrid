@@ -1,4 +1,4 @@
-import { DEEP_STUDY_365, getDailyReading, getWeeklyMemoryTarget } from "./data/programme-365.mjs";
+import { BOOKS, DEEP_STUDY_365, getDailyReading, getWeeklyMemoryTarget } from "./data/programme-365.mjs";
 
 const $ = (id) => document.getElementById(id);
 const KEYS = {
@@ -19,6 +19,8 @@ let memoryRequestToken = 0;
 let activeMemoryText = "";
 let activePlanIndex = 0;
 let activePlanVerses = [];
+let activePlanReference = null;
+let planReaderRequestToken = 0;
 let planAudioPaused = false;
 const planAudioPlugin = window.Capacitor?.Plugins?.DailyWordTts || null;
 try {
@@ -70,12 +72,21 @@ function openDeepStudyReference(book, chapter, verse, day) {
 
 
 function syncPlanSticky(){
- const readings=getDailyReading(planDay),book=$("plan-sticky-book"),chapter=$("plan-sticky-chapter");
- if(!book||!chapter)return;
- const short=name=>String(name).replace(/^(\d)\s+/,"$1").split(/\s+/).map((part,i)=>i===0&&/^\d$/.test(part)?part:part.slice(0,3)).join(" ");
- book.replaceChildren();chapter.replaceChildren();
- readings.forEach((item,i)=>{const b=document.createElement("option");b.value=String(i);b.textContent=short(item.name);book.append(b);const ch=document.createElement("option");ch.value=String(i);ch.textContent=String(item.c);chapter.append(ch);});
- book.value=String(activePlanIndex);chapter.value=String(activePlanIndex);
+ const book=$("plan-sticky-book"),chapter=$("plan-sticky-chapter"),verse=$("plan-sticky-verse");
+ if(!book||!chapter||!verse)return;
+ const currentBook=activePlanReference?.name||getDailyReading(planDay)[0]?.name||BOOKS[0][1];
+ const currentChapter=Number(activePlanReference?.c)||1;
+ if(!book.options.length||book.dataset.catalog!=="all"){
+  book.replaceChildren();
+  BOOKS.forEach(row=>{const option=document.createElement("option");option.value=row[1];option.textContent=row[1];book.append(option);});
+  book.dataset.catalog="all";
+ }
+ book.value=currentBook;
+ const bookRow=BOOKS.find(row=>row[1]===currentBook)||BOOKS[0];
+ chapter.replaceChildren();
+ for(let n=1;n<=bookRow[2];n++){const option=document.createElement("option");option.value=String(n);option.textContent=String(n);chapter.append(option);}
+ chapter.value=String(Math.min(currentChapter,bookRow[2]));
+ if(!verse.options.length){const placeholder=document.createElement("option");placeholder.value="";placeholder.textContent="Verse";verse.append(placeholder);}
 }
 function selectPlanVerse(number){
  const verse=Number(number),row=$("plan-reader-verse-"+verse);
@@ -84,56 +95,53 @@ function selectPlanVerse(number){
  if(row){row.classList.add("is-anchor");row.scrollIntoView({behavior:"smooth",block:"center"});}
 }
 async function openPlanChapter(index) {
-  if (planAudioPlugin) { try { await planAudioPlugin.stop(); } catch {} }
-  planAudioPaused = false;
-  $("plan-reader-pause").textContent = "Pause";
-  const readings = getDailyReading(planDay);
-  if (index < 0 || index >= readings.length) return;
-  activePlanIndex = index;
-  const reading = readings[index];
-  syncPlanSticky();
-  $("plan-sticky-verse").replaceChildren();const versePlaceholder=document.createElement("option");versePlaceholder.value="";versePlaceholder.textContent="Verse";$("plan-sticky-verse").append(versePlaceholder);
-  const dashboard = $("programme-dashboard");
-  const readerPanel = $("plan-chapter-reader");
-  const host = $("plan-reader-verses");
-  const title = $("plan-reader-title");
-  const status = $("plan-reader-status");
-  if (!dashboard || !readerPanel || !host || !title || !status) return;
-  dashboard.hidden = true;
-  readerPanel.hidden = false;
-  title.textContent = `${reading.name} ${reading.c}`;
-  host.replaceChildren();
-  status.textContent = "Loading the offline chapter…";
-  $("plan-reader-prev").disabled = index === 0;
-  $("plan-reader-next").disabled = index === readings.length - 1;
-  try {
-    const verses = await window.DailyWordHybridReader.getChapterVerses(reading.name, reading.c);
-    activePlanVerses = verses.filter(row => row.verse);
-    const fragment = document.createDocumentFragment();
-    verses.forEach(row => {
-      if (row.sectionHeading) {
-        const heading = document.createElement("h3");
-        heading.className = "verse-heading";
-        heading.textContent = row.sectionHeading;
-        fragment.append(heading);
-      }
-      if (!row.verse) return;
-      const verse = document.createElement("p");
-      verse.className = "deep-study-verse";
-      verse.id = "plan-reader-verse-"+row.verse;
-      const number = document.createElement("sup");
-      number.className = "deep-study-verse-number";
-      number.textContent = row.verse;
-      verse.append(number, document.createTextNode(row.text));
-      fragment.append(verse);
-    });
-    host.replaceChildren(fragment);
-    activePlanVerses.forEach(row=>{const option=document.createElement("option");option.value=String(row.verse);option.textContent=String(row.verse);$("plan-sticky-verse").append(option);});
-    $("plan-sticky-verse").value="";
-    status.textContent = `${reading.tag} · ${reading.name} ${reading.c} · KJV`;
-  } catch (error) {
-    status.textContent = error?.message || "The reading-plan chapter could not be loaded.";
-  }
+ const readings=getDailyReading(planDay);
+ if(index<0||index>=readings.length)return;
+ const reading=readings[index];
+ return openPlanReference(reading.name,reading.c,0,index);
+}
+async function openPlanReference(bookName,chapterNumber,verseNumber=0,sourceIndex=-1){
+ if(planAudioPlugin){try{await planAudioPlugin.stop();}catch{}}
+ planAudioPaused=false;
+ $("plan-reader-pause").textContent="Pause";
+ const bookRow=BOOKS.find(row=>row[1]===bookName);
+ if(!bookRow)return;
+ const chapter=Math.max(1,Math.min(bookRow[2],Number(chapterNumber)||1));
+ const token=++planReaderRequestToken;
+ activePlanIndex=Number.isInteger(sourceIndex)?sourceIndex:-1;
+ activePlanReference={name:bookRow[1],c:chapter};
+ activePlanVerses=[];
+ const dashboard=$("programme-dashboard"),readerPanel=$("plan-chapter-reader"),host=$("plan-reader-verses"),title=$("plan-reader-title"),status=$("plan-reader-status");
+ if(!dashboard||!readerPanel||!host||!title||!status)return;
+ dashboard.hidden=true;readerPanel.hidden=false;
+ title.textContent=bookRow[1]+" "+chapter;
+ host.replaceChildren();
+ status.textContent="Loading the offline chapter…";
+ $("plan-reader-prev").disabled=activePlanIndex<1;
+ $("plan-reader-next").disabled=activePlanIndex<0||activePlanIndex>=getDailyReading(planDay).length-1;
+ syncPlanSticky();
+ $("plan-sticky-verse").replaceChildren();
+ const placeholder=document.createElement("option");placeholder.value="";placeholder.textContent="Verse";$("plan-sticky-verse").append(placeholder);
+ try{
+  const verses=await window.DailyWordHybridReader.getChapterVerses(bookRow[1],chapter);
+  if(token!==planReaderRequestToken)return;
+  activePlanVerses=verses.filter(row=>row.verse);
+  const fragment=document.createDocumentFragment();
+  activePlanVerses.forEach(row=>{
+   const verse=document.createElement("p");verse.className="deep-study-verse";verse.id="plan-reader-verse-"+row.verse;
+   const number=document.createElement("sup");number.className="deep-study-verse-number";number.textContent=String(row.verse);
+   verse.append(number,document.createTextNode(row.text));fragment.append(verse);
+   const option=document.createElement("option");option.value=String(row.verse);option.textContent=String(row.verse);$("plan-sticky-verse").append(option);
+  });
+  host.replaceChildren(fragment);
+  const target=Number(verseNumber);
+  if(target>0&&activePlanVerses.some(row=>Number(row.verse)===target))selectPlanVerse(target);
+  else $("plan-sticky-verse").value="";
+  status.textContent=bookRow[1]+" "+chapter+" · KJV";
+ }catch(error){
+  if(token!==planReaderRequestToken)return;
+  status.textContent=error?.message||"The reading-plan chapter could not be loaded.";
+ }
 }
 function restorePlanDashboard() {
   $("plan-chapter-reader").hidden = true;
@@ -145,7 +153,7 @@ async function playPlanReaderAudio(repeat) {
   const status = $("plan-reader-status");
   if (!planAudioPlugin) { status.textContent = "Background Bible audio is unavailable in this build."; return; }
   if (!activePlanVerses.length) { status.textContent = "Open a reading-plan chapter first."; return; }
-  const reading = getDailyReading(planDay)[activePlanIndex];
+  const reading = activePlanReference;
   try {
     await planAudioPlugin.start({
       queue: activePlanVerses.map(row => ({ verse: row.verse, text: row.text, label: `${reading.name} ${reading.c}:${row.verse}` })),
@@ -269,8 +277,8 @@ $("plan-reader-next").addEventListener("click", () => openPlanChapter(activePlan
 $("plan-reader-play-once").addEventListener("click", () => playPlanReaderAudio(false));
 $("plan-reader-play-repeat").addEventListener("click", () => playPlanReaderAudio(true));
 $("plan-reader-pause").addEventListener("click", togglePlanReaderPause);
-$("plan-sticky-book").addEventListener("change",()=>openPlanChapter(Number($("plan-sticky-book").value)||0));
-$("plan-sticky-chapter").addEventListener("change",()=>openPlanChapter(Number($("plan-sticky-chapter").value)||0));
+$("plan-sticky-book").addEventListener("change",()=>openPlanReference($("plan-sticky-book").value,1,0,-1));
+$("plan-sticky-chapter").addEventListener("change",()=>openPlanReference($("plan-sticky-book").value,Number($("plan-sticky-chapter").value)||1,0,-1));
 $("plan-sticky-verse").addEventListener("change",()=>{const value=$("plan-sticky-verse").value;if(value)selectPlanVerse(value);});
 if(planAudioPlugin?.addListener)planAudioPlugin.addListener("state",state=>{
  if(state?.context!=="reading-plan")return;
