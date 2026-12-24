@@ -80,6 +80,16 @@
     if (t) finish({ x: t.clientX, y: t.clientY }, origin);
   }, { passive: true });
   document.addEventListener("touchcancel", () => { touchStart = null; }, { passive: true });
+
+  // Give tappable toolbar/navigation buttons visible response feedback.
+  document.addEventListener("click", event => {
+    const button = event.target.closest(".dw365-sticky-stack button, .reader-actions button, .deep-study-audio-controls button, .bottom-navigation button, .reader-toolbar button");
+    if (!button || button.disabled) return;
+    button.classList.remove("dw365-tap-feedback");
+    void button.offsetWidth;
+    button.classList.add("dw365-tap-feedback");
+    button.addEventListener("animationend", () => button.classList.remove("dw365-tap-feedback"), { once: true });
+  }, true);
   window.DailyWordHybridNavigation = { show, getActive: () => active, next:()=>{const i=order.indexOf(active);if(i<order.length-1)show(order[i+1],{behavior:"smooth"});}, previous:()=>{const i=order.indexOf(active);if(i>0)show(order[i-1],{behavior:"smooth"});} };
   show("home");
 })();

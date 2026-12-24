@@ -27,7 +27,7 @@
 
     .app-screen { display:none; width:100%; min-width:0; animation: dw365-screen-enter .22s ease-out; }
     .app-screen.is-active { display:block; }
-    main.screen-deck { overflow-x:hidden; touch-action:pan-y; overscroll-behavior-x:contain; }
+    main.screen-deck { overflow-x:clip; overflow-y:visible; touch-action:pan-y; overscroll-behavior-x:contain; }
     @keyframes dw365-screen-enter { from { opacity:.7; transform:translateX(18px); } to { opacity:1; transform:translateX(0); } }
     .memory-verse-text-hidden { filter:blur(9px); user-select:none; pointer-events:none; }
     .programme-panel { border-color: #d8dfeb; }
@@ -161,6 +161,11 @@
     .app-screen h2 + p,.app-screen .programme-panel > p{max-width:70ch;}
     .ministry-commentary-text{white-space:normal!important;line-height:1.85;}
     .deep-study-reference-modal .deep-study-reference-link{display:inline-block!important;width:auto!important;min-width:0!important;min-height:0!important;height:auto!important;margin:0 .12em!important;padding:0!important;vertical-align:baseline!important;white-space:normal!important;line-height:inherit!important;}
+
+    /* Immediate tactile feedback for toolbar and navigation actions. */
+    @keyframes dw365-toolbar-tap { 0%{transform:scale(1);filter:brightness(1);box-shadow:0 0 0 0 rgba(214,168,63,0)} 38%{transform:scale(.94);filter:brightness(.94);box-shadow:0 0 0 5px rgba(214,168,63,.22)} 100%{transform:scale(1);filter:brightness(1);box-shadow:0 0 0 0 rgba(214,168,63,0)} }
+    .dw365-tap-feedback{animation:dw365-toolbar-tap .28s ease-out both!important;transform-origin:center;}
+    @media(prefers-reduced-motion:reduce){.dw365-tap-feedback{animation-duration:.01ms!important;}}
 </style>
 </head>
 <body>
