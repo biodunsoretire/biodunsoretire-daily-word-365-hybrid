@@ -356,7 +356,7 @@ import { BOOKS } from "./data/programme-365.mjs";
     try {
       if (audioPaused) {
         await audioPlugin.resume();
-        audioActive = false;
+        audioActive = true;
         audioPaused = false;
         pauseAudio.textContent = "Pause";
       } else {
@@ -399,6 +399,7 @@ import { BOOKS } from "./data/programme-365.mjs";
         }
       }
       if (state.status === "Finished reading" || state.status === "Stopped") {
+        audioActive = false;
         audioPaused = false;
         pauseAudio.textContent = "Pause";
       }
