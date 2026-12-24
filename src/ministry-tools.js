@@ -43,7 +43,7 @@ function showCommentary(){
  activeCommentary=section;
  const card=document.createElement("article");card.className="ministry-entry ministry-commentary-active";
  const heading=document.createElement("strong");heading.textContent=section.label;
- const body=document.createElement("div");body.style.whiteSpace="pre-wrap";body.style.marginTop="7px";
+ const body=document.createElement("div");body.style.whiteSpace="pre-wrap";body.style.marginTop="10px";body.className="ministry-commentary-text";
  appendCommentaryReferences(body,section.text,selectedBook()[1],Number(chapterSelect.value)||1,sourceSelect.value==="matthew-henry");
  card.append(heading,body);commentaryHost.append(card);
  const isHenry=sourceSelect.value==="matthew-henry";
@@ -135,8 +135,11 @@ if(audioPlugin?.addListener)audioPlugin.addListener("state",state=>{
  if(state?.context!=="ministry-commentary")return;
  commentaryAudioPaused=!!state.paused;
  $("ministry-commentary-pause").textContent=commentaryAudioPaused?"Resume":"Pause";
+ commentaryHost.querySelectorAll(".ministry-commentary-active").forEach(node=>node.classList.remove("is-speaking"));
+ const active=commentaryHost.querySelector(".ministry-commentary-active");
+ if(active&&state.label&&state.status!=="Finished reading"&&state.status!=="Stopped"){active.classList.add("is-speaking");active.scrollIntoView({behavior:"smooth",block:"nearest"});}
  if(state.status)commentaryStatus.textContent=state.status;
- if(state.status==="Finished reading"||state.status==="Stopped")commentaryAudioPaused=false;
+ if(state.status==="Finished reading"||state.status==="Stopped"){commentaryAudioPaused=false;active?.classList.remove("is-speaking");}
 });
 
 function normalized(value){return String(value||"").toLocaleLowerCase().normalize("NFKC").replace(/[^\p{L}\p{N}]+/gu," ").trim();}
