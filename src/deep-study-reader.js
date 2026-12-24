@@ -419,6 +419,8 @@ import { BOOKS } from "./data/programme-365.mjs";
       throw new Error("The shared offline Bible engine is not ready yet.");
     }
     const token = ++requestToken;
+    if (audioPlugin) { try { await audioPlugin.stop(); } catch {} }
+    activeVerses = [];
     activeContext = { ...context };
     programme.hidden = true;
     standardReader.hidden = true;
