@@ -125,7 +125,9 @@
     .verse-heading { margin: 18px 0 7px; color: #102858; font-weight: 750; }
     .reader-status { margin-top: 12px; }
     #bible-verses { touch-action: pan-y; }
-  </style>
+  
+    .reader-quick-navigation{margin:10px 0 14px;padding:12px;border:1px solid #dce2ec;border-radius:14px;background:#f8f9fc}.reader-quick-navigation .programme-heading{display:flex;gap:7px}.reader-quick-navigation input{flex:1;min-width:0}.reader-quick-navigation button{width:auto;min-height:42px;margin:0;padding:8px 12px}.reader-wheel-details{margin-top:10px;padding-top:8px;border-top:1px solid #e1e5ec}.reader-wheel-details summary{font-weight:700;cursor:pointer}.reader-wheel-row{display:grid;grid-template-columns:1.5fr .75fr .75fr;gap:7px}.reader-wheel-row label{min-width:0}.reader-wheel-row select{width:100%;height:104px;min-height:104px;border:1px solid #d8dce4;border-radius:10px;background:#fff;color:#172033;padding:7px;font:inherit}.reader-results-heading{margin-top:8px}.reader-results-heading button{width:auto}.ministry-results{display:grid;gap:8px;margin-top:10px}.ministry-results button{width:100%;margin:0;text-align:left;background:#f1f4f8;color:#172033}.ministry-entry{padding:14px;margin-top:10px;border:1px solid #e1e5ec;border-radius:12px;line-height:1.65;white-space:pre-wrap}.ministry-selector-row{grid-template-columns:1.5fr .75fr .75fr}.bottom-navigation{grid-template-columns:repeat(7,minmax(0,1fr));overflow-x:auto}.bottom-navigation button{min-width:0;padding-left:2px;padding-right:2px}.bottom-navigation small{font-size:.62rem}@media(max-width:370px){.bottom-navigation small{font-size:.56rem}.bottom-navigation span{font-size:1rem}}
+</style>
 </head>
 <body>
   <main>
@@ -145,7 +147,74 @@
         <div id="home-daily-summary" class="status" aria-live="polite">Your daily programme is ready.</div>
       </section>
     </section>
-    <section class="app-screen" id="screen-plan" data-screen="plan">
+    
+<section class="app-screen" id="screen-bible" data-screen="bible">
+      <section class="panel" id="bible-reader">
+        <h2>Bible Reader</h2>
+        <p class="small">Offline reading · King James Version · all 66 books</p>
+        <div class="reader-quick-navigation">
+  <label for="reader-reference-input">Type a Bible reference</label>
+  <div class="programme-heading"><input id="reader-reference-input" type="text" placeholder="e.g. John 3:16 or Psalm 23"><button id="reader-reference-go" type="button">Go</button><button id="reader-reference-voice" class="secondary" type="button" aria-label="Voice type a Bible reference">🎙</button></div>
+  <p id="reader-reference-status" class="small">You can type a book, chapter and verse, or use voice input where supported.</p>
+  <details class="reader-wheel-details"><summary>Wheel navigation</summary><div class="reader-wheel-row"><label>Book<select id="reader-wheel-book" size="3" aria-label="Wheel book selector"></select></label><label>Chapter<select id="reader-wheel-chapter" size="3" aria-label="Wheel chapter selector"></select></label><label>Verse<select id="reader-wheel-verse" size="3" aria-label="Wheel verse selector"></select></label></div><button id="reader-wheel-open" class="secondary" type="button">Open selected passage</button></details>
+</div><div class="reader-toolbar">
+          <label for="bible-book">Book
+            <select id="bible-book" aria-label="Bible book"></select>
+          </label>
+          <label for="bible-chapter">Chapter
+            <select id="bible-chapter" aria-label="Bible chapter"></select>
+          </label>
+          <label for="bible-verse">Verse
+            <select id="bible-verse" aria-label="Bible verse" disabled></select>
+          </label>
+        </div>
+        <div class="reader-edition">
+          <label for="bible-edition">Text edition</label>
+          <select id="bible-edition" aria-label="Bible text edition">
+            <option value="lite">KJV Lite · without Strong's numbers</option>
+            <option value="strongs">KJV with Strong's numbers</option>
+          </select>
+        </div>
+
+        <div class="reader-actions">
+          <label for="reader-range-start">From verse <input id="reader-range-start" type="number" min="1" value="1" inputmode="numeric"></label>
+          <label for="reader-range-end">To verse <input id="reader-range-end" type="number" min="1" value="1" inputmode="numeric"></label>
+          <button id="reader-copy-verse" class="secondary" type="button">Copy verse</button>
+          <button id="reader-highlight-verse" class="secondary" type="button">Highlight range</button><button id="reader-remove-highlight" class="secondary" type="button">Remove highlight</button>
+          <button id="reader-compare-verse" class="secondary" type="button">Compare verse</button>
+        </div>
+        <div class="reader-search">
+          <label for="reader-search-scope">Search the Bible</label>
+          <select id="reader-search-scope" aria-label="Search scope"><option value="chapter">Current chapter</option><option value="book">Current book</option><option value="bible">Entire Bible</option><option value="pentateuch">Pentateuch</option><option value="prophets">Prophets</option><option value="writings">Writings</option><option value="gospels-acts">Gospels &amp; Acts</option><option value="pauline">Pauline Epistles</option><option value="general">General Epistles</option><option value="revelation">Revelation</option><option value="old-testament">Old Testament</option><option value="new-testament">New Testament</option></select>
+          <div class="programme-heading"><input id="reader-search-input" type="search" placeholder="Find a word or phrase"><button id="reader-search-button" class="secondary" type="button">Search</button></div>
+          <div class="programme-heading reader-results-heading"><strong>Search results</strong><button id="reader-search-close" class="secondary" type="button">Close results</button></div><div id="reader-search-results" class="reader-search-results" aria-live="polite"></div>
+        </div>
+        <div class="reader-actions" aria-label="Bible audio controls">
+          <button id="reader-audio-verse" type="button">Read verse</button>
+          <button id="reader-audio-chapter" class="secondary" type="button">Read chapter</button>
+          <button id="reader-audio-continuous" class="secondary" type="button">Continuous</button>
+          <button id="reader-audio-pause" class="secondary" type="button">Pause</button>
+          <button id="reader-audio-stop" class="secondary" type="button">Stop</button>
+        </div>
+        <div id="reader-compare-box" class="programme-memory-text" hidden aria-live="polite"></div>
+        <div id="reader-audio-status" class="status" role="status" aria-live="polite">Bible audio is ready.</div>
+        <div id="bible-reader-status" class="status reader-status" role="status" aria-live="polite">Preparing the offline Bible reader…</div>
+        <div id="bible-verses" aria-live="polite"></div>
+        <dialog id="strong-dialog" class="strong-dialog" aria-labelledby="strong-dialog-title">
+          <div class="strong-dialog-card">
+            <div class="strong-dialog-head">
+              <h3 id="strong-dialog-title">Strong's Lexicon</h3>
+              <button id="strong-dialog-close" type="button">Close</button>
+            </div>
+            <div id="strong-dialog-body" class="strong-dialog-body" aria-live="polite"></div>
+          </div>
+        </dialog>
+      </section>
+
+
+    </section>
+    
+<section class="app-screen" id="screen-plan" data-screen="plan">
       <section class="panel programme-panel" id="programme-dashboard">
       <h2>Daily Bible Reading Plan</h2>
       <p class="small">The established 365-day plan · 2 or 3 Old Testament chapters plus 2 New Testament chapters daily.</p>
@@ -183,63 +252,8 @@
         <div id="plan-reader-verses" class="deep-study-verses" aria-live="polite"></div>
       </section>
     </section>
-    <section class="app-screen" id="screen-deep-study" data-screen="deep-study">
-      <section class="panel programme-panel" id="deep-study-programme">
-        <h2>Deep Study Programme</h2>
-
-      <p class="small">One focused chapter daily, guided by the monthly spiritual formation theme.</p>
-      <div class="programme-heading">
-        <div class="programme-stepper">
-          <button id="study-day-prev" class="secondary" type="button" aria-label="Previous study day">‹</button>
-          <strong id="study-day-label">Day 1 of 365</strong>
-          <button id="study-day-next" class="secondary" type="button" aria-label="Next study day">›</button>
-        </div>
-      </div>
-      <div id="study-theme" class="programme-theme"></div>
-      <div class="programme-item">
-        <strong id="study-reference">Genesis 1</strong>
-        <button id="study-open" type="button">Open chapter</button>
-      </div>
-
-      </section>
-
-    <section class="panel deep-study-reader-panel" id="deep-study-reader" hidden>
-      <div class="deep-study-reader-heading">
-        <div>
-          <p class="small" style="margin:0;">DEEP STUDY READER</p>
-          <h2 id="deep-study-reader-title">Preparing Scripture…</h2>
-          <p id="deep-study-reader-theme" class="small"></p>
-        </div>
-        <button id="deep-study-reader-back" class="secondary" type="button">Back to programme</button>
-      </div>
-      <div class="deep-study-reader-tools">
-        <span>Study tools</span>
-        <span class="small">Webster · ISBE · Matthew Henry · John Gill</span>
-      </div>
-      <div class="deep-study-audio-controls" aria-label="Deep Study audio controls">
-        <button id="deep-study-play-once" type="button">Play once</button>
-        <button id="deep-study-play-repeat" class="secondary" type="button">Repeat chapter</button>
-        <button id="deep-study-pause-audio" class="secondary" type="button">Pause</button>
-        <button id="deep-study-stop-audio" class="secondary" type="button">Stop</button>
-      </div>
-      <button id="deep-study-prepare-resources" class="secondary" type="button">Prepare offline references</button>
-      <div id="deep-study-reader-status" class="status" role="status" aria-live="polite">Loading the study passage…</div>
-      <div id="deep-study-reader-verses" class="deep-study-verses" aria-live="polite"></div>
-      <div id="deep-study-reference-modal" class="deep-study-reference-modal" role="dialog" aria-modal="true" aria-labelledby="deep-study-reference-title" hidden>
-        <div class="deep-study-reference-card">
-          <div class="deep-study-reference-head">
-            <strong id="deep-study-reference-title">Reference</strong>
-            <button id="deep-study-reference-close" type="button" aria-label="Close reference">Close</button>
-          </div>
-          <div id="deep-study-reference-body" class="deep-study-reference-body"></div>
-        </div>
-      </div>
-      <p class="small">Dictionary, encyclopedia and commentary entries open in this study view. Use the sticky controls to play once, repeat, pause or stop the chapter.</p>
-    </section>
-
-    </section>
-
-    <section class="app-screen" id="screen-memory" data-screen="memory">
+    
+<section class="app-screen" id="screen-memory" data-screen="memory">
       <section class="panel programme-panel" id="memory-programme">
         <h2>Weekly Memory Verse</h2>
 
@@ -295,105 +309,132 @@
 
     </section>
     </section>
-    <section class="app-screen" id="screen-bible" data-screen="bible">
-      <section class="panel" id="bible-reader">
-        <h2>Bible Reader</h2>
-        <p class="small">Offline reading · King James Version · all 66 books</p>
-        <div class="reader-toolbar">
-          <label for="bible-book">Book
-            <select id="bible-book" aria-label="Bible book"></select>
-          </label>
-          <label for="bible-chapter">Chapter
-            <select id="bible-chapter" aria-label="Bible chapter"></select>
-          </label>
-          <label for="bible-verse">Verse
-            <select id="bible-verse" aria-label="Bible verse" disabled></select>
-          </label>
-        </div>
-        <div class="reader-edition">
-          <label for="bible-edition">Text edition</label>
-          <select id="bible-edition" aria-label="Bible text edition">
-            <option value="lite">KJV Lite · without Strong's numbers</option>
-            <option value="strongs">KJV with Strong's numbers</option>
-          </select>
-        </div>
+    
+<section class="app-screen" id="screen-deep-study" data-screen="deep-study">
+      <section class="panel programme-panel" id="deep-study-programme">
+        <h2>Deep Study Programme</h2>
 
-        <div class="reader-actions">
-          <label for="reader-range-start">From verse <input id="reader-range-start" type="number" min="1" value="1" inputmode="numeric"></label>
-          <label for="reader-range-end">To verse <input id="reader-range-end" type="number" min="1" value="1" inputmode="numeric"></label>
-          <button id="reader-copy-verse" class="secondary" type="button">Copy verse</button>
-          <button id="reader-highlight-verse" class="secondary" type="button">Highlight verse</button>
-          <button id="reader-compare-verse" class="secondary" type="button">Compare verse</button>
+      <p class="small">One focused chapter daily, guided by the monthly spiritual formation theme.</p>
+      <div class="programme-heading">
+        <div class="programme-stepper">
+          <button id="study-day-prev" class="secondary" type="button" aria-label="Previous study day">‹</button>
+          <strong id="study-day-label">Day 1 of 365</strong>
+          <button id="study-day-next" class="secondary" type="button" aria-label="Next study day">›</button>
         </div>
-        <div class="reader-search">
-          <label for="reader-search-scope">Search the Bible</label>
-          <select id="reader-search-scope" aria-label="Search scope"><option value="chapter">Current chapter</option><option value="book">Current book</option><option value="bible">Entire Bible</option></select>
-          <div class="programme-heading"><input id="reader-search-input" type="search" placeholder="Find a word or phrase"><button id="reader-search-button" class="secondary" type="button">Search</button></div>
-          <div id="reader-search-results" class="reader-search-results" aria-live="polite"></div>
+      </div>
+      <div id="study-theme" class="programme-theme"></div>
+      <div class="programme-item">
+        <strong id="study-reference">Genesis 1</strong>
+        <button id="study-open" type="button">Open chapter</button>
+      </div>
+
+      </section>
+
+    <section class="panel deep-study-reader-panel" id="deep-study-reader" hidden>
+      <div class="deep-study-reader-heading">
+        <div>
+          <p class="small" style="margin:0;">DEEP STUDY READER</p>
+          <h2 id="deep-study-reader-title">Preparing Scripture…</h2>
+          <p id="deep-study-reader-theme" class="small"></p>
         </div>
-        <div class="reader-actions" aria-label="Bible audio controls">
-          <button id="reader-audio-verse" type="button">Read verse</button>
-          <button id="reader-audio-chapter" class="secondary" type="button">Read chapter</button>
-          <button id="reader-audio-continuous" class="secondary" type="button">Continuous</button>
-          <button id="reader-audio-pause" class="secondary" type="button">Pause</button>
-          <button id="reader-audio-stop" class="secondary" type="button">Stop</button>
-        </div>
-        <div id="reader-compare-box" class="programme-memory-text" hidden aria-live="polite"></div>
-        <div id="reader-audio-status" class="status" role="status" aria-live="polite">Bible audio is ready.</div>
-        <div id="bible-reader-status" class="status reader-status" role="status" aria-live="polite">Preparing the offline Bible reader…</div>
-        <div id="bible-verses" aria-live="polite"></div>
-        <dialog id="strong-dialog" class="strong-dialog" aria-labelledby="strong-dialog-title">
-          <div class="strong-dialog-card">
-            <div class="strong-dialog-head">
-              <h3 id="strong-dialog-title">Strong's Lexicon</h3>
-              <button id="strong-dialog-close" type="button">Close</button>
-            </div>
-            <div id="strong-dialog-body" class="strong-dialog-body" aria-live="polite"></div>
+        <button id="deep-study-reader-back" class="secondary" type="button">Back to programme</button>
+      </div>
+      <div class="deep-study-reader-tools">
+        <span>Study tools</span>
+        <span class="small">Webster · ISBE · Matthew Henry · John Gill</span>
+      </div>
+      <div class="deep-study-audio-controls" aria-label="Deep Study audio controls">
+        <button id="deep-study-play-once" type="button">Play once</button>
+        <button id="deep-study-play-repeat" class="secondary" type="button">Repeat chapter</button>
+        <button id="deep-study-pause-audio" class="secondary" type="button">Pause</button>
+        <button id="deep-study-stop-audio" class="secondary" type="button">Stop</button>
+      </div>
+      <button id="deep-study-prepare-resources" class="secondary" type="button">Prepare offline references</button>
+      <div id="deep-study-reader-status" class="status" role="status" aria-live="polite">Loading the study passage…</div>
+      <div id="deep-study-reader-verses" class="deep-study-verses" aria-live="polite"></div>
+      <div id="deep-study-reference-modal" class="deep-study-reference-modal" role="dialog" aria-modal="true" aria-labelledby="deep-study-reference-title" hidden>
+        <div class="deep-study-reference-card">
+          <div class="deep-study-reference-head">
+            <strong id="deep-study-reference-title">Reference</strong>
+            <button id="deep-study-reference-close" type="button" aria-label="Close reference">Close</button>
           </div>
-        </dialog>
-      </section>
-
+          <div id="deep-study-reference-body" class="deep-study-reference-body"></div>
+        </div>
+      </div>
+      <p class="small">Dictionary, encyclopedia and commentary entries open in this study view. Use the sticky controls to play once, repeat, pause or stop the chapter.</p>
+    </section>
 
     </section>
-    <section class="app-screen" id="screen-tools" data-screen="tools">
-      <section class="panel">
-        <h2>Daily Memory Verse Reminder</h2>
-        <p>Set a daily reminder to return to your weekly memory verse. Android schedules this notification locally, so it does not depend on the app remaining open.</p>
-        <label for="reminder-time">Reminder time</label>
-        <input id="reminder-time" type="time" value="07:00">
-        <label for="reminder-reference">Verse reference (optional)</label>
-        <input id="reminder-reference" type="text" maxlength="80" placeholder="e.g. Psalm 119:11">
-        <button id="enable-reminder" type="button">Enable daily reminder</button>
-        <button id="disable-reminder" class="secondary" type="button">Turn reminder off</button>
-        <div id="reminder-status" class="status" role="status" aria-live="polite">Reminder is not yet configured on this device.</div>
-      </section>
 
-
-      <section class="panel">
-        <h2>Ministry Study Tools</h2>
-        <p class="small">Daily Word 365 includes a native home-screen widget. After installing this build, open your Android launcher’s Widgets list, find Daily Word 365, then drag the widget onto the home screen. Open the app once while connected to the widget so it can populate today’s reading plan, Deep Study passage and weekly Memory Verse.</p>
-        <p>Access the study resources from the passage you are examining. These tools are linked to the shared Bible text so you can move from Scripture into deeper study.</p>
-        <div class="programme-item"><strong>Webster 1828 Dictionary and ISBE Encyclopedia</strong><button class="programme-open" type="button" data-go-screen="deep-study">Open Deep Study</button></div>
-        <div class="programme-item"><strong>Matthew Henry and John Gill Commentaries</strong><button class="programme-open" type="button" data-go-screen="deep-study">Open Deep Study</button></div>
-        <div class="programme-item"><strong>Strong’s Hebrew and Greek Lexicon</strong><button class="programme-open" type="button" data-go-screen="bible">Open Bible Reader</button></div>
-        <div class="programme-item"><strong>Offline Study Resources</strong><button class="programme-open" type="button" data-go-screen="deep-study">Prepare Resources</button></div>
-      </section>
-
-    </section>
-  </main>
+    
+<section class="app-screen" id="screen-tools" data-screen="tools">
+  <section class="panel">
+    <h2>Ministry Study Tools</h2>
+    <p>Study Scripture independently of the daily Deep Study programme. Choose a commentary, book, chapter and paragraph or verse; search dictionary entries directly.</p>
+    <div class="programme-divider"></div>
+    <h3>Commentary Library</h3>
+    <label for="ministry-commentary-source">Commentary</label>
+    <select id="ministry-commentary-source"><option value="matthew-henry">Matthew Henry</option><option value="john-gill">John Gill</option></select>
+    <div class="reader-toolbar ministry-selector-row">
+      <label>Book<select id="ministry-commentary-book"></select></label>
+      <label>Chapter<select id="ministry-commentary-chapter" disabled></select></label>
+      <label>Verse<select id="ministry-commentary-verse" disabled></select></label>
+    </div>
+    <button id="ministry-commentary-open" type="button">Open commentary</button>
+    <div id="ministry-commentary-status" class="status" role="status" aria-live="polite">Choose a Bible reference to browse commentary.</div>
+    <div id="ministry-commentary-results" class="ministry-results" aria-live="polite"></div>
+    <div class="programme-divider"></div>
+    <h3>Dictionary and Encyclopaedia</h3>
+    <label for="ministry-dictionary-source">Reference work</label>
+    <select id="ministry-dictionary-source"><option value="webster">Webster's 1828 Dictionary</option><option value="isbe">ISBE Bible Encyclopaedia (1915)</option></select>
+    <div class="programme-heading"><input id="ministry-dictionary-query" type="search" placeholder="Search a headword or topic"><button id="ministry-dictionary-search" type="button">Search</button></div>
+    <div id="ministry-dictionary-results" class="ministry-results" aria-live="polite"></div>
+    <div id="ministry-dictionary-entry" class="deep-study-reference-body" aria-live="polite"></div>
+    <div class="programme-divider"></div>
+    <h3>Strong's Hebrew and Greek Lexicon</h3>
+    <p class="small">Search a Strong's Hebrew (H) or Greek (G) number directly, for example H430 or G3056.</p>
+    <div class="programme-heading"><input id="ministry-strong-query" type="search" placeholder="Enter H430 or G3056"><button id="ministry-strong-search" type="button">Search lexicon</button></div>
+    <div id="ministry-strong-status" class="status" role="status" aria-live="polite">Strong's lexicon is available offline.</div>
+  </section>
+</section>
+<section class="app-screen" id="screen-downloads" data-screen="downloads">
+  <section class="panel">
+    <h2>Offline Assets and Downloads</h2>
+    <p>Prepare study resources while connected so they remain available for later offline study.</p>
+    <div class="programme-item"><strong>Webster 1828 Dictionary</strong><button id="download-webster" class="programme-open" type="button">Prepare</button></div>
+    <div class="programme-item"><strong>ISBE Encyclopaedia</strong><button id="download-isbe" class="programme-open" type="button">Prepare</button></div>
+    <div class="programme-item"><strong>Matthew Henry and John Gill Commentaries</strong><button id="download-commentary" class="programme-open" type="button">Prepare chapter</button></div>
+    <div class="programme-item"><strong>Bible translations and offline Bible packs</strong><button class="programme-open" type="button" data-go-screen="bible">Open Bible Reader</button></div>
+    <div id="downloads-status" class="status" role="status" aria-live="polite">Choose a resource to prepare it for offline use.</div>
+  </section>
+  <section class="panel">
+    <h2>Daily Memory Verse Reminder</h2>
+    <p>Set a daily reminder to return to your weekly memory verse. Android schedules this notification locally, so it does not depend on the app remaining open.</p>
+    <label for="reminder-time">Reminder time</label>
+    <input id="reminder-time" type="time" value="07:00">
+    <label for="reminder-reference">Verse reference (optional)</label>
+    <input id="reminder-reference" type="text" maxlength="80" placeholder="e.g. Psalm 119:11">
+    <button id="enable-reminder" type="button">Enable daily reminder</button>
+    <button id="disable-reminder" class="secondary" type="button">Turn reminder off</button>
+    <div id="reminder-status" class="status" role="status" aria-live="polite">Reminder is not yet configured on this device.</div>
+  </section>
+</section>
+</main>
   <nav class="bottom-navigation" id="bottom-navigation" aria-label="Main sections">
     <button type="button" data-screen-target="home" aria-current="page"><span>⌂</span><small>Home</small></button>
+    <button type="button" data-screen-target="bible"><span>▣</span><small>Reader</small></button>
     <button type="button" data-screen-target="plan"><span>▤</span><small>Plan</small></button>
-    <button type="button" data-screen-target="deep-study"><span>✦</span><small>Deep Study</small></button>
     <button type="button" data-screen-target="memory"><span>☆</span><small>Memory</small></button>
-    <button type="button" data-screen-target="bible"><span>▣</span><small>Bible</small></button>
-    <button type="button" data-screen-target="tools"><span>⚒</span><small>Tools</small></button>
+    <button type="button" data-screen-target="deep-study"><span>✦</span><small>Deep Study</small></button>
+    <button type="button" data-screen-target="tools"><span>⚒</span><small>Ministry</small></button>
+    <button type="button" data-screen-target="downloads"><span>⇩</span><small>Downloads</small></button>
   </nav>
   <script src="./navigation.js" defer></script>
   <script type="module" src="./memory-verse.js"></script>
   <script src="./bible-reader.js" defer></script>
   <script type="module" src="./deep-study-reader.js"></script>
 <script type="module" src="./programme-ui.js"></script>
+  <script type="module" src="./ministry-tools.js"></script>
   <script>
     (() => {
       const plugin = window.Capacitor && window.Capacitor.Plugins ? window.Capacitor.Plugins.LocalNotifications : null;
