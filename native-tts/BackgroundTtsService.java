@@ -62,7 +62,13 @@ public class BackgroundTtsService extends Service implements TextToSpeech.OnInit
     private static final class SpeechItem {
         final String text;
         final String label;
-        SpeechItem(String text, String label) { this.text = text; this.label = label; }
+        final String book;
+        final int chapter;
+        final int verse;
+        SpeechItem(String text, String label, String book, int chapter, int verse) {
+            this.text = text; this.label = label; this.book = book;
+            this.chapter = chapter; this.verse = verse;
+        }
     }
 
     public static void start(Context appContext, String queueJson, float rate,
@@ -155,7 +161,8 @@ public class BackgroundTtsService extends Service implements TextToSpeech.OnInit
                 JSONObject item = values.optJSONObject(i);
                 if (item == null) continue;
                 String text = item.optString("text", "").trim();
-                if (!text.isEmpty()) queue.add(new SpeechItem(text, item.optString("label", "Verse " + (i + 1))));
+                if (!text.isEmpty()) queue.add(new SpeechItem(text, item.optString("label", "Verse " + (i + 1)),
+                        item.optString("book", ""), item.optInt("chapter", 0), item.optInt("verse", 0)));
             }
         } catch (Exception e) {
             Log.e(TAG, "Invalid speech queue", e);
@@ -170,7 +177,8 @@ public class BackgroundTtsService extends Service implements TextToSpeech.OnInit
                 JSONObject item = values.optJSONObject(i);
                 if (item == null) continue;
                 String text = item.optString("text", "").trim();
-                if (!text.isEmpty()) queue.add(new SpeechItem(text, item.optString("label", "Verse " + (before + i + 1))));
+                if (!text.isEmpty()) queue.add(new SpeechItem(text, item.optString("label", "Verse " + (before + i + 1)),
+                        item.optString("book", ""), item.optInt("chapter", 0), item.optInt("verse", 0)));
             }
         } catch (Exception e) { Log.e(TAG, "Invalid appended speech queue", e); }
         if (queue.size() > before) {
@@ -374,6 +382,10 @@ public class BackgroundTtsService extends Service implements TextToSpeech.OnInit
         state.putExtra("needMore", needMore);
         String currentLabel = (!stopping && index >= 0 && index < queue.size()) ? queue.get(index).label : "";
         state.putExtra("label", currentLabel);
+        SpeechItem current = (!stopping && index >= 0 && index < queue.size()) ? queue.get(index) : null;
+        state.putExtra("book", current == null ? "" : current.book);
+        state.putExtra("chapter", current == null ? 0 : current.chapter);
+        state.putExtra("verse", current == null ? 0 : current.verse);
         sendBroadcast(state);
     }
 

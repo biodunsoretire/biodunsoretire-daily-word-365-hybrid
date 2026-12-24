@@ -71,22 +71,42 @@ function openDeepStudyReference(book, chapter, verse, day) {
 }
 
 
+function openPlanSelect(select){
+ if(!select||select.disabled)return;
+ try{if(typeof select.showPicker==="function")select.showPicker();else select.focus();}
+ catch{select.focus();}
+}
+function dailyPlanBooks(){
+ const seen=new Set();
+ return getDailyReading(planDay).filter(item=>{if(seen.has(item.name))return false;seen.add(item.name);return true;});
+}
+function populatePlanChapters(bookName){
+ const chapter=$("plan-sticky-chapter"),verse=$("plan-sticky-verse");
+ if(!chapter||!verse)return;
+ const allowed=getDailyReading(planDay).filter(item=>item.name===bookName).map(item=>Number(item.c));
+ chapter.replaceChildren();
+ const placeholder=document.createElement("option");placeholder.value="";placeholder.textContent="Choose chapter…";chapter.append(placeholder);
+ [...new Set(allowed)].forEach(number=>{const option=document.createElement("option");option.value=String(number);option.textContent="Chapter "+number;chapter.append(option);});
+ chapter.disabled=allowed.length===0;chapter.value="";
+ verse.replaceChildren();
+ const versePlaceholder=document.createElement("option");versePlaceholder.value="";versePlaceholder.textContent="Choose verse…";verse.append(versePlaceholder);verse.disabled=true;
+}
 function syncPlanSticky(){
  const book=$("plan-sticky-book"),chapter=$("plan-sticky-chapter"),verse=$("plan-sticky-verse");
  if(!book||!chapter||!verse)return;
- const currentBook=activePlanReference?.name||getDailyReading(planDay)[0]?.name||BOOKS[0][1];
- const currentChapter=Number(activePlanReference?.c)||1;
- if(!book.options.length||book.dataset.catalog!=="all"){
-  book.replaceChildren();
-  BOOKS.forEach(row=>{const option=document.createElement("option");option.value=row[1];option.textContent=row[1];book.append(option);});
-  book.dataset.catalog="all";
- }
+ const allowedBooks=dailyPlanBooks();
+ const currentBook=allowedBooks.some(item=>item.name===activePlanReference?.name)?activePlanReference.name:(allowedBooks[0]?.name||"");
+ book.replaceChildren();
+ allowedBooks.forEach(item=>{const option=document.createElement("option");option.value=item.name;option.textContent=item.name;book.append(option);});
  book.value=currentBook;
- const bookRow=BOOKS.find(row=>row[1]===currentBook)||BOOKS[0];
- chapter.replaceChildren();
- for(let n=1;n<=bookRow[2];n++){const option=document.createElement("option");option.value=String(n);option.textContent=String(n);chapter.append(option);}
- chapter.value=String(Math.min(currentChapter,bookRow[2]));
- if(!verse.options.length){const placeholder=document.createElement("option");placeholder.value="";placeholder.textContent="Verse";verse.append(placeholder);}
+ populatePlanChapters(currentBook);
+ const currentChapter=Number(activePlanReference?.c)||0;
+ if(currentChapter&&[...chapter.options].some(option=>Number(option.value)===currentChapter))chapter.value=String(currentChapter);
+ if(activePlanVerses.length){
+  const placeholder=document.createElement("option");placeholder.value="";placeholder.textContent="Choose verse…";verse.replaceChildren(placeholder);
+  activePlanVerses.forEach(row=>{const option=document.createElement("option");option.value=String(row.verse);option.textContent=String(row.verse);verse.append(option);});
+  verse.disabled=false;
+ }
 }
 function selectPlanVerse(number){
  const verse=Number(number),row=$("plan-reader-verse-"+verse);
@@ -100,7 +120,7 @@ async function openPlanChapter(index) {
  const reading=readings[index];
  return openPlanReference(reading.name,reading.c,0,index);
 }
-async function openPlanReference(bookName,chapterNumber,verseNumber=0,sourceIndex=-1){
+async function openPlanReference(bookName,chapterNumber,verseNumber=0,sourceIndex=-1,openVersePicker=false){
  if(planAudioPlugin){try{await planAudioPlugin.stop();}catch{}}
  planAudioPaused=false;
  $("plan-reader-pause").textContent="Pause";
@@ -137,6 +157,8 @@ async function openPlanReference(bookName,chapterNumber,verseNumber=0,sourceInde
   const target=Number(verseNumber);
   if(target>0&&activePlanVerses.some(row=>Number(row.verse)===target))selectPlanVerse(target);
   else $("plan-sticky-verse").value="";
+  $("plan-sticky-verse").disabled=false;
+  if(openVersePicker)openPlanSelect($("plan-sticky-verse"));
   status.textContent=bookRow[1]+" "+chapter+" · KJV";
  }catch(error){
   if(token!==planReaderRequestToken)return;
@@ -277,8 +299,18 @@ $("plan-reader-next").addEventListener("click", () => openPlanChapter(activePlan
 $("plan-reader-play-once").addEventListener("click", () => playPlanReaderAudio(false));
 $("plan-reader-play-repeat").addEventListener("click", () => playPlanReaderAudio(true));
 $("plan-reader-pause").addEventListener("click", togglePlanReaderPause);
-$("plan-sticky-book").addEventListener("change",()=>openPlanReference($("plan-sticky-book").value,1,0,-1));
-$("plan-sticky-chapter").addEventListener("change",()=>openPlanReference($("plan-sticky-book").value,Number($("plan-sticky-chapter").value)||1,0,-1));
+$("plan-sticky-book").addEventListener("change",()=>{
+ const book=$("plan-sticky-book").value;
+ activePlanReference=null;activePlanVerses=[];
+ populatePlanChapters(book);
+ openPlanSelect($("plan-sticky-chapter"));
+});
+$("plan-sticky-chapter").addEventListener("change",()=>{
+ const chapter=Number($("plan-sticky-chapter").value),book=$("plan-sticky-book").value;
+ if(!chapter)return;
+ const sourceIndex=getDailyReading(planDay).findIndex(item=>item.name===book&&Number(item.c)===chapter);
+ openPlanReference(book,chapter,0,sourceIndex,true);
+});
 $("plan-sticky-verse").addEventListener("change",()=>{const value=$("plan-sticky-verse").value;if(value)selectPlanVerse(value);});
 if(planAudioPlugin?.addListener)planAudioPlugin.addListener("state",state=>{
  if(state?.context!=="reading-plan")return;
