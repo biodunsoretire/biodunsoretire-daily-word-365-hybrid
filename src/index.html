@@ -76,6 +76,14 @@
     .deep-study-verse.is-speaking { background:#e6f3e8; outline:2px solid #5d9a68; }
     .deep-study-verse.is-anchor { background:#fff3cf; outline:1px solid #e7c46a; }
     .deep-study-verse.is-anchor.is-speaking { background:#e6f3e8; outline:2px solid #5d9a68; }
+
+    .reader-actions { display:flex; flex-wrap:wrap; gap:7px; margin:10px 0; }
+    .reader-actions button,.reader-search button { width:auto; min-height:38px; margin:0; padding:7px 11px; }
+    .reader-search { margin:12px 0; }
+    .reader-search .programme-heading { display:flex; align-items:center; gap:8px; }
+    .reader-search input { flex:1; min-width:0; min-height:42px; }
+    .verse-row.saved-highlight { background:#fff0bd; border-radius:8px; outline:1px solid #d9b85f; }
+    .verse-row.search-hit { background:#dff2e3; outline:2px solid #5c9d6a; }
     .reader-toolbar { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 20; background: #fff; padding: 9px 0 11px; box-shadow: 0 7px 10px -10px #14213b66; }
     .reader-toolbar { display: grid; grid-template-columns: minmax(0, 1.8fr) minmax(0, .75fr) minmax(0, .75fr); gap: 8px; align-items: end; }
     .reader-toolbar label { min-width: 0; margin-top: 8px; }
@@ -299,6 +307,25 @@
             <option value="strongs">KJV with Strong's numbers</option>
           </select>
         </div>
+
+        <div class="reader-actions">
+          <button id="reader-copy-verse" class="secondary" type="button">Copy verse</button>
+          <button id="reader-highlight-verse" class="secondary" type="button">Highlight verse</button>
+          <button id="reader-compare-verse" class="secondary" type="button">Compare verse</button>
+        </div>
+        <div class="reader-search">
+          <label for="reader-search-input">Search this chapter</label>
+          <div class="programme-heading"><input id="reader-search-input" type="search" placeholder="Find a word or phrase"><button id="reader-search-button" class="secondary" type="button">Find</button></div>
+        </div>
+        <div class="reader-actions" aria-label="Bible audio controls">
+          <button id="reader-audio-verse" type="button">Read verse</button>
+          <button id="reader-audio-chapter" class="secondary" type="button">Read chapter</button>
+          <button id="reader-audio-continuous" class="secondary" type="button">Continuous</button>
+          <button id="reader-audio-pause" class="secondary" type="button">Pause</button>
+          <button id="reader-audio-stop" class="secondary" type="button">Stop</button>
+        </div>
+        <div id="reader-compare-box" class="programme-memory-text" hidden aria-live="polite"></div>
+        <div id="reader-audio-status" class="status" role="status" aria-live="polite">Bible audio is ready.</div>
         <div id="bible-reader-status" class="status reader-status" role="status" aria-live="polite">Preparing the offline Bible reader…</div>
         <div id="bible-verses" aria-live="polite"></div>
         <dialog id="strong-dialog" class="strong-dialog" aria-labelledby="strong-dialog-title">
