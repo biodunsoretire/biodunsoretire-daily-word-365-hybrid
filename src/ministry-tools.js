@@ -16,7 +16,12 @@ function fill(select,rows,value,label){
 }
 function selectedBook(){return BOOKS.find(row=>row[1]===bookSelect.value)||BOOKS[0];}
 function shortBook(name){return String(name).replace(/^(\d)\s+/,"$1").split(/\s+/).map((part,index)=>index===0&&/^\d$/.test(part)?part:part.slice(0,3)).join(" ");}
-function syncSticky(){}
+function syncSticky(){
+ const source=$("ministry-commentary-source"),book=$("ministry-commentary-book"),chapter=$("ministry-commentary-chapter"),section=$("ministry-commentary-section");
+ const stack=$("ministry-sticky-stack");
+ if(!stack||!source||!book||!chapter||!section)return;
+ stack.dataset.selection=[source.value,book.value,chapter.value,section.value].join("|");
+}
 function appendCommentaryReferences(container,text,contextBook,contextChapter,includeRelative){
  const names=BOOKS.map(row=>row[1]).sort((a,b)=>b.length-a.length),aliases=[];
  names.forEach(name=>{aliases.push(name);const short=name.replace(/^(\d)\s+/,"$1 ").split(" ").map((part,i)=>i===0&&/^\d$/.test(part)?part:part.slice(0,3)).join(" ");if(short.toLowerCase()!==name.toLowerCase())aliases.push(short);});
@@ -25,7 +30,7 @@ function appendCommentaryReferences(container,text,contextBook,contextChapter,in
  while((match=full.exec(text))){const book=BOOKS.find(row=>row[1].toLowerCase()===match[1].toLowerCase())||BOOKS.find(row=>row[1].toLowerCase().replace(/\s/g,"").startsWith(match[1].toLowerCase().replace(/[.\s]/g,"")));if(book)matches.push({start:match.index,end:full.lastIndex,label:match[0],book:book[1],chapter:Number(match[2]),verse:Number(match[3]),endVerse:Number(match[5]||match[3])});}
  if(includeRelative){const rel=/\b(?:vv?|verses?|ver\.?)\s*\.?\s*(\d{1,3})(?:\s*(?:;?\s*through\s+|[-–—]\s*(?:through\s+)?)(?:vv?|verses?|ver\.?)?\s*\.?\s*(\d{1,3}))?\b/gi;while((match=rel.exec(text)))matches.push({start:match.index,end:rel.lastIndex,label:match[0],book:contextBook,chapter:contextChapter,verse:Number(match[1]),endVerse:Number(match[2]||match[1])});}
  matches.sort((a,b)=>a.start-b.start);let cursor=0;
- for(const item of matches){if(item.start<cursor)continue;container.append(document.createTextNode(text.slice(cursor,item.start)));const link=document.createElement("button");link.type="button";link.className="deep-study-reference-link";link.textContent=item.label;link.addEventListener("click",async event=>{event.stopPropagation();const end=Math.max(item.verse,item.endVerse||item.verse);scriptureModal.hidden=false;scriptureTitle.textContent="Scripture reference · "+item.book+" "+item.chapter+":"+item.verse+(end>item.verse?"–"+end:"");scriptureBody.replaceChildren();scriptureBody.textContent="Loading passage…";try{for(let n=item.verse;n<=end;n++){const verseText=await window.DailyWordHybridReader.getVerseText(item.book,item.chapter,n);const p=document.createElement("p");const strong=document.createElement("strong");strong.textContent=n+" ";p.append(strong,document.createTextNode(verseText));scriptureBody.append(p);}}catch(error){scriptureBody.textContent=error?.message||"The passage is not available offline.";}});container.append(link);cursor=item.end;}
+ for(const item of matches){if(item.start<cursor)continue;container.append(document.createTextNode(text.slice(cursor,item.start)));const link=document.createElement("button");link.type="button";link.className="deep-study-reference-link";link.textContent=item.label;link.addEventListener("click",async event=>{event.stopPropagation();const end=Math.max(item.verse,item.endVerse||item.verse);scriptureModal.hidden=false;scriptureTitle.textContent="Scripture reference · "+item.book+" "+item.chapter+":"+item.verse+(end>item.verse?"–"+end:"");scriptureBody.replaceChildren();scriptureBody.textContent="Loading passage…";try{for(let n=item.verse;n<=end;n++){const verseText=await window.DailyWordHybridReader.getVerseText(item.book,item.chapter,n);const p=document.createElement("p");if(n===item.verse)p.classList.add("scripture-verse-focus");const strong=document.createElement("strong");strong.textContent=n+" ";p.append(strong,document.createTextNode(verseText));scriptureBody.append(p);}scriptureBody.querySelector(".scripture-verse-focus")?.scrollIntoView({behavior:"auto",block:"center"});}catch(error){scriptureBody.textContent=error?.message||"The passage is not available offline.";}});container.append(link);cursor=item.end;}
  container.append(document.createTextNode(text.slice(cursor)));
 }
 $("ministry-scripture-close")?.addEventListener("click",()=>{scriptureModal.hidden=true;});
@@ -38,7 +43,7 @@ function showCommentary(){
  activeCommentary=section;
  const card=document.createElement("article");card.className="ministry-entry ministry-commentary-active";
  const heading=document.createElement("strong");heading.textContent=section.label;
- const body=document.createElement("div");body.style.whiteSpace="pre-wrap";body.style.marginTop="7px";
+ const body=document.createElement("div");body.style.whiteSpace="pre-wrap";body.style.marginTop="10px";body.className="ministry-commentary-text";
  appendCommentaryReferences(body,section.text,selectedBook()[1],Number(chapterSelect.value)||1,sourceSelect.value==="matthew-henry");
  card.append(heading,body);commentaryHost.append(card);
  const isHenry=sourceSelect.value==="matthew-henry";
@@ -79,11 +84,32 @@ function commentaryLabel(section){
  const source=sourceSelect.value==="matthew-henry"?"Matthew Henry":"John Gill";
  return selectedBook()[1]+" "+chapterSelect.value+" · "+source+" · "+(section?.label||"Commentary");
 }
+function splitCommentaryForSpeech(text,maxLength=2800){
+ const source=String(text||"").replace(/\\s+/g," ").trim();
+ if(!source)return [];
+ const chunks=[];let remaining=source;
+ while(remaining.length>maxLength){
+  let cut=remaining.lastIndexOf(". ",maxLength);
+  if(cut<Math.floor(maxLength*.55))cut=remaining.lastIndexOf("; ",maxLength);
+  if(cut<Math.floor(maxLength*.55))cut=remaining.lastIndexOf(" ",maxLength);
+  if(cut<1)cut=maxLength;
+  else if(remaining[cut]==="."||remaining[cut]===";")cut+=1;
+  chunks.push(remaining.slice(0,cut).trim());
+  remaining=remaining.slice(cut).trim();
+ }
+ if(remaining)chunks.push(remaining);
+ return chunks;
+}
 async function readCommentary(){
  if(!audioPlugin){commentaryStatus.textContent="Commentary audio is unavailable in this build.";return;}
  if(!activeCommentary?.text){commentaryStatus.textContent="Select a commentary paragraph or verse first.";return;}
  const startIndex=Math.max(0,commentarySections.indexOf(activeCommentary));
- const queue=commentarySections.slice(startIndex).filter(item=>item?.text?.trim()).map(item=>({text:item.text,label:commentaryLabel(item)}));
+ const queue=[];
+ commentarySections.slice(startIndex).forEach((item,index)=>{
+  splitCommentaryForSpeech(item?.text).forEach((chunk,part)=>{
+   queue.push({text:chunk,label:commentaryLabel(item)+(part?" · continuation "+(part+1):"")});
+  });
+ });
  if(!queue.length){commentaryStatus.textContent="This commentary section has no readable text.";return;}
  try{
   await audioPlugin.start({queue,rate:1,voice:"",language:"en-US",repeat:false,title:"Daily Word 365 · Commentary",context:"ministry-commentary",refillEnabled:false});
@@ -109,8 +135,11 @@ if(audioPlugin?.addListener)audioPlugin.addListener("state",state=>{
  if(state?.context!=="ministry-commentary")return;
  commentaryAudioPaused=!!state.paused;
  $("ministry-commentary-pause").textContent=commentaryAudioPaused?"Resume":"Pause";
+ commentaryHost.querySelectorAll(".ministry-commentary-active").forEach(node=>node.classList.remove("is-speaking"));
+ const active=commentaryHost.querySelector(".ministry-commentary-active");
+ if(active&&state.label&&state.status!=="Finished reading"&&state.status!=="Stopped"){active.classList.add("is-speaking");active.scrollIntoView({behavior:"smooth",block:"nearest"});}
  if(state.status)commentaryStatus.textContent=state.status;
- if(state.status==="Finished reading"||state.status==="Stopped")commentaryAudioPaused=false;
+ if(state.status==="Finished reading"||state.status==="Stopped"){commentaryAudioPaused=false;active?.classList.remove("is-speaking");}
 });
 
 function normalized(value){return String(value||"").toLocaleLowerCase().normalize("NFKC").replace(/[^\p{L}\p{N}]+/gu," ").trim();}

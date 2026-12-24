@@ -127,12 +127,14 @@ import { BOOKS } from "./data/programme-365.mjs";
           rows.forEach(row => {
             const passage = document.createElement("p");
             passage.style.whiteSpace = "pre-wrap";
-            passage.style.lineHeight = "1.75";
+            passage.style.lineHeight = "1.85";
+            if (row.verse === item.verse) passage.classList.add("scripture-verse-focus");
             const number = document.createElement("strong");
             number.textContent = row.verse + " ";
             passage.append(number, document.createTextNode(row.text));
             scriptureBody.append(passage);
           });
+          scriptureBody.querySelector(".scripture-verse-focus")?.scrollIntoView({behavior:"auto",block:"center"});
           if (!rows.length) throw new Error("The referenced passage is not available offline.");
         } catch (error) {
           scriptureModal.hidden = false;
@@ -397,26 +399,24 @@ import { BOOKS } from "./data/programme-365.mjs";
     audioActive = !!state.active;
     audioPaused = !!state.paused;
     pauseAudio.textContent = audioPaused ? "Resume" : "Pause";
-    if (state.status) {
-      const match = String(state.status).match(/Reading .*:(\d+)$/);
-      host.querySelectorAll(".deep-study-verse.is-speaking").forEach(node => node.classList.remove("is-speaking"));
-      if (match) {
-        const current = $("deep-study-verse-" + Number(match[1]));
-        if (current) {
-          current.classList.add("is-speaking");
-          if (navVerse) navVerse.value = String(Number(match[1]));
-          current.scrollIntoView({ behavior:"smooth", block:"center" });
-        }
+    const label = String(state.label || state.status || "");
+    const match = label.match(/(?:Reading\s+)?(.+?)\s+(\d+):(\d+)$/);
+    host.querySelectorAll(".deep-study-verse.is-speaking").forEach(node => node.classList.remove("is-speaking"));
+    if (match) {
+      const verseNumber = Number(match[3]);
+      const current = $("deep-study-verse-" + verseNumber);
+      if (current) {
+        current.classList.add("is-speaking");
+        if (navVerse) navVerse.value = String(verseNumber);
+        current.scrollIntoView({ behavior:"smooth", block:"center" });
       }
-      if (state.status === "Finished reading" || state.status === "Stopped") {
-        audioActive = false;
-        audioPaused = false;
-        pauseAudio.textContent = "Pause";
-      }
-      status.textContent = state.status;
     }
+    if (state.status === "Finished reading" || state.status === "Stopped") {
+      audioActive = false; audioPaused = false; pauseAudio.textContent = "Pause";
+      host.querySelectorAll(".deep-study-verse.is-speaking").forEach(node => node.classList.remove("is-speaking"));
+    }
+    if (state.status) status.textContent = state.status;
   }
-
   function restoreProgramme() {
     requestToken += 1;
     panel.hidden = true;
