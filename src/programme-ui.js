@@ -70,6 +70,9 @@ function openDeepStudyReference(book, chapter, verse, day) {
 
 
 async function openPlanChapter(index) {
+  if (planAudioPlugin) { try { await planAudioPlugin.stop(); } catch {} }
+  planAudioPaused = false;
+  $("plan-reader-pause").textContent = "Pause";
   const readings = getDailyReading(planDay);
   if (index < 0 || index >= readings.length) return;
   activePlanIndex = index;
