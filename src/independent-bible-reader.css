@@ -7,3 +7,27 @@
 .independent-strong-head button{width:auto;min-height:36px;margin:0}
 .independent-strong-body{line-height:1.65}
 .independent-strong-link{display:inline!important;width:auto!important;min-height:0!important;margin:0 2px!important;padding:0 3px!important;border:0!important;border-radius:4px!important;background:transparent!important;color:#9a6b11!important;font-size:.68em!important;font-weight:800!important;vertical-align:super!important;text-decoration:underline}
+
+
+/* Categorised study workspace: keep tools discoverable without crowding the Scripture. */
+.independent-reader-category{border:1px solid var(--dw-reader-border,#e2e6ed);border-radius:13px;padding:11px 13px;background:var(--dw-reader-soft,#f7f8fa);color:var(--dw-reader-ink,#202a38)}
+.independent-reader-category summary{cursor:pointer;list-style:none;font-weight:750;font-size:.9rem;display:flex;align-items:center;min-height:28px}
+.independent-reader-category summary::-webkit-details-marker{display:none}
+.independent-reader-category summary:before{content:"＋";display:inline-grid;place-items:center;width:23px;height:23px;margin-right:9px;border-radius:7px;background:var(--dw-reader-control,#fff);color:var(--dw-reader-accent,#946d20);font-weight:800}
+.independent-reader-category[open] summary:before{content:"−"}
+.independent-reader-range{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:12px}
+.independent-reader-range label{display:grid;gap:5px;font-size:.76rem;font-weight:700}
+.independent-reader-range input,.independent-reader-search-controls input,.independent-reader-search-controls select,.independent-reader-action-buttons select{width:100%;min-width:0;min-height:40px;border:1px solid var(--dw-reader-border,#d8dce4);border-radius:9px;padding:7px 9px;background:var(--dw-reader-control,#fff);color:var(--dw-reader-ink,#202a38);font:inherit}
+.independent-reader-action-buttons{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}
+.independent-reader-action-buttons button{width:auto;min-height:38px;margin:0;padding:7px 10px;font-size:.78rem}
+.independent-reader-action-buttons select{flex:1 1 145px;min-height:38px;font-size:.78rem}
+.independent-reader-search-controls{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.5fr) auto;gap:7px;margin-top:12px}
+.independent-reader-search-controls button{width:auto;min-height:40px;margin:0;padding:7px 11px}
+.independent-reader-search-results{display:grid;gap:7px;margin-top:10px}
+.independent-reader-search-results button{width:100%;margin:0;text-align:left;white-space:normal;line-height:1.45;padding:9px 11px;background:var(--dw-reader-control,#fff);color:var(--dw-reader-ink,#202a38);border:1px solid var(--dw-reader-border,#e2e6ed)}
+.independent-reader-compare{margin-top:11px;padding:11px;border:1px solid var(--dw-reader-border,#e2e6ed);border-radius:10px;background:var(--dw-reader-control,#fff);line-height:1.6}
+.independent-reader-compare p{margin:8px 0}
+.independent-verse.is-highlighted{background:#fff0bd;box-shadow:inset 3px 0 #d3a13a}
+.independent-verse.is-highlighted.is-selected{outline:2px solid #d9a83f}
+@media(max-width:430px){.independent-reader-search-controls{grid-template-columns:1fr 1fr}.independent-reader-search-controls input{grid-column:1/-1}.independent-reader-search-controls button{grid-column:2;justify-self:end}.independent-reader-action-buttons button{flex:1 1 auto}}
+html[data-dw-theme="black"] .independent-reader-category,html[data-dw-theme="gray"] .independent-reader-category,html[data-dw-theme="sapphire"] .independent-reader-category,html[data-dw-theme="olive"] .independent-reader-category,html[data-dw-theme="rosewood"] .independent-reader-category{--dw-reader-soft:#202838;--dw-reader-control:#171f2d;--dw-reader-ink:#e9edf5;--dw-reader-border:#3a4557;--dw-reader-accent:#e4bd69}
