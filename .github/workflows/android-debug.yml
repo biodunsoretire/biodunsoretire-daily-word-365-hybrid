@@ -58,6 +58,9 @@ jobs:
       - name: Build web assets
         run: npm run build
 
+      - name: Import and validate audited PWA translation packs
+        run: node scripts/copy-audited-translation-packs.mjs ./pwa-source/offline-library ./www/offline-library/bible
+
       - name: Generate the independent Android project
         run: npx cap add android
 
