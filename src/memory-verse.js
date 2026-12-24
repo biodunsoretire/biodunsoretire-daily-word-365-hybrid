@@ -190,6 +190,7 @@ import { BOOKS } from "./data/programme-365.mjs";
   $("memory-toggle-visibility").addEventListener("click",()=>{
     hidden=!hidden;verseNode.classList.toggle("memory-verse-text-hidden",hidden);
     $("memory-toggle-visibility").textContent=hidden?"Show verse":"Hide verse";
+    $("memory-compare-box").classList.toggle("memory-verse-text-hidden",hidden);
   });
   $("memory-compare-toggle").addEventListener("click",compareTranslations);
   $("memory-share").addEventListener("click",shareVerse);
