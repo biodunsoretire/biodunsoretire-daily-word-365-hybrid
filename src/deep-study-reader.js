@@ -540,6 +540,8 @@ import { BOOKS } from "./data/programme-365.mjs";
   }
   navBook?.addEventListener("change", () => {
     if (!activeContext) return;
+    requestToken++;
+    if (audioPlugin && audioActive) { audioPlugin.stop().catch(() => {}); audioActive=false; }
     activeContext={...activeContext,book:navBook.value,chapter:0,verse:0};
     populateDeepBookChapters(navBook.value);
     resetDeepVerseOptions();
