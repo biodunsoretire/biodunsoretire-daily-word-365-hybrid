@@ -15,9 +15,9 @@ test("the three API Bible translations remain streaming/cache-only", () => {
   }
 });
 
-test("uncertain edition licences are not silently cleared", () => {
-  for (const id of ["YOR","WEY","LSG","OST","BLI","LXX","LXXEXT","HEB","IBO","HAU","GRK","LAT"]) assert.equal(isClearedForOfflineDistribution(id),false);
-  assert.equal(isClearedForOfflineDistribution("BSB"),true);
+test("only editions with an audited redistribution basis are cleared for offline packaging", () => {
+  for (const id of ["KJV","KJVLITE","OYCB","BSB","WEY","LXX","IBO","LSG","OST","BLI","HAU","HEB","GRK","LAT","LXXEXT"]) assert.equal(isClearedForOfflineDistribution(id),true,id);
+  for (const id of ["YOR","NLT","AMP","MSG"]) assert.equal(isClearedForOfflineDistribution(id),false,id);
 });
 
 test("every edition has explicit paragraph coverage metadata", () => {
