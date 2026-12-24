@@ -72,7 +72,7 @@
   $("dw-font-size")?.addEventListener("input",event=>{size=Math.min(1.55,Math.max(.84,Number(event.target.value)/100));localStorage.setItem("dw_fontSize",String(size));apply();});
   $("dw-font-type")?.addEventListener("change",event=>{font=fonts[event.target.value]?event.target.value:"sans";localStorage.setItem("dw_fontType",font);apply();});
   $("dw-theme")?.addEventListener("change",event=>{theme=themes[event.target.value]?event.target.value:"white";localStorage.setItem("dw_theme",theme);apply();});
-  $("dw-scripture-layout")?.addEventListener("change",event=>{layout=event.target.value==="paragraph"?"paragraph":"verse";localStorage.setItem("dw_scriptureLayout",layout);apply();});
+  $("dw-scripture-layout")?.addEventListener("change",event=>{layout=event.target.value==="paragraph"?"paragraph":"verse";localStorage.setItem("dw_scriptureLayout",layout);apply();window.dispatchEvent(new CustomEvent("dw365:scripture-layout-change",{detail:{layout}}));});
   $("dw-screen-awake")?.addEventListener("change",async event=>{
     keepAwake=!!event.target.checked;localStorage.setItem("dw_wakeLock",String(keepAwake));
     if(keepAwake) await acquireWakeLock(false);
