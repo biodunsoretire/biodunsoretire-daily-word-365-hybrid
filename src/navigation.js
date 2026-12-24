@@ -18,6 +18,9 @@
       screen.classList.toggle("is-active", selected);
       screen.setAttribute("aria-hidden", selected ? "false" : "true");
       screen.inert = !selected;
+      // Explicit inline display avoids WebView stale display state after screen switches.
+      screen.style.display = selected ? "block" : "none";
+      screen.style.visibility = selected ? "visible" : "hidden";
     });
     nav.querySelectorAll("[data-screen-target]").forEach(button => {
       if (button.dataset.screenTarget === name) button.setAttribute("aria-current", "page");
