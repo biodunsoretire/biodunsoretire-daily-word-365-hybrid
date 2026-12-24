@@ -26,3 +26,16 @@ export function resolveParagraphLayout(targetRows = [], referenceRows = [], opti
   });
   return Object.freeze({ rows: mapped, source, hasOwnInternalMarkers, hasReferenceMap, contextMatches, referenceEdition: useReference ? (options.referenceEdition || "reference edition") : null });
 }
+export function getBsbParagraphReferenceRows(map, book, chapter, targetRows = []) {
+  const bookId = String(book || "").toUpperCase();
+  const chapterId = String(Number(chapter));
+  const starts = map?.books?.[bookId]?.[chapterId];
+  if (!Array.isArray(starts)) return [];
+  const boundaries = new Set(starts.map(Number).filter(Number.isInteger));
+  return targetRows
+    .filter(row => row && row.verse !== undefined && row.verse !== null)
+    .map((row, index) => ({
+      verse: Number(row.verse),
+      paragraphStart: index > 0 && boundaries.has(Number(row.verse))
+    }));
+}
