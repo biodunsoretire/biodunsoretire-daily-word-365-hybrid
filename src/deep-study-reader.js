@@ -404,6 +404,7 @@ import { BOOKS } from "./data/programme-365.mjs";
         const current = $("deep-study-verse-" + Number(match[1]));
         if (current) {
           current.classList.add("is-speaking");
+          if (navVerse) navVerse.value = String(Number(match[1]));
           current.scrollIntoView({ behavior:"smooth", block:"center" });
         }
       }
