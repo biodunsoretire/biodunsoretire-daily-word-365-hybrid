@@ -5,7 +5,10 @@
 export function inspectParagraphCoverage(rows = []) {
   const verses = rows.filter(verse => verse && verse.verse !== undefined && verse.verse !== null);
   const starts = verses.filter(verse => verse.paragraphStart === true).length;
-  return { verseCount:verses.length, paragraphStartCount:starts, hasMarkers:starts > 0, coverage:verses.length ? starts / verses.length : 0 };
+  const midChapterStarts = verses.filter((verse,index) => index > 0 && verse.paragraphStart === true).length;
+  // A marker on verse 1 is only the chapter's opening, not evidence that
+  // the source contains paragraph boundaries within the chapter.
+  return { verseCount:verses.length, paragraphStartCount:starts, midChapterStarts, hasMarkers:midChapterStarts > 0, coverage:verses.length ? midChapterStarts / verses.length : 0 };
 }
 
 export function groupBibleVerses(rows = [], layout = "paragraph") {
