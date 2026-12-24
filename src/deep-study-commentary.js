@@ -48,7 +48,7 @@ function extractText(value) {
   }
   return "";
 }
-function parseChapter(data, slug, usfm, chapter) {
+export function parseCommentaryChapter(data, slug, usfm, chapter) {
   const sections = [];
   const content = data?.chapter?.content;
   const isHenry = slug === "matthew-henry";
@@ -98,7 +98,7 @@ export async function getCommentaryChapter(bookName, chapter, slug) {
     throw new Error("Commentary download failed (" + response.status + ").");
   }
   const data = await response.json();
-  const sections = parseChapter(data, slug, book[3], chapterNumber);
+  const sections = parseCommentaryChapter(data, slug, book[3], chapterNumber);
   await write(cacheKey, sections);
   chapterCache.set(cacheKey, sections);
   return sections;
