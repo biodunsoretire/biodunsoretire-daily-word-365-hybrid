@@ -35,6 +35,22 @@ window.DailyWordHybridReader = {
     const row = rows.find(item => Number(item.verse) === Number(verse));
     if (!row) throw new Error("Verse not found: " + book.name + " " + chapter + ":" + verse);
     return cleanKjvText(row.text, row.footnotesReviewed === true);
+  },
+  async getChapterVerses(bookName, chapter) {
+    const normalized = String(bookName || "").trim().toLocaleLowerCase();
+    const book = books.find(item => item.name.toLocaleLowerCase() === normalized || item.id.toLocaleLowerCase() === normalized);
+    if (!book) throw new Error("Bible book not found: " + bookName);
+    const chapterNumber = Number(chapter);
+    if (!Number.isInteger(chapterNumber) || chapterNumber < 1 || chapterNumber > book.chapters) throw new Error("Invalid chapter number.");
+    const pack = await loadBook(book);
+    const rows = pack[String(chapterNumber)] || [];
+    if (!rows.length) throw new Error(book.name + " " + chapterNumber + " is not available in the offline Bible pack.");
+    return rows.map(row => ({
+      verse: Number(row.verse) || null,
+      text: cleanKjvText(row.text, row.footnotesReviewed === true),
+      sectionHeading: row.sectionHeading || "",
+      paragraphStart: row.paragraphStart === true
+    }));
   }
 };
 })();

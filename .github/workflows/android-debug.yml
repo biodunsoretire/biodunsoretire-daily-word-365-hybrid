@@ -43,13 +43,16 @@ jobs:
         run: npm test
 
       - name: Check programme and reader JavaScript syntax
-        run: node --check src/programme-ui.js && node --check src/bible-reader.js
+        run: node --check src/programme-ui.js && node --check src/bible-reader.js && node --check src/deep-study-reader.js && node --check src/deep-study-resources.js && node --check src/deep-study-commentary.js && node --check scripts/install-native-tts.mjs && node --check src/data/deep-study-resources.test.mjs && node --check src/data/deep-study-commentary.test.mjs
 
       - name: Build web assets
         run: npm run build
 
       - name: Generate the independent Android project
         run: npx cap add android
+
+      - name: Install the independent background TTS service
+        run: node scripts/install-native-tts.mjs
 
       - name: Synchronise Capacitor plugins and assets
         run: npx cap sync android

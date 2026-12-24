@@ -43,6 +43,36 @@
     .programme-divider { height:1px; margin:18px 0; background:#e8e4dc; }
     @media (max-width:420px) { .programme-stepper strong { min-width:92px; font-size:.9rem; } .programme-item { align-items:flex-start; } .programme-item button { padding:7px 9px; } }
 
+    .deep-study-reader-panel { border-color:#d7c28e; }
+    .deep-study-reader-heading { display:flex; align-items:flex-start; justify-content:space-between; gap:12px; flex-wrap:wrap; }
+    .deep-study-reader-heading h2 { margin:5px 0; }
+    .deep-study-reader-heading button { width:auto; min-height:40px; margin:0; }
+    .deep-study-reader-tools { display:flex; align-items:center; justify-content:space-between; gap:8px; margin:15px 0 8px; padding:10px 12px; border-radius:10px; background:#f7f3e8; color:#73591e; font-weight:700; }
+    .deep-study-verses { margin-top:14px; color:#222b3a; font-family:Georgia,serif; font-size:1.04rem; line-height:1.9; }
+    .deep-study-verse { margin:0 0 12px; padding:7px 8px; border-radius:8px; }
+    .deep-study-verse-number { color:#987323; font:700 .72rem system-ui,sans-serif; vertical-align:super; margin-right:5px; }
+    .deep-study-webster-link,.deep-study-isbe-link { display:inline; appearance:none; border:0; background:transparent; padding:0; margin:0; color:inherit; font:inherit; line-height:inherit; cursor:pointer; vertical-align:baseline; }
+    .deep-study-webster-link { border-bottom:1px dotted rgba(140,120,70,.5); border-radius:0; }
+    .deep-study-webster-link:hover,.deep-study-webster-link:focus { background:#fff1c8; outline:1px solid #d5ad50; border-radius:2px; }
+    .deep-study-isbe-link { color:#8a6415; text-decoration:underline; text-decoration-style:dotted; text-underline-offset:3px; font-weight:600; }
+    .deep-study-isbe-link:hover,.deep-study-isbe-link:focus { background:#fff1c8; outline:1px solid #d5ad50; border-radius:2px; }
+    .deep-study-reference-link { display:inline; border:0; padding:0; margin:0; background:transparent; color:#8a6415; font:inherit; text-decoration:underline; text-decoration-style:dotted; text-underline-offset:3px; cursor:pointer; }
+    .deep-study-commentary-links { display:flex; gap:6px; margin-top:7px; }
+    .deep-study-commentary-link { width:auto; min-height:26px; margin:0; padding:2px 9px; border:1px solid #d8c99e; border-radius:7px; background:#fbf7ec; color:#71551b; font:600 .72rem system-ui,sans-serif; cursor:pointer; }
+    .deep-study-commentary-link:focus,.deep-study-commentary-link:hover { background:#f2e4bd; outline:1px solid #c5a65d; }
+    .deep-study-reference-modal { position:fixed; inset:0; z-index:10080; display:flex; align-items:center; justify-content:center; padding:14px; background:rgba(0,0,0,.68); }
+    .deep-study-reference-modal[hidden] { display:none; }
+    .deep-study-reference-card { width:min(760px,100%); max-height:86dvh; display:flex; flex-direction:column; overflow:hidden; background:#fff; color:#202a38; border:1px solid #d9d1bf; border-radius:14px; box-shadow:0 18px 55px rgba(0,0,0,.35); }
+    .deep-study-reference-head { display:flex; align-items:center; justify-content:space-between; gap:10px; padding:13px 15px; border-bottom:1px solid #e7e0d3; }
+    .deep-study-reference-head button { width:auto; min-height:36px; margin:0; padding:6px 12px; }
+    .deep-study-reference-body { padding:16px; overflow:auto; white-space:pre-wrap; line-height:1.7; }
+    .deep-study-source-note { margin-top:18px; padding-top:10px; border-top:1px solid #e7e0d3; color:#6c7480; font:12px system-ui,sans-serif; }
+
+    .deep-study-audio-controls { display:flex; flex-wrap:wrap; gap:8px; margin:12px 0; }
+    .deep-study-audio-controls button { width:auto; min-height:38px; margin:0; padding:7px 12px; }
+    .deep-study-verse.is-speaking { background:#e6f3e8; outline:2px solid #5d9a68; }
+    .deep-study-verse.is-anchor { background:#fff3cf; outline:1px solid #e7c46a; }
+    .deep-study-verse.is-anchor.is-speaking { background:#e6f3e8; outline:2px solid #5d9a68; }
     .reader-toolbar { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 20; background: #fff; padding: 9px 0 11px; box-shadow: 0 7px 10px -10px #14213b66; }
     .reader-toolbar { display: grid; grid-template-columns: minmax(0, 1.8fr) minmax(0, .75fr) minmax(0, .75fr); gap: 8px; align-items: end; }
     .reader-toolbar label { min-width: 0; margin-top: 8px; }
@@ -130,6 +160,40 @@
       <div id="programme-status" class="status" role="status" aria-live="polite">Your programme progress is saved on this device.</div>
     </section>
 
+    <section class="panel deep-study-reader-panel" id="deep-study-reader" hidden>
+      <div class="deep-study-reader-heading">
+        <div>
+          <p class="small" style="margin:0;">DEEP STUDY READER</p>
+          <h2 id="deep-study-reader-title">Preparing Scripture…</h2>
+          <p id="deep-study-reader-theme" class="small"></p>
+        </div>
+        <button id="deep-study-reader-back" class="secondary" type="button">Back to programme</button>
+      </div>
+      <div class="deep-study-reader-tools">
+        <span>Study tools</span>
+        <span class="small">Webster · ISBE · Matthew Henry · John Gill</span>
+      </div>
+      <div class="deep-study-audio-controls" aria-label="Deep Study audio controls">
+        <button id="deep-study-play-once" type="button">Play once</button>
+        <button id="deep-study-play-repeat" class="secondary" type="button">Repeat chapter</button>
+        <button id="deep-study-pause-audio" class="secondary" type="button">Pause</button>
+        <button id="deep-study-stop-audio" class="secondary" type="button">Stop</button>
+      </div>
+      <button id="deep-study-prepare-resources" class="secondary" type="button">Prepare offline references</button>
+      <div id="deep-study-reader-status" class="status" role="status" aria-live="polite">Loading the study passage…</div>
+      <div id="deep-study-reader-verses" class="deep-study-verses" aria-live="polite"></div>
+      <div id="deep-study-reference-modal" class="deep-study-reference-modal" role="dialog" aria-modal="true" aria-labelledby="deep-study-reference-title" hidden>
+        <div class="deep-study-reference-card">
+          <div class="deep-study-reference-head">
+            <strong id="deep-study-reference-title">Reference</strong>
+            <button id="deep-study-reference-close" type="button" aria-label="Close reference">Close</button>
+          </div>
+          <div id="deep-study-reference-body" class="deep-study-reference-body"></div>
+        </div>
+      </div>
+      <p class="small">Dictionary, encyclopedia and commentary entries open in this study view. Repeat audio controls are still being developed.</p>
+    </section>
+
     <section class="panel" id="bible-reader">
       <h2>Bible Reader</h2>
       <p class="small">Offline reading · King James Version · all 66 books</p>
@@ -182,7 +246,8 @@
     </section>
   </main>
   <script src="./bible-reader.js" defer></script>
-  <script type="module" src="./programme-ui.js"></script>
+  <script type="module" src="./deep-study-reader.js"></script>
+<script type="module" src="./programme-ui.js"></script>
   <script>
     (() => {
       const plugin = window.Capacitor && window.Capacitor.Plugins ? window.Capacitor.Plugins.LocalNotifications : null;

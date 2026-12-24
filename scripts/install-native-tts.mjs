@@ -1,0 +1,60 @@
+import { copyFile, mkdir, readFile, writeFile } from "node:fs/promises";
+
+const root = new URL("../", import.meta.url);
+const android = new URL("android/", root);
+const packagePath = "app/src/main/java/io/github/biodunsoretire/dailyword365hybrid/";
+const javaDir = new URL(packagePath, android);
+await mkdir(javaDir, { recursive: true });
+
+for (const name of ["BackgroundTtsService.java", "DailyWordTtsPlugin.java"]) {
+  await copyFile(new URL("../native-tts/" + name, import.meta.url), new URL(name, javaDir));
+}
+
+const activityUrl = new URL(packagePath + "MainActivity.java", android);
+let activity = await readFile(activityUrl, "utf8");
+if (!activity.includes("registerPlugin(DailyWordTtsPlugin.class)")) {
+  const declaration = "public class MainActivity extends BridgeActivity {";
+  if (!activity.includes(declaration)) {
+    throw new Error("Capacitor MainActivity structure changed; refusing to patch plugin registration.");
+  }
+
+  // Reuse an existing onCreate method when present; otherwise add exactly one.
+  const onCreate = /((?:public|protected)\s+void\s+onCreate\s*\(\s*Bundle\s+savedInstanceState\s*\)\s*\{)/;
+  if (onCreate.test(activity)) {
+    activity = activity.replace(onCreate, "$1\n        registerPlugin(DailyWordTtsPlugin.class);");
+  } else {
+    if (!activity.includes("import android.os.Bundle;")) {
+      activity = activity.replace(/(package [^;]+;\s*)/, "$1\nimport android.os.Bundle;");
+    }
+    const method = `
+    @Override
+    public void onCreate(Bundle savedInstanceState) {
+        registerPlugin(DailyWordTtsPlugin.class);
+        super.onCreate(savedInstanceState);
+    }
+`;
+    activity = activity.replace(declaration, declaration + method);
+  }
+  await writeFile(activityUrl, activity);
+}
+
+const manifestUrl = new URL("app/src/main/AndroidManifest.xml", android);
+let manifest = await readFile(manifestUrl, "utf8");
+const permissions = [
+  "android.permission.FOREGROUND_SERVICE",
+  "android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK",
+  "android.permission.WAKE_LOCK",
+  "android.permission.POST_NOTIFICATIONS"
+];
+for (const permission of permissions) {
+  if (!manifest.includes('android:name="' + permission + '"')) {
+    manifest = manifest.replace("</manifest>", '    <uses-permission android:name="' + permission + '" />\n</manifest>');
+  }
+}
+if (!manifest.includes("BackgroundTtsService")) {
+  manifest = manifest.replace("</application>",
+    '        <service android:name=".BackgroundTtsService" android:exported="false" android:foregroundServiceType="mediaPlayback" />\n' +
+    "</application>");
+}
+await writeFile(manifestUrl, manifest);
+console.log("Installed Daily Word 365 Capacitor background TTS plugin and foreground service.");

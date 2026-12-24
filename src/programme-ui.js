@@ -34,6 +34,16 @@ function openReference(book, chapter, verse = 1) {
     status(error && error.message ? error.message : "The selected passage could not be opened.");
   });
 }
+function openDeepStudyReference(book, chapter, verse, day) {
+  const deepReader = window.DailyWordHybridDeepStudy;
+  if (!deepReader || typeof deepReader.open !== "function") {
+    status("The Deep Study Reader is still preparing. Please try again in a moment.");
+    return;
+  }
+  deepReader.open({ book, chapter, verse, day, pillar: DEEP_STUDY_365[day - 1]?.pillar || "" }).catch(error => {
+    status(error && error.message ? error.message : "The Deep Study passage could not be opened.");
+  });
+}
 
 function renderPlan() {
   $("plan-day-label").textContent = `Day ${planDay} of 365`;
@@ -65,7 +75,7 @@ function renderStudy() {
   $("study-day-next").disabled = studyDay === 365;
   $("study-theme").textContent = entry.pillar;
   $("study-reference").textContent = `${entry.book} ${entry.chap} · Anchor verse ${entry.anchorVerse}`;
-  $("study-open").onclick = () => openReference(entry.book, entry.chap, entry.anchorVerse);
+  $("study-open").onclick = () => openDeepStudyReference(entry.book, entry.chap, entry.anchorVerse, studyDay);
 }
 
 async function renderMemory() {
