@@ -162,10 +162,10 @@ async function handleReaderAudioState(state){
  if(sequence!==spokenStateSequence)return;
  const activeBible=window.DailyWordHybridNavigation?.getActive?.()==="bible";
  const trackReader=readerContext||activeBible;
- if(trackReader&&state.status)$("#reader-audio-status").textContent=state.status;
+ if(trackReader&&state.status)$("reader-audio-status").textContent=state.status;
  if(trackReader){
-  $("#reader-audio-pause").textContent=state.paused?"Resume":"Pause";
-  $("#reader-sticky-pause").textContent=state.paused?"Resume":"Pause";
+  $("reader-audio-pause").textContent=state.paused?"Resume":"Pause";
+  $("reader-sticky-pause").textContent=state.paused?"Resume":"Pause";
  }
  const reference=parseSpokenReference(state);
  if(trackReader&&reference){
@@ -188,8 +188,8 @@ async function handleReaderAudioState(state){
  if(state.status==="Stopped"||state.status==="Finished reading"){
   versesHost.querySelectorAll(".verse-row.tts-speaking").forEach(row=>{row.classList.remove("tts-speaking");row.removeAttribute("aria-current");});
   spokenVerseKey="";
-  $("#reader-audio-pause").textContent="Pause";
-  $("#reader-sticky-pause").textContent="Pause";
+  $("reader-audio-pause").textContent="Pause";
+  $("reader-sticky-pause").textContent="Pause";
  }
 }
 if(readerAudio?.addListener)readerAudio.addListener("state",handleReaderAudioState);
