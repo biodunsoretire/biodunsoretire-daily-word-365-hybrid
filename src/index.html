@@ -398,36 +398,6 @@
 </section>
 <section class="app-screen" id="screen-downloads" data-screen="downloads">
   <section class="panel">
-        <h2>Daily Memory Verse Reminder</h2>
-        <p>Set a daily reminder to return to your weekly memory verse. Android schedules this notification locally, so it does not depend on the app remaining open.</p>
-        <label for="reminder-time">Reminder time</label>
-        <input id="reminder-time" type="time" value="07:00">
-        <label for="reminder-reference">Verse reference (optional)</label>
-        <input id="reminder-reference" type="text" maxlength="80" placeholder="e.g. Psalm 119:11">
-        <button id="enable-reminder" type="button">Enable daily reminder</button>
-        <button id="disable-reminder" class="secondary" type="button">Turn reminder off</button>
-        <div id="reminder-status" class="status" role="status" aria-live="polite">Reminder is not yet configured on this device.</div>
-      </section>
-
-
-"app-screen" id="screen-tools" data-screen="tools">
-      <section class="panel">
-        <h2>Daily Memory Verse Reminder</h2>
-        <p>Set a daily reminder to return to your weekly memory verse. Android schedules this notification locally, so it does not depend on the app remaining open.</p>
-        <label for="reminder-time">Reminder time</label>
-        <input id="reminder-time" type="time" value="07:00">
-        <label for="reminder-reference">Verse reference (optional)</label>
-        <input id="reminder-reference" type="text" maxlength="80" placeholder="e.g. Psalm 119:11">
-        <button id="enable-reminder" type="button">Enable daily reminder</button>
-        <button id="disable-reminder" class="secondary" type="button">Turn reminder off</button>
-        <div id="reminder-status" class="status" role="status" aria-live="polite">Reminder is not yet configured on this device.</div>
-      </section>
-
-
-      
-
-    
-<section class="panel">
     <h2>Offline Assets and Downloads</h2>
     <p>Prepare study resources while connected so they remain available for later offline study.</p>
     <div class="programme-item"><strong>Webster 1828 Dictionary</strong><button id="download-webster" class="programme-open" type="button">Prepare</button></div>
@@ -436,8 +406,19 @@
     <div class="programme-item"><strong>Bible translations and offline Bible packs</strong><button class="programme-open" type="button" data-go-screen="bible">Open Bible Reader</button></div>
     <div id="downloads-status" class="status" role="status" aria-live="polite">Choose a resource to prepare it for offline use.</div>
   </section>
+  <section class="panel">
+    <h2>Daily Memory Verse Reminder</h2>
+    <p>Set a daily reminder to return to your weekly memory verse. Android schedules this notification locally, so it does not depend on the app remaining open.</p>
+    <label for="reminder-time">Reminder time</label>
+    <input id="reminder-time" type="time" value="07:00">
+    <label for="reminder-reference">Verse reference (optional)</label>
+    <input id="reminder-reference" type="text" maxlength="80" placeholder="e.g. Psalm 119:11">
+    <button id="enable-reminder" type="button">Enable daily reminder</button>
+    <button id="disable-reminder" class="secondary" type="button">Turn reminder off</button>
+    <div id="reminder-status" class="status" role="status" aria-live="polite">Reminder is not yet configured on this device.</div>
+  </section>
 </section>
-  </main>
+</main>
   <nav class="bottom-navigation" id="bottom-navigation" aria-label="Main sections">
     <button type="button" data-screen-target="home" aria-current="page"><span>⌂</span><small>Home</small></button>
     <button type="button" data-screen-target="bible"><span>▣</span><small>Reader</small></button>
