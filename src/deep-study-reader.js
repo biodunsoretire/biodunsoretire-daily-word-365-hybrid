@@ -493,8 +493,10 @@ import { BOOKS } from "./data/programme-365.mjs";
       host.replaceChildren(fragment);
       status.textContent = `${context.book} ${context.chapter} · KJV` +
         (isbeAvailable ? ` · ${linkedVerseCount} ISBE links` : " · ISBE not yet saved; prepare resources while online");
-      const anchor = $("deep-study-verse-" + Number(context.verse));
-      if (anchor) requestAnimationFrame(() => anchor.scrollIntoView({ behavior: "auto", block: "center" }));
+      const initialTarget = context.openAtSectionHeading
+        ? (host.querySelector(".verse-heading") || host.querySelector(".deep-study-verse"))
+        : $("deep-study-verse-" + Number(context.verse));
+      if (initialTarget) requestAnimationFrame(() => initialTarget.scrollIntoView({ behavior: "auto", block: context.openAtSectionHeading ? "start" : "center" }));
     } catch (error) {
       if (token !== requestToken) return;
       status.textContent = error?.message || "The Deep Study chapter could not be loaded.";
