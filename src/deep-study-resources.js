@@ -119,6 +119,7 @@ export async function getISBEArticles() {
   return articles;
 }
 export async function prepareISBEOffline() {
+  await getISBEIndex();
   const articles = await getISBEArticles();
   return articles.length;
 }
