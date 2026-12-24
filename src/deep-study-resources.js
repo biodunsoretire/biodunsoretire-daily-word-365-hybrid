@@ -143,9 +143,6 @@ export async function getISBEIndex() {
   const escaped = value => value.replace(/[.*+?^\${}()|[\]\\]/g, "\\$&").replace(/\s+/g, "[\\s-]+");
   const alternatives = isbeMatcher.map(([normalized]) => escaped(normalized)).join("|");
   isbeRegex = alternatives ? new RegExp("\\b(" + alternatives + ")\\b", "gi") : null;
-  return isbeMatcher;").replace(/\\s+/g, "[\\\\s-]+");
-  const alternatives = isbeMatcher.map(([normalized]) => escaped(normalized)).join("|");
-  isbeRegex = alternatives ? new RegExp("\\\\b(" + alternatives + ")\\\\b", "gi") : null;
   return isbeMatcher;
 }
 export async function findISBEEntities(text) {
