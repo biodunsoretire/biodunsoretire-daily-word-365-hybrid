@@ -146,8 +146,9 @@ function parseSpokenReference(state){
  // Match against the complete canonical book list, longest names first. This
  // accepts native labels with optional suffixes while avoiding partial book matches.
  for(const book of [...books].sort((a,b)=>b.name.length-a.name.length)){
-  const escaped=book.name.replace(/[.*+?^${}()|[\\]\\\\]/g,"\\\\$&");
-  const match=raw.match(new RegExp("^"+escaped+"\\\\s+(\\\\d+)\\\\s*[:.]\\\\s*(\\\\d+)(?:\\\\b|$)","i"));
+  const prefix=book.name.toLocaleLowerCase()+" ";
+  if(!raw.toLocaleLowerCase().startsWith(prefix))continue;
+  const match=raw.slice(book.name.length).match(/^\\s*(\\d+)\\s*[:.]\\s*(\\d+)/);
   if(match)return{book,chapter:Number(match[1]),verse:Number(match[2])};
  }
  return null;
