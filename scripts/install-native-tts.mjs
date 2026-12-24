@@ -15,16 +15,22 @@ let activity = await readFile(activityUrl, "utf8");
 if (!activity.includes("registerPlugin(DailyWordTtsPlugin.class)")) {
   const declaration = "public class MainActivity extends BridgeActivity {";
   if (!activity.includes(declaration)) throw new Error("Capacitor MainActivity structure changed; refusing to patch plugin registration.");
-  if (!activity.includes("import android.os.Bundle;")) {
-    activity = activity.replace(/(package [^;]+;\s*)/, "$1\nimport android.os.Bundle;");
-  }
-  activity = activity.replace(declaration, declaration + `
+  const onCreate = /(@Override\\s+protected void onCreate\\(Bundle savedInstanceState\\)\\s*\\{)/;
+  if (onCreate.test(activity)) {
+    activity = activity.replace(onCreate, "$1\\n        registerPlugin(DailyWordTtsPlugin.class);");
+  } else {
+    const method = `
     @Override
     public void onCreate(Bundle savedInstanceState) {
         registerPlugin(DailyWordTtsPlugin.class);
         super.onCreate(savedInstanceState);
     }
-`);
+`;
+    if (!activity.includes("import android.os.Bundle;")) {
+      activity = activity.replace(/(package [^;]+;\\s*)/, "$1\\nimport android.os.Bundle;");
+    }
+    activity = activity.replace(declaration, declaration + method);
+  }
   await writeFile(activityUrl, activity);
 }
 
