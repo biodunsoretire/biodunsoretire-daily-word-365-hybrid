@@ -43,6 +43,23 @@
   layoutWrap.append(layoutLabel,layoutSelect);
   editionRow.append(edition,layoutWrap);
 
+  const preferences = document.createElement("details"); preferences.className = "reader-v2-preferences";
+  const preferencesSummary = document.createElement("summary"); preferencesSummary.textContent = "Display settings";
+  const preferencesGrid = document.createElement("div"); preferencesGrid.className = "reader-v2-preferences-grid";
+  const makeField = (labelText,id,control) => { const wrap=document.createElement("div"); wrap.className="reader-v2-preference-field"; const label=document.createElement("label"); label.htmlFor=id; label.textContent=labelText; control.id=id; wrap.append(label,control); return wrap; };
+  const sizeInput = document.createElement("input"); sizeInput.type="range"; sizeInput.min="84"; sizeInput.max="155"; sizeInput.step="1"; sizeInput.setAttribute("aria-label","Scripture text size");
+  const sizeValue = document.createElement("output"); sizeValue.className="reader-v2-size-value";
+  const sizeField = makeField("Text size","reader-font-size",sizeInput); sizeField.append(sizeValue);
+  const fontSelect = document.createElement("select");
+  const themeSelect = document.createElement("select");
+  const copyOptions = (source,target) => { if(source) [...source.options].forEach(item=>{const option=document.createElement("option");option.value=item.value;option.textContent=item.textContent;target.append(option);}); };
+  copyOptions(byId("dw-font-type"),fontSelect); copyOptions(byId("dw-theme"),themeSelect);
+  const awakeLabel = document.createElement("label"); awakeLabel.className="reader-v2-awake"; awakeLabel.htmlFor="reader-screen-awake"; awakeLabel.textContent="Keep screen awake while studying";
+  const awakeInput = document.createElement("input"); awakeInput.type="checkbox"; awakeInput.id="reader-screen-awake";
+  const awakeField = document.createElement("div"); awakeField.className="reader-v2-awake-field"; awakeField.append(awakeInput,awakeLabel);
+  preferencesGrid.append(sizeField,makeField("Font type","reader-font-type",fontSelect),makeField("App theme","reader-theme",themeSelect),awakeField);
+  preferences.append(preferencesSummary,preferencesGrid);
+
   const tools = document.createElement("details"); tools.className = "reader-v2-tools";
   const toolsSummary = document.createElement("summary"); toolsSummary.textContent = "Study actions · copy, highlight and compare";
   tools.append(toolsSummary,studyActions);
@@ -52,11 +69,30 @@
   searchDetails.append(searchSummary,search);
 
   const note = document.createElement("p"); note.className = "reader-v2-footer-note"; note.textContent = "Your reading preferences are shared with the rest of Daily Word 365.";
-  shell.append(header,navigation,reference,editionRow,tools,searchDetails,nodes["reader-compare-box"],nodes["reader-audio-status"],nodes["bible-reader-status"],nodes["bible-verses"],note);
+  shell.append(header,navigation,reference,editionRow,preferences,tools,searchDetails,nodes["reader-compare-box"],nodes["reader-audio-status"],nodes["bible-reader-status"],nodes["bible-verses"],note);
   panel.replaceChildren(shell);
   panel.dataset.readerV2Built = "true";
 
   const globalLayout = byId("dw-scripture-layout");
+  const globalSize = byId("dw-font-size"), globalFont = byId("dw-font-type"), globalTheme = byId("dw-theme"), globalAwake = byId("dw-screen-awake");
+  const syncPreferences = () => {
+    if(globalSize){sizeInput.value=globalSize.value;sizeValue.textContent=Math.round(Number(globalSize.value)/1.04*100)+"%";}
+    if(globalFont)fontSelect.value=globalFont.value;
+    if(globalTheme)themeSelect.value=globalTheme.value;
+    if(globalAwake)awakeInput.checked=globalAwake.checked;
+  };
+  const forward = (source,target,eventName) => {
+    if(!source||!target)return;
+    source.value=target.value;
+    source.dispatchEvent(new Event(eventName,{bubbles:true}));
+  };
+  sizeInput.addEventListener("input",()=>{forward(globalSize,sizeInput,"input");sizeValue.textContent=Math.round(Number(sizeInput.value)/1.04*100)+"%";});
+  fontSelect.addEventListener("change",()=>forward(globalFont,fontSelect,"change"));
+  themeSelect.addEventListener("change",()=>forward(globalTheme,themeSelect,"change"));
+  awakeInput.addEventListener("change",()=>{if(globalAwake){globalAwake.checked=awakeInput.checked;globalAwake.dispatchEvent(new Event("change",{bubbles:true}));}});
+  [globalSize,globalFont,globalTheme,globalAwake].filter(Boolean).forEach(el=>el.addEventListener("input",syncPreferences));
+  [globalFont,globalTheme,globalAwake].filter(Boolean).forEach(el=>el.addEventListener("change",syncPreferences));
+  syncPreferences();
   const current = () => globalLayout?.value === "paragraph" ? "paragraph" : (document.documentElement.dataset.dwScriptureLayout === "paragraph" ? "paragraph" : "verse");
   layoutSelect.value = current();
   layoutSelect.addEventListener("change", () => {
