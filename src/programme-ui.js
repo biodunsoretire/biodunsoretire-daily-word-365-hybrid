@@ -191,6 +191,10 @@ async function renderMemory() {
     const verse = await reader.getVerseText(target.book, target.chap, target.verse);
     if (token !== memoryRequestToken || requestedWeek !== memoryWeek) return;
     $("memory-verse-text").textContent = verse;
+    window.dispatchEvent(new CustomEvent("dw365:memory-verse-updated", { detail: {
+      book: target.book, chapter: target.chap, verse: target.verse, week: requestedWeek, text: verse
+    }}));
+    renderHomeSummary();
   } catch (error) {
     if (token !== memoryRequestToken) return;
     $("memory-verse-text").textContent = error && error.message ? error.message : "The memory verse text could not be loaded.";
