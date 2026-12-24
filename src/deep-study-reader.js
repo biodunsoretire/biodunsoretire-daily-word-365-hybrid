@@ -28,6 +28,7 @@ import { BOOKS } from "./data/programme-365.mjs";
   let activeVerses = [];
   let requestToken = 0;
   let audioPaused = false;
+  let audioActive = false;
   const audioPlugin = window.Capacitor?.Plugins?.DailyWordTts || null;
   const escapeHtml = value => String(value ?? "").replace(/[&<>"']/g, char => ({
     "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;"
@@ -341,6 +342,7 @@ import { BOOKS } from "./data/programme-365.mjs";
         context: "deep-study",
         refillEnabled: false
       });
+      audioActive = true;
       audioPaused = false;
       pauseAudio.textContent = "Pause";
       status.textContent = repeat ? "Deep Study audio started · Repeat mode" : "Deep Study audio started";
@@ -354,6 +356,7 @@ import { BOOKS } from "./data/programme-365.mjs";
     try {
       if (audioPaused) {
         await audioPlugin.resume();
+        audioActive = false;
         audioPaused = false;
         pauseAudio.textContent = "Pause";
       } else {
@@ -370,6 +373,7 @@ import { BOOKS } from "./data/programme-365.mjs";
     if (!audioPlugin) return;
     try {
       await audioPlugin.stop();
+      audioActive = false;
       audioPaused = false;
       pauseAudio.textContent = "Pause";
       host.querySelectorAll(".deep-study-verse.is-speaking").forEach(node => node.classList.remove("is-speaking"));
@@ -381,6 +385,7 @@ import { BOOKS } from "./data/programme-365.mjs";
   function handleAudioState(state) {
     if (!state) return;
     if (state.context && state.context !== "deep-study") return;
+    audioActive = !!state.active;
     audioPaused = !!state.paused;
     pauseAudio.textContent = audioPaused ? "Resume" : "Pause";
     if (state.status) {
@@ -419,7 +424,8 @@ import { BOOKS } from "./data/programme-365.mjs";
       throw new Error("The shared offline Bible engine is not ready yet.");
     }
     const token = ++requestToken;
-    if (audioPlugin) { try { await audioPlugin.stop(); } catch {} }
+    if (audioPlugin && audioActive) { try { await audioPlugin.stop(); } catch {} }
+    audioActive = false;
     activeVerses = [];
     activeContext = { ...context };
     programme.hidden = true;
