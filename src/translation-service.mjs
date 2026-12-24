@@ -65,11 +65,13 @@ async function loadPack(translationId,bookId) {
   pending.set("pack:"+key,task);
   return task;
 }
-function cleanKjvLite(text) {
+function cleanKjvLite(text,footnotesReviewed=false) {
   let value=String(text||"");
-  value=value.replace(/<(?:S|RF|FI|FR|FO)\b[^>]*>[\s\S]*?<\/(?:S|RF|FI|FR|FO)>/gi," ");
-  value=value.replace(/\[\[STRONG:[HG]\d+\]\]/gi," ");
-  value=value.replace(/([.!?])\s+([^.!?]*?:\s*(?:Heb\.|Or\b|Chald\.|Gr\.)[\s\S]*)$/i,"$1");
+  if(!footnotesReviewed){
+    value=value.replace(/<(?:RF|FI|FR|FO)\b[^>]*>[\s\S]*?<\/(?:RF|FI|FR|FO)>/gi," ");
+    value=value.replace(/([.!?])\s+([^.!?]*?:\s*(?:Heb\.|Or\b|Chald\.|Gr\.)[\s\S]*)$/i,"$1");
+  }
+  value=value.replace(/<S\b[^>]*>[\s\S]*?<\/S>/gi," ").replace(/\[\[STRONG:[HG]\d+\]\]/gi," ");
   const node=document.createElement("div");node.innerHTML=value;
   return (node.textContent||"").replace(/\s+/g," ").replace(/\s+([,.;:!?])/g,"$1").trim();
 }
@@ -195,7 +197,10 @@ export async function getChapterVerses(translationId,bookId,chapter) {
   if(!Array.isArray(rows)||!rows.length)throw new Error(item.name+" "+bookId+" "+chapter+" is not available in this edition.");
   return rows.map(row=>({
     verse:Number(row.verse)||null,
-    text:translationId==="KJVLITE"?cleanKjvLite(row.text):plainText(row.text),
+    text:(translationId==="KJVLITE"||translationId==="KJV")?cleanKjvLite(row.text,row.footnotesReviewed===true):plainText(row.text),
+    rawText:translationId==="KJV"?String(row.text||""):undefined,
+    footnotesReviewed:row.footnotesReviewed===true,
+    footnotes:Array.isArray(row.footnotes)?row.footnotes:[],
     sectionHeading:String(row.sectionHeading||""),
     headingSource:String(row.headingSource||""),
     paragraphStart:row.paragraphStart===true,

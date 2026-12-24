@@ -69,7 +69,14 @@ if (screen && !screen.dataset.independentReaderMounted) {
   audio.append(readVerse,readChapter,readContinuous,pause,stop);
   const status=el("p",{className:"status",role:"status","aria-live":"polite"},"Preparing the independent Reader…");
   const verses=el("div",{className:"independent-reader-verses","aria-live":"polite"});
-  panel.append(heading,nav,controls,preferences,audio,status,verses);
+  const strongDialog=el("div",{className:"independent-strong-dialog",role:"dialog","aria-modal":"true","aria-label":"Strong's Hebrew and Greek lexicon"});
+  const strongCard=el("section",{className:"independent-strong-card"});
+  const strongHead=el("div",{className:"independent-strong-head"});
+  const strongTitle=el("strong",{},"Strong's Lexicon");
+  const strongClose=el("button",{type:"button",className:"secondary"},"Close");
+  const strongBody=el("div",{className:"independent-strong-body"},"Select a Strong's number to look up its Hebrew or Greek entry.");
+  strongHead.append(strongTitle,strongClose);strongCard.append(strongHead,strongBody);strongDialog.append(strongCard);
+  panel.append(heading,nav,controls,preferences,audio,status,verses,strongDialog);
 
   const bookRow=()=>state.availableBooks.find(row=>row[3]===state.book)||state.availableBooks[0]||null;
   const persist=()=>{try{localStorage.setItem("dw365-independent-reader-passage",JSON.stringify({translation:state.translation,book:state.book,chapter:state.chapter,verse:state.verse,layout:state.layout}));}catch{}};
@@ -87,6 +94,62 @@ if (screen && !screen.dataset.independentReaderMounted) {
     verse.replaceChildren(...makeVerseOptions(count).map(number=>new Option(String(number),String(number))));
     verse.value=String(state.verse);
     book.value=row?.[3]||"";
+  }
+  let strongWorker=null,strongRequest=0;
+  const strongPending=new Map();
+  function lookupStrong(code){
+    return new Promise((resolve,reject)=>{
+      try{
+        if(!strongWorker){
+          strongWorker=new Worker("./strongs-lexicon-worker.js");
+          strongWorker.onmessage=event=>{
+            const data=event.data||{},pending=strongPending.get(data.id);
+            if(!pending)return;
+            strongPending.delete(data.id);
+            if(data.error)pending.reject(new Error(data.error));else pending.resolve(data.entry||null);
+          };
+          strongWorker.onerror=()=>{
+            for(const pending of strongPending.values())pending.reject(new Error("The Strong's lookup worker failed."));
+            strongPending.clear();strongWorker.terminate();strongWorker=null;
+          };
+        }
+        const id=++strongRequest;strongPending.set(id,{resolve,reject});strongWorker.postMessage({id,code});
+      }catch(error){reject(error);}
+    });
+  }
+  async function openStrongEntry(code){
+    strongDialog.hidden=false;strongTitle.textContent="Strong's Lexicon · "+code;strongBody.textContent="Looking up the offline Hebrew or Greek entry…";
+    try{
+      const entry=await lookupStrong(code);
+      if(!entry){strongBody.textContent="No lexicon entry was found for "+code+".";return;}
+      strongBody.replaceChildren();
+      const heading=el("strong",{},(entry.topic||code)+" · "+(entry.lexeme||""));
+      const meta=el("p",{className:"small"},[entry.language,entry.transliteration,entry.pronunciation].filter(Boolean).join(" · "));
+      const definition=el("p",{},entry.definition||entry.short_definition||"No definition is available.");
+      const source=el("p",{className:"small"},"James Strong's Hebrew and Greek dictionaries (1890/1894), digitised by Open Scriptures. Public-domain source text.");
+      strongBody.append(heading,meta,definition,source);
+    }catch(error){strongBody.textContent="The offline Strong's entry could not be loaded: "+(error?.message||"unknown error");}
+  }
+  function appendKjvStrongText(parent,row){
+    let source=String(row.rawText||row.text||"");
+    if(!row.footnotesReviewed){
+      source=source.replace(/<(?:RF|FI|FR|FO)\\b[^>]*>[\\s\\S]*?<\\/(?:RF|FI|FR|FO)>/gi," ");
+      source=source.replace(/([.!?])\\s+([^.!?]*?:\\s*(?:Heb\\.|Or\\b|Chald\\.|Gr\\.)[\\s\\S]*)$/i,"$1");
+    }
+    const pattern=/<S\\b[^>]*>\\s*([HG]?\\d+)\\s*<\\/S>|\\[\\[STRONG:([HG]\\d+)\\]\\]/gi;
+    const prefix=Number(bookRow()?.[0])<=39?"H":"G";
+    let match,last=0;
+    while((match=pattern.exec(source))){
+      const before=el("span",{},plainText(source.slice(last,match.index)));
+      if(before.textContent)parent.append(before);
+      const raw=String(match[1]||match[2]||"").toUpperCase();
+      const code=/^[HG]/.test(raw)?raw:prefix+raw;
+      const link=el("button",{type:"button",className:"independent-strong-link","aria-label":"Open Strong's entry "+code},code);
+      link.addEventListener("click",event=>{event.stopPropagation();openStrongEntry(code);});
+      parent.append(link);last=pattern.lastIndex;
+    }
+    const tail=el("span",{},plainText(source.slice(last)));
+    if(tail.textContent)parent.append(tail);
   }
   async function openPassage(bookId=state.book,chapterNo=state.chapter,verseNo=state.verse){
     const row=state.availableBooks.find(item=>item[3]===bookId)||bookRow();
@@ -116,7 +179,9 @@ if (screen && !screen.dataset.independentReaderMounted) {
       if(token!==state.request)return;
       renderChapter(verses,state.rows,item=>{
         const node=el(state.layout==="paragraph"?"span":"p",{className:"independent-verse",id:"independent-verse-"+item.verse});
-        node.append(el("sup",{className:"independent-verse-number"},item.verseLabel||String(item.verse)),document.createTextNode(" "+item.text));
+        node.append(el("sup",{className:"independent-verse-number"},item.verseLabel||String(item.verse)));
+        node.append(document.createTextNode(" "));
+        if(state.translation==="KJV")appendKjvStrongText(node,item);else node.append(document.createTextNode(item.text));
         if(Number(item.verse)===state.verse)node.classList.add("is-selected");
         return node;
       },state.layout,referenceMap?{referenceMap,targetContext:{book:state.book,chapter:state.chapter}}:{});
@@ -158,6 +223,8 @@ if (screen && !screen.dataset.independentReaderMounted) {
     try{await service.start({queue:selected,rate:1,voice:"",language:"en-US",repeat:false,title:"Daily Word 365 · "+options.find(item=>item.id===state.translation).name,context:"reader-independent",refillEnabled:false});state.audioPaused=false;setStatus(mode==="verse"?"Reading selected verse.":mode==="continuous"?"Continuous reading started.":"Reading chapter.");}
     catch(error){setStatus("Audio could not start: "+(error?.message||"unknown error"));}
   }
+  strongClose.addEventListener("click",()=>{strongDialog.hidden=true;});
+  strongDialog.addEventListener("click",event=>{if(event.target===strongDialog)strongDialog.hidden=true;});
   translation.addEventListener("change",()=>{
     state.translation=translation.value;
     updateBookOptions();
