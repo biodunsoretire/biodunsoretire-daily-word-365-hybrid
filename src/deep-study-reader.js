@@ -512,6 +512,6 @@ import { BOOKS } from "./data/programme-365.mjs";
   scriptureModal?.addEventListener("click", event => { if (event.target === scriptureModal) scriptureModal.hidden = true; });
   navBook?.addEventListener("change", () => { if(activeContext) open({...activeContext,book:navBook.value,chapter:1,verse:1}); });
   navChapter?.addEventListener("change", () => { if(activeContext) open({...activeContext,chapter:Number(navChapter.value)||1,verse:1}); });
-  navVerse?.addEventListener("change", () => { const number=Number(navVerse.value); if(!number)return; const row=host.querySelector("#deep-study-verse-"+number); if(row){row.scrollIntoView({behavior:"smooth",block:"center"});row.classList.add("is-anchor");} });
+  navVerse?.addEventListener("change", () => { const number=Number(navVerse.value); if(!number)return; host.querySelectorAll(".deep-study-verse.is-anchor").forEach(node=>node.classList.remove("is-anchor")); const row=host.querySelector("#deep-study-verse-"+number); if(row){row.scrollIntoView({behavior:"smooth",block:"center"});row.classList.add("is-anchor");} });
   window.DailyWordHybridDeepStudy = { open, close: restoreProgramme };
 })();
