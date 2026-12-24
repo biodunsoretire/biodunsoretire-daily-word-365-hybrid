@@ -372,6 +372,8 @@ public class BackgroundTtsService extends Service implements TextToSpeech.OnInit
         state.putExtra("paused", paused);
         state.putExtra("context", currentContext);
         state.putExtra("needMore", needMore);
+        String currentLabel = (!stopping && index >= 0 && index < queue.size()) ? queue.get(index).label : "";
+        state.putExtra("label", currentLabel);
         sendBroadcast(state);
     }
 
