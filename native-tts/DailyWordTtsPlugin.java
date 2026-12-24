@@ -102,6 +102,23 @@ public class DailyWordTtsPlugin extends Plugin {
     }
 
     @PluginMethod
+    public void updateWidget(PluginCall call) {
+        try {
+            getContext().getSharedPreferences(DailyWordWidgetProvider.PREFS, Context.MODE_PRIVATE)
+                    .edit()
+                    .putString("reading", call.getString("reading", ""))
+                    .putString("study", call.getString("study", ""))
+                    .putString("memoryReference", call.getString("memoryReference", ""))
+                    .putString("memoryVerse", call.getString("memoryVerse", ""))
+                    .apply();
+            DailyWordWidgetProvider.refresh(getContext());
+            call.resolve();
+        } catch (Exception error) {
+            call.reject("Could not update the Daily Word home-screen widget.", error);
+        }
+    }
+
+    @PluginMethod
     public void getState(PluginCall call) {
         BackgroundTtsService.publishCurrentState(getContext());
         JSObject result = new JSObject();
