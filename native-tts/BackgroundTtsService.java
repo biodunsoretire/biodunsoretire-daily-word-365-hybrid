@@ -260,7 +260,7 @@ public class BackgroundTtsService extends Service implements TextToSpeech.OnInit
     private void finishPlayback() {
         updateNotification("Finished reading");
         broadcastState("Finished reading", false, false);
-        stopForeground(STOP_FOREGROUND_REMOVE);
+        removeForegroundNotification();
         stopSelf();
     }
 
@@ -288,7 +288,7 @@ public class BackgroundTtsService extends Service implements TextToSpeech.OnInit
         currentText = "";
         currentOffset = 0;
         broadcastState("Stopped", false);
-        stopForeground(STOP_FOREGROUND_REMOVE);
+        removeForegroundNotification();
         stopSelf();
     }
 
@@ -339,6 +339,11 @@ public class BackgroundTtsService extends Service implements TextToSpeech.OnInit
         builder.addAction(new Notification.Action.Builder(android.R.drawable.ic_menu_close_clear_cancel,
                 "Stop", actionIntent(ACTION_STOP, 3)).build());
         return builder.build();
+    }
+
+    private void removeForegroundNotification() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) stopForeground(STOP_FOREGROUND_REMOVE);
+        else stopForeground(true);
     }
 
     private void startAsForeground() {
