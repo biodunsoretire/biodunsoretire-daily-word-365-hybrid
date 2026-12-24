@@ -11,6 +11,7 @@ let malformed=0;
 for(const edition of editions.filter(item=>item.isDirectory())){
   const dir=join(bibleRoot,edition.name);
   const files=(await readdir(dir)).filter(name=>name.endsWith(".json.gz")||name.endsWith(".json"));
+  const fieldKeys=new Set();
   const stats={edition:edition.name,books:0,chapters:0,verses:0,paragraphStarts:0,midChapterParagraphStarts:0,chaptersWithMultipleParagraphs:0,headings:0,chaptersWithMarkers:0,chaptersWithoutMarkers:0,malformed:[]};
   for(const file of files){
     let pack;
@@ -28,6 +29,7 @@ for(const edition of editions.filter(item=>item.isDirectory())){
       for(const [verseIndex,verse] of rows.entries()){
         if(!verse||verse.verse===undefined||typeof verse.text!=="string"){stats.malformed.push(file+" chapter "+chapter+": invalid verse record");malformed++;continue;}
         stats.verses++;
+        for(const key of Object.keys(verse))fieldKeys.add(key);
         if(verse.paragraphStart===true){starts++;stats.paragraphStarts++;if(verseIndex>0)stats.midChapterParagraphStarts++;}
         if(typeof verse.sectionHeading==="string"&&verse.sectionHeading.trim())stats.headings++;
       }
@@ -35,6 +37,7 @@ for(const edition of editions.filter(item=>item.isDirectory())){
       if(starts>1)stats.chaptersWithMultipleParagraphs++;
     }
   }
+  stats.verseFieldKeys=[...fieldKeys].sort();
   stats.markerCoveragePercent=stats.verses?Number((stats.paragraphStarts/stats.verses*100).toFixed(2)):0;
   stats.midChapterMarkerPercent=stats.verses?Number((stats.midChapterParagraphStarts/stats.verses*100).toFixed(2)):0;
   report.push(stats);
