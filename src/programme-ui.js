@@ -16,6 +16,10 @@ let studyDay = readNumber(KEYS.studyDay, 1, 1, 365);
 let memoryWeek = readNumber(KEYS.memoryWeek, 1, 1, 53);
 let completed = new Set();
 let memoryRequestToken = 0;
+let activePlanIndex = 0;
+let activePlanVerses = [];
+let planAudioPaused = false;
+const planAudioPlugin = window.Capacitor?.Plugins?.DailyWordTts || null;
 try {
   const saved = JSON.parse(localStorage.getItem(KEYS.completed) || "[]");
   if (Array.isArray(saved)) completed = new Set(saved.filter(day => Number.isInteger(day) && day >= 1 && day <= 365));
@@ -56,6 +60,81 @@ function openDeepStudyReference(book, chapter, verse, day) {
   });
 }
 
+
+async function openPlanChapter(index) {
+  const readings = getDailyReading(planDay);
+  if (index < 0 || index >= readings.length) return;
+  activePlanIndex = index;
+  const reading = readings[index];
+  const dashboard = $("programme-dashboard");
+  const readerPanel = $("plan-chapter-reader");
+  const host = $("plan-reader-verses");
+  const title = $("plan-reader-title");
+  const status = $("plan-reader-status");
+  if (!dashboard || !readerPanel || !host || !title || !status) return;
+  dashboard.hidden = true;
+  readerPanel.hidden = false;
+  title.textContent = `${reading.name} ${reading.c}`;
+  host.replaceChildren();
+  status.textContent = "Loading the offline chapter…";
+  $("plan-reader-prev").disabled = index === 0;
+  $("plan-reader-next").disabled = index === readings.length - 1;
+  try {
+    const verses = await window.DailyWordHybridReader.getChapterVerses(reading.name, reading.c);
+    activePlanVerses = verses.filter(row => row.verse);
+    const fragment = document.createDocumentFragment();
+    verses.forEach(row => {
+      if (row.sectionHeading) {
+        const heading = document.createElement("h3");
+        heading.className = "verse-heading";
+        heading.textContent = row.sectionHeading;
+        fragment.append(heading);
+      }
+      if (!row.verse) return;
+      const verse = document.createElement("p");
+      verse.className = "deep-study-verse";
+      const number = document.createElement("sup");
+      number.className = "deep-study-verse-number";
+      number.textContent = row.verse;
+      verse.append(number, document.createTextNode(row.text));
+      fragment.append(verse);
+    });
+    host.replaceChildren(fragment);
+    status.textContent = `${reading.tag} · ${reading.name} ${reading.c} · KJV`;
+  } catch (error) {
+    status.textContent = error?.message || "The reading-plan chapter could not be loaded.";
+  }
+}
+function restorePlanDashboard() {
+  $("plan-chapter-reader").hidden = true;
+  $("programme-dashboard").hidden = false;
+  activePlanVerses = [];
+  if (planAudioPlugin) planAudioPlugin.stop().catch(() => {});
+}
+async function playPlanReaderAudio(repeat) {
+  const status = $("plan-reader-status");
+  if (!planAudioPlugin) { status.textContent = "Background Bible audio is unavailable in this build."; return; }
+  if (!activePlanVerses.length) { status.textContent = "Open a reading-plan chapter first."; return; }
+  const reading = getDailyReading(planDay)[activePlanIndex];
+  try {
+    await planAudioPlugin.start({
+      queue: activePlanVerses.map(row => ({ verse: row.verse, text: row.text, label: `${reading.name} ${reading.c}:${row.verse}` })),
+      rate: 1.0, voice: "", language: "en-US", repeat: !!repeat,
+      title: "Daily Word 365 · Reading Plan", context: "reading-plan", refillEnabled: false
+    });
+    planAudioPaused = false;
+    $("plan-reader-pause").textContent = "Pause";
+    status.textContent = repeat ? "Reading-plan audio started · Repeat mode" : "Reading-plan audio started";
+  } catch (error) { status.textContent = "Could not start audio: " + (error?.message || "native service unavailable"); }
+}
+async function togglePlanReaderPause() {
+  if (!planAudioPlugin) return;
+  try {
+    if (planAudioPaused) { await planAudioPlugin.resume(); planAudioPaused = false; $("plan-reader-pause").textContent = "Pause"; }
+    else { await planAudioPlugin.pause(); planAudioPaused = true; $("plan-reader-pause").textContent = "Resume"; }
+  } catch (error) { $("plan-reader-status").textContent = "Audio control failed: " + (error?.message || "unknown error"); }
+}
+
 function renderPlan() {
   $("plan-day-label").textContent = `Day ${planDay} of 365`;
   $("plan-day-prev").disabled = planDay === 1;
@@ -71,7 +150,7 @@ function renderPlan() {
     const open = document.createElement("button");
     open.type = "button";
     open.textContent = "Read chapter";
-    open.addEventListener("click", () => openReference(reading.name, reading.c, 1));
+    open.addEventListener("click", () => openPlanChapter(index));
     item.append(label, open);
     host.append(item);
   });
@@ -146,6 +225,20 @@ $("plan-day-complete").addEventListener("change", event => {
   localStorage.setItem(KEYS.completed, JSON.stringify([...completed].sort((a,b) => a-b)));
   renderPlan();
   status(event.target.checked ? `Day ${planDay} marked complete.` : `Day ${planDay} marked incomplete.`);
+});
+
+
+$("plan-reader-back").addEventListener("click", restorePlanDashboard);
+$("plan-reader-prev").addEventListener("click", () => openPlanChapter(activePlanIndex - 1));
+$("plan-reader-next").addEventListener("click", () => openPlanChapter(activePlanIndex + 1));
+$("plan-reader-play-once").addEventListener("click", () => playPlanReaderAudio(false));
+$("plan-reader-play-repeat").addEventListener("click", () => playPlanReaderAudio(true));
+$("plan-reader-pause").addEventListener("click", togglePlanReaderPause);
+$("plan-reader-stop").addEventListener("click", async () => {
+  if (planAudioPlugin) { try { await planAudioPlugin.stop(); } catch {} }
+  planAudioPaused = false;
+  $("plan-reader-pause").textContent = "Pause";
+  $("plan-reader-status").textContent = "Reading-plan audio stopped.";
 });
 
 renderPlan();
