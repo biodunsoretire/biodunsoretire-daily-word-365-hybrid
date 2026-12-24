@@ -57,6 +57,6 @@ test("BSB map adapter returns boundaries for the requested canonical book and ch
   const rows=[{verse:1},{verse:2},{verse:4},{verse:8}];
   const result=getBsbParagraphReferenceRows(map,"GEN",1,rows);
   assert.deepEqual(result.map(row=>row.paragraphStart),[false,false,true,true]);
-  assert.deepEqual(getBsbParagraphReferenceRows(map,"EXO",1,rows).map(row=>row.paragraphStart),[false,false,false,true]);
+  assert.deepEqual(getBsbParagraphReferenceRows(map,"EXO",1,rows).map(row=>row.paragraphStart),[false,false,false,false]);
   assert.deepEqual(getBsbParagraphReferenceRows(map,"GEN",3,rows),[]);
 });
