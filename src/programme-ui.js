@@ -25,6 +25,7 @@ const status = (message) => { $("programme-status").textContent = message; };
 const saveNumber = (key, value) => localStorage.setItem(key, String(value));
 
 function openReference(book, chapter, verse = 1) {
+  window.DailyWordHybridNavigation?.show("bible");
   const reader = window.DailyWordHybridReader;
   if (!reader || typeof reader.openReference !== "function") {
     status("The Bible Reader is still preparing. Please try again in a moment.");
@@ -35,6 +36,7 @@ function openReference(book, chapter, verse = 1) {
   });
 }
 function openDeepStudyReference(book, chapter, verse, day) {
+  window.DailyWordHybridNavigation?.show("deep-study");
   const deepReader = window.DailyWordHybridDeepStudy;
   if (!deepReader || typeof deepReader.open !== "function") {
     status("The Deep Study Reader is still preparing. Please try again in a moment.");
