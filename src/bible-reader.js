@@ -139,6 +139,7 @@ $("reader-audio-stop").addEventListener("click",async()=>{if(readerAudio){try{aw
 let swipeStart=null;versesHost.addEventListener("pointerdown",event=>{if(event.pointerType==="mouse")return;swipeStart={x:event.clientX,y:event.clientY};},{passive:true});versesHost.addEventListener("pointerup",event=>{if(!swipeStart)return;const dx=event.clientX-swipeStart.x,dy=event.clientY-swipeStart.y;swipeStart=null;if(Math.abs(dx)>=65&&Math.abs(dx)>Math.abs(dy)*1.35)move(dx<0?1:-1);},{passive:true});versesHost.addEventListener("pointercancel",()=>{swipeStart=null;},{passive:true});(async()=>{try{const response=await fetch("./offline-library/bible/KJV/verse-counts.json");if(!response.ok)throw new Error("Offline verse-count metadata could not be loaded.");verseCounts=await response.json();bookSelect.disabled=false;chapterSelect.disabled=false;syncWheelSelectors();await openChapter(books[0],1);}catch(error){status.textContent=error&&error.message?error.message:"The offline verse selector could not be prepared.";}})();
 
 window.DailyWordHybridReader = {
+  async openStrongEntry(code) { return openStrongEntry(code); },
   async openReference(bookName, chapter, verse = 1) {
     const normalized = String(bookName || "").trim().toLocaleLowerCase();
     const book = books.find(item => item.name.toLocaleLowerCase() === normalized || item.id.toLocaleLowerCase() === normalized);
