@@ -140,6 +140,7 @@
         <label class="programme-complete"><input id="plan-day-complete" type="checkbox"> Mark this day's reading complete</label>
         <span id="plan-completion-count" class="small">0 of 365 completed</span>
       </div>
+      <div id="programme-status" class="status" role="status" aria-live="polite">Your programme progress is saved on this device.</div>
     </section>
     </section>
     <section class="app-screen" id="screen-deep-study" data-screen="deep-study">
@@ -214,7 +215,6 @@
       <strong id="memory-reference">Genesis 1:27</strong>
       <div id="memory-verse-text" class="programme-memory-text" aria-live="polite">Loading the weekly memory verse…</div>
       <button id="memory-open" type="button">Open verse in Bible Reader</button>
-      <div id="programme-status" class="status" role="status" aria-live="polite">Your programme progress is saved on this device.</div>
     </section>
     </section>
     <section class="app-screen" id="screen-bible" data-screen="bible">
@@ -260,8 +260,8 @@
         <p>Set a daily reminder to return to your weekly memory verse. Android schedules this notification locally, so it does not depend on the app remaining open.</p>
         <label for="reminder-time">Reminder time</label>
         <input id="reminder-time" type="time" value="07:00">
-        <label for="memory-reference">Verse reference (optional)</label>
-        <input id="memory-reference" type="text" maxlength="80" placeholder="e.g. Psalm 119:11">
+        <label for="reminder-reference">Verse reference (optional)</label>
+        <input id="reminder-reference" type="text" maxlength="80" placeholder="e.g. Psalm 119:11">
         <button id="enable-reminder" type="button">Enable daily reminder</button>
         <button id="disable-reminder" class="secondary" type="button">Turn reminder off</button>
         <div id="reminder-status" class="status" role="status" aria-live="polite">Reminder is not yet configured on this device.</div>
@@ -291,7 +291,7 @@
     (() => {
       const plugin = window.Capacitor && window.Capacitor.Plugins ? window.Capacitor.Plugins.LocalNotifications : null;
       const timeInput = document.getElementById('reminder-time');
-      const referenceInput = document.getElementById('memory-reference');
+      const referenceInput = document.getElementById('reminder-reference');
       const status = document.getElementById('reminder-status');
       const enable = document.getElementById('enable-reminder');
       const disable = document.getElementById('disable-reminder');
