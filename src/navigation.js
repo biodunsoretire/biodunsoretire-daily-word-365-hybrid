@@ -12,6 +12,7 @@
   function show(name, options = {}) {
     if (!valid.has(name)) return;
     active = name;
+    if (viewport) viewport.dataset.activeScreen = name;
     screens.forEach(screen => {
       const selected = screen.dataset.screen === name;
       screen.classList.toggle("is-active", selected);
