@@ -18,6 +18,13 @@ import { BOOKS } from "./data/programme-365.mjs";
   const modalTitle = $("deep-study-reference-title");
   const modalBody = $("deep-study-reference-body");
   const modalClose = $("deep-study-reference-close");
+  const scriptureModal = $("deep-study-scripture-modal");
+  const scriptureTitle = $("deep-study-scripture-title");
+  const scriptureBody = $("deep-study-scripture-body");
+  const scriptureClose = $("deep-study-scripture-close");
+  const navBook = $("deep-study-nav-book");
+  const navChapter = $("deep-study-nav-chapter");
+  const navVerse = $("deep-study-nav-verse");
   const playOnce = $("deep-study-play-once");
   const playRepeat = $("deep-study-play-repeat");
   const pauseAudio = $("deep-study-pause-audio");
@@ -114,8 +121,9 @@ import { BOOKS } from "./data/programme-365.mjs";
             try { rows.push({ verse, text:await window.DailyWordHybridReader.getVerseText(item.book, item.chapter, verse) }); }
             catch { break; }
           }
-          modalTitle.textContent = "Scripture reference · " + item.book + " " + item.chapter + ":" + item.verse + (endVerse > item.verse ? "–" + endVerse : "");
-          modalBody.textContent = "";
+          scriptureModal.hidden = false;
+          scriptureTitle.textContent = "Scripture reference · " + item.book + " " + item.chapter + ":" + item.verse + (endVerse > item.verse ? "–" + endVerse : "");
+          scriptureBody.replaceChildren();
           rows.forEach(row => {
             const passage = document.createElement("p");
             passage.style.whiteSpace = "pre-wrap";
@@ -123,12 +131,13 @@ import { BOOKS } from "./data/programme-365.mjs";
             const number = document.createElement("strong");
             number.textContent = row.verse + " ";
             passage.append(number, document.createTextNode(row.text));
-            modalBody.append(passage);
+            scriptureBody.append(passage);
           });
           if (!rows.length) throw new Error("The referenced passage is not available offline.");
         } catch (error) {
-          modalTitle.textContent = "Scripture reference · " + item.book + " " + item.chapter + ":" + item.verse;
-          modalBody.textContent = error?.message || "The referenced verse is not available offline.";
+          scriptureModal.hidden = false;
+          scriptureTitle.textContent = "Scripture reference · " + item.book + " " + item.chapter + ":" + item.verse;
+          scriptureBody.textContent = error?.message || "The referenced verse is not available offline.";
         }
       });
       container.append(link);
@@ -395,6 +404,7 @@ import { BOOKS } from "./data/programme-365.mjs";
         const current = $("deep-study-verse-" + Number(match[1]));
         if (current) {
           current.classList.add("is-speaking");
+          if (navVerse) navVerse.value = String(Number(match[1]));
           current.scrollIntoView({ behavior:"smooth", block:"center" });
         }
       }
@@ -426,6 +436,7 @@ import { BOOKS } from "./data/programme-365.mjs";
       throw new Error("The shared offline Bible engine is not ready yet.");
     }
     const token = ++requestToken;
+    if (navBook && !navBook.options.length) BOOKS.forEach(row => { const option=document.createElement("option"); option.value=row[1]; option.textContent=row[1]; navBook.append(option); });
     if (audioPlugin && audioActive) { try { await audioPlugin.stop(); } catch {} }
     audioActive = false;
     activeVerses = [];
@@ -443,6 +454,9 @@ import { BOOKS } from "./data/programme-365.mjs";
       const verses = await reader.getChapterVerses(context.book, context.chapter);
       if (token !== requestToken) return;
       activeVerses = verses;
+      if (navBook) navBook.value = context.book;
+      if (navChapter) { navChapter.replaceChildren(); const bookRow=BOOKS.find(row=>row[1]===context.book); for(let n=1;n<=(bookRow?.[2]||1);n++){const option=document.createElement("option");option.value=String(n);option.textContent=String(n);navChapter.append(option);} navChapter.value=String(context.chapter); }
+      if (navVerse) { navVerse.replaceChildren(); const placeholder=document.createElement("option");placeholder.value="";placeholder.textContent="Verse";navVerse.append(placeholder); verses.filter(row=>row.verse).forEach(row=>{const option=document.createElement("option");option.value=String(row.verse);option.textContent=String(row.verse);navVerse.append(option);}); navVerse.value=context.verse?String(context.verse):""; }
       const fragment = document.createDocumentFragment();
       let isbeAvailable = true;
       let linkedVerseCount = 0;
@@ -494,5 +508,10 @@ import { BOOKS } from "./data/programme-365.mjs";
   if (audioPlugin?.addListener) audioPlugin.addListener("state", handleAudioState);
   modalClose.addEventListener("click", () => { modal.hidden = true; });
   modal.addEventListener("click", event => { if (event.target === modal) modal.hidden = true; });
+  scriptureClose?.addEventListener("click", () => { scriptureModal.hidden = true; });
+  scriptureModal?.addEventListener("click", event => { if (event.target === scriptureModal) scriptureModal.hidden = true; });
+  navBook?.addEventListener("change", () => { if(activeContext) open({...activeContext,book:navBook.value,chapter:1,verse:1}); });
+  navChapter?.addEventListener("change", () => { if(activeContext) open({...activeContext,chapter:Number(navChapter.value)||1,verse:1}); });
+  navVerse?.addEventListener("change", () => { const number=Number(navVerse.value); if(!number)return; host.querySelectorAll(".deep-study-verse.is-anchor").forEach(node=>node.classList.remove("is-anchor")); const row=host.querySelector("#deep-study-verse-"+number); if(row){row.scrollIntoView({behavior:"smooth",block:"center"});row.classList.add("is-anchor");} });
   window.DailyWordHybridDeepStudy = { open, close: restoreProgramme };
 })();

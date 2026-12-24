@@ -6,7 +6,7 @@ const $ = id => document.getElementById(id);
 const bookSelect=$("ministry-commentary-book"),chapterSelect=$("ministry-commentary-chapter"),sectionSelect=$("ministry-commentary-section");
 const sourceSelect=$("ministry-commentary-source"),commentaryStatus=$("ministry-commentary-status"),commentaryHost=$("ministry-commentary-results");
 const dictionarySource=$("ministry-dictionary-source"),dictionaryQuery=$("ministry-dictionary-query"),dictionaryResults=$("ministry-dictionary-results"),dictionaryEntry=$("ministry-dictionary-entry");
-const stickyBook=$("ministry-sticky-book"),stickyChapter=$("ministry-sticky-chapter"),stickySection=$("ministry-sticky-section");
+const scriptureModal=$("ministry-scripture-modal"),scriptureTitle=$("ministry-scripture-title"),scriptureBody=$("ministry-scripture-body");
 const audioPlugin=window.Capacitor?.Plugins?.DailyWordTts||null;
 let commentarySections=[], commentaryLoadToken=0, commentaryAudioPaused=false, activeCommentary=null;
 function fill(select,rows,value,label){
@@ -16,16 +16,20 @@ function fill(select,rows,value,label){
 }
 function selectedBook(){return BOOKS.find(row=>row[1]===bookSelect.value)||BOOKS[0];}
 function shortBook(name){return String(name).replace(/^(\d)\s+/,"$1").split(/\s+/).map((part,index)=>index===0&&/^\d$/.test(part)?part:part.slice(0,3)).join(" ");}
-function syncSticky(){
- if(!stickyBook)return;
- if(!stickyBook.options.length)fill(stickyBook,BOOKS,row=>row[1],row=>shortBook(row[1]));
- stickyBook.value=bookSelect.value;
- fill(stickyChapter,[...chapterSelect.options].map(o=>({value:o.value,label:o.textContent})),row=>row.value,row=>row.label);
- stickyChapter.value=chapterSelect.value;
- fill(stickySection,[...sectionSelect.options].map(o=>({value:o.value,label:o.textContent})),row=>row.value,row=>row.label);
- stickySection.value=sectionSelect.value;
- stickyChapter.disabled=chapterSelect.disabled;stickySection.disabled=sectionSelect.disabled;
+function syncSticky(){}
+function appendCommentaryReferences(container,text,contextBook,contextChapter,includeRelative){
+ const names=BOOKS.map(row=>row[1]).sort((a,b)=>b.length-a.length),aliases=[];
+ names.forEach(name=>{aliases.push(name);const short=name.replace(/^(\d)\s+/,"$1 ").split(" ").map((part,i)=>i===0&&/^\d$/.test(part)?part:part.slice(0,3)).join(" ");if(short.toLowerCase()!==name.toLowerCase())aliases.push(short);});
+ const pattern=aliases.sort((a,b)=>b.length-a.length).map(value=>value.replace(/[.*+?^$()|[\]\\]/g,"\\$&")).join("|");
+ const matches=[];let match;const full=new RegExp("\\b("+pattern+")\\.?\\s+(\\d{1,3}):(\\d{1,3})(?:\\s*[-–—]\\s*(?:(\\d{1,3}):)?(\\d{1,3}))?","gi");
+ while((match=full.exec(text))){const book=BOOKS.find(row=>row[1].toLowerCase()===match[1].toLowerCase())||BOOKS.find(row=>row[1].toLowerCase().replace(/\s/g,"").startsWith(match[1].toLowerCase().replace(/[.\s]/g,"")));if(book)matches.push({start:match.index,end:full.lastIndex,label:match[0],book:book[1],chapter:Number(match[2]),verse:Number(match[3]),endVerse:Number(match[5]||match[3])});}
+ if(includeRelative){const rel=/\b(?:vv?|verses?|ver\.?)\s*\.?\s*(\d{1,3})(?:\s*(?:;?\s*through\s+|[-–—]\s*(?:through\s+)?)(?:vv?|verses?|ver\.?)?\s*\.?\s*(\d{1,3}))?\b/gi;while((match=rel.exec(text)))matches.push({start:match.index,end:rel.lastIndex,label:match[0],book:contextBook,chapter:contextChapter,verse:Number(match[1]),endVerse:Number(match[2]||match[1])});}
+ matches.sort((a,b)=>a.start-b.start);let cursor=0;
+ for(const item of matches){if(item.start<cursor)continue;container.append(document.createTextNode(text.slice(cursor,item.start)));const link=document.createElement("button");link.type="button";link.className="deep-study-reference-link";link.textContent=item.label;link.addEventListener("click",async event=>{event.stopPropagation();const end=Math.max(item.verse,item.endVerse||item.verse);scriptureModal.hidden=false;scriptureTitle.textContent="Scripture reference · "+item.book+" "+item.chapter+":"+item.verse+(end>item.verse?"–"+end:"");scriptureBody.replaceChildren();scriptureBody.textContent="Loading passage…";try{for(let n=item.verse;n<=end;n++){const verseText=await window.DailyWordHybridReader.getVerseText(item.book,item.chapter,n);const p=document.createElement("p");const strong=document.createElement("strong");strong.textContent=n+" ";p.append(strong,document.createTextNode(verseText));scriptureBody.append(p);}}catch(error){scriptureBody.textContent=error?.message||"The passage is not available offline.";}});container.append(link);cursor=item.end;}
+ container.append(document.createTextNode(text.slice(cursor)));
 }
+$("ministry-scripture-close")?.addEventListener("click",()=>{scriptureModal.hidden=true;});
+scriptureModal?.addEventListener("click",event=>{if(event.target===scriptureModal)scriptureModal.hidden=true;});
 function showCommentary(){
  const selectedId=sectionSelect.value;
  const section=commentarySections.find(item=>String(item.id)===selectedId);
@@ -34,11 +38,11 @@ function showCommentary(){
  activeCommentary=section;
  const card=document.createElement("article");card.className="ministry-entry ministry-commentary-active";
  const heading=document.createElement("strong");heading.textContent=section.label;
- const body=document.createElement("p");body.textContent=section.text;
+ const body=document.createElement("div");body.style.whiteSpace="pre-wrap";body.style.marginTop="7px";
+ appendCommentaryReferences(body,section.text,selectedBook()[1],Number(chapterSelect.value)||1,sourceSelect.value==="matthew-henry");
  card.append(heading,body);commentaryHost.append(card);
  const isHenry=sourceSelect.value==="matthew-henry";
  commentaryStatus.textContent=selectedBook()[1]+" "+chapterSelect.value+" · "+(isHenry?"Matthew Henry paragraph":"John Gill verse")+" · "+section.label;
- syncSticky();
 }
 async function populateSections(){
  const token=++commentaryLoadToken,book=selectedBook(),chapter=Number(chapterSelect.value)||1,source=sourceSelect.value;
@@ -70,9 +74,7 @@ bookSelect.addEventListener("change",populateChapters);
 chapterSelect.addEventListener("change",populateSections);
 sourceSelect.addEventListener("change",populateSections);
 sectionSelect.addEventListener("change",showCommentary);
-stickyBook?.addEventListener("change",()=>{bookSelect.value=stickyBook.value;populateChapters();});
-stickyChapter?.addEventListener("change",()=>{chapterSelect.value=stickyChapter.value;populateSections();});
-stickySection?.addEventListener("change",()=>{sectionSelect.value=stickySection.value;showCommentary();});
+
 function commentaryLabel(section){
  const source=sourceSelect.value==="matthew-henry"?"Matthew Henry":"John Gill";
  return selectedBook()[1]+" "+chapterSelect.value+" · "+source+" · "+(section?.label||"Commentary");
@@ -80,9 +82,12 @@ function commentaryLabel(section){
 async function readCommentary(){
  if(!audioPlugin){commentaryStatus.textContent="Commentary audio is unavailable in this build.";return;}
  if(!activeCommentary?.text){commentaryStatus.textContent="Select a commentary paragraph or verse first.";return;}
+ const startIndex=Math.max(0,commentarySections.indexOf(activeCommentary));
+ const queue=commentarySections.slice(startIndex).filter(item=>item?.text?.trim()).map(item=>({text:item.text,label:commentaryLabel(item)}));
+ if(!queue.length){commentaryStatus.textContent="This commentary section has no readable text.";return;}
  try{
-  await audioPlugin.start({queue:[{text:activeCommentary.text,label:commentaryLabel(activeCommentary)}],rate:1,voice:"",language:"en-US",repeat:false,title:"Daily Word 365 · Commentary",context:"ministry-commentary",refillEnabled:false});
-  commentaryAudioPaused=false;$("ministry-commentary-pause").textContent="Pause";commentaryStatus.textContent="Reading "+commentaryLabel(activeCommentary);
+  await audioPlugin.start({queue,rate:1,voice:"",language:"en-US",repeat:false,title:"Daily Word 365 · Commentary",context:"ministry-commentary",refillEnabled:false});
+  commentaryAudioPaused=false;$("ministry-commentary-pause").textContent="Pause";commentaryStatus.textContent="Reading "+commentaryLabel(activeCommentary)+" and following sections.";
  }catch(error){commentaryStatus.textContent="Could not read commentary: "+(error?.message||"native audio unavailable");}
 }
 async function toggleCommentaryPause(){

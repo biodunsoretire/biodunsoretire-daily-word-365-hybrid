@@ -81,7 +81,7 @@ export async function getCommentaryChapter(bookName, chapter, slug) {
   if (!["matthew-henry","john-gill"].includes(slug)) throw new Error("Unknown commentary source.");
   const chapterNumber = Number(chapter);
   if (!Number.isInteger(chapterNumber) || chapterNumber < 1 || chapterNumber > book[2]) throw new Error("Invalid commentary chapter.");
-  const cacheKey = "commentary:" + slug + ":" + book[3] + ":" + chapterNumber;
+  const cacheKey = "commentary-v2:" + slug + ":" + book[3] + ":" + chapterNumber;
   if (chapterCache.has(cacheKey)) return chapterCache.get(cacheKey);
   const saved = await read(cacheKey);
   if (Array.isArray(saved)) {
