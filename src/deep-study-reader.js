@@ -1,5 +1,6 @@
 import { getWebsterEntry, getISBEArticle, findISBEEntities, prepareWebsterOffline, prepareISBEOffline } from "./deep-study-resources.js";
 import { getCommentaryChapter } from "./deep-study-commentary.js";
+import { BOOKS } from "./data/programme-365.mjs";
 
 (() => {
   "use strict";
@@ -59,6 +60,65 @@ import { getCommentaryChapter } from "./deep-study-commentary.js";
     });
   }
 
+  function appendCommentaryReferenceLinks(container, text, contextBook, contextChapter, includeRelative) {
+    const names = BOOKS.map(row => row[1]).sort((a, b) => b.length - a.length);
+    const aliases = [];
+    names.forEach(name => {
+      aliases.push(name);
+      const short = name.replace(/^(\\d)\\s+/, "$1 ").split(" ").map((part, index) =>
+        index === 0 && /^\\d$/.test(part) ? part : part.slice(0, 3)
+      ).join(" ");
+      if (short.toLowerCase() !== name.toLowerCase()) aliases.push(short);
+    });
+    const escapeRegex = value => value.replace(/[.*+?^${}()|[\\]\\\\]/g, "\\\\  async function openCommentary(book, chapter, verseNumber, source) {");
+    const bookPattern = aliases.sort((a, b) => b.length - a.length).map(escapeRegex).join("|");
+    const full = new RegExp("\\\\b(" + bookPattern + ")\\\\.?\\\\s+(\\\\d{1,3}):(\\\\d{1,3})(?:\\\\s*[-–—]\\\\s*(?:(\\\\d{1,3}):)?(\\\\d{1,3}))?", "gi");
+    const candidates = [];
+    let match;
+    while ((match = full.exec(text))) {
+      const found = BOOKS.find(row => row[1].toLowerCase() === match[1].toLowerCase()) ||
+        BOOKS.find(row => row[1].toLowerCase().replace(/\\s/g, "").startsWith(match[1].toLowerCase().replace(/[.\\s]/g, "")));
+      if (!found) continue;
+      candidates.push({ start:match.index, end:match.index + match[0].length, label:match[0], book:found[1], chapter:Number(match[2]), verse:Number(match[3]) });
+    }
+    if (includeRelative) {
+      const relative = /\\b(?:vv?|verses?|ver\\.?)\\s*\\.?\\s*(\\d{1,3})(?:\\s*(?:;?\\s*through\\s+|[-–—]\\s*(?:through\\s+)?)(?:vv?|verses?|ver\\.?)?\\s*\\.?\\s*(\\d{1,3}))?\\b/gi;
+      while ((match = relative.exec(text))) {
+        candidates.push({ start:match.index, end:match.index + match[0].length, label:match[0], book:contextBook, chapter:Number(contextChapter), verse:Number(match[1]) });
+      }
+    }
+    candidates.sort((a, b) => a.start - b.start);
+    let cursor = 0;
+    for (const item of candidates) {
+      if (item.start < cursor) continue;
+      container.append(document.createTextNode(text.slice(cursor, item.start)));
+      const link = document.createElement("button");
+      link.type = "button";
+      link.className = "deep-study-reference-link";
+      link.textContent = item.label;
+      link.title = "Open " + item.book + " " + item.chapter + ":" + item.verse;
+      link.addEventListener("click", async event => {
+        event.stopPropagation();
+        try {
+          const verseText = await window.DailyWordHybridReader.getVerseText(item.book, item.chapter, item.verse);
+          modalTitle.textContent = "Scripture reference · " + item.book + " " + item.chapter + ":" + item.verse;
+          modalBody.textContent = "";
+          const passage = document.createElement("p");
+          passage.textContent = verseText;
+          passage.style.whiteSpace = "pre-wrap";
+          passage.style.lineHeight = "1.75";
+          modalBody.append(passage);
+        } catch (error) {
+          modalTitle.textContent = "Scripture reference · " + item.book + " " + item.chapter + ":" + item.verse;
+          modalBody.textContent = error?.message || "The referenced verse is not available offline.";
+        }
+      });
+      container.append(link);
+      cursor = item.end;
+    }
+    container.append(document.createTextNode(text.slice(cursor)));
+  }
+
   async function openCommentary(book, chapter, verseNumber, source) {
     const isHenry = source === "matthew-henry";
     const sourceName = isHenry ? "Matthew Henry" : "John Gill";
@@ -82,9 +142,9 @@ import { getCommentaryChapter } from "./deep-study-commentary.js";
       heading.style.display = "block";
       heading.style.marginBottom = "12px";
       const content = document.createElement("p");
-      content.textContent = section.text || "No commentary text is available.";
       content.style.whiteSpace = "pre-wrap";
       content.style.lineHeight = "1.75";
+      appendCommentaryReferenceLinks(content, section.text || "No commentary text is available.", book, chapter, isHenry);
       modalBody.append(heading, content);
       const note = document.createElement("p");
       note.className = "deep-study-source-note";
