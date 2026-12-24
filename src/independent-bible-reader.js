@@ -134,10 +134,10 @@ if (screen && !screen.dataset.independentReaderMounted) {
   function appendKjvStrongText(parent,row){
     let source=String(row.rawText||row.text||"");
     if(!row.footnotesReviewed){
-      source=source.replace(/<(?:RF|FI|FR|FO)\\b[^>]*>[\\s\\S]*?<\\/(?:RF|FI|FR|FO)>/gi," ");
-      source=source.replace(/([.!?])\\s+([^.!?]*?:\\s*(?:Heb\\.|Or\\b|Chald\\.|Gr\\.)[\\s\\S]*)$/i,"$1");
+      source=source.replace(/<(?:RF|FI|FR|FO)\b[^>]*>[\s\S]*?<\/(?:RF|FI|FR|FO)>/gi," ");
+      source=source.replace(/([.!?])\s+([^.!?]*?:\s*(?:Heb\.|Or\b|Chald\.|Gr\.)[\s\S]*)$/i,"$1");
     }
-    const pattern=/<S\\b[^>]*>\\s*([HG]?\\d+)\\s*<\\/S>|\\[\\[STRONG:([HG]\\d+)\\]\\]/gi;
+    const pattern=/<S\b[^>]*>\s*([HG]?\d+)\s*<\/S>|\[\[STRONG:([HG]\d+)\]\]/gi;
     const prefix=Number(bookRow()?.[0])<=39?"H":"G";
     let match,last=0;
     while((match=pattern.exec(source))){
