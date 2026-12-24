@@ -67,7 +67,7 @@ $("download-commentary")?.addEventListener("click",async event=>{event.currentTa
 
 $("ministry-strong-search")?.addEventListener("click",async()=>{
  const code=$("ministry-strong-query").value.trim().toUpperCase(),status=$("ministry-strong-status");
- if(!/^[HG]\\d{1,5}$/.test(code)){status.textContent="Enter a valid Strong's number such as H430 or G3056.";return;}
+ if(!/^[HG]\d{1,5}$/.test(code)){status.textContent="Enter a valid Strong's number such as H430 or G3056.";return;}
  const api=reader();if(!api||typeof api.openStrongEntry!=="function"){status.textContent="The Strong's lexicon is still preparing.";return;}
  status.textContent="Opening "+code+"…";
  try{await api.openStrongEntry(code);status.textContent=code+" opened in the lexicon viewer.";}catch(error){status.textContent=error?.message||"The lexicon entry could not be opened.";}
