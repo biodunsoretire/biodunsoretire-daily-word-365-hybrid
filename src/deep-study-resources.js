@@ -128,15 +128,22 @@ const BIBLICAL_CONCEPTS = new Set("altar altars angel angels ark atonement bapti
 function normalize(value) { return String(value || "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim(); }
 export async function getISBEIndex() {
   if (isbeMatcher) return isbeMatcher;
-  const articles = await getISBEArticles();
+  let headings = await get("isbe-headings-1915");
+  if (!Array.isArray(headings) || headings.length < 9000) {
+    const response = await fetch(SOURCE + "/isbe-headings.json", { cache: "no-cache" });
+    if (!response.ok) throw new Error("The ISBE headword index could not be downloaded (" + response.status + ").");
+    headings = await response.json();
+    if (!Array.isArray(headings) || headings.length < 9000) throw new Error("The ISBE headword index appears incomplete.");
+    await put("isbe-headings-1915", headings);
+  }
   const keys = new Map();
-  for (const article of articles) {
-    for (const alias of String(article.key || "").split(/\s*;\s*/)) {
+  for (const articleKey of headings) {
+    for (const alias of String(articleKey || "").split(/\s*;\s*/)) {
       const term = alias.replace(/\s*\(\d+\)\s*$/, "").trim();
       const words = term.split(/\s+/).filter(Boolean);
       if (!term || (words.length === 1 && (words[0].length < 3 || STOPWORDS.has(words[0].toLowerCase())))) continue;
       const normalized = normalize(term);
-      if (normalized && !keys.has(normalized)) keys.set(normalized, article.key);
+      if (normalized && !keys.has(normalized)) keys.set(normalized, articleKey);
     }
   }
   isbeMatcher = [...keys.entries()].sort((a, b) => b[0].length - a[0].length);
