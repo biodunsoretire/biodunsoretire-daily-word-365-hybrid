@@ -56,7 +56,7 @@ function syncWheelSelectors(){
 $("reader-wheel-book")?.addEventListener("change",()=>{const book=books.find(item=>item.id===$("reader-wheel-book").value);if(book)openChapter(book,1,0);});
 $("reader-wheel-chapter")?.addEventListener("change",()=>openChapter(activeBook,Number($("reader-wheel-chapter").value)||1,0,false));
 $("reader-wheel-verse")?.addEventListener("change",()=>selectReaderVerse(Number($("reader-wheel-verse").value)));
-$("reader-wheel-open")?.addEventListener("click",()=>openChapter(activeBook,Number($("reader-wheel-chapter").value)||activeChapter,Number($("reader-wheel-verse").value)||1));
+$("reader-wheel-open")?.addEventListener("click",()=>{const verse=Number($("reader-wheel-verse").value);if(!verse){status.textContent="Choose a verse in the wheel selector first.";return;}openChapter(activeBook,Number($("reader-wheel-chapter").value)||activeChapter,verse);});
 function parseTypedReference(raw){
  const value=String(raw||"").trim();const match=value.match(/^(.+?)\s+(\d{1,3})(?::(\d{1,3})(?:\s*[-–]\s*(\d{1,3}))?)?$/);
  if(!match)return null;const name=match[1].trim().toLocaleLowerCase();const book=books.find(item=>item.name.toLocaleLowerCase()===name||item.id.toLocaleLowerCase()===name||item.name.toLocaleLowerCase().replace(/\s/g,"")===name.replace(/\s/g,""));
