@@ -49,10 +49,12 @@
   function finish(point, origin) {
     if (!origin) return;
     const dx = point.x - origin.x, dy = point.y - origin.y;
-    if (Math.abs(dx) < 72 || Math.abs(dx) < Math.abs(dy) * 1.3) return;
-    // The Bible text keeps its shorter left/right gesture for chapter turns.
-    // A deliberate longer swipe changes app section instead.
-    if (origin.target?.closest("#bible-verses") && Math.abs(dx) < 125) return;
+    const onBibleText = !!origin.target?.closest("#bible-verses");
+    // Keep chapter swipes distinct from section navigation. A section change
+    // requires a deliberate longer horizontal gesture, reducing accidental
+    // exits from the Bible Reader while scrolling or handling its controls.
+    if (Math.abs(dx) < (onBibleText ? 65 : 110) || Math.abs(dx) < Math.abs(dy) * 1.45) return;
+    if (onBibleText && Math.abs(dx) < 145) return;
     const now = Date.now();
     if (now - lastSwipeAt < 450) return; // avoid handling the same touch twice
     const index = order.indexOf(active), next = index + (dx < 0 ? 1 : -1);
