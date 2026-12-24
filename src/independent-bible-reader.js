@@ -22,6 +22,7 @@ if (screen && !screen.dataset.independentReaderMounted) {
   const savedTranslation = options.some(item=>item.id===saved.translation&&item.selectable)?saved.translation:"KJV";
   const state = { translation:savedTranslation, book:saved.book||"GEN", chapter:Number(saved.chapter)||1, verse:Number(saved.verse)||1, layout:saved.layout==="paragraph"?"paragraph":"verse", rows:[], request:0, audioPaused:false, chapters:[], availableBooks:[] };
   const el = (tag,attrs={},text="") => { const node=document.createElement(tag); Object.entries(attrs).forEach(([key,value])=>{if(key==="className")node.className=value;else node.setAttribute(key,value);}); if(text)node.textContent=text; return node; };
+  const plainText = value => { const node=document.createElement("div");node.innerHTML=String(value||"");return node.textContent||node.innerText||""; };
   const heading = el("header",{className:"independent-reader-heading"});
   heading.append(el("p",{className:"independent-reader-kicker"},"DAILY WORD 365 · NEW READER"),el("h2",{},"Bible Reader"),el("p",{className:"small"},"Independent reader engine · original Reader preserved as fallback."));
   const nav = el("div",{className:"independent-reader-nav"});
@@ -75,7 +76,7 @@ if (screen && !screen.dataset.independentReaderMounted) {
   const strongTitle=el("strong",{},"Strong's Lexicon");
   const strongClose=el("button",{type:"button",className:"secondary"},"Close");
   const strongBody=el("div",{className:"independent-strong-body"},"Select a Strong's number to look up its Hebrew or Greek entry.");
-  strongHead.append(strongTitle,strongClose);strongCard.append(strongHead,strongBody);strongDialog.append(strongCard);
+  strongHead.append(strongTitle,strongClose);strongCard.append(strongHead,strongBody);strongDialog.append(strongCard);strongDialog.hidden=true;
   panel.append(heading,nav,controls,preferences,audio,status,verses,strongDialog);
 
   const bookRow=()=>state.availableBooks.find(row=>row[3]===state.book)||state.availableBooks[0]||null;

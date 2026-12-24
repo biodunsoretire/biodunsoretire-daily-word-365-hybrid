@@ -204,7 +204,6 @@ export async function getChapterVerses(translationId,bookId,chapter) {
     sectionHeading:String(row.sectionHeading||""),
     headingSource:String(row.headingSource||""),
     paragraphStart:row.paragraphStart===true,
-    footnotes:Array.isArray(row.footnotes)?row.footnotes:[],
     verseEnd:Number(row.verseEnd||row.verse)||null,
     apiBibleCopyright:row.apiBibleCopyright||""
   })).filter(row=>row.verse);
