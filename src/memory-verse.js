@@ -69,6 +69,7 @@ import { BOOKS } from "./data/programme-365.mjs";
   }
 
   function setVerse(next) {
+    if(audio) audio.stop().catch(()=>{});
     target=next;
     plainText=String(next?.text||"").trim();
     hidden=false; cueVisible=true; orderSelected=[];
@@ -83,6 +84,7 @@ import { BOOKS } from "./data/programme-365.mjs";
     if(orderWords.length>18){const chunks=[];for(let i=0;i<orderWords.length;i+=2)chunks.push(orderWords.slice(i,i+2).join(" "));orderWords=chunks;}
     renderBlanks();renderCue();renderOrder();
     $("memory-compare-box").hidden=true;
+    $("memory-compare-box").classList.remove("memory-verse-text-hidden");
     $("memory-compare-box").textContent="";
     $("memory-compare-toggle").textContent="Compare translations";
   }
