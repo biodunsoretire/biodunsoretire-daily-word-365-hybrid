@@ -51,7 +51,7 @@
     .deep-study-verses { margin-top:14px; color:#222b3a; font-family:Georgia,serif; font-size:1.04rem; line-height:1.9; }
     .deep-study-verse { margin:0 0 12px; padding:7px 8px; border-radius:8px; }
     .deep-study-verse-number { color:#987323; font:700 .72rem system-ui,sans-serif; vertical-align:super; margin-right:5px; }
-    .deep-study-webster-link,.deep-study-isbe-link { display:inline; appearance:none; border:0; background:transparent; padding:0; margin:0; color:inherit; font:inherit; line-height:inherit; cursor:pointer; vertical-align:baseline; }
+    .deep-study-webster-link,.deep-study-isbe-link { display:inline-block; width:auto; min-width:0; min-height:0; appearance:none; border:0; background:transparent; padding:0; margin:0; color:inherit; font:inherit; line-height:inherit; cursor:pointer; vertical-align:baseline; }
     .deep-study-webster-link { border-bottom:1px dotted rgba(140,120,70,.5); border-radius:0; }
     .deep-study-webster-link:hover,.deep-study-webster-link:focus { background:#fff1c8; outline:1px solid #d5ad50; border-radius:2px; }
     .deep-study-isbe-link { color:#8a6415; text-decoration:underline; text-decoration-style:dotted; text-underline-offset:3px; font-weight:600; }
@@ -68,7 +68,7 @@
     .deep-study-reference-body { padding:16px; overflow:auto; white-space:pre-wrap; line-height:1.7; }
     .deep-study-source-note { margin-top:18px; padding-top:10px; border-top:1px solid #e7e0d3; color:#6c7480; font:12px system-ui,sans-serif; }
 
-    .deep-study-audio-controls { display:flex; flex-wrap:wrap; gap:8px; margin:12px 0; }
+    .deep-study-audio-controls { position:sticky; top:env(safe-area-inset-top, 0px); z-index:40; display:flex; flex-wrap:wrap; gap:8px; margin:12px -4px; padding:9px 4px; background:rgba(255,255,255,.96); border-bottom:1px solid #e5dfd1; box-shadow:0 7px 12px -10px #14213b88; backdrop-filter:blur(12px); -webkit-backdrop-filter:blur(12px); }
     .deep-study-audio-controls button { width:auto; min-height:38px; margin:0; padding:7px 12px; }
     .deep-study-verse.is-speaking { background:#e6f3e8; outline:2px solid #5d9a68; }
     .deep-study-verse.is-anchor { background:#fff3cf; outline:1px solid #e7c46a; }
