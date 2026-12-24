@@ -31,6 +31,10 @@ test("rebuilt Reader includes direct verse/paragraph control and shared settings
   assert.match(ui, /reader-layout-toggle/);
   assert.match(ui, /dw-scripture-layout/);
   assert.match(ui, /dw365:scripture-layout-change/);
+  for (const control of ["reader-font-size","reader-font-type","reader-theme","reader-screen-awake"]) assert.match(ui,new RegExp(control));
+  for (const setting of ["dw-font-size","dw-font-type","dw-theme","dw-screen-awake"]) assert.match(ui,new RegExp(setting));
+  assert.match(ui,/syncPreferences/);
+  assert.match(ui,/forward\(globalAwake,awakeInput/);
   assert.match(css, /reader-v2-navigation/);
   assert.match(css, /reader-v2-edition-row/);
   assert.match(css, /reader-v2-tools/);
