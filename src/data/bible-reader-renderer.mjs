@@ -1,4 +1,4 @@
-import { resolveParagraphLayout } from "./paragraph-layout.mjs";
+import { resolveParagraphLayout, getBsbParagraphReferenceRows } from "./paragraph-layout.mjs";
 
 // New isolated reader renderer. Each verse remains an independent DOM node so
 // audio focus, selection, search, highlights and verse navigation keep working
@@ -17,8 +17,11 @@ export function groupBibleVerses(rows = [], layout = "paragraph", options = {}) 
   const blocks = [];
   let paragraph = null;
   const flush = () => { paragraph = null; };
-  const resolved = layout === "paragraph" && options.referenceRows
-    ? resolveParagraphLayout(rows, options.referenceRows, { allowReferenceLayout:true, referenceEdition:options.referenceEdition || "BSB", targetContext:options.targetContext, referenceContext:options.referenceContext })
+  const referenceRows = options.referenceRows || (options.referenceMap && options.targetContext
+    ? getBsbParagraphReferenceRows(options.referenceMap, options.targetContext.book, options.targetContext.chapter, rows)
+    : []);
+  const resolved = layout === "paragraph" && referenceRows.length
+    ? resolveParagraphLayout(rows, referenceRows, { allowReferenceLayout:true, referenceEdition:options.referenceEdition || options.referenceMap?.referenceEdition || "BSB", targetContext:options.targetContext, referenceContext:options.referenceContext || options.targetContext })
     : { rows, source:"source-or-verse-data" };
   const displayRows = resolved.rows;
   const coverage = inspectParagraphCoverage(displayRows);
