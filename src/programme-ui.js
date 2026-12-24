@@ -16,6 +16,7 @@ let studyDay = readNumber(KEYS.studyDay, 1, 1, 365);
 let memoryWeek = readNumber(KEYS.memoryWeek, 1, 1, 53);
 let completed = new Set();
 let memoryRequestToken = 0;
+let activeMemoryText = "";
 let activePlanIndex = 0;
 let activePlanVerses = [];
 let planAudioPaused = false;
@@ -35,6 +36,13 @@ function renderHomeSummary() {
   const study = DEEP_STUDY_365[studyDay - 1];
   const memory = getWeeklyMemoryTarget(memoryWeek);
   host.textContent = `Reading Plan · Day ${planDay}: ${readings}. Deep Study · Day ${studyDay}: ${study.book} ${study.chap}. Memory Verse · Week ${memoryWeek}: ${memory.book} ${memory.chap}:${memory.verse}.`;
+  const widget = window.Capacitor?.Plugins?.DailyWordTts;
+  if (widget?.updateWidget) widget.updateWidget({
+    reading: `Day ${planDay} · ${readings}`,
+    study: `Deep Study · Day ${studyDay} · ${study.book} ${study.chap}`,
+    memoryReference: `Week ${memoryWeek} · ${memory.book} ${memory.chap}:${memory.verse}`,
+    memoryVerse: activeMemoryText
+  }).catch(() => {});
 }
 
 function openReference(book, chapter, verse = 1) {
@@ -191,6 +199,7 @@ async function renderMemory() {
     const verse = await reader.getVerseText(target.book, target.chap, target.verse);
     if (token !== memoryRequestToken || requestedWeek !== memoryWeek) return;
     $("memory-verse-text").textContent = verse;
+    activeMemoryText = verse;
     window.dispatchEvent(new CustomEvent("dw365:memory-verse-updated", { detail: {
       book: target.book, chapter: target.chap, verse: target.verse, week: requestedWeek, text: verse
     }}));
