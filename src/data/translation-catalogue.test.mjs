@@ -16,6 +16,23 @@ test("the three API Bible translations remain streaming/cache-only", () => {
 });
 
 test("uncertain edition licences are not silently cleared", () => {
-  for (const id of ["YOR","LSG","OST","BLI","LXX","LXXEXT","HEB"]) assert.equal(isClearedForOfflineDistribution(id),false);
+  for (const id of ["YOR","WEY","LSG","OST","BLI","LXX","LXXEXT","HEB","IBO","HAU","GRK","LAT"]) assert.equal(isClearedForOfflineDistribution(id),false);
   assert.equal(isClearedForOfflineDistribution("BSB"),true);
+});
+
+test("every edition has explicit paragraph coverage metadata", () => {
+  for (const item of TRANSLATIONS) {
+    assert.ok(item.paragraphData, item.id + " paragraph classification missing");
+    assert.ok(item.paragraphAudit, item.id + " paragraph audit missing");
+    assert.ok(Object.hasOwn(item.paragraphAudit, "midChapterStarts"));
+    assert.ok(Object.hasOwn(item.paragraphAudit, "chaptersWithMultipleStarts"));
+    assert.ok(Object.hasOwn(item.paragraphAudit, "chaptersWithoutMarkers"));
+  }
+});
+
+test("editions with only chapter-opening markers are not treated as paragraph-ready", () => {
+  for (const id of ["BLI","OST","HEB","WEY","LXXEXT"]) {
+    assert.equal(getTranslation(id).paragraphData, "no-usable-paragraph-markers");
+  }
+  assert.equal(getTranslation("LXX").paragraphData, "source-markers-partial");
 });
