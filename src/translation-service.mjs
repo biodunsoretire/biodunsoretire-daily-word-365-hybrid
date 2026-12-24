@@ -1,0 +1,231 @@
+import { TRANSLATIONS, API_BIBLE_IDS, getTranslation } from "./data/translation-catalogue.mjs";
+
+const API_GATEWAY = "https://silent-cherry-b51a.biodunsoretire.workers.dev";
+const FRESH_MS = 14 * 24 * 60 * 60 * 1000;
+const MAX_CACHE_MS = 30 * 24 * 60 * 60 * 1000;
+const packCache = new Map();
+const pending = new Map();
+const DB_NAME = "dw365-independent-scripture-v1";
+const DB_VERSION = 1;
+
+export const LXX_EXTENDED_BOOKS = Object.freeze([
+  ["EST","Esther (Greek, with Additions A–F)",10],["1ES","1 Esdras",9],["JDT","Judith",16],["TOB","Tobit",14],
+  ["1MA","1 Maccabees",16],["2MA","2 Maccabees",15],["3MA","3 Maccabees",7],["4MA","4 Maccabees",18],
+  ["WIS","Wisdom of Solomon",19],["SIR","Sirach (Ecclesiasticus)",51],["PS2","Psalms of Solomon",18],["PS151","Psalm 151",1],
+  ["BAR","Baruch",5],["LJE","Letter of Jeremiah",1],["ODE","Odes",13],["SUS","Susanna (Greek)",1],
+  ["DANOG","Daniel (Old Greek)",12],["BEL","Bel and the Dragon (Greek)",1]
+].map(([id,name,chapters]) => Object.freeze([id,name,chapters,id])));
+
+function openDb() {
+  return new Promise((resolve,reject) => {
+    if (!("indexedDB" in window)) return resolve(null);
+    const request = indexedDB.open(DB_NAME, DB_VERSION);
+    request.onupgradeneeded = () => {
+      const db = request.result;
+      if (!db.objectStoreNames.contains("chapters")) db.createObjectStore("chapters");
+      if (!db.objectStoreNames.contains("meta")) db.createObjectStore("meta");
+    };
+    request.onsuccess = () => resolve(request.result);
+    request.onerror = () => reject(request.error || new Error("Scripture cache could not be opened."));
+  });
+}
+async function dbGet(store,key) {
+  const db = await openDb();
+  if (!db) return null;
+  return new Promise((resolve,reject) => {
+    const tx=db.transaction(store,"readonly"), request=tx.objectStore(store).get(key);
+    request.onsuccess=()=>resolve(request.result ?? null);
+    request.onerror=()=>reject(request.error);
+  });
+}
+async function dbSet(store,key,value) {
+  const db = await openDb();
+  if (!db) return;
+  return new Promise((resolve,reject) => {
+    const tx=db.transaction(store,"readwrite");
+    tx.objectStore(store).put(value,key);
+    tx.oncomplete=()=>resolve();
+    tx.onerror=()=>reject(tx.error);
+  });
+}
+async function loadPack(translationId,bookId) {
+  const id=translationId==="KJVLITE"?"KJV":translationId;
+  const key=id+":"+bookId;
+  if (packCache.has(key)) return packCache.get(key);
+  if (pending.has("pack:"+key)) return pending.get("pack:"+key);
+  const task=(async()=>{
+    const base="./offline-library/bible/"+id+"/"+bookId;
+    let response=await fetch(base+".json");
+    if (response.ok) return response.json();
+    response=await fetch(base+".json.gz");
+    if (!response.ok) throw new Error(id+" "+bookId+" is not included in this installation's offline Bible library.");
+    if (typeof DecompressionStream==="undefined") throw new Error("This Android WebView cannot decompress the offline Scripture pack.");
+    return new Response(response.body.pipeThrough(new DecompressionStream("gzip"))).json();
+  })().then(pack=>{packCache.set(key,pack);return pack;}).finally(()=>pending.delete("pack:"+key));
+  pending.set("pack:"+key,task);
+  return task;
+}
+function cleanKjvLite(text) {
+  let value=String(text||"");
+  value=value.replace(/<(?:S|RF|FI|FR|FO)\b[^>]*>[\s\S]*?<\/(?:S|RF|FI|FR|FO)>/gi," ");
+  value=value.replace(/\[\[STRONG:[HG]\d+\]\]/gi," ");
+  value=value.replace(/([.!?])\s+([^.!?]*?:\s*(?:Heb\.|Or\b|Chald\.|Gr\.)[\s\S]*)$/i,"$1");
+  const node=document.createElement("div");node.innerHTML=value;
+  return (node.textContent||"").replace(/\s+/g," ").replace(/\s+([,.;:!?])/g,"$1").trim();
+}
+function plainText(value) {
+  const node=document.createElement("div");node.innerHTML=String(value||"");
+  return (node.textContent||node.innerText||"").replace(/\s+/g," ").trim();
+}
+function cleanApiFragment(holder) {
+  Array.from(holder.querySelectorAll("*")).forEach(node=>{
+    const classes=Array.from(node.classList||[]);
+    if(classes.some(name=>/^(s\d*|ms|mr|r|d|sp|sr)$/.test(name))||/^H[1-6]$/.test(node.tagName))node.remove();
+  });
+  Array.from(holder.querySelectorAll("p,div,li,blockquote")).reverse().forEach(node=>{
+    if(node.parentNode)node.replaceWith(...Array.from(node.childNodes));
+  });
+}
+function parseApiChapter(content,copyright,fumsToken) {
+  const doc=new DOMParser().parseFromString(String(content||""),"text/html");
+  const selector="span.v[data-number], span.v[data-sid], span.v[data-eid], [data-number][data-sid], [data-number][data-eid]";
+  const markers=Array.from(doc.body.querySelectorAll(selector)).filter(node=>!node.parentElement?.closest(selector));
+  const result=[];
+  const emitted=new WeakSet();
+  const headingBefore=marker=>{
+    let node=marker;
+    while(node&&node!==doc.body){
+      let previous=node.previousElementSibling;
+      while(previous){
+        if(Array.from(previous.classList||[]).some(name=>/^(s\d*|ms|mr|r|d|sp|sr)$/.test(name)))return previous;
+        previous=previous.previousElementSibling;
+      }
+      node=node.parentElement;
+    }
+    return null;
+  };
+  markers.forEach((marker,index)=>{
+    const raw=marker.getAttribute("data-number")||marker.getAttribute("data-sid")||marker.getAttribute("data-eid")||"";
+    const match=raw.match(/(?:^|[\s:])(\d+[a-z]?)(?:\s*[-–]\s*(\d+[a-z]?))?\s*$/i);
+    if(!match)return;
+    const start=parseInt(match[1],10),end=Math.max(start,parseInt(match[2]||match[1],10));
+    const range=document.createRange();range.setStartAfter(marker);
+    if(markers[index+1])range.setEndBefore(markers[index+1]);else range.setEnd(doc.body,doc.body.childNodes.length);
+    const holder=document.createElement("div");holder.append(range.cloneContents());cleanApiFragment(holder);
+    const text=plainText(holder.innerHTML);
+    if(!text)return;
+    const block=marker.parentElement?.closest("p,div,li,blockquote");
+    const prior=index?markers[index-1].parentElement?.closest("p,div,li,blockquote"):null;
+    const heading=headingBefore(marker);
+    let sectionHeading="";
+    if(heading&&!emitted.has(heading)){emitted.add(heading);sectionHeading=plainText(heading.textContent);}
+    result.push({verse:start,verseEnd:end,verseLabel:start===end?String(start):start+"–"+end,text,paragraphStart:index===0||block!==prior,sectionHeading,headingSource:"",apiBibleCopyright:copyright||"",apiBibleFumsToken:fumsToken||""});
+  });
+  result.sort((a,b)=>a.verse-b.verse||a.verseEnd-b.verseEnd);
+  const merged=[];
+  result.forEach(item=>{
+    const previous=merged[merged.length-1];
+    if(previous&&item.verse<=previous.verseEnd){
+      previous.verseEnd=Math.max(previous.verseEnd,item.verseEnd);
+      previous.text=(previous.text+" "+item.text).trim();
+      previous.verseLabel=previous.verse===previous.verseEnd?String(previous.verse):previous.verse+"–"+previous.verseEnd;
+    }else merged.push(item);
+  });
+  return merged;
+}
+async function fetchApiChapter(id,bookId,chapter) {
+  const key="api:"+id+":"+bookId+":"+chapter;
+  const cached=await dbGet("chapters",key);
+  const savedAt=Number(await dbGet("meta",key+":savedAt")||0);
+  const age=savedAt?Date.now()-savedAt:Infinity;
+  if(Array.isArray(cached)&&cached.length&&age<=FRESH_MS)return cached;
+  if(navigator.onLine===false){
+    if(Array.isArray(cached)&&cached.length&&age<=MAX_CACHE_MS)return cached;
+    throw new Error(id+" requires an internet connection; no recent cached chapter is available.");
+  }
+  const config=API_BIBLE_IDS[id];
+  if(!config)throw new Error("No API.Bible edition is configured for "+id+".");
+  try{
+    const url=new URL(API_GATEWAY+"/api/chapter");
+    url.searchParams.set("bibleId",config);url.searchParams.set("chapterId",bookId+"."+chapter);
+    const response=await fetch(url.toString());
+    if(!response.ok)throw new Error("API.Bible gateway returned HTTP "+response.status+".");
+    const payload=await response.json(),data=payload.data||{};
+    const verses=parseApiChapter(data.content,data.copyright,payload.meta?.fumsToken);
+    if(!verses.length)throw new Error("No readable verse markers were returned for this chapter.");
+    if(payload.meta?.fumsToken&&typeof window.fums==="function"){try{window.fums("trackView",payload.meta.fumsToken);}catch{}}
+    await dbSet("chapters",key,verses);await dbSet("meta",key+":savedAt",Date.now());
+    return verses;
+  }catch(error){
+    if(Array.isArray(cached)&&cached.length&&age<=MAX_CACHE_MS)return cached;
+    throw error;
+  }
+}
+export function getTranslationOptions() {
+  return TRANSLATIONS.map(item=>({
+    ...item,
+    selectable:item.id!=="YOR",
+    availability:item.id==="YOR"?"Not packaged; source/licence verification pending":item.delivery==="api-cache"?"Online chapter access with limited local cache":item.id==="KJVLITE"?"Derived from KJV":"Offline Scripture pack"
+  }));
+}
+export function getReaderBooks(translationId,canonicalBooks) {
+  const item=getTranslation(translationId);
+  if(!item)return [];
+  if(translationId==="LXXEXT")return LXX_EXTENDED_BOOKS;
+  if(translationId==="YOR")return [];
+  if(item.scope==="old-testament")return canonicalBooks.filter(row=>row[0]<=39);
+  if(item.scope==="new-testament")return canonicalBooks.filter(row=>row[0]>=40);
+  return canonicalBooks;
+}
+export async function getChapterNumbers(translationId,bookId,fallbackCount=1) {
+  const item=getTranslation(translationId);
+  if(!item)throw new Error("Unknown Bible translation.");
+  if(item.id==="YOR")throw new Error("Bíbélì Mímọ́ is listed in the catalogue, but its Hybrid source and redistribution rights have not yet been verified.");
+  if(item.delivery==="api-cache")return Array.from({length:fallbackCount},(_,i)=>i+1);
+  const pack=await loadPack(translationId,bookId);
+  return Object.keys(pack||{}).filter(key=>/^\d+$/.test(key)).map(Number).sort((a,b)=>a-b);
+}
+export async function getChapterVerses(translationId,bookId,chapter) {
+  const item=getTranslation(translationId);
+  if(!item)throw new Error("Unknown Bible translation.");
+  if(item.id==="YOR")throw new Error("Bíbélì Mímọ́ is not yet available in Hybrid pending source and licence verification.");
+  if(item.delivery==="api-cache")return fetchApiChapter(translationId,bookId,chapter);
+  const pack=await loadPack(translationId,bookId);
+  const rows=pack?.[String(chapter)];
+  if(!Array.isArray(rows)||!rows.length)throw new Error(item.name+" "+bookId+" "+chapter+" is not available in this edition.");
+  return rows.map(row=>({
+    verse:Number(row.verse)||null,
+    text:translationId==="KJVLITE"?cleanKjvLite(row.text):plainText(row.text),
+    sectionHeading:String(row.sectionHeading||""),
+    headingSource:String(row.headingSource||""),
+    paragraphStart:row.paragraphStart===true,
+    footnotes:Array.isArray(row.footnotes)?row.footnotes:[],
+    verseEnd:Number(row.verseEnd||row.verse)||null,
+    apiBibleCopyright:row.apiBibleCopyright||""
+  })).filter(row=>row.verse);
+}
+export async function getTranslationNotice(translationId) {
+  const item=getTranslation(translationId);
+  if(!item)return "";
+  if(item.delivery!=="api-cache")return item.attribution;
+  const key="notice:"+translationId;
+  const cached=await dbGet("meta",key);
+  if(cached?.savedAt&&Date.now()-cached.savedAt<FRESH_MS)return cached.text;
+  try{
+    const url=new URL(API_GATEWAY+"/api/bible-info");url.searchParams.set("bibleId",API_BIBLE_IDS[translationId]);
+    const response=await fetch(url.toString());
+    if(!response.ok)throw new Error("metadata unavailable");
+    const data=(await response.json()).data||{};
+    const text=[data.name||item.name,data.copyright||"Publisher copyright notice was not supplied.",data.info||"", "Scripture supplied through API.Bible."].filter(Boolean).join(" · ");
+    await dbSet("meta",key,{savedAt:Date.now(),text});
+    return text;
+  }catch{
+    return item.attribution+" API.Bible publisher metadata will be shown when a connection is available.";
+  }
+}
+export function getTranslationAudioPolicy(translationId) {
+  if(["NLT","MSG"].includes(translationId))return {allowed:false,reason:"The current API.Bible permission allows only limited temporary in-app reading; native background audio is not enabled for this edition."};
+  if(translationId==="AMP")return {allowed:false,reason:"AMP audio requires separate written permission from the publisher."};
+  if(translationId==="YOR")return {allowed:false,reason:"This edition is not yet cleared for Hybrid use."};
+  return {allowed:true,reason:""};
+}
