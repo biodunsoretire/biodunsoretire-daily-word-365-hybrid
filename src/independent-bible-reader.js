@@ -87,6 +87,7 @@ if (screen && !screen.dataset.independentReaderMounted) {
   const compareEdition=el("select",{"aria-label":"Compare with translation"});
   const compareChoices=options.filter(item=>item.selectable);
   compareChoices.forEach(item=>compareEdition.add(new Option(item.name+" · "+item.id,item.id)));
+  compareEdition.value=compareChoices.find(item=>item.id!==state.translation)?.id||state.translation;
   actionButtons.append(copyRange,highlightRange,compareVerse,compareEdition);
   const compareResults=el("div",{className:"independent-reader-compare", "aria-live":"polite"});
   verseActions.append(rangeGrid,actionButtons,compareResults);
@@ -328,7 +329,7 @@ if (screen && !screen.dataset.independentReaderMounted) {
         const button=el("button",{type:"button",className:"secondary"});
         const bookName=state.availableBooks.find(entry=>entry[3]===item.bookId)?.[1]||item.bookId;
         button.append(el("strong",{},bookName+" "+item.chapter+":"+item.verse),document.createTextNode(" · "+item.text.slice(0,240)));
-        button.addEventListener("click",()=>openPassage(item.bookId,item.chapter,item.verse));
+        button.addEventListener("click",()=>{searchDetails.open=false;openPassage(item.bookId,item.chapter,item.verse);});
         searchResults.append(button);
       });
       setStatus("Found "+found.length+(found.length===limit?" or more":"")+" matches. Select a result to open it.");
@@ -364,6 +365,7 @@ if (screen && !screen.dataset.independentReaderMounted) {
   strongDialog.addEventListener("click",event=>{if(event.target===strongDialog)strongDialog.hidden=true;});
   translation.addEventListener("change",()=>{
     state.translation=translation.value;
+    compareEdition.value=compareChoices.find(item=>item.id!==state.translation)?.id||state.translation;
     updateBookOptions();
     state.chapter=1;state.verse=1;
     openPassage(state.book,1,1);
