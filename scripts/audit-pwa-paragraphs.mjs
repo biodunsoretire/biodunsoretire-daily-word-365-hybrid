@@ -21,7 +21,7 @@ for(const edition of editions.filter(item=>item.isDirectory())){
     if(!pack||typeof pack!=="object"||Array.isArray(pack)){stats.malformed.push(file+": invalid book pack");malformed++;continue;}
     stats.books++;
     for(const [chapter,rows] of Object.entries(pack)){
-      if(!/^\\d+$/.test(chapter))continue;
+      if(!/^\d+$/.test(chapter))continue;
       if(!Array.isArray(rows)){stats.malformed.push(file+" chapter "+chapter+": verses are not an array");malformed++;continue;}
       stats.chapters++;
       let starts=0;
