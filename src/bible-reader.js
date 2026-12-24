@@ -17,4 +17,24 @@ async function openChapter(book,ch,targetVerse=1,openVersePicker=false){activeBo
 function openPicker(select){if(!select||select.disabled)return;try{if(typeof select.showPicker==="function")select.showPicker();else select.focus();}catch(_){select.focus();}}
 function move(delta){const i=books.findIndex(b=>b.id===activeBook.id);let b=activeBook,c=activeChapter+delta;if(c<1&&i>0){b=books[i-1];c=b.chapters;}else if(c>b.chapters&&i<books.length-1){b=books[i+1];c=1;}else if(c<1||c>b.chapters)return;openChapter(b,c);}
 bookSelect.addEventListener("change",()=>{const chosen=books.find(b=>b.id===bookSelect.value)||books[0];openChapter(chosen,1,1);openPicker(chapterSelect);});editionSelect.addEventListener("change",()=>openChapter(activeBook,activeChapter,activeVerse));chapterSelect.addEventListener("change",()=>openChapter(activeBook,chapterSelect.value,1,true));verseSelect.addEventListener("change",()=>{const nextVerse=Number(verseSelect.value);if(!Number.isInteger(nextVerse)||nextVerse<1)return;const previousVerse=document.getElementById("bible-verse-"+activeVerse);if(previousVerse)previousVerse.classList.remove("selected-verse");activeVerse=nextVerse;const target=document.getElementById("bible-verse-"+activeVerse);if(target){target.classList.add("selected-verse");target.scrollIntoView({behavior:"smooth",block:"center"});status.textContent=activeBook.name+" "+activeChapter+":"+activeVerse+" · King James Version · available offline";}});let swipeStart=null;versesHost.addEventListener("pointerdown",event=>{if(event.pointerType==="mouse")return;swipeStart={x:event.clientX,y:event.clientY};},{passive:true});versesHost.addEventListener("pointerup",event=>{if(!swipeStart)return;const dx=event.clientX-swipeStart.x,dy=event.clientY-swipeStart.y;swipeStart=null;if(Math.abs(dx)>=65&&Math.abs(dx)>Math.abs(dy)*1.35)move(dx<0?1:-1);},{passive:true});versesHost.addEventListener("pointercancel",()=>{swipeStart=null;},{passive:true});(async()=>{try{const response=await fetch("./offline-library/bible/KJV/verse-counts.json");if(!response.ok)throw new Error("Offline verse-count metadata could not be loaded.");verseCounts=await response.json();bookSelect.disabled=false;chapterSelect.disabled=false;await openChapter(books[0],1);}catch(error){status.textContent=error&&error.message?error.message:"The offline verse selector could not be prepared.";}})();
+
+window.DailyWordHybridReader = {
+  async openReference(bookName, chapter, verse = 1) {
+    const normalized = String(bookName || "").trim().toLocaleLowerCase();
+    const book = books.find(item => item.name.toLocaleLowerCase() === normalized || item.id.toLocaleLowerCase() === normalized);
+    if (!book) throw new Error("Bible book not found: " + bookName);
+    await openChapter(book, Number(chapter) || 1, Number(verse) || 1);
+    document.getElementById("bible-reader")?.scrollIntoView({ behavior: "smooth", block: "start" });
+  },
+  async getVerseText(bookName, chapter, verse) {
+    const normalized = String(bookName || "").trim().toLocaleLowerCase();
+    const book = books.find(item => item.name.toLocaleLowerCase() === normalized || item.id.toLocaleLowerCase() === normalized);
+    if (!book) throw new Error("Bible book not found: " + bookName);
+    const pack = await loadBook(book);
+    const rows = pack[String(Number(chapter))] || [];
+    const row = rows.find(item => Number(item.verse) === Number(verse));
+    if (!row) throw new Error("Verse not found: " + book.name + " " + chapter + ":" + verse);
+    return cleanKjvText(row.text, row.footnotesReviewed === true);
+  }
+};
 })();

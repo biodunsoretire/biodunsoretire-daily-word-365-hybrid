@@ -24,6 +24,25 @@
     button:disabled { opacity: .55; }
     .status { margin-top: 12px; padding: 12px; border-radius: 12px; background: #f2f4f8; color: #485368; font-size: .9rem; line-height: 1.45; }
     .small { font-size: .82rem; }
+
+    .programme-panel { border-color: #d8dfeb; }
+    .programme-heading { display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; }
+    .programme-stepper { display:flex; align-items:center; gap:9px; }
+    .programme-stepper button, .programme-open { width:auto; min-width:42px; min-height:40px; margin:0; padding:8px 12px; }
+    .programme-stepper strong { min-width:112px; text-align:center; }
+    .programme-theme { margin:8px 0 12px; color:#52627d; font-size:.9rem; line-height:1.45; }
+    .programme-list { display:grid; gap:8px; margin:12px 0; }
+    .programme-item { display:flex; align-items:center; justify-content:space-between; gap:10px; padding:10px 12px; border:1px solid #e5e0d6; border-radius:12px; background:#fff; }
+    .programme-item strong { font-size:.94rem; }
+    .programme-item button { flex:0 0 auto; width:auto; min-height:38px; margin:0; padding:7px 12px; }
+    .programme-memory-text { margin:12px 0; padding:14px; border-left:3px solid #d5a63b; border-radius:8px; background:#fbf7ed; color:#253047; line-height:1.7; }
+    .programme-progress { display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; margin-top:12px; }
+    .programme-progress button { width:auto; min-height:40px; margin:0; padding:8px 13px; }
+    .programme-complete { display:flex; align-items:center; gap:9px; color:#43516a; font-size:.9rem; }
+    .programme-complete input { width:19px; min-height:19px; accent-color:#102858; }
+    .programme-divider { height:1px; margin:18px 0; background:#e8e4dc; }
+    @media (max-width:420px) { .programme-stepper strong { min-width:92px; font-size:.9rem; } .programme-item { align-items:flex-start; } .programme-item button { padding:7px 9px; } }
+
     .reader-toolbar { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 20; background: #fff; padding: 9px 0 11px; box-shadow: 0 7px 10px -10px #14213b66; }
     .reader-toolbar { display: grid; grid-template-columns: minmax(0, 1.8fr) minmax(0, .75fr) minmax(0, .75fr); gap: 8px; align-items: end; }
     .reader-toolbar label { min-width: 0; margin-top: 8px; }
@@ -62,6 +81,54 @@
     <div class="mark" aria-hidden="true">✝</div>
     <h1>Daily Word 365</h1>
     <p class="sub">Hybrid edition · Native Android foundation</p>
+
+
+    <section class="panel programme-panel" id="programme-dashboard">
+      <h2>Daily Bible Reading Plan</h2>
+      <p class="small">The established 365-day plan · 2 or 3 Old Testament chapters plus 2 New Testament chapters daily.</p>
+      <div class="programme-heading">
+        <div class="programme-stepper">
+          <button id="plan-day-prev" class="secondary" type="button" aria-label="Previous reading day">‹</button>
+          <strong id="plan-day-label">Day 1 of 365</strong>
+          <button id="plan-day-next" class="secondary" type="button" aria-label="Next reading day">›</button>
+        </div>
+      </div>
+      <div id="plan-reading-list" class="programme-list" aria-live="polite"></div>
+      <div class="programme-progress">
+        <label class="programme-complete"><input id="plan-day-complete" type="checkbox"> Mark this day's reading complete</label>
+        <span id="plan-completion-count" class="small">0 of 365 completed</span>
+      </div>
+      <div class="programme-divider"></div>
+      <h2>Deep Study Programme</h2>
+      <p class="small">One focused chapter daily, guided by the monthly spiritual formation theme.</p>
+      <div class="programme-heading">
+        <div class="programme-stepper">
+          <button id="study-day-prev" class="secondary" type="button" aria-label="Previous study day">‹</button>
+          <strong id="study-day-label">Day 1 of 365</strong>
+          <button id="study-day-next" class="secondary" type="button" aria-label="Next study day">›</button>
+        </div>
+      </div>
+      <div id="study-theme" class="programme-theme"></div>
+      <div class="programme-item">
+        <strong id="study-reference">Genesis 1</strong>
+        <button id="study-open" type="button">Open chapter</button>
+      </div>
+      <div class="programme-divider"></div>
+      <h2>Weekly Memory Verse</h2>
+      <p class="small">Automatically derived from the Sunday entry in that week's Deep Study programme.</p>
+      <div class="programme-heading">
+        <div class="programme-stepper">
+          <button id="memory-week-prev" class="secondary" type="button" aria-label="Previous memory verse week">‹</button>
+          <strong id="memory-week-label">Week 1 of 53</strong>
+          <button id="memory-week-next" class="secondary" type="button" aria-label="Next memory verse week">›</button>
+        </div>
+      </div>
+      <div id="memory-source" class="programme-theme"></div>
+      <strong id="memory-reference">Genesis 1:27</strong>
+      <div id="memory-verse-text" class="programme-memory-text" aria-live="polite">Loading the weekly memory verse…</div>
+      <button id="memory-open" type="button">Open verse in Bible Reader</button>
+      <div id="programme-status" class="status" role="status" aria-live="polite">Your programme progress is saved on this device.</div>
+    </section>
 
     <section class="panel" id="bible-reader">
       <h2>Bible Reader</h2>
@@ -115,6 +182,7 @@
     </section>
   </main>
   <script src="./bible-reader.js" defer></script>
+  <script type="module" src="./programme-ui.js"></script>
   <script>
     (() => {
       const plugin = window.Capacitor && window.Capacitor.Plugins ? window.Capacitor.Plugins.LocalNotifications : null;
