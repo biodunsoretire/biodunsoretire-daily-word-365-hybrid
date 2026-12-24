@@ -53,7 +53,7 @@ jobs:
         run: npm test
 
       - name: Check programme and reader JavaScript syntax
-        run: node --check src/navigation.js && node --check src/memory-verse.js && node --check src/programme-ui.js && node --check src/bible-reader.js && node --check src/rebuilt-bible-reader-ui.js && node --check src/deep-study-reader.js && node --check src/deep-study-resources.js && node --check src/deep-study-commentary.js && node --check src/ministry-tools.js && node --check src/strongs-lexicon-worker.js && node --check scripts/install-native-tts.mjs && node --check src/data/deep-study-resources.test.mjs && node --check src/data/deep-study-commentary.test.mjs
+        run: node --check src/translation-service.mjs && node --check src/independent-bible-reader.js && node --check scripts/copy-audited-translation-packs.mjs && node --check src/navigation.js && node --check src/memory-verse.js && node --check src/programme-ui.js && node --check src/bible-reader.js && node --check src/rebuilt-bible-reader-ui.js && node --check src/deep-study-reader.js && node --check src/deep-study-resources.js && node --check src/deep-study-commentary.js && node --check src/ministry-tools.js && node --check src/strongs-lexicon-worker.js && node --check scripts/install-native-tts.mjs && node --check src/data/deep-study-resources.test.mjs && node --check src/data/deep-study-commentary.test.mjs
 
       - name: Build web assets
         run: npm run build
