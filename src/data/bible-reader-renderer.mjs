@@ -18,7 +18,7 @@ export function groupBibleVerses(rows = [], layout = "paragraph", options = {}) 
   let paragraph = null;
   const flush = () => { paragraph = null; };
   const resolved = layout === "paragraph" && options.referenceRows
-    ? resolveParagraphLayout(rows, options.referenceRows, { allowReferenceLayout:true, referenceEdition:options.referenceEdition || "BSB" })
+    ? resolveParagraphLayout(rows, options.referenceRows, { allowReferenceLayout:true, referenceEdition:options.referenceEdition || "BSB", targetContext:options.targetContext, referenceContext:options.referenceContext })
     : { rows, source:"source-or-verse-data" };
   const displayRows = resolved.rows;
   const coverage = inspectParagraphCoverage(displayRows);
