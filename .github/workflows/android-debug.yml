@@ -21,6 +21,12 @@ jobs:
       - name: Check out hybrid project
         uses: actions/checkout@v4
 
+      - name: Check out the PWA translation source for canonical paragraph metadata
+        uses: actions/checkout@v4
+        with:
+          repository: biodunsoretire/bible-study-app
+          path: pwa-source
+
       - name: Set up Node.js 24
         uses: actions/setup-node@v4
         with:
@@ -40,7 +46,10 @@ jobs:
       - name: Install project dependencies
         run: npm install --no-audit --no-fund
 
-      - name: Validate the 365-day programme
+      - name: Generate BSB paragraph reference map from the audited PWA pack
+        run: node scripts/generate-bsb-paragraph-map.mjs ./pwa-source/offline-library
+
+      - name: Validate the 365-day programme and reader foundations
         run: npm test
 
       - name: Check programme and reader JavaScript syntax
