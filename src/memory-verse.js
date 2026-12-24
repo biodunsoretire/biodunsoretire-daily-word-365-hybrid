@@ -57,7 +57,7 @@ import { BOOKS } from "./data/programme-365.mjs";
     if(!orderWords.length){pool.textContent="Load the weekly verse to begin.";return;}
     orderSelected.forEach((word,index)=>{
       const chip=document.createElement("button");chip.type="button";chip.className="memory-word-chip";
-      chip.textContent=word;chip.addEventListener("click",()=>{orderSelected.splice(index,1);renderOrder();});
+      chip.textContent=orderWords[word];chip.addEventListener("click",()=>{orderSelected.splice(index,1);renderOrder();});
       built.append(chip);
     });
     orderPool.forEach(item=>{
