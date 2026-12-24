@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { getReaderBooks, getTranslationOptions, getTranslationAudioPolicy, LXX_EXTENDED_BOOKS } from "../translation-service.mjs";
-import { BOOKS } from "../programme-365.mjs";
+import { BOOKS } from "./programme-365.mjs";
 
 test("independent Reader exposes all nineteen catalogue editions",()=>{
   assert.equal(getTranslationOptions().length,19);
