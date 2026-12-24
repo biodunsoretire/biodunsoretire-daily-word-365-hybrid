@@ -91,16 +91,16 @@ if (screen && !screen.dataset.independentReaderMounted) {
     const service=window.Capacitor?.Plugins?.DailyWordTts;
     if(!service?.start){setStatus("Native background audio is unavailable in this build.");return;}
     const row=bookRow();
-    let source=state.rows;
+    let chapters=[{chapter:state.chapter,rows:state.rows}];
     if(mode==="continuous"){
-      source=state.rows.slice();
-      for(let i=1;i<4&&source.length<100;i++){
+      for(let i=1;i<4&&chapters.reduce((sum,item)=>sum+item.rows.length,0)<100;i++){
         const nextChapter=state.chapter+i;if(nextChapter>row[2])break;
-        source.push(...await window.DailyWordHybridReader.getChapterVerses(row[1],nextChapter));
+        const rows=await window.DailyWordHybridReader.getChapterVerses(row[1],nextChapter);
+        chapters.push({chapter:nextChapter,rows});
       }
     }
-    const selected=mode==="verse"?source.filter(item=>Number(item.verse)===state.verse):source;
-    const queue=selected.map(item=>({book:row[1],chapter:state.chapter,verse:Number(item.verse),text:item.text,label:row[1]+" "+state.chapter+":"+item.verse}));
+    const queue=chapters.flatMap(item=>item.rows.map(verseRow=>({book:row[1],chapter:item.chapter,verse:Number(verseRow.verse),text:verseRow.text,label:row[1]+" "+item.chapter+":"+verseRow.verse})));
+    const selected=mode==="verse"?queue.filter(item=>item.chapter===state.chapter&&item.verse===state.verse):queue;
     try{await service.start({queue,rate:1,voice:"",language:"en-US",repeat:false,title:"Daily Word 365 · Bible Reader",context:"reader-independent",refillEnabled:false});state.audioPaused=false;setStatus(mode==="verse"?"Reading selected verse.":mode==="continuous"?"Continuous reading started.":"Reading chapter.");}
     catch(error){setStatus("Audio could not start: "+(error?.message||"unknown error"));}
   }
