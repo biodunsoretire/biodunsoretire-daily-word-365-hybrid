@@ -1,0 +1,40 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { resolveParagraphLayout } from "./paragraph-layout.mjs";
+
+test("source edition paragraph markers take precedence over reference markers", () => {
+  const target=[{verse:1},{verse:2,paragraphStart:true},{verse:3}];
+  const ref=[{verse:1},{verse:2},{verse:3,paragraphStart:true}];
+  const result=resolveParagraphLayout(target,ref,{allowReferenceLayout:true,referenceEdition:"BSB"});
+  assert.equal(result.source,"source-edition");
+  assert.deepEqual(result.rows.map(v=>v.paragraphStart),[false,true,false]);
+});
+
+test("reference edition boundaries are mapped by verse only when target has none", () => {
+  const target=[{verse:1,text:"a"},{verse:2,text:"b"},{verse:3,text:"c"},{verse:4,text:"d"}];
+  const ref=[{verse:1},{verse:2},{verse:3,paragraphStart:true},{verse:4}];
+  const result=resolveParagraphLayout(target,ref,{allowReferenceLayout:true,referenceEdition:"BSB"});
+  assert.equal(result.source,"reference-edition");
+  assert.equal(result.referenceEdition,"BSB");
+  assert.deepEqual(result.rows.map(v=>v.paragraphStart),[false,false,true,false]);
+  assert.equal(result.rows[2].paragraphSource,"reference-edition");
+});
+
+test("no source or reference markers keeps verses separate", () => {
+  const result=resolveParagraphLayout([{verse:1},{verse:2},{verse:3}],[{verse:1},{verse:2},{verse:3}],{allowReferenceLayout:true});
+  assert.equal(result.source,"verse-fallback");
+  assert.deepEqual(result.rows.map(v=>v.paragraphStart),[false,false,false]);
+});
+
+test("reference map never creates a boundary for a missing target verse", () => {
+  const target=[{verse:1},{verse:3},{verse:4}];
+  const ref=[{verse:1},{verse:2,paragraphStart:true},{verse:3},{verse:4,paragraphStart:true}];
+  const result=resolveParagraphLayout(target,ref,{allowReferenceLayout:true,referenceEdition:"BSB"});
+  assert.deepEqual(result.rows.map(v=>v.paragraphStart),[false,false,true]);
+});
+
+test("verse one is never treated as an internal paragraph boundary", () => {
+  const result=resolveParagraphLayout([{verse:1,paragraphStart:true},{verse:2}],[{verse:1,paragraphStart:true},{verse:2}],{allowReferenceLayout:true});
+  assert.deepEqual(result.rows.map(v=>v.paragraphStart),[false,false]);
+  assert.equal(result.source,"verse-fallback");
+});
