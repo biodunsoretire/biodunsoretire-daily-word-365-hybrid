@@ -136,7 +136,7 @@ async function startReaderAudio(mode){if(!readerAudio){$("reader-audio-status").
 async function refillContinuousAudio(){if(continuousRefillBusy||!readerAudio)return;continuousRefillBusy=true;try{const queue=[];while(queue.length<110&&continuousNextBook<books.length){const book=books[continuousNextBook];const pack=packs.get(book.id)||await loadBook(book);const rows=chapterQueue(book,continuousNextChapter);queue.push(...rows);continuousNextChapter++;if(continuousNextChapter>book.chapters){continuousNextBook++;continuousNextChapter=1;}}if(queue.length)await readerAudio.append({queue});else await readerAudio.refillFailed();}catch(error){$("reader-audio-status").textContent="Continuous reading could not load the next chapter: "+(error?.message||"offline");try{await readerAudio.refillFailed();}catch{}}finally{continuousRefillBusy=false;}}
 let spokenVerseKey="",spokenStateSequence=0;
 function parseSpokenReference(state){
- const raw=String(state.label||state.currentLabel||state.utteranceLabel||"").replace(/^Reading\\s+/i,"").trim();
+ const raw=String(state.label||state.currentLabel||state.utteranceLabel||"").replace(/^Reading\s+/i,"").trim();
  const directBook=String(state.book||state.bookName||"").trim();
  const directChapter=Number(state.chapter),directVerse=Number(state.verse);
  if(directBook&&directChapter>0&&directVerse>0){
@@ -148,7 +148,7 @@ function parseSpokenReference(state){
  for(const book of [...books].sort((a,b)=>b.name.length-a.name.length)){
   const prefix=book.name.toLocaleLowerCase()+" ";
   if(!raw.toLocaleLowerCase().startsWith(prefix))continue;
-  const match=raw.slice(book.name.length).match(/^\\s*(\\d+)\\s*[:.]\\s*(\\d+)/);
+  const match=raw.slice(book.name.length).match(/^\s*(\d+)\s*[:.]\s*(\d+)/);
   if(match)return{book,chapter:Number(match[1]),verse:Number(match[2])};
  }
  return null;
