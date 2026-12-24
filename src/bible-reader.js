@@ -75,15 +75,15 @@ $("reader-reference-voice")?.addEventListener("click",()=>{
 });
 
 function visibleVerseText(number){const row=document.getElementById("bible-verse-"+number);if(!row)return"";const clone=row.cloneNode(true);clone.querySelector(".verse-number")?.remove();clone.querySelectorAll(".strong-link").forEach(node=>node.remove());return clone.textContent.replace(/\\s+/g," ").trim();}
-function selectReaderVerse(number){const previous=document.getElementById("bible-verse-"+activeVerse);if(previous)previous.classList.remove("selected-verse");activeVerse=Number(number)||1;verseSelect.value=String(activeVerse);const row=document.getElementById("bible-verse-"+activeVerse);if(row){row.classList.add("selected-verse");status.textContent=activeBook.name+" "+activeChapter+":"+activeVerse+" · King James Version · available offline";}}
+function selectReaderVerse(number){const previous=document.getElementById("bible-verse-"+activeVerse);if(previous)previous.classList.remove("selected-verse");activeVerse=Number(number)||1;verseSelect.value=String(activeVerse);if($("reader-wheel-verse"))$("reader-wheel-verse").value=String(activeVerse);const row=document.getElementById("bible-verse-"+activeVerse);if(row){row.classList.add("selected-verse");status.textContent=activeBook.name+" "+activeChapter+":"+activeVerse+" · King James Version · available offline";}}
 versesHost.addEventListener("click",event=>{if(event.target.closest("button"))return;const row=event.target.closest(".verse-row");if(row){const number=Number(row.id.replace("bible-verse-",""));if(number>0)selectReaderVerse(number);}});
 $("reader-copy-verse").addEventListener("click",async()=>{const text=selectedRangeText();if(!text){status.textContent="Choose a valid verse range to copy.";return;}try{await navigator.clipboard.writeText(text);const{start,end}=rangeBounds();status.textContent=`${activeBook.name} ${activeChapter}:${start}-${end} copied.`;}catch(error){status.textContent="Copy is unavailable in this Android WebView."; }});
 $("reader-highlight-verse").addEventListener("click",()=>{const{start,end}=rangeBounds();for(let n=start;n<=end;n++){const key=highlightKey(activeBook,activeChapter,n),row=document.getElementById("bible-verse-"+n);if(!row)continue;if(savedHighlights.has(key)){savedHighlights.delete(key);row.classList.remove("saved-highlight");}else{savedHighlights.add(key);row.classList.add("saved-highlight");}}try{localStorage.setItem("dw365-reader-highlights",JSON.stringify([...savedHighlights]));}catch{}status.textContent=`${activeBook.name} ${activeChapter}:${start}-${end} highlight updated.`;});
 function searchBooksForScope(scope){
  const groups={
   pentateuch:["GEN","EXO","LEV","NUM","DEU"],
-  prophets:["JOS","JDG","1SA","2SA","1KI","2KI","ISA","JER","LAM","EZK","DAN","HOS","JOL","AMO","OBA","JON","MIC","NAM","HAB","ZEP","HAG","ZEC","MAL"],
-  writings:["RUT","1CH","2CH","EZR","NEH","EST","JOB","PSA","PRO","ECC","SNG"],
+  prophets:["JOS","JDG","1SA","2SA","1KI","2KI","ISA","JER","EZK","HOS","JOL","AMO","OBA","JON","MIC","NAM","HAB","ZEP","HAG","ZEC","MAL"],
+  writings:["RUT","1CH","2CH","EZR","NEH","EST","JOB","PSA","PRO","ECC","SNG","LAM","DAN"],
   "gospels-acts":["MAT","MRK","LUK","JHN","ACT"],
   pauline:["ROM","1CO","2CO","GAL","EPH","PHP","COL","1TH","2TH","1TI","2TI","TIT","PHM"],
   general:["HEB","JAS","1PE","2PE","1JN","2JN","3JN","JUD"],
