@@ -65,7 +65,7 @@ function openDeepStudyReference(book, chapter, verse, day) {
     status("The Deep Study Reader is still preparing. Please try again in a moment.");
     return;
   }
-  deepReader.open({ book, chapter, verse: 1, day, pillar: DEEP_STUDY_365[day - 1]?.pillar || "", openAtSectionHeading: true }).catch(error => {
+  deepReader.open({ book, chapter, verse: 1, day, pillar: DEEP_STUDY_365[day - 1]?.pillar || "", openAtSectionHeading: true, setDailyStudyTarget: true }).catch(error => {
     status(error && error.message ? error.message : "The Deep Study passage could not be opened.");
   });
 }
