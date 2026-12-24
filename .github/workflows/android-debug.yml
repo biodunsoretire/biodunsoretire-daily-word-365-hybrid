@@ -8,6 +8,7 @@ on:
       - 'capacitor.config.ts'
       - 'src/**'
       - 'scripts/**'
+      - 'native-tts/**'
       - '.github/workflows/android-debug.yml'
 
 permissions:
@@ -53,6 +54,9 @@ jobs:
 
       - name: Install the independent background TTS service
         run: node scripts/install-native-tts.mjs
+
+      - name: Verify native home-screen widget packaging
+        run: grep -q "DailyWordWidgetProvider" android/app/src/main/AndroidManifest.xml && test -s android/app/src/main/res/xml/dw365_daily_widget_info.xml && test -s android/app/src/main/res/layout/dw365_daily_widget.xml
 
       - name: Synchronise Capacitor plugins and assets
         run: npx cap sync android

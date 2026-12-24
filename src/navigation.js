@@ -5,11 +5,20 @@
   if (!screens.length || !nav) return;
   const valid = new Set(screens.map(screen => screen.dataset.screen));
   let active = "home";
+  const order = ["home", "plan", "deep-study", "memory", "bible", "tools"];
+  const viewport = document.querySelector("main");
+  if (viewport) viewport.classList.add("screen-deck");
 
   function show(name, options = {}) {
     if (!valid.has(name)) return;
     active = name;
-    screens.forEach(screen => screen.classList.toggle("is-active", screen.dataset.screen === name));
+    if (viewport) viewport.dataset.activeScreen = name;
+    screens.forEach(screen => {
+      const selected = screen.dataset.screen === name;
+      screen.classList.toggle("is-active", selected);
+      screen.setAttribute("aria-hidden", selected ? "false" : "true");
+      screen.inert = !selected;
+    });
     nav.querySelectorAll("[data-screen-target]").forEach(button => {
       if (button.dataset.screenTarget === name) button.setAttribute("aria-current", "page");
       else button.removeAttribute("aria-current");
@@ -37,7 +46,6 @@
     const dx = event.clientX - start.x, dy = event.clientY - start.y;
     start = null;
     if (Math.abs(dx) < 85 || Math.abs(dx) < Math.abs(dy) * 1.4) return;
-    const order = ["home", "plan", "deep-study", "memory", "bible", "tools"];
     const index = order.indexOf(active);
     const next = index + (dx < 0 ? 1 : -1);
     if (next >= 0 && next < order.length) show(order[next], { behavior: "smooth" });
