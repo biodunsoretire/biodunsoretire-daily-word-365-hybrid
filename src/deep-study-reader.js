@@ -137,7 +137,7 @@ import { BOOKS } from "./data/programme-365.mjs";
     container.append(document.createTextNode(text.slice(cursor)));
   }
 
-  async function openCommentary(book, chapter, verseNumber, source) {");
+  async function openCommentary(book, chapter, verseNumber, source) {
     const bookPattern = aliases.sort((a, b) => b.length - a.length).map(escapeRegex).join("|");
     const full = new RegExp("\\\\b(" + bookPattern + ")\\\\.?\\\\s+(\\\\d{1,3}):(\\\\d{1,3})(?:\\\\s*[-–—]\\\\s*(?:(\\\\d{1,3}):)?(\\\\d{1,3}))?", "gi");
     const candidates = [];
