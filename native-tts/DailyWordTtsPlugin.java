@@ -3,7 +3,8 @@ package io.github.biodunsoretire.dailyword365hybrid;
 import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
-import android.content.IntentFilter;\nimport android.os.Build;
+import android.content.IntentFilter;
+import android.os.Build;
 
 import androidx.core.content.ContextCompat;
 
