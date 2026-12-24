@@ -43,7 +43,7 @@ jobs:
         run: npm test
 
       - name: Check programme and reader JavaScript syntax
-        run: node --check src/programme-ui.js && node --check src/bible-reader.js && node --check src/deep-study-reader.js
+        run: node --check src/programme-ui.js && node --check src/bible-reader.js && node --check src/deep-study-reader.js && node --check src/deep-study-resources.js
 
       - name: Build web assets
         run: npm run build
