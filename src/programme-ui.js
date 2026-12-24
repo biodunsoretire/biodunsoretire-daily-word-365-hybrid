@@ -15,6 +15,7 @@ let planDay = readNumber(KEYS.planDay, 1, 1, 365);
 let studyDay = readNumber(KEYS.studyDay, 1, 1, 365);
 let memoryWeek = readNumber(KEYS.memoryWeek, 1, 1, 53);
 let completed = new Set();
+let memoryRequestToken = 0;
 try {
   const saved = JSON.parse(localStorage.getItem(KEYS.completed) || "[]");
   if (Array.isArray(saved)) completed = new Set(saved.filter(day => Number.isInteger(day) && day >= 1 && day <= 365));
@@ -68,7 +69,9 @@ function renderStudy() {
 }
 
 async function renderMemory() {
-  const target = getWeeklyMemoryTarget(memoryWeek);
+  const token = ++memoryRequestToken;
+  const requestedWeek = memoryWeek;
+  const target = getWeeklyMemoryTarget(requestedWeek);
   $("memory-week-label").textContent = `Week ${memoryWeek} of 53`;
   $("memory-week-prev").disabled = memoryWeek === 1;
   $("memory-week-next").disabled = memoryWeek === 53;
@@ -83,6 +86,7 @@ async function renderMemory() {
     if (memoryWeek !== Number($("memory-week-label").textContent.match(/\d+/)?.[0])) return;
     $("memory-verse-text").textContent = verse;
   } catch (error) {
+    if (token !== memoryRequestToken) return;
     $("memory-verse-text").textContent = error && error.message ? error.message : "The memory verse text could not be loaded.";
   }
 }
