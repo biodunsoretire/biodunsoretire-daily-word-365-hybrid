@@ -68,6 +68,7 @@ export function renderChapter(host, rows, renderVerse, layout = "verse", options
       const node = renderVerse(verse);
       if (!(node instanceof Node)) throw new TypeError("renderVerse must return a DOM node.");
       container.append(node);
+      if (layout === "paragraph") container.append(document.createTextNode(" "));
     }
     fragment.append(container);
   }
