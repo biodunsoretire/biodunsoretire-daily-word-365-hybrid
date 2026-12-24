@@ -12,7 +12,7 @@ function selectedBook(){return BOOKS.find(row=>row[1]===bookSelect.value)||BOOKS
 function populateChapters(){const book=selectedBook();fill(chapterSelect,Array.from({length:book[2]},(_,i)=>i+1),n=>n,n=>n);chapterSelect.disabled=false;populateVerses();}
 async function populateVerses(){
  const book=selectedBook(),chapter=Number(chapterSelect.value)||1;verseSelect.disabled=true;
- try{const verses=await reader().getChapterVerses(book[1],chapter);fill(verseSelect,verses.filter(row=>row.verse),row=>row.verse,row=>row.verse);verseSelect.disabled=false;}
+ try{let api=reader();for(let attempt=0;(!api||typeof api.getChapterVerses!=="function")&&attempt<30;attempt++){await new Promise(resolve=>setTimeout(resolve,100));api=reader();}if(!api||typeof api.getChapterVerses!=="function")throw new Error("The offline Bible Reader is still preparing.");const verses=await api.getChapterVerses(book[1],chapter);fill(verseSelect,verses.filter(row=>row.verse),row=>row.verse,row=>row.verse);verseSelect.disabled=false;}
  catch(error){commentaryStatus.textContent=error?.message||"Could not load the chapter's verse list.";}
 }
 fill(bookSelect,BOOKS,row=>row[1],row=>row[1]);populateChapters();
