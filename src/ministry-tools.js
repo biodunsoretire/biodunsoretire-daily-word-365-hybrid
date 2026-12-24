@@ -16,26 +16,16 @@ function fill(select,rows,value,label){
 }
 function selectedBook(){return BOOKS.find(row=>row[1]===bookSelect.value)||BOOKS[0];}
 function shortBook(name){return String(name).replace(/^(\d)\s+/,"$1").split(/\s+/).map((part,index)=>index===0&&/^\d$/.test(part)?part:part.slice(0,3)).join(" ");}
-function syncSticky(){
- if(!stickyBook)return;
- if(!stickyBook.options.length)fill(stickyBook,BOOKS,row=>row[1],row=>shortBook(row[1]));
- stickyBook.value=bookSelect.value;
- fill(stickyChapter,[...chapterSelect.options].map(o=>({value:o.value,label:o.textContent})),row=>row.value,row=>row.label);
- stickyChapter.value=chapterSelect.value;
- fill(stickySection,[...sectionSelect.options].map(o=>({value:o.value,label:o.textContent})),row=>row.value,row=>row.label);
- stickySection.value=sectionSelect.value;
- stickyChapter.disabled=chapterSelect.disabled;stickySection.disabled=sectionSelect.disabled;
-}
+function syncSticky(){}
 function appendCommentaryReferences(container,text,contextBook,contextChapter,includeRelative){
  const names=BOOKS.map(row=>row[1]).sort((a,b)=>b.length-a.length),aliases=[];
- names.forEach(name=>{aliases.push(name);const short=name.replace(/^(\\d)\\s+/,"$1 ").split(" ").map((part,i)=>i===0&&/^\\d$/.test(part)?part:part.slice(0,3)).join(" ");if(short.toLowerCase()!==name.toLowerCase())aliases.push(short);});
- const escapeRegex=value=>value.replace(/[.*+?^$()|[\\]\\\\]/g,ch=>"\\\\ "+ch);
- const pattern=aliases.sort((a,b)=>b.length-a.length).map(value=>value.replace(/[.*+?^$()|[\\]\\\\]/g,"\\\\function showCommentary(){")).join("|");
- const matches=[];let match;const full=new RegExp("\\\\b("+pattern+")\\\\.?\\\\s+(\\\\d{1,3}):(\\\\d{1,3})(?:\\\\s*[-–—]\\\\s*(?:(\\\\d{1,3}):)?(\\\\d{1,3}))?","gi");
- while((match=full.exec(text))){const book=BOOKS.find(row=>row[1].toLowerCase()===match[1].toLowerCase())||BOOKS.find(row=>row[1].toLowerCase().replace(/\\s/g,"").startsWith(match[1].toLowerCase().replace(/[.\\s]/g,"")));if(book)matches.push({start:match.index,end:full.lastIndex,label:match[0],book:book[1],chapter:Number(match[2]),verse:Number(match[3]),endVerse:Number(match[5]||match[3])});}
- if(includeRelative){const rel=/\\b(?:vv?|verses?|ver\\.?)\\s*\\.?\\s*(\\d{1,3})(?:\\s*(?:;?\\s*through\\s+|[-–—]\\s*(?:through\\s+)?)(?:vv?|verses?|ver\\.?)?\\s*\\.?\\s*(\\d{1,3}))?\\b/gi;while((match=rel.exec(text)))matches.push({start:match.index,end:rel.lastIndex,label:match[0],book:contextBook,chapter:contextChapter,verse:Number(match[1]),endVerse:Number(match[2]||match[1])});}
+ names.forEach(name=>{aliases.push(name);const short=name.replace(/^(\d)\s+/,"$1 ").split(" ").map((part,i)=>i===0&&/^\d$/.test(part)?part:part.slice(0,3)).join(" ");if(short.toLowerCase()!==name.toLowerCase())aliases.push(short);});
+ const pattern=aliases.sort((a,b)=>b.length-a.length).map(value=>value.replace(/[.*+?^$()|[\]\\]/g,"\\$&")).join("|");
+ const matches=[];let match;const full=new RegExp("\\b("+pattern+")\\.?\\s+(\\d{1,3}):(\\d{1,3})(?:\\s*[-–—]\\s*(?:(\\d{1,3}):)?(\\d{1,3}))?","gi");
+ while((match=full.exec(text))){const book=BOOKS.find(row=>row[1].toLowerCase()===match[1].toLowerCase())||BOOKS.find(row=>row[1].toLowerCase().replace(/\s/g,"").startsWith(match[1].toLowerCase().replace(/[.\s]/g,"")));if(book)matches.push({start:match.index,end:full.lastIndex,label:match[0],book:book[1],chapter:Number(match[2]),verse:Number(match[3]),endVerse:Number(match[5]||match[3])});}
+ if(includeRelative){const rel=/\b(?:vv?|verses?|ver\.?)\s*\.?\s*(\d{1,3})(?:\s*(?:;?\s*through\s+|[-–—]\s*(?:through\s+)?)(?:vv?|verses?|ver\.?)?\s*\.?\s*(\d{1,3}))?\b/gi;while((match=rel.exec(text)))matches.push({start:match.index,end:rel.lastIndex,label:match[0],book:contextBook,chapter:contextChapter,verse:Number(match[1]),endVerse:Number(match[2]||match[1])});}
  matches.sort((a,b)=>a.start-b.start);let cursor=0;
- for(const item of matches){if(item.start<cursor)continue;container.append(document.createTextNode(text.slice(cursor,item.start)));const link=document.createElement("button");link.type="button";link.className="deep-study-reference-link";link.textContent=item.label;link.addEventListener("click",async event=>{event.stopPropagation();const end=Math.max(item.verse,item.endVerse||item.verse);scriptureModal.hidden=false;scriptureTitle.textContent="Scripture reference · "+item.book+" "+item.chapter+":"+item.verse+(end>item.verse?"–"+end:"");scriptureBody.textContent="Loading passage…";scriptureBody.replaceChildren();try{for(let n=item.verse;n<=end;n++){const verseText=await window.DailyWordHybridReader.getVerseText(item.book,item.chapter,n);const p=document.createElement("p");const b=document.createElement("strong");b.textContent=n+" ";p.append(b,document.createTextNode(verseText));scriptureBody.append(p);}}catch(error){scriptureBody.textContent=error?.message||"The passage is not available offline.";}});container.append(link);cursor=item.end;}
+ for(const item of matches){if(item.start<cursor)continue;container.append(document.createTextNode(text.slice(cursor,item.start)));const link=document.createElement("button");link.type="button";link.className="deep-study-reference-link";link.textContent=item.label;link.addEventListener("click",async event=>{event.stopPropagation();const end=Math.max(item.verse,item.endVerse||item.verse);scriptureModal.hidden=false;scriptureTitle.textContent="Scripture reference · "+item.book+" "+item.chapter+":"+item.verse+(end>item.verse?"–"+end:"");scriptureBody.replaceChildren();scriptureBody.textContent="Loading passage…";try{for(let n=item.verse;n<=end;n++){const verseText=await window.DailyWordHybridReader.getVerseText(item.book,item.chapter,n);const p=document.createElement("p");const strong=document.createElement("strong");strong.textContent=n+" ";p.append(strong,document.createTextNode(verseText));scriptureBody.append(p);}}catch(error){scriptureBody.textContent=error?.message||"The passage is not available offline.";}});container.append(link);cursor=item.end;}
  container.append(document.createTextNode(text.slice(cursor)));
 }
 $("ministry-scripture-close")?.addEventListener("click",()=>{scriptureModal.hidden=true;});
