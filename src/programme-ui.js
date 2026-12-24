@@ -24,6 +24,15 @@ try {
 const status = (message) => { $("programme-status").textContent = message; };
 const saveNumber = (key, value) => localStorage.setItem(key, String(value));
 
+function renderHomeSummary() {
+  const host = $("home-daily-summary");
+  if (!host) return;
+  const readings = getDailyReading(planDay).map(item => `${item.name} ${item.c}`).join(" · ");
+  const study = DEEP_STUDY_365[studyDay - 1];
+  const memory = getWeeklyMemoryTarget(memoryWeek);
+  host.textContent = `Reading Plan · Day ${planDay}: ${readings}. Deep Study · Day ${studyDay}: ${study.book} ${study.chap}. Memory Verse · Week ${memoryWeek}: ${memory.book} ${memory.chap}:${memory.verse}.`;
+}
+
 function openReference(book, chapter, verse = 1) {
   window.DailyWordHybridNavigation?.show("bible");
   const reader = window.DailyWordHybridReader;
@@ -68,6 +77,7 @@ function renderPlan() {
   });
   $("plan-day-complete").checked = completed.has(planDay);
   $("plan-completion-count").textContent = `${completed.size} of 365 completed`;
+  renderHomeSummary();
 }
 
 function renderStudy() {
@@ -78,6 +88,7 @@ function renderStudy() {
   $("study-theme").textContent = entry.pillar;
   $("study-reference").textContent = `${entry.book} ${entry.chap} · Anchor verse ${entry.anchorVerse}`;
   $("study-open").onclick = () => openDeepStudyReference(entry.book, entry.chap, entry.anchorVerse, studyDay);
+  renderHomeSummary();
 }
 
 async function renderMemory() {
