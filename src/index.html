@@ -68,6 +68,9 @@
     .deep-study-reference-body { padding:16px; overflow:auto; white-space:pre-wrap; line-height:1.7; }
     .deep-study-source-note { margin-top:18px; padding-top:10px; border-top:1px solid #e7e0d3; color:#6c7480; font:12px system-ui,sans-serif; }
 
+    .deep-study-audio-controls { display:flex; flex-wrap:wrap; gap:8px; margin:12px 0; }
+    .deep-study-audio-controls button { width:auto; min-height:38px; margin:0; padding:7px 12px; }
+    .deep-study-verse.is-speaking { background:#e6f3e8; outline:2px solid #5d9a68; }
     .deep-study-verse.is-anchor { background:#fff3cf; outline:1px solid #e7c46a; }
     .reader-toolbar { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 20; background: #fff; padding: 9px 0 11px; box-shadow: 0 7px 10px -10px #14213b66; }
     .reader-toolbar { display: grid; grid-template-columns: minmax(0, 1.8fr) minmax(0, .75fr) minmax(0, .75fr); gap: 8px; align-items: end; }
@@ -168,6 +171,12 @@
       <div class="deep-study-reader-tools">
         <span>Study tools</span>
         <span class="small">Webster · ISBE · Matthew Henry · John Gill</span>
+      </div>
+      <div class="deep-study-audio-controls" aria-label="Deep Study audio controls">
+        <button id="deep-study-play-once" type="button">Play once</button>
+        <button id="deep-study-play-repeat" class="secondary" type="button">Repeat chapter</button>
+        <button id="deep-study-pause-audio" class="secondary" type="button">Pause</button>
+        <button id="deep-study-stop-audio" class="secondary" type="button">Stop</button>
       </div>
       <button id="deep-study-prepare-resources" class="secondary" type="button">Prepare offline references</button>
       <div id="deep-study-reader-status" class="status" role="status" aria-live="polite">Loading the study passage…</div>
