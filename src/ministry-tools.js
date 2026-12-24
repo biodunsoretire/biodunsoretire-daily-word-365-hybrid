@@ -16,7 +16,12 @@ function fill(select,rows,value,label){
 }
 function selectedBook(){return BOOKS.find(row=>row[1]===bookSelect.value)||BOOKS[0];}
 function shortBook(name){return String(name).replace(/^(\d)\s+/,"$1").split(/\s+/).map((part,index)=>index===0&&/^\d$/.test(part)?part:part.slice(0,3)).join(" ");}
-function syncSticky(){}
+function syncSticky(){
+ const source=$("ministry-commentary-source"),book=$("ministry-commentary-book"),chapter=$("ministry-commentary-chapter"),section=$("ministry-commentary-section");
+ const stack=$("ministry-sticky-stack");
+ if(!stack||!source||!book||!chapter||!section)return;
+ stack.dataset.selection=[source.value,book.value,chapter.value,section.value].join("|");
+}
 function appendCommentaryReferences(container,text,contextBook,contextChapter,includeRelative){
  const names=BOOKS.map(row=>row[1]).sort((a,b)=>b.length-a.length),aliases=[];
  names.forEach(name=>{aliases.push(name);const short=name.replace(/^(\d)\s+/,"$1 ").split(" ").map((part,i)=>i===0&&/^\d$/.test(part)?part:part.slice(0,3)).join(" ");if(short.toLowerCase()!==name.toLowerCase())aliases.push(short);});
@@ -79,11 +84,32 @@ function commentaryLabel(section){
  const source=sourceSelect.value==="matthew-henry"?"Matthew Henry":"John Gill";
  return selectedBook()[1]+" "+chapterSelect.value+" · "+source+" · "+(section?.label||"Commentary");
 }
+function splitCommentaryForSpeech(text,maxLength=2800){
+ const source=String(text||"").replace(/\\s+/g," ").trim();
+ if(!source)return [];
+ const chunks=[];let remaining=source;
+ while(remaining.length>maxLength){
+  let cut=remaining.lastIndexOf(". ",maxLength);
+  if(cut<Math.floor(maxLength*.55))cut=remaining.lastIndexOf("; ",maxLength);
+  if(cut<Math.floor(maxLength*.55))cut=remaining.lastIndexOf(" ",maxLength);
+  if(cut<1)cut=maxLength;
+  else if(remaining[cut]==="."||remaining[cut]===";")cut+=1;
+  chunks.push(remaining.slice(0,cut).trim());
+  remaining=remaining.slice(cut).trim();
+ }
+ if(remaining)chunks.push(remaining);
+ return chunks;
+}
 async function readCommentary(){
  if(!audioPlugin){commentaryStatus.textContent="Commentary audio is unavailable in this build.";return;}
  if(!activeCommentary?.text){commentaryStatus.textContent="Select a commentary paragraph or verse first.";return;}
  const startIndex=Math.max(0,commentarySections.indexOf(activeCommentary));
- const queue=commentarySections.slice(startIndex).filter(item=>item?.text?.trim()).map(item=>({text:item.text,label:commentaryLabel(item)}));
+ const queue=[];
+ commentarySections.slice(startIndex).forEach((item,index)=>{
+  splitCommentaryForSpeech(item?.text).forEach((chunk,part)=>{
+   queue.push({text:chunk,label:commentaryLabel(item)+(part?" · continuation "+(part+1):"")});
+  });
+ });
  if(!queue.length){commentaryStatus.textContent="This commentary section has no readable text.";return;}
  try{
   await audioPlugin.start({queue,rate:1,voice:"",language:"en-US",repeat:false,title:"Daily Word 365 · Commentary",context:"ministry-commentary",refillEnabled:false});
