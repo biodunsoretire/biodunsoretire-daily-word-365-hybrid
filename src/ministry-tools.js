@@ -3,36 +3,69 @@ import { getCommentaryChapter } from "./deep-study-commentary.js";
 import { getWebsterEntry, getISBEIndex, getISBEArticle, prepareWebsterOffline, prepareISBEOffline } from "./deep-study-resources.js";
 
 const $ = id => document.getElementById(id);
-const bookSelect=$("ministry-commentary-book"),chapterSelect=$("ministry-commentary-chapter"),verseSelect=$("ministry-commentary-verse");
+const bookSelect=$("ministry-commentary-book"),chapterSelect=$("ministry-commentary-chapter"),sectionSelect=$("ministry-commentary-section");
 const sourceSelect=$("ministry-commentary-source"),commentaryStatus=$("ministry-commentary-status"),commentaryHost=$("ministry-commentary-results");
 const dictionarySource=$("ministry-dictionary-source"),dictionaryQuery=$("ministry-dictionary-query"),dictionaryResults=$("ministry-dictionary-results"),dictionaryEntry=$("ministry-dictionary-entry");
 const reader=()=>window.DailyWordHybridReader;
-function fill(select,rows,value,label){select.replaceChildren();rows.forEach(row=>{const option=document.createElement("option");option.value=String(value(row));option.textContent=String(label(row));select.append(option);});}
-function selectedBook(){return BOOKS.find(row=>row[1]===bookSelect.value)||BOOKS[0];}
-function populateChapters(){const book=selectedBook();fill(chapterSelect,Array.from({length:book[2]},(_,i)=>i+1),n=>n,n=>n);chapterSelect.disabled=false;populateVerses();}
-async function populateVerses(){
- const book=selectedBook(),chapter=Number(chapterSelect.value)||1;verseSelect.disabled=true;
- try{let api=reader();for(let attempt=0;(!api||typeof api.getChapterVerses!=="function")&&attempt<30;attempt++){await new Promise(resolve=>setTimeout(resolve,100));api=reader();}if(!api||typeof api.getChapterVerses!=="function")throw new Error("The offline Bible Reader is still preparing.");const verses=await api.getChapterVerses(book[1],chapter);fill(verseSelect,verses.filter(row=>row.verse),row=>row.verse,row=>row.verse);verseSelect.disabled=false;}
- catch(error){commentaryStatus.textContent=error?.message||"Could not load the chapter's verse list.";}
+let commentarySections=[], commentaryLoadToken=0;
+function fill(select,rows,value,label){
+ select.replaceChildren();
+ rows.forEach(row=>{const option=document.createElement("option");option.value=String(value(row));option.textContent=String(label(row));select.append(option);});
 }
-fill(bookSelect,BOOKS,row=>row[1],row=>row[1]);populateChapters();
-bookSelect.addEventListener("change",populateChapters);
-chapterSelect.addEventListener("change",populateVerses);
-$("ministry-commentary-open").addEventListener("click",async()=>{
- const book=selectedBook(),chapter=Number(chapterSelect.value)||1,verse=Number(verseSelect.value)||1,slug=sourceSelect.value;
- commentaryHost.replaceChildren();commentaryStatus.textContent="Loading "+(slug==="matthew-henry"?"Matthew Henry":"John Gill")+" commentary…";
+function selectedBook(){return BOOKS.find(row=>row[1]===bookSelect.value)||BOOKS[0];}
+function openPicker(select){
+ if(!select||select.disabled)return;
+ try{if(typeof select.showPicker==="function")select.showPicker();else select.focus();}catch(_){select.focus();}
+}
+async function populateSections(openPickerAfter=false){
+ const token=++commentaryLoadToken,book=selectedBook(),chapter=Number(chapterSelect.value)||1,source=sourceSelect.value;
+ sectionSelect.disabled=true;sectionSelect.replaceChildren();
+ commentaryHost.replaceChildren();
+ commentaryStatus.textContent="Loading "+(source==="matthew-henry"?"Matthew Henry paragraphs":"John Gill verses")+" for "+book[1]+" "+chapter+"…";
  try{
-  const sections=await getCommentaryChapter(book[1],chapter,slug);
-  const matches=sections.filter(section=>section.startVerse==null||(verse>=section.startVerse&&verse<=section.endVerse));
-  if(!matches.length){commentaryStatus.textContent="No commentary paragraph was found for "+book[1]+" "+chapter+":"+verse+".";return;}
-  matches.forEach(section=>{
-   const card=document.createElement("article");card.className="ministry-entry";
-   const heading=document.createElement("strong");heading.textContent=section.label;
-   const body=document.createElement("p");body.textContent=section.text;
-   card.append(heading,body);commentaryHost.append(card);
-  });
-  commentaryStatus.textContent=book[1]+" "+chapter+":"+verse+" · "+(slug==="matthew-henry"?"Matthew Henry":"John Gill");
- }catch(error){commentaryStatus.textContent="Commentary unavailable: "+(error?.message||"Please try again while connected.");}
+  const sections=await getCommentaryChapter(book[1],chapter,source);
+  if(token!==commentaryLoadToken)return;
+  commentarySections=sections;
+  const isHenry=source==="matthew-henry";
+  const options=[{id:"ALL",label:isHenry?"All paragraphs ("+sections.length+")":"All verses ("+sections.length+")"},...sections.map(item=>({id:item.id,label:item.label}))];
+  fill(sectionSelect,options,item=>item.id,item=>item.label);
+  sectionSelect.disabled=sections.length===0;
+  commentaryStatus.textContent=sections.length
+   ? (isHenry?"Choose a Matthew Henry paragraph.":"Choose a John Gill verse.")+" "+sections.length+" entries available."
+   : "No commentary entries are available for this chapter.";
+  if(openPickerAfter&&sections.length)setTimeout(()=>openPicker(sectionSelect),90);
+ }catch(error){
+  if(token!==commentaryLoadToken)return;
+  commentaryStatus.textContent="Commentary selector could not load: "+(error?.message||"Please retry.");
+  sectionSelect.disabled=true;
+ }
+}
+function populateChapters(openPickerAfter=false){
+ const book=selectedBook();
+ fill(chapterSelect,Array.from({length:book[2]},(_,i)=>i+1),n=>n,n=>"Chapter "+n);
+ chapterSelect.disabled=false;
+ populateSections(false);
+ if(openPickerAfter)setTimeout(()=>openPicker(chapterSelect),90);
+}
+fill(bookSelect,BOOKS,row=>row[1],row=>row[1]);
+populateChapters(false);
+bookSelect.addEventListener("change",()=>{commentarySections=[];populateChapters(true);});
+chapterSelect.addEventListener("change",()=>populateSections(true));
+sourceSelect.addEventListener("change",()=>populateSections(true));
+$("ministry-commentary-open").addEventListener("click",()=>{
+ const selectedId=sectionSelect.value;
+ const chosen=selectedId==="ALL"?commentarySections:commentarySections.filter(section=>section.id===selectedId);
+ commentaryHost.replaceChildren();
+ if(!chosen.length){commentaryStatus.textContent="Choose a commentary paragraph or verse first.";return;}
+ const isHenry=sourceSelect.value==="matthew-henry";
+ chosen.forEach(section=>{
+  const card=document.createElement("article");card.className="ministry-entry";
+  const heading=document.createElement("strong");heading.textContent=section.label;
+  const body=document.createElement("p");body.textContent=section.text;
+  card.append(heading,body);commentaryHost.append(card);
+ });
+ const selected=chosen.length===1?chosen[0].label:(isHenry?chosen.length+" paragraphs":" "+chosen.length+" verses");
+ commentaryStatus.textContent=selectedBook()[1]+" "+chapterSelect.value+" · "+(isHenry?"Matthew Henry":"John Gill")+" · "+selected;
 });
 function normalized(value){return String(value||"").toLocaleLowerCase().normalize("NFKC").replace(/[^\p{L}\p{N}]+/gu," ").trim();}
 function showDictionaryEntry(kind,key,entry){
