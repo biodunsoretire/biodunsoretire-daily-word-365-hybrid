@@ -64,3 +64,12 @@ const downloadStatus=$("downloads-status");
 $("download-webster")?.addEventListener("click",async event=>{event.currentTarget.disabled=true;downloadStatus.textContent="Preparing Webster 1828…";try{const count=await prepareWebsterOffline((done,total)=>downloadStatus.textContent="Saving Webster segments "+done+" of "+total+"…");downloadStatus.textContent="Webster 1828 ready offline · "+count.toLocaleString()+" headwords.";}catch(error){downloadStatus.textContent=error?.message||"Webster preparation failed.";}finally{event.currentTarget.disabled=false;}});
 $("download-isbe")?.addEventListener("click",async event=>{event.currentTarget.disabled=true;downloadStatus.textContent="Preparing ISBE…";try{const count=await prepareISBEOffline();downloadStatus.textContent="ISBE ready offline · "+count.toLocaleString()+" articles.";}catch(error){downloadStatus.textContent=error?.message||"ISBE preparation failed.";}finally{event.currentTarget.disabled=false;}});
 $("download-commentary")?.addEventListener("click",async event=>{event.currentTarget.disabled=true;const book=selectedBook(),chapter=Number(chapterSelect.value)||1;downloadStatus.textContent="Preparing Matthew Henry and John Gill for "+book[1]+" "+chapter+"…";try{const result=await Promise.all([getCommentaryChapter(book[1],chapter,"matthew-henry"),getCommentaryChapter(book[1],chapter,"john-gill")]);downloadStatus.textContent="Commentary cached offline for "+book[1]+" "+chapter+" ("+result.map(rows=>rows.length).join(" / ")+" sections).";}catch(error){downloadStatus.textContent=error?.message||"Commentary preparation failed.";}finally{event.currentTarget.disabled=false;}});
+
+$("ministry-strong-search")?.addEventListener("click",async()=>{
+ const code=$("ministry-strong-query").value.trim().toUpperCase(),status=$("ministry-strong-status");
+ if(!/^[HG]\\d{1,5}$/.test(code)){status.textContent="Enter a valid Strong's number such as H430 or G3056.";return;}
+ const api=reader();if(!api||typeof api.openStrongEntry!=="function"){status.textContent="The Strong's lexicon is still preparing.";return;}
+ status.textContent="Opening "+code+"…";
+ try{await api.openStrongEntry(code);status.textContent=code+" opened in the lexicon viewer.";}catch(error){status.textContent=error?.message||"The lexicon entry could not be opened.";}
+});
+$("ministry-strong-query")?.addEventListener("keydown",event=>{if(event.key==="Enter")$("ministry-strong-search").click();});
