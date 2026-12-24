@@ -18,10 +18,17 @@ import { BOOKS } from "./data/programme-365.mjs";
   const modalTitle = $("deep-study-reference-title");
   const modalBody = $("deep-study-reference-body");
   const modalClose = $("deep-study-reference-close");
-  if (!panel || !programme || !standardReader || !title || !theme || !status || !host || !back || !prepare || !modal || !modalTitle || !modalBody || !modalClose) return;
+  const playOnce = $("deep-study-play-once");
+  const playRepeat = $("deep-study-play-repeat");
+  const pauseAudio = $("deep-study-pause-audio");
+  const stopAudio = $("deep-study-stop-audio");
+  if (!panel || !programme || !standardReader || !title || !theme || !status || !host || !back || !prepare || !modal || !modalTitle || !modalBody || !modalClose || !playOnce || !playRepeat || !pauseAudio || !stopAudio) return;
 
   let activeContext = null;
+  let activeVerses = [];
   let requestToken = 0;
+  let audioPaused = false;
+  const audioPlugin = window.Capacitor?.Plugins?.DailyWordTts || null;
   const escapeHtml = value => String(value ?? "").replace(/[&<>"']/g, char => ({
     "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;"
   })[char]);
@@ -310,6 +317,90 @@ import { BOOKS } from "./data/programme-365.mjs";
     }
   }
 
+  async function startDeepStudyAudio(repeat) {
+    if (!audioPlugin) {
+      status.textContent = "Background Bible audio is not available in this build yet.";
+      return;
+    }
+    if (!activeContext || !activeVerses.length) {
+      status.textContent = "Open a Deep Study chapter before starting audio.";
+      return;
+    }
+    try {
+      await audioPlugin.start({
+        queue: activeVerses.filter(row => row.verse).map(row => ({
+          verse: row.verse,
+          text: row.text,
+          label: activeContext.book + " " + activeContext.chapter + ":" + row.verse
+        })),
+        rate: 1.0,
+        voice: "",
+        language: "en-US",
+        repeat: !!repeat,
+        title: "Daily Word 365 · Deep Study",
+        context: "deep-study",
+        refillEnabled: false
+      });
+      audioPaused = false;
+      pauseAudio.textContent = "Pause";
+      status.textContent = repeat ? "Deep Study audio started · Repeat mode" : "Deep Study audio started";
+    } catch (error) {
+      status.textContent = "Could not start background audio: " + (error?.message || "native service unavailable");
+    }
+  }
+
+  async function toggleDeepStudyAudioPause() {
+    if (!audioPlugin) return;
+    try {
+      if (audioPaused) {
+        await audioPlugin.resume();
+        audioPaused = false;
+        pauseAudio.textContent = "Pause";
+      } else {
+        await audioPlugin.pause();
+        audioPaused = true;
+        pauseAudio.textContent = "Resume";
+      }
+    } catch (error) {
+      status.textContent = "Audio control failed: " + (error?.message || "please try again");
+    }
+  }
+
+  async function stopDeepStudyAudio() {
+    if (!audioPlugin) return;
+    try {
+      await audioPlugin.stop();
+      audioPaused = false;
+      pauseAudio.textContent = "Pause";
+      host.querySelectorAll(".deep-study-verse.is-speaking").forEach(node => node.classList.remove("is-speaking"));
+    } catch (error) {
+      status.textContent = "Could not stop audio: " + (error?.message || "please try again");
+    }
+  }
+
+  function handleAudioState(state) {
+    if (!state) return;
+    if (state.context && state.context !== "deep-study") return;
+    audioPaused = !!state.paused;
+    pauseAudio.textContent = audioPaused ? "Resume" : "Pause";
+    if (state.status) {
+      const match = String(state.status).match(/Reading .*:(\\d+)$/);
+      host.querySelectorAll(".deep-study-verse.is-speaking").forEach(node => node.classList.remove("is-speaking"));
+      if (match) {
+        const current = $("deep-study-verse-" + Number(match[1]));
+        if (current) {
+          current.classList.add("is-speaking");
+          current.scrollIntoView({ behavior:"smooth", block:"center" });
+        }
+      }
+      if (state.status === "Finished reading" || state.status === "Stopped") {
+        audioPaused = false;
+        pauseAudio.textContent = "Pause";
+      }
+      status.textContent = state.status;
+    }
+  }
+
   function restoreProgramme() {
     requestToken += 1;
     panel.hidden = true;
@@ -340,6 +431,7 @@ import { BOOKS } from "./data/programme-365.mjs";
     try {
       const verses = await reader.getChapterVerses(context.book, context.chapter);
       if (token !== requestToken) return;
+      activeVerses = verses;
       const fragment = document.createDocumentFragment();
       let isbeAvailable = true;
       let linkedVerseCount = 0;
@@ -384,6 +476,11 @@ import { BOOKS } from "./data/programme-365.mjs";
 
   back.addEventListener("click", restoreProgramme);
   prepare.addEventListener("click", prepareOfflineResources);
+  playOnce.addEventListener("click", () => startDeepStudyAudio(false));
+  playRepeat.addEventListener("click", () => startDeepStudyAudio(true));
+  pauseAudio.addEventListener("click", toggleDeepStudyAudioPause);
+  stopAudio.addEventListener("click", stopDeepStudyAudio);
+  if (audioPlugin?.addListener) audioPlugin.addListener("state", handleAudioState);
   modalClose.addEventListener("click", () => { modal.hidden = true; });
   modal.addEventListener("click", event => { if (event.target === modal) modal.hidden = true; });
   window.DailyWordHybridDeepStudy = { open, close: restoreProgramme };
