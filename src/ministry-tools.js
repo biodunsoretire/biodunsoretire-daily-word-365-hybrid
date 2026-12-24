@@ -72,16 +72,16 @@ function openCommentarySelect(select){
  try{if(typeof select.showPicker==="function")select.showPicker();else select.focus();}
  catch{select.focus();}
 }
-function populateChapters(){
+function populateChapters(openPicker=false){
  const book=selectedBook();
  fill(chapterSelect,Array.from({length:book[2]},(_,i)=>i+1),n=>n,n=>"Chapter "+n);
  chapterSelect.disabled=false;
- populateSections(true);
- openCommentarySelect(chapterSelect);
+ populateSections(false);
+ if(openPicker)openCommentarySelect(chapterSelect);
 }
 fill(bookSelect,BOOKS,row=>row[1],row=>row[1]);
-populateChapters();
-bookSelect.addEventListener("change",populateChapters);
+populateChapters(false);
+bookSelect.addEventListener("change",()=>populateChapters(true));
 chapterSelect.addEventListener("change",()=>populateSections(true));
 sourceSelect.addEventListener("change",()=>populateSections(true));
 sectionSelect.addEventListener("change",showCommentary);
