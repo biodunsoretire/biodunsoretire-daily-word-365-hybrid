@@ -20,7 +20,7 @@ Build a dedicated Deep Study Reader presentation and interaction layer on the ex
 1. Webster: every eligible English word in every displayed Deep Study verse is independently keyboard/touch accessible and opens its exact Webster 1828 entry; punctuation and verse markup remain intact; no nested anchors.
 2. ISBE: every recognised ISBE heading/entity is highlighted and opens the matching article; matching avoids false positives and handles multi-word headings.
 3. Henry and Gill: each verse ending exposes distinct Matthew Henry and John Gill tabs/actions; each opens the correct verse/chapter commentary, with cross-reference links preserved. Missing commentary is reported clearly without breaking the chapter.
-4. Audio: Once and Repeat modes; pause/resume/stop; repeat restarts the selected study passage reliably; current verse is highlighted; background playback must be tested against the established Run #91 behaviour using a separate Capacitor-native implementation.
+4. Audio: Once and Repeat modes; pause/resume/stop; repeat restarts the selected study passage reliably; current verse is highlighted; the new Capacitor-native foreground service supplies notification controls and wake-lock handling. Build and device validation against the established Run #91 behaviour remain mandatory.
 5. Offline: previously downloaded Bible and reference resources remain available offline; unavailable resources show a clear download/connect message.
 6. Navigation: returning from a reference entry restores the exact Deep Study day and reading position.
 7. Regression: standard reader, cascading selector, KJV Lite, KJV Strong's and offline Hebrew/Greek lookup continue to pass device tests.
@@ -31,7 +31,7 @@ B. Create the dedicated Deep Study screen shell and navigation context.
 C. [x] Port Webster word linking and entry lookup with lazy IndexedDB caching.
 D. [x] Port ISBE heading matching, highlighting and article lookup; use the compact headword index separately from the full article archive.
 E. [x] Add per-verse Henry/Gill actions, Henry paragraph-range mapping, Gill verse mapping, and linked Scripture references.
-F. Add Once/Repeat audio controls and integrate the independent Capacitor-native background-audio service.
+F. [in progress] Add Once/Repeat audio controls, pause/resume/stop, speaking-verse highlighting, and the independent Capacitor-native foreground TTS service with notification controls and wake-lock handling. Native integration is written but not yet build- or device-validated.
 G. Expand automated tests, run Android CI, and device-test online/offline and regression cases.
 
 ## Safety boundaries
