@@ -12,6 +12,7 @@ const WEBSTER_BOUNDS = [
 let dbPromise;
 let isbeCache = null;
 let isbeMatcher = null;
+let isbeRegex = null;
 
 function db() {
   if (dbPromise) return dbPromise;
@@ -139,33 +140,39 @@ export async function getISBEIndex() {
     }
   }
   isbeMatcher = [...keys.entries()].sort((a, b) => b[0].length - a[0].length);
+  const escaped = value => value.replace(/[.*+?^${}()|[\\]\\\\]/g, "\\\\  isbeMatcher = [...keys.entries()].sort((a, b) => b[0].length - a[0].length);
+  return isbeMatcher;").replace(/\\s+/g, "[\\\\s-]+");
+  const alternatives = isbeMatcher.map(([normalized]) => escaped(normalized)).join("|");
+  isbeRegex = alternatives ? new RegExp("\\\\b(" + alternatives + ")\\\\b", "gi") : null;
   return isbeMatcher;
 }
 export async function findISBEEntities(text) {
   const keys = await getISBEIndex();
   const source = String(text || "");
+  if (!isbeRegex || !source) return [];
+  const byNormalized = new Map(keys);
   const candidates = [];
   const occupied = [];
-  for (const [normalized, key] of keys) {
-    const escaped = normalized.replace(/[.*+?^$\{\}()|[\]\\]/g, "\\$&").replace(/\s+/g, "[\\s-]+");
-    const regex = new RegExp("\\b" + escaped + "\\b", "gi");
-    let match;
-    while ((match = regex.exec(source))) {
-      const start = match.index, end = start + match[0].length;
-      if (occupied.some(range => start < range[1] && end > range[0])) continue;
-      if (normalized.split(" ").length === 1) {
-        const looksLikeName = /^[A-Z]/.test(match[0]);
-        const concept = BIBLICAL_CONCEPTS.has(normalized);
-        if (!looksLikeName && !concept) continue;
-        const before = source.slice(0, start);
-        const sentenceStart = !before.trim() || /[.!?][\s"')\]]*$/.test(before);
-        if (sentenceStart && !SENTENCE_START_NAMES.has(normalized) && !concept) continue;
-      }
-      candidates.push({ start, end, text: match[0], key });
-      occupied.push([start, end]);
+  isbeRegex.lastIndex = 0;
+  let match;
+  while ((match = isbeRegex.exec(source))) {
+    const normalized = normalize(match[0]);
+    const key = byNormalized.get(normalized);
+    if (!key) continue;
+    const start = match.index, end = start + match[0].length;
+    if (occupied.some(range => start < range[1] && end > range[0])) continue;
+    if (normalized.split(" ").length === 1) {
+      const looksLikeName = /^[A-Z]/.test(match[0]);
+      const concept = BIBLICAL_CONCEPTS.has(normalized);
+      if (!looksLikeName && !concept) continue;
+      const before = source.slice(0, start);
+      const sentenceStart = !before.trim() || /[.!?][\\s"')\\]]*$/.test(before);
+      if (sentenceStart && !SENTENCE_START_NAMES.has(normalized) && !concept) continue;
     }
+    candidates.push({ start, end, text: match[0], key });
+    occupied.push([start, end]);
   }
-  return candidates.sort((a, b) => a.start - b.start);
+  return candidates;
 }
 export async function getISBEArticle(key) {
   const articles = await getISBEArticles();
