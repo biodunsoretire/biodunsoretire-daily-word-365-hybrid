@@ -70,4 +70,11 @@ if (!manifest.includes("BackgroundTtsService")) {
     "</application>");
 }
 await writeFile(manifestUrl, manifest);
-console.log("Installed Daily Word 365 Capacitor background TTS plugin, foreground service and home-screen widget.");
+const widgetResource = new URL("xml/dw365_daily_widget_info.xml", resources);
+const widgetLayout = new URL("layout/dw365_daily_widget.xml", resources);
+const installedManifest = await readFile(manifestUrl, "utf8");
+if (!installedManifest.includes(".DailyWordWidgetProvider") || !installedManifest.includes("@xml/dw365_daily_widget_info")) {
+  throw new Error("Daily Word 365 home-screen widget receiver was not registered in AndroidManifest.xml.");
+}
+await Promise.all([readFile(widgetResource), readFile(widgetLayout), readFile(new URL("DailyWordWidgetProvider.java", javaDir))]);
+console.log("Installed and verified Daily Word 365 Capacitor background TTS plugin, foreground service and home-screen widget.");
