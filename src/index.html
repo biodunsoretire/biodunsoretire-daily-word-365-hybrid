@@ -33,6 +33,21 @@
     .verse-toolbar label { margin: 0 0 7px; }
     .verse-toolbar select { width: 100%; min-height: 46px; border: 1px solid #d8dce4; border-radius: 12px; padding: 8px 12px; background: #fff; color: #172033; font: inherit; }
     .verse-toolbar select:disabled { opacity: .55; }
+    .reader-edition { margin-top: 12px; max-width: 280px; }
+    .reader-edition label { margin: 0 0 7px; }
+    .reader-edition select { width: 100%; min-height: 44px; border: 1px solid #d8dce4; border-radius: 12px; padding: 8px 12px; background: #fff; color: #172033; font: inherit; }
+    .strong-link { display: inline-block; width: auto; min-width: 0; min-height: 0; margin: 0 2px; padding: 0 4px; border: 1px solid #c9d7ee; border-radius: 5px; background: #edf3fc; color: #17427e; font: inherit; font-size: .68em; font-weight: 800; line-height: 1.45; vertical-align: super; cursor: pointer; }
+    .strong-link:focus-visible { outline: 2px solid #d29a32; outline-offset: 2px; }
+    .strong-dialog { width: min(560px, calc(100% - 24px)); max-height: min(82dvh, 720px); margin: auto; padding: 0; border: 1px solid #d9dfe9; border-radius: 18px; background: #fff; color: #172033; box-shadow: 0 18px 60px #07152f55; }
+    .strong-dialog::backdrop { background: #07152f99; }
+    .strong-dialog-card { display: flex; flex-direction: column; max-height: min(82dvh, 720px); }
+    .strong-dialog-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 16px; border-bottom: 1px solid #e5e0d6; }
+    .strong-dialog-head h3 { margin: 0; font-size: 1.05rem; }
+    .strong-dialog-head button { width: auto; min-height: 38px; margin: 0; padding: 7px 12px; background: #eef1f6; color: #172033; }
+    .strong-dialog-body { overflow: auto; padding: 17px; line-height: 1.65; }
+    .strong-entry-heading { font-size: 1.08rem; }
+    .strong-entry-meta, .strong-entry-source { color: #687184; font-size: .86rem; }
+    .strong-entry-definition { white-space: pre-wrap; color: #253047; }
     .verse-row.selected-verse { background: #fff3cf; border-radius: 8px; outline: 2px solid #e7c46a; outline-offset: 3px; padding: 5px 8px; margin-left: -8px; margin-right: -8px; }
     #bible-verses { margin-top: 16px; color: #222b3a; line-height: 1.85; }
     .verse-row { margin: 0 0 8px; }
@@ -62,8 +77,24 @@
           <select id="bible-verse" aria-label="Bible verse" disabled></select>
         </label>
       </div>
+      <div class="reader-edition">
+        <label for="bible-edition">Text edition</label>
+        <select id="bible-edition" aria-label="Bible text edition">
+          <option value="lite">KJV Lite · without Strong's numbers</option>
+          <option value="strongs">KJV with Strong's numbers</option>
+        </select>
+      </div>
       <div id="bible-reader-status" class="status reader-status" role="status" aria-live="polite">Preparing the offline Bible reader…</div>
       <div id="bible-verses" aria-live="polite"></div>
+      <dialog id="strong-dialog" class="strong-dialog" aria-labelledby="strong-dialog-title">
+        <div class="strong-dialog-card">
+          <div class="strong-dialog-head">
+            <h3 id="strong-dialog-title">Strong's Lexicon</h3>
+            <button id="strong-dialog-close" type="button">Close</button>
+          </div>
+          <div id="strong-dialog-body" class="strong-dialog-body" aria-live="polite"></div>
+        </div>
+      </dialog>
     </section>
 
     <section class="panel">
