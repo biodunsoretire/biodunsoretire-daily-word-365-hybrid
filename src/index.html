@@ -237,6 +237,43 @@
       <strong id="memory-reference">Genesis 1:27</strong>
       <div id="memory-verse-text" class="programme-memory-text" aria-live="polite">Loading the weekly memory verse…</div>
       <button id="memory-open" type="button">Open verse in Bible Reader</button>
+      <div class="memory-verse-actions">
+        <button id="memory-toggle-visibility" class="secondary" type="button">Hide verse</button>
+        <button id="memory-compare-toggle" class="secondary" type="button">Compare translations</button>
+        <button id="memory-share" class="secondary" type="button">Share verse</button>
+        <button id="memory-play-once" type="button">Play once</button>
+        <button id="memory-play-repeat" class="secondary" type="button">Repeat</button>
+        <button id="memory-audio-pause" class="secondary" type="button">Pause</button>
+        <button id="memory-audio-stop" class="secondary" type="button">Stop</button>
+      </div>
+      <div id="memory-compare-box" class="programme-memory-text" hidden aria-live="polite"></div>
+      <div class="programme-divider"></div>
+      <h3>Memory Exercises</h3>
+      <div class="memory-exercise">
+        <h4>1. Fill in the missing words</h4>
+        <div id="memory-blanks" class="memory-exercise-content"></div>
+        <button id="memory-check-blanks" class="secondary" type="button">Check answers</button>
+        <p id="memory-blanks-feedback" class="small" aria-live="polite"></p>
+      </div>
+      <div class="memory-exercise">
+        <h4>2. First-letter recall</h4>
+        <p id="memory-first-letter-cue" class="programme-theme">First-letter cues will appear here.</p>
+        <button id="memory-first-letter-peek" class="secondary" type="button">Show / hide cue</button>
+        <label for="memory-first-letter-input">Type the verse from memory</label>
+        <textarea id="memory-first-letter-input" rows="3" placeholder="Type the complete verse here"></textarea>
+        <button id="memory-check-first-letter" class="secondary" type="button">Check verse</button>
+        <p id="memory-first-letter-feedback" class="small" aria-live="polite"></p>
+      </div>
+      <div class="memory-exercise">
+        <h4>3. Rebuild the verse</h4>
+        <p class="small">Tap each word or phrase in the correct order.</p>
+        <div id="memory-order-built" class="memory-word-area" aria-label="Your reconstructed verse"></div>
+        <div id="memory-order-pool" class="memory-word-area" aria-label="Available words"></div>
+        <button id="memory-check-order" class="secondary" type="button">Check order</button>
+        <button id="memory-reset-order" class="secondary" type="button">Reset</button>
+        <p id="memory-order-feedback" class="small" aria-live="polite"></p>
+      </div>
+
     </section>
     </section>
     <section class="app-screen" id="screen-bible" data-screen="bible">
@@ -306,6 +343,7 @@
     <button type="button" data-screen-target="tools"><span>⚒</span><small>Tools</small></button>
   </nav>
   <script src="./navigation.js" defer></script>
+  <script type="module" src="./memory-verse.js"></script>
   <script src="./bible-reader.js" defer></script>
   <script type="module" src="./deep-study-reader.js"></script>
 <script type="module" src="./programme-ui.js"></script>
