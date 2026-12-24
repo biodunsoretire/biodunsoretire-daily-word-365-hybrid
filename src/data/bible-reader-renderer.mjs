@@ -1,3 +1,5 @@
+import { resolveParagraphLayout } from "./paragraph-layout.mjs";
+
 // New isolated reader renderer. Each verse remains an independent DOM node so
 // audio focus, selection, search, highlights and verse navigation keep working
 // even when several verses are displayed in one paragraph.
@@ -11,12 +13,16 @@ export function inspectParagraphCoverage(rows = []) {
   return { verseCount:verses.length, paragraphStartCount:starts, midChapterStarts, hasMarkers:midChapterStarts > 0, coverage:verses.length ? midChapterStarts / verses.length : 0 };
 }
 
-export function groupBibleVerses(rows = [], layout = "paragraph") {
+export function groupBibleVerses(rows = [], layout = "paragraph", options = {}) {
   const blocks = [];
   let paragraph = null;
   const flush = () => { paragraph = null; };
-  const coverage = inspectParagraphCoverage(rows);
-  for (const verse of rows) {
+  const resolved = layout === "paragraph" && options.referenceRows
+    ? resolveParagraphLayout(rows, options.referenceRows, { allowReferenceLayout:true, referenceEdition:options.referenceEdition || "BSB" })
+    : { rows, source:"source-or-verse-data" };
+  const displayRows = resolved.rows;
+  const coverage = inspectParagraphCoverage(displayRows);
+  for (const verse of displayRows) {
     if (!verse || verse.verse === undefined || verse.verse === null) continue;
     if (verse.sectionHeading) {
       flush();
@@ -35,10 +41,10 @@ export function groupBibleVerses(rows = [], layout = "paragraph") {
   return blocks;
 }
 
-export function renderChapter(host, rows, renderVerse, layout = "verse") {
+export function renderChapter(host, rows, renderVerse, layout = "verse", options = {}) {
   if (!host || typeof renderVerse !== "function") throw new TypeError("A host element and verse renderer are required.");
   const fragment = document.createDocumentFragment();
-  const blocks = groupBibleVerses(rows, layout);
+  const blocks = groupBibleVerses(rows, layout, options);
   for (const block of blocks) {
     if (block.type === "heading") {
       const heading = document.createElement("h3");
