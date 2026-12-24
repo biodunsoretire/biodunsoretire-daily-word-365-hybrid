@@ -135,46 +135,58 @@ function chapterQueue(book,ch){const pack=packs.get(book.id);const rows=pack?.[S
 async function startReaderAudio(mode){if(!readerAudio){$("reader-audio-status").textContent="Native background audio is unavailable in this build.";return;}try{let queue=[];if(mode==="verse"){const text=visibleVerseText(activeVerse);queue=[{verse:activeVerse,text,label:activeBook.name+" "+activeChapter+":"+activeVerse}];}else{const pack=packs.get(activeBook.id)||await loadBook(activeBook);queue=chapterQueue(activeBook,activeChapter);if(!queue.length)throw new Error("No readable verses in this chapter.");}if(mode==="continuous"){const index=books.findIndex(book=>book.id===activeBook.id);continuousNextBook=index;continuousNextChapter=activeChapter+1;if(continuousNextChapter>activeBook.chapters){continuousNextBook++;continuousNextChapter=1;}}await readerAudio.start({queue,rate:1,voice:"",language:"en-US",repeat:false,title:"Daily Word 365 · Bible Reader",context:mode==="continuous"?"reader-continuous":"reader",refillEnabled:mode==="continuous"});$("reader-audio-status").textContent=mode==="verse"?"Reading selected verse.":mode==="continuous"?"Continuous reading started.":"Reading chapter."; }catch(error){$("reader-audio-status").textContent="Could not start audio: "+(error?.message||"native service unavailable");}}
 async function refillContinuousAudio(){if(continuousRefillBusy||!readerAudio)return;continuousRefillBusy=true;try{const queue=[];while(queue.length<110&&continuousNextBook<books.length){const book=books[continuousNextBook];const pack=packs.get(book.id)||await loadBook(book);const rows=chapterQueue(book,continuousNextChapter);queue.push(...rows);continuousNextChapter++;if(continuousNextChapter>book.chapters){continuousNextBook++;continuousNextChapter=1;}}if(queue.length)await readerAudio.append({queue});else await readerAudio.refillFailed();}catch(error){$("reader-audio-status").textContent="Continuous reading could not load the next chapter: "+(error?.message||"offline");try{await readerAudio.refillFailed();}catch{}}finally{continuousRefillBusy=false;}}
 let spokenVerseKey="",spokenStateSequence=0;
+function parseSpokenReference(state){
+ const raw=String(state.label||state.currentLabel||state.utteranceLabel||"").replace(/^Reading\s+/i,"").trim();
+ const directBook=String(state.book||state.bookName||"").trim();
+ const directChapter=Number(state.chapter),directVerse=Number(state.verse);
+ if(directBook&&directChapter>0&&directVerse>0){
+  const found=books.find(item=>item.id.toLowerCase()===directBook.toLowerCase()||item.name.toLocaleLowerCase()===directBook.toLocaleLowerCase());
+  if(found)return{book:found,chapter:directChapter,verse:directVerse};
+ }
+ // Match against the complete canonical book list, longest names first. This
+ // accepts native labels with optional suffixes while avoiding partial book matches.
+ for(const book of [...books].sort((a,b)=>b.name.length-a.name.length)){
+  const prefix=book.name.toLocaleLowerCase()+" ";
+  if(!raw.toLocaleLowerCase().startsWith(prefix))continue;
+  const match=raw.slice(book.name.length).match(/^\s*(\d+)\s*[:.]\s*(\d+)/);
+  if(match)return{book,chapter:Number(match[1]),verse:Number(match[2])};
+ }
+ return null;
+}
 async function handleReaderAudioState(state){
  if(!state)return;
  const sequence=++spokenStateSequence;
- const context=String(state.context||"");
- const readerContext=context==="reader"||context==="reader-continuous";
+ const context=String(state.context||"").toLowerCase();
+ const readerContext=context==="reader"||context==="reader-continuous"||context.includes("bible-reader");
  if(context==="reader-continuous"&&state.needMore)await refillContinuousAudio();
  if(sequence!==spokenStateSequence)return;
  const activeBible=window.DailyWordHybridNavigation?.getActive?.()==="bible";
- if((readerContext||activeBible)&&state.status)$("#reader-audio-status").textContent=state.status;
- if(readerContext||activeBible){
+ const trackReader=readerContext||activeBible;
+ if(trackReader&&state.status)$("#reader-audio-status").textContent=state.status;
+ if(trackReader){
   $("#reader-audio-pause").textContent=state.paused?"Resume":"Pause";
   $("#reader-sticky-pause").textContent=state.paused?"Resume":"Pause";
  }
- const rawLabel=String(state.label||state.currentLabel||state.utteranceLabel||"").replace(/^Reading\s+/i,"").trim();
- const shouldTrackVerse=readerContext||(activeBible&&!!rawLabel);
- if(shouldTrackVerse&&rawLabel){
-  const match=rawLabel.match(/^(.+?)\s+(\d+):(\d+)\s*$/);
-  if(match){
-   const normalized=match[1].replace(/\s+/g," ").toLocaleLowerCase();
-   const book=books.find(item=>item.name.replace(/\s+/g," ").toLocaleLowerCase()===normalized);
-   if(book){
-    const chapter=Number(match[2]),verse=Number(match[3]),key=book.id+":"+chapter+":"+verse;
-    if(book.id!==activeBook.id||chapter!==activeChapter)await openChapter(book,chapter,verse);
-    // A newer native callback or a user-initiated passage change takes
-    // precedence over this asynchronous render; never paint a stale verse.
-    if(sequence!==spokenStateSequence)return;
-    const row=document.getElementById("bible-verse-"+verse);
-    if(row){
-     if(key!==spokenVerseKey)versesHost.querySelectorAll(".verse-row.tts-speaking").forEach(item=>item.classList.remove("tts-speaking"));
-     selectReaderVerse(verse);
-     row.classList.add("tts-speaking");
-     if(key!==spokenVerseKey)row.scrollIntoView({behavior:"smooth",block:"center"});
-     spokenVerseKey=key;
-     syncReaderSticky();
-    }
-   }
+ const reference=parseSpokenReference(state);
+ if(trackReader&&reference){
+  const {book,chapter,verse}=reference;
+  if(chapter<1||chapter>book.chapters||verse<1)return;
+  const key=book.id+":"+chapter+":"+verse;
+  if(book.id!==activeBook.id||chapter!==activeChapter)await openChapter(book,chapter,verse);
+  if(sequence!==spokenStateSequence)return;
+  const row=document.getElementById("bible-verse-"+verse);
+  if(row){
+   if(key!==spokenVerseKey)versesHost.querySelectorAll(".verse-row.tts-speaking").forEach(item=>item.classList.remove("tts-speaking"));
+   selectReaderVerse(verse);
+   row.classList.add("tts-speaking");
+   row.setAttribute("aria-current","true");
+   if(key!==spokenVerseKey)row.scrollIntoView({behavior:"smooth",block:"center"});
+   spokenVerseKey=key;
+   syncReaderSticky();
   }
  }
  if(state.status==="Stopped"||state.status==="Finished reading"){
-  versesHost.querySelectorAll(".verse-row.tts-speaking").forEach(row=>row.classList.remove("tts-speaking"));
+  versesHost.querySelectorAll(".verse-row.tts-speaking").forEach(row=>{row.classList.remove("tts-speaking");row.removeAttribute("aria-current");});
   spokenVerseKey="";
   $("#reader-audio-pause").textContent="Pause";
   $("#reader-sticky-pause").textContent="Pause";

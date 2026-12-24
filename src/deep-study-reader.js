@@ -441,6 +441,8 @@ import { BOOKS } from "./data/programme-365.mjs";
     audioActive = false;
     activeVerses = [];
     activeContext = { ...context };
+    if (navChapter) navChapter.disabled = true;
+    if (navVerse) navVerse.disabled = true;
     programme.hidden = true;
     standardReader.hidden = true;
     window.DailyWordHybridNavigation?.show("deep-study");
@@ -455,8 +457,8 @@ import { BOOKS } from "./data/programme-365.mjs";
       if (token !== requestToken) return;
       activeVerses = verses;
       if (navBook) navBook.value = context.book;
-      if (navChapter) { navChapter.replaceChildren(); const bookRow=BOOKS.find(row=>row[1]===context.book); for(let n=1;n<=(bookRow?.[2]||1);n++){const option=document.createElement("option");option.value=String(n);option.textContent=String(n);navChapter.append(option);} navChapter.value=String(context.chapter); }
-      if (navVerse) { navVerse.replaceChildren(); const placeholder=document.createElement("option");placeholder.value="";placeholder.textContent="Verse";navVerse.append(placeholder); verses.filter(row=>row.verse).forEach(row=>{const option=document.createElement("option");option.value=String(row.verse);option.textContent=String(row.verse);navVerse.append(option);}); navVerse.value=context.verse?String(context.verse):""; }
+      if (navChapter) { navChapter.replaceChildren(); const bookRow=BOOKS.find(row=>row[1]===context.book); for(let n=1;n<=(bookRow?.[2]||1);n++){const option=document.createElement("option");option.value=String(n);option.textContent=String(n);navChapter.append(option);} navChapter.value=String(context.chapter); navChapter.disabled=false; }
+      if (navVerse) { navVerse.replaceChildren(); const placeholder=document.createElement("option");placeholder.value="";placeholder.textContent="Verse";navVerse.append(placeholder); verses.filter(row=>row.verse).forEach(row=>{const option=document.createElement("option");option.value=String(row.verse);option.textContent=String(row.verse);navVerse.append(option);}); navVerse.value=context.verse?String(context.verse):""; navVerse.disabled=navVerse.options.length<=1; }
       const fragment = document.createDocumentFragment();
       let isbeAvailable = true;
       let linkedVerseCount = 0;
@@ -512,6 +514,6 @@ import { BOOKS } from "./data/programme-365.mjs";
   scriptureModal?.addEventListener("click", event => { if (event.target === scriptureModal) scriptureModal.hidden = true; });
   navBook?.addEventListener("change", () => { if(activeContext) open({...activeContext,book:navBook.value,chapter:1,verse:1}); });
   navChapter?.addEventListener("change", () => { if(activeContext) open({...activeContext,chapter:Number(navChapter.value)||1,verse:1}); });
-  navVerse?.addEventListener("change", () => { const number=Number(navVerse.value); if(!number)return; host.querySelectorAll(".deep-study-verse.is-anchor").forEach(node=>node.classList.remove("is-anchor")); const row=host.querySelector("#deep-study-verse-"+number); if(row){row.scrollIntoView({behavior:"smooth",block:"center"});row.classList.add("is-anchor");} });
+  navVerse?.addEventListener("change", () => { const number=Number(navVerse.value); if(!number)return; host.querySelectorAll(".deep-study-verse.is-anchor").forEach(node=>node.classList.remove("is-anchor")); const row=host.querySelector("#deep-study-verse-"+number); if(row){row.scrollIntoView({behavior:"smooth",block:"center"});row.classList.add("is-anchor");if(activeContext)activeContext.verse=number;} });
   window.DailyWordHybridDeepStudy = { open, close: restoreProgramme };
 })();
