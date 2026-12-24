@@ -1,0 +1,29 @@
+name: Reader foundation tests
+
+on:
+  pull_request:
+    paths:
+      - "src/data/**"
+      - "src/display-settings.js"
+      - "src/index.html"
+      - "package.json"
+      - ".github/workflows/reader-foundation-tests.yml"
+  push:
+    branches:
+      - "feature/rebuilt-bible-reader"
+    paths:
+      - "src/data/**"
+      - "src/display-settings.js"
+      - "src/index.html"
+      - "package.json"
+
+jobs:
+  reader-foundation:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Run reader and translation tests
+        run: npm test
