@@ -220,7 +220,7 @@ import { BOOKS } from "./data/programme-365.mjs";
       heading.style.display = "block";
       heading.style.marginBottom = "12px";
       const content = document.createElement("div");
-      content.style.whiteSpace = "pre-wrap";
+      content.style.whiteSpace = "normal";
       content.style.lineHeight = "1.75";
       const commentaryText = section.text || "No commentary text is available.";
       if (isHenry) {

@@ -43,7 +43,7 @@ function showCommentary(){
  activeCommentary=section;
  const card=document.createElement("article");card.className="ministry-entry ministry-commentary-active";
  const heading=document.createElement("strong");heading.textContent=section.label;
- const body=document.createElement("div");body.style.whiteSpace="pre-wrap";body.style.marginTop="10px";body.className="ministry-commentary-text";
+ const body=document.createElement("div");body.style.whiteSpace="normal";body.style.marginTop="10px";body.className="ministry-commentary-text";
  appendCommentaryReferences(body,section.text,selectedBook()[1],Number(chapterSelect.value)||1,sourceSelect.value==="matthew-henry");
  card.append(heading,body);commentaryHost.append(card);
  const isHenry=sourceSelect.value==="matthew-henry";
