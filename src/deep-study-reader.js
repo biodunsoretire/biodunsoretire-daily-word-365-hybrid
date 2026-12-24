@@ -1,3 +1,5 @@
+import { getWebsterEntry, getISBEArticle, findISBEEntities, prepareWebsterOffline, prepareISBEOffline } from "./deep-study-resources.js";
+
 (() => {
   "use strict";
   const $ = id => document.getElementById(id);
@@ -9,13 +11,110 @@
   const status = $("deep-study-reader-status");
   const host = $("deep-study-reader-verses");
   const back = $("deep-study-reader-back");
-  if (!panel || !programme || !standardReader || !title || !theme || !status || !host || !back) return;
+  const prepare = $("deep-study-prepare-resources");
+  const modal = $("deep-study-reference-modal");
+  const modalTitle = $("deep-study-reference-title");
+  const modalBody = $("deep-study-reference-body");
+  const modalClose = $("deep-study-reference-close");
+  if (!panel || !programme || !standardReader || !title || !theme || !status || !host || !back || !prepare || !modal || !modalTitle || !modalBody || !modalClose) return;
 
   let activeContext = null;
   let requestToken = 0;
   const escapeHtml = value => String(value ?? "").replace(/[&<>"']/g, char => ({
     "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;"
   })[char]);
+
+  function openReferenceModal(kind, key) {
+    modal.hidden = false;
+    modalTitle.textContent = kind === "webster" ? "Webster's 1828 Dictionary: " + key : "ISBE (1915): " + key;
+    modalBody.textContent = "Loading reference entry…";
+    const load = kind === "webster" ? getWebsterEntry(key) : getISBEArticle(key);
+    load.then(entry => {
+      if (!entry) {
+        modalBody.textContent = kind === "webster"
+          ? "No Webster 1828 headword was found for “" + key + "”."
+          : "The ISBE headword is indexed, but its article was not found.";
+        return;
+      }
+      if (kind === "webster") {
+        const holder = document.createElement("div");
+        holder.innerHTML = entry;
+        modalBody.textContent = holder.textContent || holder.innerText || "No definition text is available.";
+        const source = document.createElement("p");
+        source.className = "deep-study-source-note";
+        source.textContent = "Noah Webster, An American Dictionary of the English Language (1828). Public-domain text; source data distributed under CC BY-SA 4.0.";
+        modalBody.append(source);
+      } else {
+        modalBody.textContent = entry.text || "No article text is available.";
+        const source = document.createElement("p");
+        source.className = "deep-study-source-note";
+        source.textContent = "International Standard Bible Encyclopaedia (1915), edited by James Orr.";
+        modalBody.append(source);
+      }
+    }).catch(error => {
+      modalBody.textContent = (kind === "webster" ? "Webster 1828" : "ISBE 1915") +
+        " could not be loaded. Use “Prepare offline resources” while connected, then try again. (" +
+        (error?.message || "Resource unavailable") + ")";
+    });
+  }
+
+  function appendWebsterWords(parent, text) {
+    const pattern = /[A-Za-z][A-Za-z'-]*/g;
+    let cursor = 0, match;
+    while ((match = pattern.exec(text))) {
+      if (match.index > cursor) parent.append(document.createTextNode(text.slice(cursor, match.index)));
+      const word = match[0];
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "deep-study-webster-link";
+      button.textContent = word;
+      button.title = "Open Webster 1828: " + word;
+      button.addEventListener("click", event => {
+        event.stopPropagation();
+        openReferenceModal("webster", word.toLowerCase());
+      });
+      parent.append(button);
+      cursor = match.index + word.length;
+    }
+    if (cursor < text.length) parent.append(document.createTextNode(text.slice(cursor)));
+  }
+
+  function appendLinkedVerseText(parent, text, entities) {
+    let cursor = 0;
+    for (const entity of entities) {
+      if (entity.start < cursor) continue;
+      appendWebsterWords(parent, text.slice(cursor, entity.start));
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "deep-study-isbe-link";
+      button.textContent = entity.text;
+      button.title = "Open ISBE: " + entity.key;
+      button.addEventListener("click", event => {
+        event.stopPropagation();
+        openReferenceModal("isbe", entity.key);
+      });
+      parent.append(button);
+      cursor = entity.end;
+    }
+    appendWebsterWords(parent, text.slice(cursor));
+  }
+
+  async function prepareOfflineResources() {
+    prepare.disabled = true;
+    try {
+      status.textContent = "Preparing Webster 1828 dictionary (14 data segments)…";
+      const count = await prepareWebsterOffline((done, total) => {
+        status.textContent = "Saving Webster 1828 dictionary: " + done + " of " + total + " segments…";
+      });
+      status.textContent = "Webster saved (" + count.toLocaleString() + " headwords). Preparing the complete ISBE…";
+      const articles = await prepareISBEOffline();
+      status.textContent = "Offline study references ready: Webster (" + count.toLocaleString() + " headwords) and ISBE (" + articles.toLocaleString() + " articles).";
+      prepare.textContent = "References saved offline";
+    } catch (error) {
+      status.textContent = "Reference preparation stopped: " + (error?.message || "download failed") + ". You can retry while connected.";
+      prepare.disabled = false;
+    }
+  }
 
   function restoreProgramme() {
     requestToken += 1;
@@ -48,7 +147,15 @@
       const verses = await reader.getChapterVerses(context.book, context.chapter);
       if (token !== requestToken) return;
       const fragment = document.createDocumentFragment();
-      verses.forEach(row => {
+      let isbeAvailable = true;
+      let linkedVerseCount = 0;
+      const linkedRows = await Promise.all(verses.map(async row => {
+        if (!row.verse) return [];
+        try { return await findISBEEntities(row.text); }
+        catch { isbeAvailable = false; return []; }
+      }));
+      if (token !== requestToken) return;
+      verses.forEach((row, rowIndex) => {
         if (row.sectionHeading) {
           const heading = document.createElement("h3");
           heading.className = "verse-heading";
@@ -63,11 +170,15 @@
         const number = document.createElement("sup");
         number.className = "deep-study-verse-number";
         number.textContent = row.verse;
-        verse.append(number, document.createTextNode(row.text));
+        const textHost = document.createElement("span");
+        appendLinkedVerseText(textHost, row.text, linkedRows[rowIndex] || []);
+        linkedVerseCount += textHost.querySelectorAll(".deep-study-isbe-link").length;
+        verse.append(number, textHost);
         fragment.append(verse);
       });
       host.replaceChildren(fragment);
-      status.textContent = `${context.book} ${context.chapter} · KJV · available offline`;
+      status.textContent = `${context.book} ${context.chapter} · KJV` +
+        (isbeAvailable ? ` · ${linkedVerseCount} ISBE links` : " · ISBE not yet saved; prepare resources while online");
       const anchor = $("deep-study-verse-" + Number(context.verse));
       if (anchor) requestAnimationFrame(() => anchor.scrollIntoView({ behavior: "auto", block: "center" }));
     } catch (error) {
@@ -77,5 +188,8 @@
   }
 
   back.addEventListener("click", restoreProgramme);
+  prepare.addEventListener("click", prepareOfflineResources);
+  modalClose.addEventListener("click", () => { modal.hidden = true; });
+  modal.addEventListener("click", event => { if (event.target === modal) modal.hidden = true; });
   window.DailyWordHybridDeepStudy = { open, close: restoreProgramme };
 })();
