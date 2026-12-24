@@ -25,6 +25,11 @@
     .status { margin-top: 12px; padding: 12px; border-radius: 12px; background: #f2f4f8; color: #485368; font-size: .9rem; line-height: 1.45; }
     .small { font-size: .82rem; }
 
+    .app-screen { display:none; width:100%; min-width:0; animation: dw365-screen-enter .22s ease-out; }
+    .app-screen.is-active { display:block; }
+    main.screen-deck { overflow-x:hidden; }
+    @keyframes dw365-screen-enter { from { opacity:.7; transform:translateX(18px); } to { opacity:1; transform:translateX(0); } }
+    .memory-verse-text-hidden { filter:blur(9px); user-select:none; pointer-events:none; }
     .programme-panel { border-color: #d8dfeb; }
     .programme-heading { display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; }
     .programme-stepper { display:flex; align-items:center; gap:9px; }
