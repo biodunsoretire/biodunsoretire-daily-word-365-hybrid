@@ -127,12 +127,14 @@ import { BOOKS } from "./data/programme-365.mjs";
           rows.forEach(row => {
             const passage = document.createElement("p");
             passage.style.whiteSpace = "pre-wrap";
-            passage.style.lineHeight = "1.75";
+            passage.style.lineHeight = "1.85";
+            if (row.verse === item.verse) passage.classList.add("scripture-verse-focus");
             const number = document.createElement("strong");
             number.textContent = row.verse + " ";
             passage.append(number, document.createTextNode(row.text));
             scriptureBody.append(passage);
           });
+          scriptureBody.querySelector(".scripture-verse-focus")?.scrollIntoView({behavior:"auto",block:"center"});
           if (!rows.length) throw new Error("The referenced passage is not available offline.");
         } catch (error) {
           scriptureModal.hidden = false;
@@ -398,7 +400,7 @@ import { BOOKS } from "./data/programme-365.mjs";
     audioPaused = !!state.paused;
     pauseAudio.textContent = audioPaused ? "Resume" : "Pause";
     const label = String(state.label || state.status || "");
-    const match = label.match(/(?:Reading\\s+)?(.+?)\\s+(\\d+):(\\d+)$/);
+    const match = label.match(/(?:Reading\s+)?(.+?)\s+(\d+):(\d+)$/);
     host.querySelectorAll(".deep-study-verse.is-speaking").forEach(node => node.classList.remove("is-speaking"));
     if (match) {
       const verseNumber = Number(match[3]);
