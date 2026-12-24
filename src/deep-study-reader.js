@@ -443,7 +443,7 @@ import { BOOKS } from "./data/programme-365.mjs";
     audioActive = false;
     activeVerses = [];
     activeContext = { ...context };
-    if (context.openAtSectionHeading && context.day) {
+    if (context.setDailyStudyTarget && context.openAtSectionHeading && context.day) {
       dailyStudyContext = { ...context, verse: 1, openAtSectionHeading: true };
     }
     updateReturnToDailyVisibility();
