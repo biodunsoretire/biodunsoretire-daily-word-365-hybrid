@@ -79,12 +79,12 @@ import { BOOKS } from "./data/programme-365.mjs";
       const found = BOOKS.find(row => row[1].toLowerCase() === match[1].toLowerCase()) ||
         BOOKS.find(row => row[1].toLowerCase().replace(/\s/g, "").startsWith(match[1].toLowerCase().replace(/[.\s]/g, "")));
       if (!found) continue;
-      candidates.push({ start:match.index, end:match.index + match[0].length, label:match[0], book:found[1], chapter:Number(match[2]), verse:Number(match[3]) });
+      candidates.push({ start:match.index, end:match.index + match[0].length, label:match[0], book:found[1], chapter:Number(match[2]), verse:Number(match[3]), endVerse:Number(match[5] || match[3]) });
     }
     if (includeRelative) {
       const relative = /\b(?:vv?|verses?|ver\.?)\s*\.?\s*(\d{1,3})(?:\s*(?:;?\s*through\s+|[-–—]\s*(?:through\s+)?)(?:vv?|verses?|ver\.?)?\s*\.?\s*(\d{1,3}))?\b/gi;
       while ((match = relative.exec(text))) {
-        candidates.push({ start:match.index, end:match.index + match[0].length, label:match[0], book:contextBook, chapter:Number(contextChapter), verse:Number(match[1]) });
+        candidates.push({ start:match.index, end:match.index + match[0].length, label:match[0], book:contextBook, chapter:Number(contextChapter), verse:Number(match[1]), endVerse:Number(match[2] || match[1]) });
       }
     }
     candidates.sort((a, b) => a.start - b.start);
@@ -100,14 +100,24 @@ import { BOOKS } from "./data/programme-365.mjs";
       link.addEventListener("click", async event => {
         event.stopPropagation();
         try {
-          const verseText = await window.DailyWordHybridReader.getVerseText(item.book, item.chapter, item.verse);
-          modalTitle.textContent = "Scripture reference · " + item.book + " " + item.chapter + ":" + item.verse;
+          const endVerse = Math.max(item.verse, item.endVerse || item.verse);
+          const rows = [];
+          for (let verse = item.verse; verse <= endVerse; verse++) {
+            try { rows.push({ verse, text:await window.DailyWordHybridReader.getVerseText(item.book, item.chapter, verse) }); }
+            catch { break; }
+          }
+          modalTitle.textContent = "Scripture reference · " + item.book + " " + item.chapter + ":" + item.verse + (endVerse > item.verse ? "–" + endVerse : "");
           modalBody.textContent = "";
-          const passage = document.createElement("p");
-          passage.textContent = verseText;
-          passage.style.whiteSpace = "pre-wrap";
-          passage.style.lineHeight = "1.75";
-          modalBody.append(passage);
+          rows.forEach(row => {
+            const passage = document.createElement("p");
+            passage.style.whiteSpace = "pre-wrap";
+            passage.style.lineHeight = "1.75";
+            const number = document.createElement("strong");
+            number.textContent = row.verse + " ";
+            passage.append(number, document.createTextNode(row.text));
+            modalBody.append(passage);
+          });
+          if (!rows.length) throw new Error("The referenced passage is not available offline.");
         } catch (error) {
           modalTitle.textContent = "Scripture reference · " + item.book + " " + item.chapter + ":" + item.verse;
           modalBody.textContent = error?.message || "The referenced verse is not available offline.";
@@ -190,10 +200,30 @@ import { BOOKS } from "./data/programme-365.mjs";
       heading.textContent = section.label || book + " " + chapter + ":" + verseNumber;
       heading.style.display = "block";
       heading.style.marginBottom = "12px";
-      const content = document.createElement("p");
+      const content = document.createElement("div");
       content.style.whiteSpace = "pre-wrap";
       content.style.lineHeight = "1.75";
-      appendCommentaryReferenceLinks(content, section.text || "No commentary text is available.", book, chapter, isHenry);
+      const commentaryText = section.text || "No commentary text is available.";
+      if (isHenry) {
+        appendCommentaryReferenceLinks(content, commentaryText, book, chapter, true);
+      } else {
+        const paragraphs = commentaryText.split(/(\\r?\\n+)/);
+        paragraphs.forEach(part => {
+          if (/^\\r?\\n+$/.test(part)) { content.append(document.createTextNode(part)); return; }
+          const boundary = part.match(/(?:…|\\.{3,}|[;:.?])/);
+          if (!boundary || boundary.index === undefined || !part.slice(0, boundary.index + boundary[0].length).trim()) {
+            appendCommentaryReferenceLinks(content, part, book, chapter, false);
+            return;
+          }
+          const end = boundary.index + boundary[0].length;
+          const emphasis = document.createElement("strong");
+          const italic = document.createElement("em");
+          appendCommentaryReferenceLinks(italic, part.slice(0, end), book, chapter, false);
+          emphasis.append(italic);
+          content.append(emphasis);
+          appendCommentaryReferenceLinks(content, part.slice(end), book, chapter, false);
+        });
+      }
       modalBody.append(heading, content);
       const note = document.createElement("p");
       note.className = "deep-study-source-note";
