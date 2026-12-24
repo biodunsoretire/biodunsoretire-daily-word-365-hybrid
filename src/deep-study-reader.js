@@ -442,9 +442,13 @@ import { BOOKS } from "./data/programme-365.mjs";
     if (audioPlugin && audioActive) { try { await audioPlugin.stop(); } catch {} }
     audioActive = false;
     activeVerses = [];
-    activeContext = { ...context };
-    if (context.setDailyStudyTarget && context.openAtSectionHeading && context.day) {
-      dailyStudyContext = { ...context, verse: 1, openAtSectionHeading: true };
+    // The one-shot flag must never travel with the navigator's active context.
+    // Otherwise changing book/chapter and spreading activeContext would replace
+    // the original daily destination with the user's temporary location.
+    const { setDailyStudyTarget, ...navigationContext } = context;
+    activeContext = { ...navigationContext };
+    if (setDailyStudyTarget && navigationContext.openAtSectionHeading && navigationContext.day) {
+      dailyStudyContext = { ...navigationContext, verse: 1, openAtSectionHeading: true };
     }
     updateReturnToDailyVisibility();
     if (navChapter) navChapter.disabled = true;
