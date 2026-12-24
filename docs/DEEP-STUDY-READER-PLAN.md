@@ -28,11 +28,11 @@ Build a dedicated Deep Study Reader presentation and interaction layer on the ex
 ## Staged implementation
 A. Extract and document Hybrid reader interfaces and resource storage contracts.
 B. Create the dedicated Deep Study screen shell and navigation context.
-C. Port Webster word linking and entry lookup.
-D. Port ISBE heading matching, highlighting and article lookup.
-E. Add per-verse Henry/Gill tabs and commentary reference navigation.
+C. [x] Port Webster word linking and entry lookup with lazy IndexedDB caching.
+D. [x] Port ISBE heading matching, highlighting and article lookup; use the compact headword index separately from the full article archive.
+E. [x] Add per-verse Henry/Gill actions, Henry paragraph-range mapping, Gill verse mapping, and linked Scripture references.
 F. Add Once/Repeat audio controls and integrate the independent Capacitor-native background-audio service.
-G. Add automated tests, run Android CI, and device-test online/offline and regression cases.
+G. Expand automated tests, run Android CI, and device-test online/offline and regression cases.
 
 ## Safety boundaries
 - This branch is stacked on programme-screen integration PR #6 and the programme data PR #5. Do not merge automatically.
