@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { groupBibleVerses } from "./bible-reader-renderer.mjs";
+import { groupBibleVerses, inspectParagraphCoverage } from "./bible-reader-renderer.mjs";
 
 test("paragraph grouping respects headings and paragraph starts", () => {
   const blocks = groupBibleVerses([
@@ -24,4 +24,16 @@ test("verse records remain individually addressable", () => {
 
 test("empty and malformed rows are safely ignored", () => {
   assert.deepEqual(groupBibleVerses([null,{}, {verse:1,text:"ok"}]).map(b=>b.verses.length), [1]);
+});
+
+test("missing paragraph markers fall back to separate verse blocks", () => {
+  const blocks = groupBibleVerses([{verse:1},{verse:2},{verse:3}], "paragraph");
+  assert.deepEqual(blocks.map(block=>block.verses.map(v=>v.verse)), [[1],[2],[3]]);
+  assert.equal(inspectParagraphCoverage([{verse:1},{verse:2}]).hasMarkers, false);
+});
+
+test("paragraph mode groups only where source markers establish boundaries", () => {
+  const rows=[{verse:1},{verse:2},{verse:3,paragraphStart:true},{verse:4}];
+  assert.deepEqual(groupBibleVerses(rows,"paragraph").map(block=>block.verses.map(v=>v.verse)), [[1,2],[3,4]]);
+  assert.deepEqual(groupBibleVerses(rows,"verse").map(block=>block.verses.map(v=>v.verse)), [[1],[2],[3],[4]]);
 });
