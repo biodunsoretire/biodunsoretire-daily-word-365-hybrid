@@ -106,10 +106,10 @@ public class DailyWordTtsPlugin extends Plugin {
         try {
             getContext().getSharedPreferences(DailyWordWidgetProvider.PREFS, Context.MODE_PRIVATE)
                     .edit()
-                    .putString("reading", call.getString("reading", ""))
-                    .putString("study", call.getString("study", ""))
-                    .putString("memoryReference", call.getString("memoryReference", ""))
-                    .putString("memoryVerse", call.getString("memoryVerse", ""))
+                    .putString("reading", call.getData().optString("reading", ""))
+                    .putString("study", call.getData().optString("study", ""))
+                    .putString("memoryReference", call.getData().optString("memoryReference", ""))
+                    .putString("memoryVerse", call.getData().optString("memoryVerse", ""))
                     .apply();
             DailyWordWidgetProvider.refresh(getContext());
             call.resolve();
