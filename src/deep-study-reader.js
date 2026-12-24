@@ -25,6 +25,7 @@ import { BOOKS } from "./data/programme-365.mjs";
   const navBook = $("deep-study-nav-book");
   const navChapter = $("deep-study-nav-chapter");
   const navVerse = $("deep-study-nav-verse");
+  const returnToDaily = $("deep-study-return-daily");
   const playOnce = $("deep-study-play-once");
   const playRepeat = $("deep-study-play-repeat");
   const pauseAudio = $("deep-study-pause-audio");
@@ -32,6 +33,7 @@ import { BOOKS } from "./data/programme-365.mjs";
   if (!panel || !programme || !standardReader || !title || !theme || !status || !host || !back || !prepare || !modal || !modalTitle || !modalBody || !modalClose || !playOnce || !playRepeat || !pauseAudio || !stopAudio) return;
 
   let activeContext = null;
+  let dailyStudyContext = null;
   let activeVerses = [];
   let requestToken = 0;
   let audioPaused = false;
@@ -440,7 +442,15 @@ import { BOOKS } from "./data/programme-365.mjs";
     if (audioPlugin && audioActive) { try { await audioPlugin.stop(); } catch {} }
     audioActive = false;
     activeVerses = [];
-    activeContext = { ...context };
+    // The one-shot flag must never travel with the navigator's active context.
+    // Otherwise changing book/chapter and spreading activeContext would replace
+    // the original daily destination with the user's temporary location.
+    const { setDailyStudyTarget, ...navigationContext } = context;
+    activeContext = { ...navigationContext };
+    if (setDailyStudyTarget && navigationContext.openAtSectionHeading && navigationContext.day) {
+      dailyStudyContext = { ...navigationContext, verse: 1, openAtSectionHeading: true };
+    }
+    updateReturnToDailyVisibility();
     if (navChapter) navChapter.disabled = true;
     if (navVerse) navVerse.disabled = true;
     programme.hidden = true;
@@ -493,8 +503,10 @@ import { BOOKS } from "./data/programme-365.mjs";
       host.replaceChildren(fragment);
       status.textContent = `${context.book} ${context.chapter} · KJV` +
         (isbeAvailable ? ` · ${linkedVerseCount} ISBE links` : " · ISBE not yet saved; prepare resources while online");
-      const anchor = $("deep-study-verse-" + Number(context.verse));
-      if (anchor) requestAnimationFrame(() => anchor.scrollIntoView({ behavior: "auto", block: "center" }));
+      const initialTarget = context.openAtSectionHeading
+        ? (host.querySelector(".verse-heading") || host.querySelector(".deep-study-verse"))
+        : $("deep-study-verse-" + Number(context.verse));
+      if (initialTarget) requestAnimationFrame(() => initialTarget.scrollIntoView({ behavior: "auto", block: context.openAtSectionHeading ? "start" : "center" }));
     } catch (error) {
       if (token !== requestToken) return;
       status.textContent = error?.message || "The Deep Study chapter could not be loaded.";
@@ -502,6 +514,9 @@ import { BOOKS } from "./data/programme-365.mjs";
   }
 
   back.addEventListener("click", restoreProgramme);
+  returnToDaily?.addEventListener("click", () => {
+    if (dailyStudyContext) open({ ...dailyStudyContext, verse: 1, openAtSectionHeading: true });
+  });
   prepare.addEventListener("click", prepareOfflineResources);
   playOnce.addEventListener("click", () => startDeepStudyAudio(false));
   playRepeat.addEventListener("click", () => startDeepStudyAudio(true));
@@ -512,6 +527,12 @@ import { BOOKS } from "./data/programme-365.mjs";
   modal.addEventListener("click", event => { if (event.target === modal) modal.hidden = true; });
   scriptureClose?.addEventListener("click", () => { scriptureModal.hidden = true; });
   scriptureModal?.addEventListener("click", event => { if (event.target === scriptureModal) scriptureModal.hidden = true; });
+  function updateReturnToDailyVisibility() {
+    if (!returnToDaily) return;
+    const hasDailyTarget = Boolean(dailyStudyContext?.book && Number(dailyStudyContext?.chapter));
+    const isDailyChapter = hasDailyTarget && activeContext?.book === dailyStudyContext.book && Number(activeContext?.chapter) === Number(dailyStudyContext.chapter);
+    returnToDaily.hidden = !hasDailyTarget || isDailyChapter;
+  }
   function openDeepSelect(select) {
     if (!select || select.disabled) return;
     try { if (typeof select.showPicker === "function") select.showPicker(); else select.focus(); }
@@ -546,6 +567,7 @@ import { BOOKS } from "./data/programme-365.mjs";
     populateDeepBookChapters(navBook.value);
     resetDeepVerseOptions();
     status.textContent="Choose a chapter to continue the Deep Study passage.";
+    updateReturnToDailyVisibility();
     openDeepSelect(navChapter);
   });
   navChapter?.addEventListener("change", () => {
