@@ -135,6 +135,27 @@ function parseApiChapter(content,copyright,fumsToken) {
   });
   return merged;
 }
+async function requestJson(url) {
+  const nativeHttp=window.Capacitor?.Plugins?.CapacitorHttp;
+  let nativeError=null;
+  if(nativeHttp?.get){
+    try{
+      const response=await nativeHttp.get({url,connectTimeout:15000,readTimeout:15000,responseType:"json"});
+      if(response.status<200||response.status>=300)throw new Error("API.Bible gateway returned HTTP "+response.status+".");
+      if(response.data&&typeof response.data==="object")return response.data;
+      if(typeof response.data==="string")return JSON.parse(response.data);
+      throw new Error("API.Bible gateway returned an empty response.");
+    }catch(error){nativeError=error;}
+  }
+  try{
+    const response=await fetch(url);
+    if(!response.ok)throw new Error("API.Bible gateway returned HTTP "+response.status+".");
+    return await response.json();
+  }catch(error){
+    if(nativeError)throw new Error("The API.Bible request failed in Android native HTTP ("+(nativeError.message||"network error")+") and browser fetch ("+(error.message||"network error")+").");
+    throw error;
+  }
+}
 async function fetchApiChapter(id,bookId,chapter) {
   const key="api:"+id+":"+bookId+":"+chapter;
   const cached=await dbGet("chapters",key);
@@ -150,9 +171,7 @@ async function fetchApiChapter(id,bookId,chapter) {
   try{
     const url=new URL(API_GATEWAY+"/api/chapter");
     url.searchParams.set("bibleId",config);url.searchParams.set("chapterId",bookId+"."+chapter);
-    const response=await fetch(url.toString());
-    if(!response.ok)throw new Error("API.Bible gateway returned HTTP "+response.status+".");
-    const payload=await response.json(),data=payload.data||{};
+    const payload=await requestJson(url.toString()),data=payload.data||{};
     const verses=parseApiChapter(data.content,data.copyright,payload.meta?.fumsToken);
     if(!verses.length)throw new Error("No readable verse markers were returned for this chapter.");
     if(payload.meta?.fumsToken&&typeof window.fums==="function"){try{window.fums("trackView",payload.meta.fumsToken);}catch{}}
@@ -217,9 +236,7 @@ export async function getTranslationNotice(translationId) {
   if(cached?.savedAt&&Date.now()-cached.savedAt<FRESH_MS)return cached.text;
   try{
     const url=new URL(API_GATEWAY+"/api/bible-info");url.searchParams.set("bibleId",API_BIBLE_IDS[translationId]);
-    const response=await fetch(url.toString());
-    if(!response.ok)throw new Error("metadata unavailable");
-    const data=(await response.json()).data||{};
+    const data=(await requestJson(url.toString())).data||{};
     const text=[data.name||item.name,data.copyright||"Publisher copyright notice was not supplied.",data.info||"", "Scripture supplied through API.Bible."].filter(Boolean).join(" · ");
     await dbSet("meta",key,{savedAt:Date.now(),text});
     return text;
