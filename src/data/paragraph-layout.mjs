@@ -9,7 +9,11 @@ export function resolveParagraphLayout(targetRows = [], referenceRows = [], opti
   const hasOwnInternalMarkers = target.some((row, index) => index > 0 && row.paragraphStart === true);
   const referenceStarts = new Set(reference.filter((row, index) => index > 0 && row.paragraphStart === true).map(row => Number(row.verse)));
   const hasReferenceMap = referenceStarts.size > 0;
-  const useReference = !hasOwnInternalMarkers && options.allowReferenceLayout === true && hasReferenceMap;
+  const contextMatches = !options.targetContext || !options.referenceContext || (
+    options.targetContext.book === options.referenceContext.book &&
+    Number(options.targetContext.chapter) === Number(options.referenceContext.chapter)
+  );
+  const useReference = !hasOwnInternalMarkers && options.allowReferenceLayout === true && hasReferenceMap && contextMatches;
   const source = hasOwnInternalMarkers ? "source-edition" : useReference ? "reference-edition" : "verse-fallback";
   const mapped = target.map((row, index) => {
     const ownStart = index > 0 && row.paragraphStart === true;
@@ -20,5 +24,5 @@ export function resolveParagraphLayout(targetRows = [], referenceRows = [], opti
       paragraphSource: index > 0 && (hasOwnInternalMarkers && ownStart ? "source-edition" : useReference && referenceStart ? "reference-edition" : "none")
     };
   });
-  return Object.freeze({ rows: mapped, source, hasOwnInternalMarkers, hasReferenceMap, referenceEdition: useReference ? (options.referenceEdition || "reference edition") : null });
+  return Object.freeze({ rows: mapped, source, hasOwnInternalMarkers, hasReferenceMap, contextMatches, referenceEdition: useReference ? (options.referenceEdition || "reference edition") : null });
 }
