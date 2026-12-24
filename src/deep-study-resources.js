@@ -49,7 +49,7 @@ async function fetchText(url) {
   if (!response.ok) throw new Error("Resource download failed (" + response.status + ").");
   return response.text();
 }
-function parseWebsterCsv(csv) {
+export function parseWebsterCsv(csv) {
   const entries = Object.create(null);
   for (const line of csv.split(/\r?\n/)) {
     if (!line.startsWith('"')) continue;
@@ -61,14 +61,13 @@ function parseWebsterCsv(csv) {
   }
   return entries;
 }
-function websterPartFor(word) {
+export function websterPartFor(word) {
   const key = String(word || "").toLowerCase().trim();
   return WEBSTER_BOUNDS.findIndex(([first, last]) => key >= first && key <= last);
 }
 export async function getWebsterEntry(word) {
   const key = String(word || "").toLowerCase().trim();
   if (!key) return null;
-  const cached = await get("webster-part-index");
   const index = websterPartFor(key);
   if (index < 0) return null;
   const partKey = "webster-part-" + String(index + 1).padStart(2, "0");
