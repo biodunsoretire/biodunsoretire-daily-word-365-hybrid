@@ -2,17 +2,28 @@
 // audio focus, selection, search, highlights and verse navigation keep working
 // even when several verses are displayed in one paragraph.
 
-export function groupBibleVerses(rows = []) {
+export function inspectParagraphCoverage(rows = []) {
+  const verses = rows.filter(verse => verse && verse.verse !== undefined && verse.verse !== null);
+  const starts = verses.filter(verse => verse.paragraphStart === true).length;
+  return { verseCount:verses.length, paragraphStartCount:starts, hasMarkers:starts > 0, coverage:verses.length ? starts / verses.length : 0 };
+}
+
+export function groupBibleVerses(rows = [], layout = "paragraph") {
   const blocks = [];
   let paragraph = null;
   const flush = () => { paragraph = null; };
+  const coverage = inspectParagraphCoverage(rows);
   for (const verse of rows) {
     if (!verse || verse.verse === undefined || verse.verse === null) continue;
     if (verse.sectionHeading) {
       flush();
       blocks.push({ type:"heading", text:String(verse.sectionHeading), source:String(verse.headingSource || "") });
     }
-    if (!paragraph || verse.paragraphStart === true) {
+    // Missing paragraph metadata must never turn a whole chapter into one
+    // wall of text. In paragraph mode we conservatively fall back to
+    // verse-separated blocks until the source data is repaired.
+    const startNew = layout !== "paragraph" || !coverage.hasMarkers || !paragraph || verse.paragraphStart === true;
+    if (startNew) {
       paragraph = { type:"paragraph", verses:[] };
       blocks.push(paragraph);
     }
@@ -24,7 +35,7 @@ export function groupBibleVerses(rows = []) {
 export function renderChapter(host, rows, renderVerse, layout = "verse") {
   if (!host || typeof renderVerse !== "function") throw new TypeError("A host element and verse renderer are required.");
   const fragment = document.createDocumentFragment();
-  const blocks = groupBibleVerses(rows);
+  const blocks = groupBibleVerses(rows, layout);
   for (const block of blocks) {
     if (block.type === "heading") {
       const heading = document.createElement("h3");
