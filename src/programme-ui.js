@@ -306,8 +306,10 @@ $("plan-sticky-book").addEventListener("change",()=>{
  openPlanSelect($("plan-sticky-chapter"));
 });
 $("plan-sticky-chapter").addEventListener("change",()=>{
- const chapter=Number($("plan-sticky-chapter").value);
- if(chapter)openPlanReference($("plan-sticky-book").value,chapter,0,-1,true);
+ const chapter=Number($("plan-sticky-chapter").value),book=$("plan-sticky-book").value;
+ if(!chapter)return;
+ const sourceIndex=getDailyReading(planDay).findIndex(item=>item.name===book&&Number(item.c)===chapter);
+ openPlanReference(book,chapter,0,sourceIndex,true);
 });
 $("plan-sticky-verse").addEventListener("change",()=>{const value=$("plan-sticky-verse").value;if(value)selectPlanVerse(value);});
 if(planAudioPlugin?.addListener)planAudioPlugin.addListener("state",state=>{
