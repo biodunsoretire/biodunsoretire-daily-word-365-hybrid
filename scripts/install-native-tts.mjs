@@ -6,9 +6,15 @@ const packagePath = "app/src/main/java/io/github/biodunsoretire/dailyword365hybr
 const javaDir = new URL(packagePath, android);
 await mkdir(javaDir, { recursive: true });
 
-for (const name of ["BackgroundTtsService.java", "DailyWordTtsPlugin.java"]) {
+for (const name of ["BackgroundTtsService.java", "DailyWordTtsPlugin.java", "DailyWordWidgetProvider.java"]) {
   await copyFile(new URL("../native-tts/" + name, import.meta.url), new URL(name, javaDir));
 }
+
+
+const resources = new URL("app/src/main/res/", android);
+for (const folder of ["layout", "xml"]) await mkdir(new URL(folder + "/", resources), { recursive: true });
+await copyFile(new URL("../native-tts/res/layout/dw365_daily_widget.xml", import.meta.url), new URL("layout/dw365_daily_widget.xml", resources));
+await copyFile(new URL("../native-tts/res/xml/dw365_daily_widget_info.xml", import.meta.url), new URL("xml/dw365_daily_widget_info.xml", resources));
 
 const activityUrl = new URL(packagePath + "MainActivity.java", android);
 let activity = await readFile(activityUrl, "utf8");
@@ -51,10 +57,17 @@ for (const permission of permissions) {
     manifest = manifest.replace("</manifest>", '    <uses-permission android:name="' + permission + '" />\n</manifest>');
   }
 }
+if (!manifest.includes("DailyWordWidgetProvider")) {
+  manifest = manifest.replace("</application>",
+    '        <receiver android:name=".DailyWordWidgetProvider" android:exported="true">\\n' +
+    '            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>\\n' +
+    '            <meta-data android:name="android.appwidget.provider" android:resource="@xml/dw365_daily_widget_info" />\\n' +
+    '        </receiver>\\n</application>');
+}
 if (!manifest.includes("BackgroundTtsService")) {
   manifest = manifest.replace("</application>",
     '        <service android:name=".BackgroundTtsService" android:exported="false" android:foregroundServiceType="mediaPlayback" />\n' +
     "</application>");
 }
 await writeFile(manifestUrl, manifest);
-console.log("Installed Daily Word 365 Capacitor background TTS plugin and foreground service.");
+console.log("Installed Daily Word 365 Capacitor background TTS plugin, foreground service and home-screen widget.");
