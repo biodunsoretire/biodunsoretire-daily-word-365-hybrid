@@ -34,6 +34,9 @@ public class DailyWordTtsPlugin extends Plugin {
                 state.put("context", intent.getStringExtra("context"));
                 state.put("needMore", intent.getBooleanExtra("needMore", false));
                 state.put("label", intent.getStringExtra("label"));
+                state.put("book", intent.getStringExtra("book"));
+                state.put("chapter", intent.getIntExtra("chapter", 0));
+                state.put("verse", intent.getIntExtra("verse", 0));
                 notifyListeners("state", state);
             }
         };
