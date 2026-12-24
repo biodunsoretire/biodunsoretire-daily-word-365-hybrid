@@ -1,0 +1,85 @@
+(() => {
+  "use strict";
+  const root = document.documentElement;
+  const $ = id => document.getElementById(id);
+  const themes = {
+    black:["#090c14","radial-gradient(circle at 15% 0%, #131c31 0%, #090c14 55%, #06080e 100%)"],
+    white:["#faf8f5","linear-gradient(180deg, #faf8f5 0%, #f2efe9 100%)"],
+    gray:["#23252b","radial-gradient(circle at 20% 0%, #32353d 0%, #23252b 60%, #1c1e23 100%)"],
+    sapphire:["#071324","radial-gradient(circle at 18% 0%, #0e294b 0%, #071324 58%, #040b16 100%)"],
+    olive:["#121811","radial-gradient(circle at 15% 0%, #243022 0%, #121811 58%, #0b0f0a 100%)"],
+    rosewood:["#1b0d12","radial-gradient(circle at 18% 0%, #3b1c26 0%, #1b0d12 58%, #10070a 100%)"]
+  };
+  const fonts = {
+    sans:"Inter, 'Segoe UI', system-ui, sans-serif",
+    serif:"Georgia, 'Palatino Linotype', 'Times New Roman', serif",
+    editorial:"'Palatino Linotype', 'Book Antiqua', Palatino, Georgia, serif",
+    humanist:"'Trebuchet MS', 'Gill Sans', 'Segoe UI', sans-serif",
+    mono:"'JetBrains Mono', 'Courier New', Courier, monospace"
+  };
+  const get = (key, fallback) => { try { return localStorage.getItem(key) ?? fallback; } catch { return fallback; } };
+  let size = Math.min(1.55, Math.max(.84, Number(get("dw_fontSize","1.04")) || 1.04));
+  let font = fonts[get("dw_fontType","sans")] ? get("dw_fontType","sans") : "sans";
+  let theme = themes[get("dw_theme","white")] ? get("dw_theme","white") : "white";
+  let layout = get("dw_scriptureLayout","verse") === "paragraph" ? "paragraph" : "verse";
+  let keepAwake = get("dw_wakeLock","false") === "true";
+  let wakeLock = null;
+
+  function apply() {
+    root.style.setProperty("--dw-scripture-size", size + "rem");
+    root.style.setProperty("--dw-scripture-font", fonts[font]);
+    root.dataset.dwTheme = theme;
+    root.dataset.dwScriptureLayout = layout;
+    const [color,background] = themes[theme];
+    root.style.setProperty("--dw-page-background", color);
+    root.style.setProperty("--dw-page-gradient", background);
+    document.body.dataset.dwTheme = theme;
+    document.body.classList.toggle("dw365-paragraph-layout", layout === "paragraph");
+    document.body.classList.toggle("dw365-verse-layout", layout === "verse");
+    document.querySelectorAll("#bible-verses, .deep-study-verses, .plan-chapter-reader .deep-study-verses, .programme-memory-text, .ministry-commentary-body").forEach(el => {
+      el.classList.toggle("dw365-paragraph-layout", layout === "paragraph");
+      el.classList.toggle("dw365-verse-layout", layout === "verse");
+    });
+    const sizeInput=$("dw-font-size"), sizeLabel=$("dw-font-size-value");
+    if(sizeInput) sizeInput.value=String(Math.round(size*100));
+    if(sizeLabel) sizeLabel.textContent=Math.round(size/1.04*100)+"%";
+    const fontSelect=$("dw-font-type"), themeSelect=$("dw-theme"), layoutSelect=$("dw-scripture-layout");
+    if(fontSelect) fontSelect.value=font;
+    if(themeSelect) themeSelect.value=theme;
+    if(layoutSelect) layoutSelect.value=layout;
+    const wake=$("dw-screen-awake"); if(wake) wake.checked=keepAwake;
+    const meta=document.querySelector('meta[name="theme-color"]'); if(meta) meta.content=color;
+  }
+
+  async function acquireWakeLock(silent=true) {
+    if(!keepAwake) return false;
+    if(!navigator.wakeLock?.request) {
+      const status=$("dw-settings-status");
+      if(status) status.textContent="Screen-awake control is not supported on this Android WebView yet.";
+      return false;
+    }
+    try {
+      wakeLock=await navigator.wakeLock.request("screen");
+      wakeLock.addEventListener("release",()=>{wakeLock=null;});
+      if(!silent && $("dw-settings-status")) $("dw-settings-status").textContent="Screen will remain awake while the app is visible.";
+      return true;
+    } catch {
+      if($("dw-settings-status")) $("dw-settings-status").textContent="Android did not grant the screen-awake request.";
+      return false;
+    }
+  }
+
+  $("dw-font-size")?.addEventListener("input",event=>{size=Math.min(1.55,Math.max(.84,Number(event.target.value)/100));localStorage.setItem("dw_fontSize",String(size));apply();});
+  $("dw-font-type")?.addEventListener("change",event=>{font=fonts[event.target.value]?event.target.value:"sans";localStorage.setItem("dw_fontType",font);apply();});
+  $("dw-theme")?.addEventListener("change",event=>{theme=themes[event.target.value]?event.target.value:"white";localStorage.setItem("dw_theme",theme);apply();});
+  $("dw-scripture-layout")?.addEventListener("change",event=>{layout=event.target.value==="paragraph"?"paragraph":"verse";localStorage.setItem("dw_scriptureLayout",layout);apply();});
+  $("dw-screen-awake")?.addEventListener("change",async event=>{
+    keepAwake=!!event.target.checked;localStorage.setItem("dw_wakeLock",String(keepAwake));
+    if(keepAwake) await acquireWakeLock(false);
+    else {try{await wakeLock?.release();}catch{}wakeLock=null;if($("dw-settings-status"))$("dw-settings-status").textContent="The screen may now sleep according to Android settings.";}
+  });
+  document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&keepAwake&&!wakeLock)acquireWakeLock(true);});
+  window.addEventListener("pagehide",()=>{if(wakeLock){wakeLock.release().catch(()=>{});wakeLock=null;}});
+  apply();
+  if(keepAwake) acquireWakeLock(true);
+})();
