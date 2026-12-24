@@ -43,6 +43,15 @@
     .programme-divider { height:1px; margin:18px 0; background:#e8e4dc; }
     @media (max-width:420px) { .programme-stepper strong { min-width:92px; font-size:.9rem; } .programme-item { align-items:flex-start; } .programme-item button { padding:7px 9px; } }
 
+    .deep-study-reader-panel { border-color:#d7c28e; }
+    .deep-study-reader-heading { display:flex; align-items:flex-start; justify-content:space-between; gap:12px; flex-wrap:wrap; }
+    .deep-study-reader-heading h2 { margin:5px 0; }
+    .deep-study-reader-heading button { width:auto; min-height:40px; margin:0; }
+    .deep-study-reader-tools { display:flex; align-items:center; justify-content:space-between; gap:8px; margin:15px 0 8px; padding:10px 12px; border-radius:10px; background:#f7f3e8; color:#73591e; font-weight:700; }
+    .deep-study-verses { margin-top:14px; color:#222b3a; font-family:Georgia,serif; font-size:1.04rem; line-height:1.9; }
+    .deep-study-verse { margin:0 0 12px; padding:7px 8px; border-radius:8px; }
+    .deep-study-verse-number { color:#987323; font:700 .72rem system-ui,sans-serif; vertical-align:super; margin-right:5px; }
+    .deep-study-verse.is-anchor { background:#fff3cf; outline:1px solid #e7c46a; }
     .reader-toolbar { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 20; background: #fff; padding: 9px 0 11px; box-shadow: 0 7px 10px -10px #14213b66; }
     .reader-toolbar { display: grid; grid-template-columns: minmax(0, 1.8fr) minmax(0, .75fr) minmax(0, .75fr); gap: 8px; align-items: end; }
     .reader-toolbar label { min-width: 0; margin-top: 8px; }
@@ -130,6 +139,24 @@
       <div id="programme-status" class="status" role="status" aria-live="polite">Your programme progress is saved on this device.</div>
     </section>
 
+    <section class="panel deep-study-reader-panel" id="deep-study-reader" hidden>
+      <div class="deep-study-reader-heading">
+        <div>
+          <p class="small" style="margin:0;">DEEP STUDY READER</p>
+          <h2 id="deep-study-reader-title">Preparing Scripture…</h2>
+          <p id="deep-study-reader-theme" class="small"></p>
+        </div>
+        <button id="deep-study-reader-back" class="secondary" type="button">Back to programme</button>
+      </div>
+      <div class="deep-study-reader-tools">
+        <span>Study tools</span>
+        <span class="small">Webster · ISBE · Matthew Henry · John Gill</span>
+      </div>
+      <div id="deep-study-reader-status" class="status" role="status" aria-live="polite">Loading the study passage…</div>
+      <div id="deep-study-reader-verses" class="deep-study-verses" aria-live="polite"></div>
+      <p class="small">The dedicated study view uses the shared offline Bible engine. Dictionary, encyclopedia, commentary and repeat-audio integrations are being added in the next stages.</p>
+    </section>
+
     <section class="panel" id="bible-reader">
       <h2>Bible Reader</h2>
       <p class="small">Offline reading · King James Version · all 66 books</p>
@@ -182,7 +209,8 @@
     </section>
   </main>
   <script src="./bible-reader.js" defer></script>
-  <script type="module" src="./programme-ui.js"></script>
+  <script type="module" src="./deep-study-reader.js"></script>
+<script type="module" src="./programme-ui.js"></script>
   <script>
     (() => {
       const plugin = window.Capacitor && window.Capacitor.Plugins ? window.Capacitor.Plugins.LocalNotifications : null;
