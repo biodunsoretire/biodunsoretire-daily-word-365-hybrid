@@ -16,7 +16,7 @@ test("Webster 1828 segments cover their sorted boundary headwords", () => {
 test("Webster CSV parser preserves HTML and unescapes quoted fields", () => {
   const csv = [
     '"grace","<p><b>Grace</b>, favour.</p>"',
-    '"god's-word","<p>God said ""Let there be light.""</p>"'
+    `"god's-word","<p>God said ""Let there be light.""</p>"`
   ].join("\n");
   const entries = parseWebsterCsv(csv);
   assert.equal(entries.grace, "<p><b>Grace</b>, favour.</p>");
