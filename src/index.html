@@ -126,7 +126,7 @@
     .reader-status { margin-top: 12px; }
     #bible-verses { touch-action: pan-y; }\n    #bible-verses .verse-row.tts-speaking { background:rgba(242,201,109,.28); outline:2px solid #D6A83F; border-radius:8px; scroll-margin:35vh; }
   
-    .reader-quick-navigation{margin:10px 0 14px;padding:12px;border:1px solid #dce2ec;border-radius:14px;background:#f8f9fc}.reader-quick-navigation .programme-heading{display:flex;gap:7px}.reader-quick-navigation input{flex:1;min-width:0}.reader-quick-navigation button{width:auto;min-height:42px;margin:0;padding:8px 12px}.reader-wheel-details{margin-top:10px;padding-top:8px;border-top:1px solid #e1e5ec}.reader-wheel-details summary{font-weight:700;cursor:pointer}.reader-wheel-row{display:grid;grid-template-columns:1.5fr .75fr .75fr;gap:7px}.reader-wheel-row label{min-width:0}.reader-wheel-row select{width:100%;height:104px;min-height:104px;border:1px solid #d8dce4;border-radius:10px;background:#fff;color:#172033;padding:7px;font:inherit}.reader-results-heading{margin-top:8px}.reader-results-heading button{width:auto}.ministry-results{display:grid;gap:8px;margin-top:10px}.ministry-results button{width:100%;margin:0;text-align:left;background:#f1f4f8;color:#172033}.ministry-entry{padding:14px;margin-top:10px;border:1px solid #e1e5ec;border-radius:12px;line-height:1.65;white-space:pre-wrap}.ministry-selector-row{grid-template-columns:1.5fr .75fr .75fr}.ministry-cascade{display:grid;gap:9px;margin:12px 0}.ministry-cascade label{display:grid;gap:5px;font-weight:650}.ministry-cascade select{width:100%;min-height:42px}.bottom-navigation{grid-template-columns:repeat(7,minmax(0,1fr));overflow-x:auto}.bottom-navigation button{min-width:0;padding-left:2px;padding-right:2px}.bottom-navigation small{font-size:.62rem}@media(max-width:370px){.bottom-navigation small{font-size:.56rem}.bottom-navigation span{font-size:1rem}}
+    .reader-quick-navigation{margin:10px 0 14px;padding:12px;border:1px solid #dce2ec;border-radius:14px;background:#f8f9fc}.reader-quick-navigation .programme-heading{display:flex;gap:7px}.reader-quick-navigation input{flex:1;min-width:0}.reader-quick-navigation button{width:auto;min-height:42px;margin:0;padding:8px 12px}.reader-wheel-details{margin-top:10px;padding-top:8px;border-top:1px solid #e1e5ec}.reader-wheel-details summary{font-weight:700;cursor:pointer}.reader-wheel-row{display:grid;grid-template-columns:1.5fr .75fr .75fr;gap:7px}.reader-wheel-row label{min-width:0}.reader-wheel-row select{width:100%;height:104px;min-height:104px;border:1px solid #d8dce4;border-radius:10px;background:#fff;color:#172033;padding:7px;font:inherit}.reader-results-heading{margin-top:8px}.reader-results-heading button{width:auto}.ministry-results{display:grid;gap:8px;margin-top:10px}.ministry-results button{width:100%;margin:0;text-align:left;background:#f1f4f8;color:#172033}.ministry-entry{padding:14px;margin-top:10px;border:1px solid #e1e5ec;border-radius:12px;line-height:1.65;white-space:pre-wrap}.reader-toolbar:not(.ministry-selector-row){display:grid;grid-template-columns:1fr;gap:8px}.reader-toolbar:not(.ministry-selector-row)>label{display:grid;gap:4px}.reader-toolbar:not(.ministry-selector-row) select{width:100%;min-height:42px}.ministry-selector-row{grid-template-columns:1.5fr .75fr .75fr}.ministry-cascade{display:grid;gap:9px;margin:12px 0}.ministry-cascade label{display:grid;gap:5px;font-weight:650}.ministry-cascade select{width:100%;min-height:42px}.bottom-navigation{grid-template-columns:repeat(7,minmax(0,1fr));overflow-x:auto}.bottom-navigation button{min-width:0;padding-left:2px;padding-right:2px}.bottom-navigation small{font-size:.62rem}@media(max-width:370px){.bottom-navigation small{font-size:.56rem}.bottom-navigation span{font-size:1rem}}
 </style>
 </head>
 <body>
@@ -158,13 +158,13 @@
   <p id="reader-reference-status" class="small">You can type a book, chapter and verse, or use voice input where supported.</p>
   <details class="reader-wheel-details"><summary>Wheel navigation</summary><div class="reader-wheel-row"><label>Book<select id="reader-wheel-book" size="3" aria-label="Wheel book selector"></select></label><label>Chapter<select id="reader-wheel-chapter" size="3" aria-label="Wheel chapter selector"></select></label><label>Verse<select id="reader-wheel-verse" size="3" aria-label="Wheel verse selector"></select></label></div><button id="reader-wheel-open" class="secondary" type="button">Open selected passage</button></details>
 </div><div class="reader-toolbar">
-          <label for="bible-book">Book
+          <label for="bible-book">1. Choose book
             <select id="bible-book" aria-label="Bible book"></select>
           </label>
-          <label for="bible-chapter">Chapter
+          <label for="bible-chapter">2. Choose chapter
             <select id="bible-chapter" aria-label="Bible chapter"></select>
           </label>
-          <label for="bible-verse">Verse
+          <label for="bible-verse">3. Choose verse
             <select id="bible-verse" aria-label="Bible verse" disabled></select>
           </label>
         </div>
