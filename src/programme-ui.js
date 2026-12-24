@@ -272,8 +272,6 @@ $("plan-reader-pause").addEventListener("click", togglePlanReaderPause);
 $("plan-sticky-book").addEventListener("change",()=>openPlanChapter(Number($("plan-sticky-book").value)||0));
 $("plan-sticky-chapter").addEventListener("change",()=>openPlanChapter(Number($("plan-sticky-chapter").value)||0));
 $("plan-sticky-verse").addEventListener("change",()=>{const value=$("plan-sticky-verse").value;if(value)selectPlanVerse(value);});
-$("plan-sticky-pause").addEventListener("click",()=>$("plan-reader-pause").click());
-$("plan-sticky-stop").addEventListener("click",()=>$("plan-reader-stop").click());
 if(planAudioPlugin?.addListener)planAudioPlugin.addListener("state",state=>{
  if(state?.context!=="reading-plan")return;
  if(state.label){const match=String(state.label).match(/^(.+?)\s+(\d+):(\d+)$/);if(match){const verse=Number(match[3]);if(Number(match[2])===Number(getDailyReading(planDay)[activePlanIndex]?.c)){const row=$("plan-reader-verse-"+verse);$("plan-reader-verses").querySelectorAll(".deep-study-verse.is-speaking").forEach(node=>node.classList.remove("is-speaking"));if(row){row.classList.add("is-speaking");$("plan-sticky-verse").value=String(verse);row.scrollIntoView({behavior:"smooth",block:"center"});}}}}
