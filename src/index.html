@@ -113,7 +113,19 @@
     <p class="sub">Hybrid edition · Native Android foundation</p>
 
 
-    <section class="panel programme-panel" id="programme-dashboard">
+    <section class="app-screen is-active" id="screen-home" data-screen="home">
+      <section class="panel">
+        <h2>Welcome to Daily Word 365</h2>
+        <p>Continue today's Bible reading, focused Deep Study and weekly memory verse.</p>
+        <div class="programme-item"><strong>Today's reading</strong><button class="programme-open" type="button" data-go-screen="plan">Open plan</button></div>
+        <div class="programme-item"><strong>Today's Deep Study</strong><button class="programme-open" type="button" data-go-screen="deep-study">Open study</button></div>
+        <div class="programme-item"><strong>Weekly Memory Verse</strong><button class="programme-open" type="button" data-go-screen="memory">Open verse</button></div>
+        <div class="programme-item"><strong>Full Bible Reader</strong><button class="programme-open" type="button" data-go-screen="bible">Open Bible</button></div>
+        <div id="home-daily-summary" class="status" aria-live="polite">Your daily programme is ready.</div>
+      </section>
+    </section>
+    <section class="app-screen" id="screen-plan" data-screen="plan">
+      <section class="panel programme-panel" id="programme-dashboard">
       <h2>Daily Bible Reading Plan</h2>
       <p class="small">The established 365-day plan · 2 or 3 Old Testament chapters plus 2 New Testament chapters daily.</p>
       <div class="programme-heading">
@@ -128,8 +140,12 @@
         <label class="programme-complete"><input id="plan-day-complete" type="checkbox"> Mark this day's reading complete</label>
         <span id="plan-completion-count" class="small">0 of 365 completed</span>
       </div>
-      <div class="programme-divider"></div>
-      <h2>Deep Study Programme</h2>
+    </section>
+    </section>
+    <section class="app-screen" id="screen-deep-study" data-screen="deep-study">
+      <section class="panel programme-panel" id="deep-study-programme">
+        <h2>Deep Study Programme</h2>
+
       <p class="small">One focused chapter daily, guided by the monthly spiritual formation theme.</p>
       <div class="programme-heading">
         <div class="programme-stepper">
@@ -143,21 +159,8 @@
         <strong id="study-reference">Genesis 1</strong>
         <button id="study-open" type="button">Open chapter</button>
       </div>
-      <div class="programme-divider"></div>
-      <h2>Weekly Memory Verse</h2>
-      <p class="small">Automatically derived from the Sunday entry in that week's Deep Study programme.</p>
-      <div class="programme-heading">
-        <div class="programme-stepper">
-          <button id="memory-week-prev" class="secondary" type="button" aria-label="Previous memory verse week">‹</button>
-          <strong id="memory-week-label">Week 1 of 53</strong>
-          <button id="memory-week-next" class="secondary" type="button" aria-label="Next memory verse week">›</button>
-        </div>
-      </div>
-      <div id="memory-source" class="programme-theme"></div>
-      <strong id="memory-reference">Genesis 1:27</strong>
-      <div id="memory-verse-text" class="programme-memory-text" aria-live="polite">Loading the weekly memory verse…</div>
-      <button id="memory-open" type="button">Open verse in Bible Reader</button>
-      <div id="programme-status" class="status" role="status" aria-live="polite">Your programme progress is saved on this device.</div>
+
+      </section>
     </section>
 
     <section class="panel deep-study-reader-panel" id="deep-study-reader" hidden>
@@ -194,57 +197,94 @@
       <p class="small">Dictionary, encyclopedia and commentary entries open in this study view. Repeat audio controls are still being developed.</p>
     </section>
 
-    <section class="panel" id="bible-reader">
-      <h2>Bible Reader</h2>
-      <p class="small">Offline reading · King James Version · all 66 books</p>
-      <div class="reader-toolbar">
-        <label for="bible-book">Book
-          <select id="bible-book" aria-label="Bible book"></select>
-        </label>
-        <label for="bible-chapter">Chapter
-          <select id="bible-chapter" aria-label="Bible chapter"></select>
-        </label>
-        <label for="bible-verse">Verse
-          <select id="bible-verse" aria-label="Bible verse" disabled></select>
-        </label>
-      </div>
-      <div class="reader-edition">
-        <label for="bible-edition">Text edition</label>
-        <select id="bible-edition" aria-label="Bible text edition">
-          <option value="lite">KJV Lite · without Strong's numbers</option>
-          <option value="strongs">KJV with Strong's numbers</option>
-        </select>
-      </div>
-      <div id="bible-reader-status" class="status reader-status" role="status" aria-live="polite">Preparing the offline Bible reader…</div>
-      <div id="bible-verses" aria-live="polite"></div>
-      <dialog id="strong-dialog" class="strong-dialog" aria-labelledby="strong-dialog-title">
-        <div class="strong-dialog-card">
-          <div class="strong-dialog-head">
-            <h3 id="strong-dialog-title">Strong's Lexicon</h3>
-            <button id="strong-dialog-close" type="button">Close</button>
-          </div>
-          <div id="strong-dialog-body" class="strong-dialog-body" aria-live="polite"></div>
+    </section>
+
+    <section class="app-screen" id="screen-memory" data-screen="memory">
+      <section class="panel programme-panel" id="memory-programme">
+        <h2>Weekly Memory Verse</h2>
+
+      <p class="small">Automatically derived from the Sunday entry in that week's Deep Study programme.</p>
+      <div class="programme-heading">
+        <div class="programme-stepper">
+          <button id="memory-week-prev" class="secondary" type="button" aria-label="Previous memory verse week">‹</button>
+          <strong id="memory-week-label">Week 1 of 53</strong>
+          <button id="memory-week-next" class="secondary" type="button" aria-label="Next memory verse week">›</button>
         </div>
-      </dialog>
+      </div>
+      <div id="memory-source" class="programme-theme"></div>
+      <strong id="memory-reference">Genesis 1:27</strong>
+      <div id="memory-verse-text" class="programme-memory-text" aria-live="polite">Loading the weekly memory verse…</div>
+      <button id="memory-open" type="button">Open verse in Bible Reader</button>
+      <div id="programme-status" class="status" role="status" aria-live="polite">Your programme progress is saved on this device.</div>
     </section>
-
-    <section class="panel">
-      <h2>Daily Memory Verse Reminder</h2>
-      <p>Set a daily reminder to return to your weekly memory verse. Android schedules this notification locally, so it does not depend on the app remaining open.</p>
-      <label for="reminder-time">Reminder time</label>
-      <input id="reminder-time" type="time" value="07:00">
-      <label for="memory-reference">Verse reference (optional)</label>
-      <input id="memory-reference" type="text" maxlength="80" placeholder="e.g. Psalm 119:11">
-      <button id="enable-reminder" type="button">Enable daily reminder</button>
-      <button id="disable-reminder" class="secondary" type="button">Turn reminder off</button>
-      <div id="reminder-status" class="status" role="status" aria-live="polite">Reminder is not yet configured on this device.</div>
     </section>
+    <section class="app-screen" id="screen-bible" data-screen="bible">
+      <section class="panel" id="bible-reader">
+        <h2>Bible Reader</h2>
+        <p class="small">Offline reading · King James Version · all 66 books</p>
+        <div class="reader-toolbar">
+          <label for="bible-book">Book
+            <select id="bible-book" aria-label="Bible book"></select>
+          </label>
+          <label for="bible-chapter">Chapter
+            <select id="bible-chapter" aria-label="Bible chapter"></select>
+          </label>
+          <label for="bible-verse">Verse
+            <select id="bible-verse" aria-label="Bible verse" disabled></select>
+          </label>
+        </div>
+        <div class="reader-edition">
+          <label for="bible-edition">Text edition</label>
+          <select id="bible-edition" aria-label="Bible text edition">
+            <option value="lite">KJV Lite · without Strong's numbers</option>
+            <option value="strongs">KJV with Strong's numbers</option>
+          </select>
+        </div>
+        <div id="bible-reader-status" class="status reader-status" role="status" aria-live="polite">Preparing the offline Bible reader…</div>
+        <div id="bible-verses" aria-live="polite"></div>
+        <dialog id="strong-dialog" class="strong-dialog" aria-labelledby="strong-dialog-title">
+          <div class="strong-dialog-card">
+            <div class="strong-dialog-head">
+              <h3 id="strong-dialog-title">Strong's Lexicon</h3>
+              <button id="strong-dialog-close" type="button">Close</button>
+            </div>
+            <div id="strong-dialog-body" class="strong-dialog-body" aria-live="polite"></div>
+          </div>
+        </dialog>
+      </section>
 
-    <section class="panel">
-      <h2>Hybrid app foundation</h2>
-      <p class="small">This is an early technical build. Bible reading, translations, offline resources, reading plans and study tools will be integrated in separate tested stages.</p>
+
+    </section>
+    <section class="app-screen" id="screen-tools" data-screen="tools">
+      <section class="panel">
+        <h2>Daily Memory Verse Reminder</h2>
+        <p>Set a daily reminder to return to your weekly memory verse. Android schedules this notification locally, so it does not depend on the app remaining open.</p>
+        <label for="reminder-time">Reminder time</label>
+        <input id="reminder-time" type="time" value="07:00">
+        <label for="memory-reference">Verse reference (optional)</label>
+        <input id="memory-reference" type="text" maxlength="80" placeholder="e.g. Psalm 119:11">
+        <button id="enable-reminder" type="button">Enable daily reminder</button>
+        <button id="disable-reminder" class="secondary" type="button">Turn reminder off</button>
+        <div id="reminder-status" class="status" role="status" aria-live="polite">Reminder is not yet configured on this device.</div>
+      </section>
+
+
+      <section class="panel">
+        <h2>Hybrid app foundation</h2>
+        <p class="small">This is an early technical build. Bible reading, translations, offline resources, reading plans and study tools will be integrated in separate tested stages.</p>
+      </section>
+
     </section>
   </main>
+  <nav class="bottom-navigation" id="bottom-navigation" aria-label="Main sections">
+    <button type="button" data-screen-target="home" aria-current="page"><span>⌂</span><small>Home</small></button>
+    <button type="button" data-screen-target="plan"><span>▤</span><small>Plan</small></button>
+    <button type="button" data-screen-target="deep-study"><span>✦</span><small>Deep Study</small></button>
+    <button type="button" data-screen-target="memory"><span>☆</span><small>Memory</small></button>
+    <button type="button" data-screen-target="bible"><span>▣</span><small>Bible</small></button>
+    <button type="button" data-screen-target="tools"><span>⚒</span><small>Tools</small></button>
+  </nav>
+  <script src="./navigation.js" defer></script>
   <script src="./bible-reader.js" defer></script>
   <script type="module" src="./deep-study-reader.js"></script>
 <script type="module" src="./programme-ui.js"></script>
