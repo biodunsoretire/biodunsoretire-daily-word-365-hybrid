@@ -25,5 +25,12 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      - name: Check out the PWA translation source
+        uses: actions/checkout@v4
+        with:
+          repository: biodunsoretire/bible-study-app
+          path: pwa-source
       - name: Run reader and translation tests
         run: npm test
+      - name: Audit paragraph markers in every PWA offline translation pack
+        run: node scripts/audit-pwa-paragraphs.mjs ./pwa-source/offline-library
