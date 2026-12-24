@@ -283,7 +283,7 @@ $("plan-sticky-verse").addEventListener("change",()=>{const value=$("plan-sticky
 if(planAudioPlugin?.addListener)planAudioPlugin.addListener("state",state=>{
  if(state?.context!=="reading-plan")return;
  if(state.label&&activePlanReference){
-  const match=String(state.label).match(/^(.+?)\\s+(\\d+):(\\d+)/);
+  const match=String(state.label).match(/^(.+?)\s+(\d+):(\d+)/);
   if(match){
    const sameBook=match[1].trim().toLocaleLowerCase()===activePlanReference.name.toLocaleLowerCase();
    const verse=Number(match[3]);
