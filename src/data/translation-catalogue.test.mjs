@@ -16,6 +16,6 @@ test("the three API Bible translations remain streaming/cache-only", () => {
 });
 
 test("uncertain edition licences are not silently cleared", () => {
-  for (const id of ["YOR","LSG","OST","BLI"]) assert.equal(isClearedForOfflineDistribution(id),false);
+  for (const id of ["YOR","LSG","OST","BLI","LXX","LXXEXT","HEB"]) assert.equal(isClearedForOfflineDistribution(id),false);
   assert.equal(isClearedForOfflineDistribution("BSB"),true);
 });
