@@ -51,6 +51,19 @@
     .deep-study-verses { margin-top:14px; color:#222b3a; font-family:Georgia,serif; font-size:1.04rem; line-height:1.9; }
     .deep-study-verse { margin:0 0 12px; padding:7px 8px; border-radius:8px; }
     .deep-study-verse-number { color:#987323; font:700 .72rem system-ui,sans-serif; vertical-align:super; margin-right:5px; }
+    .deep-study-webster-link,.deep-study-isbe-link { display:inline; appearance:none; border:0; background:transparent; padding:0; margin:0; color:inherit; font:inherit; line-height:inherit; cursor:pointer; vertical-align:baseline; }
+    .deep-study-webster-link { border-bottom:1px dotted rgba(140,120,70,.5); border-radius:0; }
+    .deep-study-webster-link:hover,.deep-study-webster-link:focus { background:#fff1c8; outline:1px solid #d5ad50; border-radius:2px; }
+    .deep-study-isbe-link { color:#8a6415; text-decoration:underline; text-decoration-style:dotted; text-underline-offset:3px; font-weight:600; }
+    .deep-study-isbe-link:hover,.deep-study-isbe-link:focus { background:#fff1c8; outline:1px solid #d5ad50; border-radius:2px; }
+    .deep-study-reference-modal { position:fixed; inset:0; z-index:10080; display:flex; align-items:center; justify-content:center; padding:14px; background:rgba(0,0,0,.68); }
+    .deep-study-reference-modal[hidden] { display:none; }
+    .deep-study-reference-card { width:min(760px,100%); max-height:86dvh; display:flex; flex-direction:column; overflow:hidden; background:#fff; color:#202a38; border:1px solid #d9d1bf; border-radius:14px; box-shadow:0 18px 55px rgba(0,0,0,.35); }
+    .deep-study-reference-head { display:flex; align-items:center; justify-content:space-between; gap:10px; padding:13px 15px; border-bottom:1px solid #e7e0d3; }
+    .deep-study-reference-head button { width:auto; min-height:36px; margin:0; padding:6px 12px; }
+    .deep-study-reference-body { padding:16px; overflow:auto; white-space:pre-wrap; line-height:1.7; }
+    .deep-study-source-note { margin-top:18px; padding-top:10px; border-top:1px solid #e7e0d3; color:#6c7480; font:12px system-ui,sans-serif; }
+
     .deep-study-verse.is-anchor { background:#fff3cf; outline:1px solid #e7c46a; }
     .reader-toolbar { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 20; background: #fff; padding: 9px 0 11px; box-shadow: 0 7px 10px -10px #14213b66; }
     .reader-toolbar { display: grid; grid-template-columns: minmax(0, 1.8fr) minmax(0, .75fr) minmax(0, .75fr); gap: 8px; align-items: end; }
@@ -152,9 +165,19 @@
         <span>Study tools</span>
         <span class="small">Webster · ISBE · Matthew Henry · John Gill</span>
       </div>
+      <button id="deep-study-prepare-resources" class="secondary" type="button">Prepare offline references</button>
       <div id="deep-study-reader-status" class="status" role="status" aria-live="polite">Loading the study passage…</div>
       <div id="deep-study-reader-verses" class="deep-study-verses" aria-live="polite"></div>
-      <p class="small">The dedicated study view uses the shared offline Bible engine. Dictionary, encyclopedia, commentary and repeat-audio integrations are being added in the next stages.</p>
+      <div id="deep-study-reference-modal" class="deep-study-reference-modal" role="dialog" aria-modal="true" aria-labelledby="deep-study-reference-title" hidden>
+        <div class="deep-study-reference-card">
+          <div class="deep-study-reference-head">
+            <strong id="deep-study-reference-title">Reference</strong>
+            <button id="deep-study-reference-close" type="button" aria-label="Close reference">Close</button>
+          </div>
+          <div id="deep-study-reference-body" class="deep-study-reference-body"></div>
+        </div>
+      </div>
+      <p class="small">Dictionary and encyclopedia entries open in this study view. Commentary tabs and repeat audio are the next implementation stages.</p>
     </section>
 
     <section class="panel" id="bible-reader">
