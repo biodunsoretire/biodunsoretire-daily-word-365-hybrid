@@ -11,6 +11,8 @@
 
   function show(name, options = {}) {
     if (!valid.has(name)) return;
+    const previous = active;
+    if (previous !== name) window.dispatchEvent(new CustomEvent("dw365:screen-hidden", { detail:{ screen:previous, next:name } }));
     active = name;
     if (viewport) viewport.dataset.activeScreen = name;
     screens.forEach(screen => {
@@ -18,7 +20,8 @@
       screen.classList.toggle("is-active", selected);
       screen.setAttribute("aria-hidden", selected ? "false" : "true");
       screen.inert = !selected;
-      // Explicit inline display avoids WebView stale display state after screen switches.
+      screen.hidden = !selected;
+      // Explicit inline display plus the native hidden state prevents stale WebView visibility after rapid section changes.
       screen.style.display = selected ? "block" : "none";
       screen.style.visibility = selected ? "visible" : "hidden";
     });
@@ -28,6 +31,7 @@
     });
     if (!options.keepScroll) window.scrollTo({ top: 0, behavior: options.behavior || "auto" });
     try { localStorage.setItem("dw365-hybrid-active-screen", name); } catch (_) {}
+    window.dispatchEvent(new CustomEvent("dw365:screen-shown", { detail:{ screen:name, previous } }));
   }
   function ignored(target) {
     return !!target.closest("input,select,textarea,button,a,summary,[role=dialog],dialog,.deep-study-reference-modal,.reader-wheel-details");
