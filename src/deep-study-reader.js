@@ -1,4 +1,5 @@
 import { getWebsterEntry, getISBEArticle, findISBEEntities, prepareWebsterOffline, prepareISBEOffline } from "./deep-study-resources.js";
+import { getCommentaryChapter } from "./deep-study-commentary.js";
 
 (() => {
   "use strict";
@@ -56,6 +57,60 @@ import { getWebsterEntry, getISBEArticle, findISBEEntities, prepareWebsterOfflin
         " could not be loaded. Use “Prepare offline resources” while connected, then try again. (" +
         (error?.message || "Resource unavailable") + ")";
     });
+  }
+
+  async function openCommentary(book, chapter, verseNumber, source) {
+    const isHenry = source === "matthew-henry";
+    const sourceName = isHenry ? "Matthew Henry" : "John Gill";
+    modal.hidden = false;
+    modalTitle.textContent = sourceName + " · " + book + " " + chapter + ":" + verseNumber;
+    modalBody.textContent = "Loading " + sourceName + " commentary…";
+    try {
+      const sections = await getCommentaryChapter(book, chapter, source);
+      const section = isHenry
+        ? sections.find(item => item.startVerse != null && Number(item.startVerse) <= Number(verseNumber) && Number(item.endVerse || item.startVerse) >= Number(verseNumber))
+        : sections.find(item => Number(item.startVerse) === Number(verseNumber));
+      if (!section) {
+        modalBody.textContent = isHenry
+          ? "No Matthew Henry paragraph is indexed for this verse."
+          : "No separate John Gill entry is listed for this verse.";
+        return;
+      }
+      modalBody.textContent = "";
+      const heading = document.createElement("strong");
+      heading.textContent = section.label || book + " " + chapter + ":" + verseNumber;
+      heading.style.display = "block";
+      heading.style.marginBottom = "12px";
+      const content = document.createElement("p");
+      content.textContent = section.text || "No commentary text is available.";
+      content.style.whiteSpace = "pre-wrap";
+      content.style.lineHeight = "1.75";
+      modalBody.append(heading, content);
+      const note = document.createElement("p");
+      note.className = "deep-study-source-note";
+      note.textContent = sourceName + " commentary. Commentary data is cached on this device after it is opened.";
+      modalBody.append(note);
+    } catch (error) {
+      modalBody.textContent = sourceName + " could not be loaded. Connect to the internet and try again. (" + (error?.message || "Load failed") + ")";
+    }
+  }
+
+  function addCommentaryButtons(verseNode, book, chapter, verseNumber) {
+    const links = document.createElement("span");
+    links.className = "deep-study-commentary-links";
+    for (const [source, label] of [["john-gill","Gill"],["matthew-henry","Henry"]]) {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "deep-study-commentary-link";
+      button.textContent = label;
+      button.setAttribute("aria-label", label + " commentary for " + book + " " + chapter + ":" + verseNumber);
+      button.addEventListener("click", event => {
+        event.stopPropagation();
+        openCommentary(book, chapter, verseNumber, source);
+      });
+      links.append(button);
+    }
+    verseNode.append(links);
   }
 
   function appendWebsterWords(parent, text) {
@@ -174,6 +229,7 @@ import { getWebsterEntry, getISBEArticle, findISBEEntities, prepareWebsterOfflin
         appendLinkedVerseText(textHost, row.text, linkedRows[rowIndex] || []);
         linkedVerseCount += textHost.querySelectorAll(".deep-study-isbe-link").length;
         verse.append(number, textHost);
+        addCommentaryButtons(verse, context.book, context.chapter, row.verse);
         fragment.append(verse);
       });
       host.replaceChildren(fragment);
