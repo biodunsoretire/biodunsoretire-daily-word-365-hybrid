@@ -68,8 +68,40 @@ if (screen && !screen.dataset.independentReaderMounted) {
   const audio=el("div",{className:"independent-reader-audio"});
   const readVerse=el("button",{type:"button"},"Read verse"), readChapter=el("button",{type:"button",className:"secondary"},"Read chapter"), readContinuous=el("button",{type:"button",className:"secondary"},"Continuous"), pause=el("button",{type:"button",className:"secondary"},"Pause"), stop=el("button",{type:"button",className:"secondary"},"Stop");
   audio.append(readVerse,readChapter,readContinuous,pause,stop);
+  const audioDetails=el("details",{className:"independent-reader-category"});
+  audioDetails.append(el("summary",{},"Audio controls"));
+  audioDetails.append(audio);
   const status=el("p",{className:"status",role:"status","aria-live":"polite"},"Preparing the independent Reader…");
   const verses=el("div",{className:"independent-reader-verses","aria-live":"polite"});
+  const verseActions=el("details",{className:"independent-reader-category"});
+  verseActions.append(el("summary",{},"Verse actions · copy, highlight and compare"));
+  const rangeGrid=el("div",{className:"independent-reader-range"});
+  const rangeStart=el("input",{type:"number",min:"1",value:"1","aria-label":"First verse"});
+  const rangeEnd=el("input",{type:"number",min:"1",value:"1","aria-label":"Last verse"});
+  const rangeStartLabel=el("label",{},"From verse"),rangeEndLabel=el("label",{},"To verse");
+  rangeStartLabel.append(rangeStart);rangeEndLabel.append(rangeEnd);rangeGrid.append(rangeStartLabel,rangeEndLabel);
+  const actionButtons=el("div",{className:"independent-reader-action-buttons"});
+  const copyRange=el("button",{type:"button",className:"secondary"},"Copy range");
+  const highlightRange=el("button",{type:"button",className:"secondary"},"Highlight range");
+  const compareVerse=el("button",{type:"button",className:"secondary"},"Compare verse");
+  const compareEdition=el("select",{"aria-label":"Compare with translation"});
+  const compareChoices=options.filter(item=>item.selectable);
+  compareChoices.forEach(item=>compareEdition.add(new Option(item.name+" · "+item.id,item.id)));
+  actionButtons.append(copyRange,highlightRange,compareVerse,compareEdition);
+  const compareResults=el("div",{className:"independent-reader-compare", "aria-live":"polite"});
+  verseActions.append(rangeGrid,actionButtons,compareResults);
+
+  const searchDetails=el("details",{className:"independent-reader-category"});
+  searchDetails.append(el("summary",{},"Search the Bible"));
+  const searchControls=el("div",{className:"independent-reader-search-controls"});
+  const searchScope=el("select",{"aria-label":"Search scope"});
+  [["chapter","Current chapter"],["book","Current book"],["bible","Entire Bible"]].forEach(([value,label])=>searchScope.add(new Option(label,value)));
+  const searchInput=el("input",{type:"search",placeholder:"Find a word or phrase","aria-label":"Search Bible text"});
+  const searchButton=el("button",{type:"button",className:"secondary"},"Search");
+  searchControls.append(searchScope,searchInput,searchButton);
+  const searchResults=el("div",{className:"independent-reader-search-results","aria-live":"polite"});
+  searchDetails.append(searchControls,searchResults);
+
   const strongDialog=el("div",{className:"independent-strong-dialog",role:"dialog","aria-modal":"true","aria-label":"Strong's Hebrew and Greek lexicon"});
   const strongCard=el("section",{className:"independent-strong-card"});
   const strongHead=el("div",{className:"independent-strong-head"});
@@ -77,7 +109,7 @@ if (screen && !screen.dataset.independentReaderMounted) {
   const strongClose=el("button",{type:"button",className:"secondary"},"Close");
   const strongBody=el("div",{className:"independent-strong-body"},"Select a Strong's number to look up its Hebrew or Greek entry.");
   strongHead.append(strongTitle,strongClose);strongCard.append(strongHead,strongBody);strongDialog.append(strongCard);strongDialog.hidden=true;
-  panel.append(heading,nav,controls,preferences,audio,status,verses,strongDialog);
+  panel.append(heading,nav,controls,preferences,verseActions,searchDetails,audioDetails,status,verses,strongDialog);
 
   const bookRow=()=>state.availableBooks.find(row=>row[3]===state.book)||state.availableBooks[0]||null;
   const persist=()=>{try{localStorage.setItem("dw365-independent-reader-passage",JSON.stringify({translation:state.translation,book:state.book,chapter:state.chapter,verse:state.verse,layout:state.layout}));}catch{}};
@@ -173,6 +205,8 @@ if (screen && !screen.dataset.independentReaderMounted) {
       const matching=state.rows.find(item=>requested>=Number(item.verse)&&requested<=Number(item.verseEnd||item.verse));
       state.verse=matching?Number(matching.verse):requested;
       updateSelectors(count);
+      rangeStart.value=String(state.verse);rangeEnd.value=String(state.verse);
+      rangeStart.max=String(count);rangeEnd.max=String(count);
       let referenceMap=null;
       if(state.layout==="paragraph"&&state.translation!=="LXXEXT"&&!state.rows.some((item,index)=>index>0&&item.paragraphStart===true)){
         try{const loader=await import("./data/paragraph-reference-loader.mjs");referenceMap=await loader.loadBsbParagraphMap();}catch{}
@@ -184,6 +218,7 @@ if (screen && !screen.dataset.independentReaderMounted) {
         node.append(document.createTextNode(" "));
         if(state.translation==="KJV")appendKjvStrongText(node,item);else node.append(document.createTextNode(item.text));
         if(Number(item.verse)===state.verse)node.classList.add("is-selected");
+        if(savedHighlights.has(highlightKey(state.translation,state.book,state.chapter,Number(item.verse))))node.classList.add("is-highlighted");
         return node;
       },state.layout,referenceMap?{referenceMap,targetContext:{book:state.book,chapter:state.chapter}}:{});
       verses.querySelectorAll(".independent-verse").forEach(node=>node.addEventListener("click",()=>selectVerse(Number(node.id.split("-").at(-1)))));
@@ -199,10 +234,111 @@ if (screen && !screen.dataset.independentReaderMounted) {
     const matching=state.rows.find(item=>number>=Number(item.verse)&&number<=Number(item.verseEnd||item.verse));
     state.verse=matching?Number(matching.verse):Math.max(1,Number(number)||1);
     verse.value=String(number);
+    rangeStart.value=String(state.verse);rangeEnd.value=String(state.verse);
     verses.querySelectorAll(".independent-verse").forEach(node=>node.classList.toggle("is-selected",node.id==="independent-verse-"+state.verse));
     verses.querySelector("#independent-verse-"+state.verse)?.scrollIntoView({block:"center",behavior:"smooth"});
     persist();
   }
+
+  const savedHighlights=new Set();
+  try{const stored=JSON.parse(localStorage.getItem("dw365-independent-reader-highlights")||"[]");if(Array.isArray(stored))stored.forEach(value=>savedHighlights.add(String(value)));}catch{}
+  const highlightKey=(translationId,bookId,chapterNo,verseNo)=>[translationId,bookId,chapterNo,verseNo].join(":");
+  const selectedRange=()=>{
+    const max=Math.max(1,...state.rows.map(item=>Number(item.verseEnd||item.verse)||0));
+    let start=Math.max(1,Math.min(max,Number(rangeStart.value)||state.verse));
+    let end=Math.max(1,Math.min(max,Number(rangeEnd.value)||start));
+    if(start>end)[start,end]=[end,start];
+    return {start,end};
+  };
+  const plainVerseText=row=>plainText(row?.text||row?.rawText||"").replace(/\\s+/g," ").trim();
+  copyRange.addEventListener("click",async()=>{
+    const {start,end}=selectedRange(),parts=[];
+    for(let n=start;n<=end;n++){
+      const row=state.rows.find(item=>n>=Number(item.verse)&&n<=Number(item.verseEnd||item.verse));
+      if(row)parts.push(bookRow()?.[1]+" "+state.chapter+":"+n+" "+plainVerseText(row));
+    }
+    if(!parts.length){setStatus("Choose a valid verse range to copy.");return;}
+    const value=parts.join("\\n");
+    try{
+      if(navigator.clipboard?.writeText)await navigator.clipboard.writeText(value);
+      else{const field=el("textarea");field.value=value;field.style.position="fixed";field.style.opacity="0";document.body.append(field);field.select();const copied=document.execCommand("copy");field.remove();if(!copied)throw new Error("Clipboard access is unavailable.");}
+      setStatus("Copied "+bookRow()?.[1]+" "+state.chapter+":"+start+(end!==start?"–"+end:"")+".");
+    }catch(error){setStatus("Copy could not be completed: "+(error?.message||"clipboard unavailable"));}
+  });
+  highlightRange.addEventListener("click",()=>{
+    const {start,end}=selectedRange();
+    for(let n=start;n<=end;n++){
+      const row=state.rows.find(item=>n>=Number(item.verse)&&n<=Number(item.verseEnd||item.verse));
+      if(!row)continue;
+      const key=highlightKey(state.translation,state.book,state.chapter,n);
+      if(savedHighlights.has(key))savedHighlights.delete(key);else savedHighlights.add(key);
+      const node=verses.querySelector("#independent-verse-"+Number(row.verse));
+      if(node)node.classList.toggle("is-highlighted",savedHighlights.has(key));
+    }
+    try{localStorage.setItem("dw365-independent-reader-highlights",JSON.stringify([...savedHighlights]));}catch{}
+    setStatus("Highlight range updated.");
+  });
+  compareVerse.addEventListener("click",async()=>{
+    const target=compareEdition.value;
+    if(!target||target===state.translation){setStatus("Choose a different translation to compare.");return;}
+    compareResults.textContent="Loading verse comparison…";
+    const selected=state.rows.find(item=>state.verse>=Number(item.verse)&&state.verse<=Number(item.verseEnd||item.verse));
+    const rows=[{name:options.find(item=>item.id===state.translation)?.name||state.translation,text:plainVerseText(selected)}];
+    try{
+      const other=await getChapterVerses(target,state.book,state.chapter);
+      const match=other.find(item=>state.verse>=Number(item.verse)&&state.verse<=Number(item.verseEnd||item.verse));
+      rows.push({name:options.find(item=>item.id===target)?.name||target,text:plainVerseText(match)||"This verse is not available in the selected edition."});
+      compareResults.replaceChildren(el("strong",{},bookRow()?.[1]+" "+state.chapter+":"+state.verse+" · Comparison"));
+      rows.forEach(item=>{const p=el("p");p.append(el("strong",{},item.name+": "),document.createTextNode(item.text));compareResults.append(p);});
+    }catch(error){compareResults.textContent="Comparison could not be loaded: "+(error?.message||"unknown error");}
+  });
+  let searchRequest=0;
+  async function runSearch(){
+    const query=searchInput.value.trim().toLocaleLowerCase();
+    searchResults.replaceChildren();
+    if(!query){setStatus("Enter a word or phrase to search.");return;}
+    const token=++searchRequest,scope=searchScope.value,found=[],limit=150;
+    const scanChapter=async(bookId,chapterNo)=>{
+      const rows=(bookId===state.book&&chapterNo===state.chapter)?state.rows:await getChapterVerses(state.translation,bookId,chapterNo);
+      for(const row of rows){
+        const text=plainVerseText(row);
+        if(text.toLocaleLowerCase().includes(query)){
+          found.push({bookId,chapter:chapterNo,verse:Number(row.verse),text});
+          if(found.length>=limit)return true;
+        }
+      }
+      return false;
+    };
+    try{
+      const books=state.availableBooks;
+      const targets=scope==="chapter"?books.filter(item=>item[3]===state.book):scope==="book"?books.filter(item=>item[3]===state.book):books;
+      setStatus("Searching "+(scope==="chapter"?bookRow()?.[1]+" "+state.chapter:scope==="book"?bookRow()?.[1]:"the available Bible books")+"…");
+      for(const item of targets){
+        const chapters=scope==="chapter"?[state.chapter]:await getChapterNumbers(state.translation,item[3],item[2]);
+        for(const chapterNo of chapters){
+          if(await scanChapter(item[3],chapterNo))break;
+          if(token!==searchRequest)return;
+        }
+        if(found.length>=limit)break;
+        if(token!==searchRequest)return;
+      }
+      if(token!==searchRequest)return;
+      if(!found.length){searchResults.textContent="No matches found.";setStatus("Search completed · no matches.");return;}
+      found.forEach(item=>{
+        const button=el("button",{type:"button",className:"secondary"});
+        const bookName=state.availableBooks.find(entry=>entry[3]===item.bookId)?.[1]||item.bookId;
+        button.append(el("strong",{},bookName+" "+item.chapter+":"+item.verse),document.createTextNode(" · "+item.text.slice(0,240)));
+        button.addEventListener("click",()=>openPassage(item.bookId,item.chapter,item.verse));
+        searchResults.append(button);
+      });
+      setStatus("Found "+found.length+(found.length===limit?" or more":"")+" matches. Select a result to open it.");
+    }catch(error){if(token===searchRequest)setStatus("Search could not be completed: "+(error?.message||"unknown error"));}
+  }
+  searchButton.addEventListener("click",runSearch);
+  searchInput.addEventListener("keydown",event=>{if(event.key==="Enter")runSearch();});
+  rangeStart.addEventListener("change",()=>{const {start}=selectedRange();rangeStart.value=String(start);});
+  rangeEnd.addEventListener("change",()=>{const {end}=selectedRange();rangeEnd.value=String(end);});
+
   async function startAudio(mode){
     const policy=getTranslationAudioPolicy(state.translation);
     if(!policy.allowed){setStatus(policy.reason);return;}
