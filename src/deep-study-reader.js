@@ -6,7 +6,7 @@ import { BOOKS } from "./data/programme-365.mjs";
   "use strict";
   const $ = id => document.getElementById(id);
   const panel = $("deep-study-reader");
-  const programme = $("programme-dashboard");
+  const programme = $("deep-study-programme");
   const standardReader = $("bible-reader");
   const title = $("deep-study-reader-title");
   const theme = $("deep-study-reader-theme");
@@ -416,6 +416,7 @@ import { BOOKS } from "./data/programme-365.mjs";
       const dayLabel = $("study-day-label");
       if (dayLabel) dayLabel.textContent = `Day ${activeContext.day} of 365`;
     }
+    window.DailyWordHybridNavigation?.show("deep-study");
     programme.scrollIntoView({ behavior: "smooth", block: "start" });
   }
 
@@ -431,6 +432,7 @@ import { BOOKS } from "./data/programme-365.mjs";
     activeContext = { ...context };
     programme.hidden = true;
     standardReader.hidden = true;
+    window.DailyWordHybridNavigation?.show("deep-study");
     panel.hidden = false;
     title.textContent = `${context.book} ${context.chapter}`;
     theme.textContent = [context.pillar, context.day ? `Deep Study · Day ${context.day}` : ""].filter(Boolean).join(" · ");
