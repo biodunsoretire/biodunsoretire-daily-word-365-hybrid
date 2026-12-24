@@ -7,7 +7,8 @@
     "build": "node scripts/build.mjs",
     "cap:sync": "npx cap sync android",
     "android:open": "npx cap open android",
-    "android:debug": "npx cap run android"
+    "android:debug": "npx cap run android",
+    "test": "node --test src/data/*.test.mjs"
   },
   "dependencies": {
     "@capacitor/android": "^9.2.0",
