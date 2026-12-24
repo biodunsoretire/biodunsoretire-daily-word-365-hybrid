@@ -389,7 +389,7 @@ import { BOOKS } from "./data/programme-365.mjs";
     audioPaused = !!state.paused;
     pauseAudio.textContent = audioPaused ? "Resume" : "Pause";
     if (state.status) {
-      const match = String(state.status).match(/Reading .*:(\\d+)$/);
+      const match = String(state.status).match(/Reading .*:(\d+)$/);
       host.querySelectorAll(".deep-study-verse.is-speaking").forEach(node => node.classList.remove("is-speaking"));
       if (match) {
         const current = $("deep-study-verse-" + Number(match[1]));
