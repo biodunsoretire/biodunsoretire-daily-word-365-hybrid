@@ -1,6 +1,4 @@
 import { copyFile, mkdir, readFile, writeFile } from "node:fs/promises";
-import { dirname } from "node:path";
-import { fileURLToPath } from "node:url";
 
 const root = new URL("../", import.meta.url);
 const android = new URL("android/", root);
