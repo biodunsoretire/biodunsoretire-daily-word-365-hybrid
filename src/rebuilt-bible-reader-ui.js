@@ -3,8 +3,9 @@
   const byId = id => document.getElementById(id);
   const panel = byId("bible-reader");
   if (!panel || panel.dataset.readerV2Built === "true") return;
-  const ids = ["reader-sticky-stack","reader-quick-navigation","reader-reference-input","reader-reference-go","reader-reference-voice","reader-wheel-details","bible-edition","reader-range-start","reader-range-end","reader-copy-verse","reader-highlight-verse","reader-remove-highlight","reader-compare-verse","reader-search-scope","reader-search-input","reader-search-button","reader-search-close","reader-search-results","reader-compare-box","reader-audio-status","bible-reader-status","bible-verses"];
+  const ids = ["reader-sticky-stack","reader-reference-input","reader-reference-go","reader-reference-voice","reader-wheel-details","bible-edition","reader-range-start","reader-range-end","reader-copy-verse","reader-highlight-verse","reader-remove-highlight","reader-compare-verse","reader-search-scope","reader-search-input","reader-search-button","reader-search-close","reader-search-results","reader-compare-box","reader-audio-status","bible-reader-status","bible-verses"];
   const nodes = Object.fromEntries(ids.map(id => [id,byId(id)]));
+  nodes["reader-quick-navigation"] = panel.querySelector(".reader-quick-navigation");
   if (ids.some(id => !nodes[id])) return;
   const heading = panel.querySelector(":scope > h2");
   const intro = panel.querySelector(":scope > p");
