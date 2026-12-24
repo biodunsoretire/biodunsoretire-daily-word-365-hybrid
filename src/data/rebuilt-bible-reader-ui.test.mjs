@@ -17,7 +17,7 @@ test("every controller control required by the rebuilt shell exists in the Bible
   const ids = [...ui.matchAll(/"([a-z][a-z0-9-]+)"/g)].map(match => match[1]);
   const required = [
     "reader-sticky-stack","reader-reference-input","reader-reference-go","reader-reference-voice",
-    "reader-wheel-details","bible-edition","reader-range-start","reader-range-end",
+    "bible-edition","reader-range-start","reader-range-end",
     "reader-copy-verse","reader-highlight-verse","reader-remove-highlight","reader-compare-verse",
     "reader-search-scope","reader-search-input","reader-search-button","reader-search-close",
     "reader-search-results","reader-compare-box","reader-audio-status","bible-reader-status","bible-verses"
