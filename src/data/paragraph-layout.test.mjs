@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { resolveParagraphLayout } from "./paragraph-layout.mjs";
+import { resolveParagraphLayout, getBsbParagraphReferenceRows } from "./paragraph-layout.mjs";
 
 test("source edition paragraph markers take precedence over reference markers", () => {
   const target=[{verse:1},{verse:2,paragraphStart:true},{verse:3}];
@@ -50,4 +50,13 @@ test("reference boundaries are rejected when book or chapter context differs", (
   assert.equal(result.contextMatches,false);
   assert.equal(result.source,"verse-fallback");
   assert.deepEqual(result.rows.map(v=>v.paragraphStart),[false,false,false]);
+});
+
+test("BSB map adapter returns boundaries for the requested canonical book and chapter", () => {
+  const map={schemaVersion:1,referenceEdition:"BSB",books:{GEN:{"1":[4,8],"2":[3]},EXO:{"1":[6]}}};
+  const rows=[{verse:1},{verse:2},{verse:4},{verse:8}];
+  const result=getBsbParagraphReferenceRows(map,"GEN",1,rows);
+  assert.deepEqual(result.map(row=>row.paragraphStart),[false,false,true,true]);
+  assert.deepEqual(getBsbParagraphReferenceRows(map,"EXO",1,rows).map(row=>row.paragraphStart),[false,false,false,true]);
+  assert.deepEqual(getBsbParagraphReferenceRows(map,"GEN",3,rows),[]);
 });
