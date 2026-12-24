@@ -43,6 +43,9 @@
     .programme-divider { height:1px; margin:18px 0; background:#e8e4dc; }
     @media (max-width:420px) { .programme-stepper strong { min-width:92px; font-size:.9rem; } .programme-item { align-items:flex-start; } .programme-item button { padding:7px 9px; } }
 
+
+    .plan-chapter-reader .deep-study-verses { margin-top:12px; }
+    .plan-chapter-reader .deep-study-verse { padding:6px 4px; }
     .deep-study-reader-panel { border-color:#d7c28e; }
     .deep-study-reader-heading { display:flex; align-items:flex-start; justify-content:space-between; gap:12px; flex-wrap:wrap; }
     .deep-study-reader-heading h2 { margin:5px 0; }
@@ -143,6 +146,25 @@
       <div id="programme-status" class="status" role="status" aria-live="polite">Your programme progress is saved on this device.</div>
     </section>
     </section>
+
+      <section class="panel plan-chapter-reader" id="plan-chapter-reader" hidden>
+        <div class="deep-study-reader-heading">
+          <div><p class="small" style="margin:0;">DAILY READING PLAN</p><h2 id="plan-reader-title">Scripture</h2></div>
+          <button id="plan-reader-back" class="secondary" type="button">Back to plan</button>
+        </div>
+        <div class="deep-study-audio-controls" aria-label="Reading plan audio controls">
+          <button id="plan-reader-play-once" type="button">Play once</button>
+          <button id="plan-reader-play-repeat" class="secondary" type="button">Repeat chapter</button>
+          <button id="plan-reader-pause" class="secondary" type="button">Pause</button>
+          <button id="plan-reader-stop" class="secondary" type="button">Stop</button>
+        </div>
+        <div class="programme-heading">
+          <button id="plan-reader-prev" class="secondary" type="button">Previous chapter</button>
+          <button id="plan-reader-next" class="secondary" type="button">Next chapter</button>
+        </div>
+        <div id="plan-reader-status" class="status" role="status" aria-live="polite">Select a chapter from today's plan.</div>
+        <div id="plan-reader-verses" class="deep-study-verses" aria-live="polite"></div>
+      </section>
     <section class="app-screen" id="screen-deep-study" data-screen="deep-study">
       <section class="panel programme-panel" id="deep-study-programme">
         <h2>Deep Study Programme</h2>
