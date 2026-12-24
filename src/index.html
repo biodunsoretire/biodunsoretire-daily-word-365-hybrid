@@ -82,6 +82,11 @@
     .reader-search { margin:12px 0; }
     .reader-search .programme-heading { display:flex; align-items:center; gap:8px; }
     .reader-search input { flex:1; min-width:0; min-height:42px; }
+    .reader-search-results { display:grid; gap:7px; margin-top:9px; }
+    .reader-search-results button { width:100%; margin:0; text-align:left; background:#f1f4f8; color:#24324a; font-weight:500; }
+    .reader-search-results mark { background:#ffe28a; color:#172033; font-weight:800; }
+    .reader-actions label { display:flex; align-items:center; gap:5px; margin:0; font-size:.78rem; }
+    .reader-actions input[type=number] { width:64px; min-height:38px; padding:5px; }
     .verse-row.saved-highlight { background:#fff0bd; border-radius:8px; outline:1px solid #d9b85f; }
     .verse-row.search-hit { background:#dff2e3; outline:2px solid #5c9d6a; }
     .reader-toolbar { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 20; background: #fff; padding: 9px 0 11px; box-shadow: 0 7px 10px -10px #14213b66; }
@@ -309,13 +314,17 @@
         </div>
 
         <div class="reader-actions">
+          <label for="reader-range-start">From verse <input id="reader-range-start" type="number" min="1" value="1" inputmode="numeric"></label>
+          <label for="reader-range-end">To verse <input id="reader-range-end" type="number" min="1" value="1" inputmode="numeric"></label>
           <button id="reader-copy-verse" class="secondary" type="button">Copy verse</button>
           <button id="reader-highlight-verse" class="secondary" type="button">Highlight verse</button>
           <button id="reader-compare-verse" class="secondary" type="button">Compare verse</button>
         </div>
         <div class="reader-search">
-          <label for="reader-search-input">Search this chapter</label>
-          <div class="programme-heading"><input id="reader-search-input" type="search" placeholder="Find a word or phrase"><button id="reader-search-button" class="secondary" type="button">Find</button></div>
+          <label for="reader-search-scope">Search the Bible</label>
+          <select id="reader-search-scope" aria-label="Search scope"><option value="chapter">Current chapter</option><option value="book">Current book</option><option value="bible">Entire Bible</option></select>
+          <div class="programme-heading"><input id="reader-search-input" type="search" placeholder="Find a word or phrase"><button id="reader-search-button" class="secondary" type="button">Search</button></div>
+          <div id="reader-search-results" class="reader-search-results" aria-live="polite"></div>
         </div>
         <div class="reader-actions" aria-label="Bible audio controls">
           <button id="reader-audio-verse" type="button">Read verse</button>
