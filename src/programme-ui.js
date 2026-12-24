@@ -80,10 +80,14 @@ async function renderMemory() {
   $("memory-verse-text").textContent = "Loading the weekly memory verse…";
   $("memory-open").onclick = () => openReference(target.book, target.chap, target.verse);
   try {
-    const reader = window.DailyWordHybridReader;
+    let reader = window.DailyWordHybridReader;
+    for (let attempt = 0; (!reader || typeof reader.getVerseText !== "function") && attempt < 30; attempt += 1) {
+      await new Promise(resolve => setTimeout(resolve, 100));
+      reader = window.DailyWordHybridReader;
+    }
     if (!reader || typeof reader.getVerseText !== "function") throw new Error("The offline Bible Reader is not ready yet.");
     const verse = await reader.getVerseText(target.book, target.chap, target.verse);
-    if (memoryWeek !== Number($("memory-week-label").textContent.match(/\d+/)?.[0])) return;
+    if (token !== memoryRequestToken || requestedWeek !== memoryWeek) return;
     $("memory-verse-text").textContent = verse;
   } catch (error) {
     if (token !== memoryRequestToken) return;
