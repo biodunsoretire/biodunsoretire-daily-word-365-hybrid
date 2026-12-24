@@ -3,12 +3,12 @@ import { getCommentaryChapter } from "./deep-study-commentary.js";
 import { getWebsterEntry, getISBEIndex, getISBEArticle, prepareWebsterOffline, prepareISBEOffline } from "./deep-study-resources.js";
 
 const $ = id => document.getElementById(id);
-const bookSelect=$("ministry-commentary-book"),chapterSelect=$("ministry-commentary-chapter"),sectionSelect=$("ministry-commentary-section");
+const bookSelect=$("ministry-commentary-book"),chapterSelect=$("ministry-commentary-chapter"),sectionSelect=$("ministry-commentary-section"),bibleVerseSelect=$("ministry-commentary-verse");
 const sourceSelect=$("ministry-commentary-source"),commentaryStatus=$("ministry-commentary-status"),commentaryHost=$("ministry-commentary-results");
 const dictionarySource=$("ministry-dictionary-source"),dictionaryQuery=$("ministry-dictionary-query"),dictionaryResults=$("ministry-dictionary-results"),dictionaryEntry=$("ministry-dictionary-entry");
 const scriptureModal=$("ministry-scripture-modal"),scriptureTitle=$("ministry-scripture-title"),scriptureBody=$("ministry-scripture-body");
 const audioPlugin=window.Capacitor?.Plugins?.DailyWordTts||null;
-let commentarySections=[], commentaryLoadToken=0, commentaryAudioPaused=false, activeCommentary=null;
+let commentarySections=[], commentaryLoadToken=0, commentaryAudioPaused=false, activeCommentary=null, bibleVerseLoadToken=0;
 function fill(select,rows,value,label){
  if(!select)return;
  select.replaceChildren();
@@ -67,18 +67,52 @@ async function populateSections(){
   sectionSelect.disabled=true;
  }finally{syncSticky();}
 }
+async function populateBibleVerses(){
+ if(!bibleVerseSelect)return;
+ const token=++bibleVerseLoadToken,book=selectedBook()[1],chapter=Number(chapterSelect.value)||1;
+ bibleVerseSelect.disabled=true;
+ fill(bibleVerseSelect,[],item=>item.verse,item=>item.verse);
+ const placeholder=document.createElement("option");placeholder.value="";placeholder.textContent="Verse";bibleVerseSelect.append(placeholder);
+ try{
+  const reader=window.DailyWordHybridReader;
+  if(!reader||typeof reader.getChapterVerses!=="function")throw new Error("The offline Bible reader is not ready.");
+  const rows=await reader.getChapterVerses(book,chapter);
+  if(token!==bibleVerseLoadToken)return;
+  rows.filter(row=>row.verse).forEach(row=>{const option=document.createElement("option");option.value=String(row.verse);option.textContent=String(row.verse);bibleVerseSelect.append(option);});
+  bibleVerseSelect.disabled=bibleVerseSelect.options.length<=1;
+ }catch(error){
+  if(token!==bibleVerseLoadToken)return;
+  bibleVerseSelect.disabled=true;
+ }
+}
+async function openMinistryBibleVerse(){
+ const verse=Number(bibleVerseSelect?.value);
+ if(!verse)return;
+ scriptureModal.hidden=false;
+ scriptureTitle.textContent="Scripture · "+selectedBook()[1]+" "+chapterSelect.value+":"+verse;
+ scriptureBody.textContent="Loading verse…";
+ try{
+  const text=await window.DailyWordHybridReader.getVerseText(selectedBook()[1],Number(chapterSelect.value)||1,verse);
+  scriptureBody.replaceChildren();
+  const p=document.createElement("p");p.className="scripture-verse-focus";
+  const number=document.createElement("strong");number.textContent=verse+" ";
+  p.append(number,document.createTextNode(text));scriptureBody.append(p);
+ }catch(error){scriptureBody.textContent=error?.message||"The selected verse is not available offline.";}
+}
 function populateChapters(){
  const book=selectedBook();
  fill(chapterSelect,Array.from({length:book[2]},(_,i)=>i+1),n=>n,n=>"Chapter "+n);
  chapterSelect.disabled=false;
  populateSections();
+ populateBibleVerses();
 }
 fill(bookSelect,BOOKS,row=>row[1],row=>row[1]);
 populateChapters();
 bookSelect.addEventListener("change",populateChapters);
-chapterSelect.addEventListener("change",populateSections);
+chapterSelect.addEventListener("change",()=>{populateSections();populateBibleVerses();});
 sourceSelect.addEventListener("change",populateSections);
 sectionSelect.addEventListener("change",showCommentary);
+bibleVerseSelect?.addEventListener("change",openMinistryBibleVerse);
 
 function commentaryLabel(section){
  const source=sourceSelect.value==="matthew-henry"?"Matthew Henry":"John Gill";
