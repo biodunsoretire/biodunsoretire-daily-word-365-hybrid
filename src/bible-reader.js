@@ -6,7 +6,22 @@ const savedHighlights=new Set();try{const stored=JSON.parse(localStorage.getItem
 const highlightKey=(book,ch,verse)=>book.id+":"+ch+":"+verse;
 function rangeBounds(){const max=Number(verseCounts?.[activeBook.id]?.[String(activeChapter)]||activeVerse);let start=Math.max(1,Math.min(max,Number($("reader-range-start")?.value)||activeVerse));let end=Math.max(1,Math.min(max,Number($("reader-range-end")?.value)||start));if(start>end)[start,end]=[end,start];return{start,end};}
 function selectedRangeText(){const{start,end}=rangeBounds();const rows=[];for(let n=start;n<=end;n++){const text=visibleVerseText(n);if(text)rows.push(`${activeBook.name} ${activeChapter}:${n} ${text}`);}return rows.join("\\n");}
-function applySearchMarks(term){const normalized=String(term||"").trim();if(!normalized)return;const escaped=normalized.replace(/[.*+?^${}()|[\\]\\\\]/g,"\\\\const highlightKey=(book,ch,verse)=>book.id+":"+ch+":"+verse;");let regex;try{regex=new RegExp(escaped,"giu");}catch{return;}versesHost.querySelectorAll(".verse-row").forEach(row=>{const walker=document.createTreeWalker(row,NodeFilter.SHOW_TEXT);const nodes=[];while(walker.nextNode())if(!walker.currentNode.parentElement?.closest(".verse-number,.strong-link,mark"))nodes.push(walker.currentNode);nodes.forEach(node=>{const text=node.nodeValue||"";regex.lastIndex=0;if(!regex.test(text))return;regex.lastIndex=0;const fragment=document.createDocumentFragment();let last=0,match;while((match=regex.exec(text))){fragment.append(document.createTextNode(text.slice(last,match.index)));const mark=document.createElement("mark");mark.textContent=match[0];fragment.append(mark);last=match.index+match[0].length;}fragment.append(document.createTextNode(text.slice(last)));node.parentNode.replaceChild(fragment,node);});});}
+function applySearchMarks(term){
+  const normalized=String(term||"").trim();
+  if(!normalized)return;
+  const escaped=normalized.replace(/[.*+?^\${}()|[\]\\]/g, ch => "\\" + ch);
+  let regex;try{regex=new RegExp(escaped,"giu");}catch{return;}
+  versesHost.querySelectorAll(".verse-row").forEach(row=>{
+    const walker=document.createTreeWalker(row,NodeFilter.SHOW_TEXT),nodes=[];
+    while(walker.nextNode())if(!walker.currentNode.parentElement?.closest(".verse-number,.strong-link,mark"))nodes.push(walker.currentNode);
+    nodes.forEach(node=>{
+      const value=node.nodeValue||"";regex.lastIndex=0;if(!regex.test(value))return;regex.lastIndex=0;
+      const fragment=document.createDocumentFragment();let last=0,match;
+      while((match=regex.exec(value))){fragment.append(document.createTextNode(value.slice(last,match.index)));const mark=document.createElement("mark");mark.textContent=match[0];fragment.append(mark);last=match.index+match[0].length;}
+      fragment.append(document.createTextNode(value.slice(last)));node.parentNode.replaceChild(fragment,node);
+    });
+  });
+}
 bookSelect.disabled=true;chapterSelect.disabled=true;verseSelect.disabled=true;
 books.forEach(book=>{const o=document.createElement("option");o.value=book.id;o.textContent=book.name;bookSelect.append(o);});
 function prepareKjvMarkup(value,reviewed){let s=String(value||"");if(!reviewed){s=s.replace(/<(?:RF|FI|FR|FO)\b[^>]*>[\s\S]*?<\/(?:RF|FI|FR|FO)>/gi," ");s=s.replace(/([.!?])\s+([^.!?]*?:\s*(?:Heb\.|Or\b|Chald\.|Gr\.)[\s\S]*)$/i,"$1");}return s;}
