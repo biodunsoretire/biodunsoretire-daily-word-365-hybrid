@@ -24,6 +24,7 @@
   let layout = get("dw_scriptureLayout","verse") === "paragraph" ? "paragraph" : "verse";
   let keepAwake = get("dw_wakeLock","false") === "true";
   let wakeLock = null;
+  let nativeWakeEnabled = false;
 
   function apply() {
     root.style.setProperty("--dw-scripture-size", size + "rem");
@@ -51,22 +52,45 @@
     const meta=document.querySelector('meta[name="theme-color"]'); if(meta) meta.content=color;
   }
 
+  async function setNativeKeepScreenOn(enabled) {
+    const plugin = window.Capacitor?.Plugins?.DailyWordTts;
+    if (!plugin?.setKeepScreenOn) return false;
+    try {
+      const result = await plugin.setKeepScreenOn({enabled:!!enabled});
+      nativeWakeEnabled = !!result?.enabled;
+      return nativeWakeEnabled === !!enabled;
+    } catch {
+      nativeWakeEnabled = false;
+      return false;
+    }
+  }
+
   async function acquireWakeLock(silent=true) {
     if(!keepAwake) return false;
-    if(!navigator.wakeLock?.request) {
-      const status=$("dw-settings-status");
-      if(status) status.textContent="Screen-awake control is not supported on this Android WebView yet.";
-      return false;
+    if(navigator.wakeLock?.request) {
+      try {
+        wakeLock=await navigator.wakeLock.request("screen");
+        wakeLock.addEventListener("release",()=>{wakeLock=null;});
+        if(nativeWakeEnabled) await setNativeKeepScreenOn(false);
+        if(!silent && $("dw-settings-status")) $("dw-settings-status").textContent="Screen will remain awake while the app is visible.";
+        return true;
+      } catch {
+        // Fall through to the native Android window flag when browser Wake Lock is unavailable or denied.
+      }
     }
-    try {
-      wakeLock=await navigator.wakeLock.request("screen");
-      wakeLock.addEventListener("release",()=>{wakeLock=null;});
-      if(!silent && $("dw-settings-status")) $("dw-settings-status").textContent="Screen will remain awake while the app is visible.";
+    if(await setNativeKeepScreenOn(true)) {
+      if(!silent && $("dw-settings-status")) $("dw-settings-status").textContent="Android will keep the screen awake while Daily Word is open.";
       return true;
-    } catch {
-      if($("dw-settings-status")) $("dw-settings-status").textContent="Android did not grant the screen-awake request.";
-      return false;
     }
+    const status=$("dw-settings-status");
+    if(status) status.textContent="Android could not enable screen-awake mode. Check the app permission and try again.";
+    return false;
+  }
+
+  async function releaseWakeLock() {
+    try { await wakeLock?.release(); } catch {}
+    wakeLock=null;
+    await setNativeKeepScreenOn(false);
   }
 
   $("dw-font-size")?.addEventListener("input",event=>{size=Math.min(1.55,Math.max(.84,Number(event.target.value)/100));localStorage.setItem("dw_fontSize",String(size));apply();});
@@ -76,10 +100,16 @@
   $("dw-screen-awake")?.addEventListener("change",async event=>{
     keepAwake=!!event.target.checked;localStorage.setItem("dw_wakeLock",String(keepAwake));
     if(keepAwake) await acquireWakeLock(false);
-    else {try{await wakeLock?.release();}catch{}wakeLock=null;if($("dw-settings-status"))$("dw-settings-status").textContent="The screen may now sleep according to Android settings.";}
+    else {await releaseWakeLock();if($("dw-settings-status"))$("dw-settings-status").textContent="The screen may now sleep according to Android settings.";}
   });
-  document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&keepAwake&&!wakeLock)acquireWakeLock(true);});
-  window.addEventListener("pagehide",()=>{if(wakeLock){wakeLock.release().catch(()=>{});wakeLock=null;}});
+  document.addEventListener("visibilitychange",()=>{
+    if(document.visibilityState==="visible"&&keepAwake) acquireWakeLock(true);
+    else if(document.visibilityState!=="visible"&&nativeWakeEnabled) setNativeKeepScreenOn(false);
+  });
+  window.addEventListener("pagehide",()=>{
+    if(wakeLock){wakeLock.release().catch(()=>{});wakeLock=null;}
+    if(nativeWakeEnabled) setNativeKeepScreenOn(false);
+  });
   apply();
   if(keepAwake) acquireWakeLock(true);
 })();
