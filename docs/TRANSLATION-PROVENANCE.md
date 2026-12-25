@@ -39,7 +39,15 @@
 
 ## Not in the active 19-edition catalogue
 
-These are discovery/audit candidates, not permission to add them. The Old Yoruba Bible (YOROLD), in the Samuel Ajayi Crowther tradition, is the selected future Yoruba target; it is not yet packaged because a complete verified digital text has not been obtained. The PWA audit identifies additional Nigerian-language editions (including Hausa NT, Tarok, Etulo NT, Amo NT, Ga'anda portions and Bu NT) and French, Spanish, Portuguese and original-language candidates. Each requires its own exact source, licence, coverage and app-validation record before inclusion. Do not add Nigerian Pidgin or Ikwo editions marked All Rights Reserved without separate written permission; do not add Boko under CC BY-NC-ND under the project's commercial-redistribution policy. No Syriac/Aramaic edition is cleared yet.
+These are discovery/audit candidates, not permission to add them. The Old Yoruba Bible (YOROLD), in the Samuel Ajayi Crowther tradition, is the selected future Yoruba target; it is not yet packaged because a complete verified digital text has not been obtained.
+
+**Located primary scan candidate (not yet packaged):**
+- Digital Bible Society YOROLD record: https://arc.dbs.org/data/scripture/YOROLD/ — identifies a full Protestant-canon Yoruba Bible in the Crowther line, completed 1884, and marks it Public Domain.
+- Digitised 1900 printed witness: https://bibeliyoruba.com/wp-content/uploads/2024/01/Bibeli_mimo.pdf — title page identifies *Bibeli Mimo tabi Majemu Lailai ati Titun*, London, British and Foreign Bible Society, 1900; contents list 39 Old Testament and 27 New Testament books. The scan is a Google Books/Harvard library reproduction.
+- Google Books 1884 title record: https://books.google.com/books?id=RVbYzwEACAAJ — attributes the translation to Samuel A. Crowther except Matthew and John, translated by Thomas King.
+- CrossWire historical note: https://wiki.crosswire.org/Module_Requests — identifies the 1884 Crowther text as public domain, but notes that a usable digital version was historically difficult to locate.
+- Distinguish this candidate from the later Bible Society of Nigeria 2004/2012/2003-era editions and the modern Biblica OYCB. The DBS catalogue identifies the later BSN edition as reserved; OYCB is CC BY-SA. Neither is our target.
+- Before import, obtain the scan or an authoritative machine-readable transcription, collate the printed 1900 witness against the 1884 Crowther bibliographic record, confirm the text's book/chapter/verse coverage, preserve archaic spelling and Yoruba diacritics, and manually review OCR against page images. Matthew and John attribution to Thomas King must be retained. The PWA audit identifies additional Nigerian-language editions (including Hausa NT, Tarok, Etulo NT, Amo NT, Ga'anda portions and Bu NT) and French, Spanish, Portuguese and original-language candidates. Each requires its own exact source, licence, coverage and app-validation record before inclusion. Do not add Nigerian Pidgin or Ikwo editions marked All Rights Reserved without separate written permission; do not add Boko under CC BY-NC-ND under the project's commercial-redistribution policy. No Syriac/Aramaic edition is cleared yet.
 
 ## Resource-level fields still required for release
 
