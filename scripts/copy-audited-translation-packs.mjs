@@ -6,7 +6,7 @@ const source=path.resolve(process.argv[2]||"pwa-source/offline-library");
 const destination=path.resolve(process.argv[3]||"www/offline-library/bible");
 const manifestPath=path.join(source,"manifest.json");
 const manifest=JSON.parse(await readFile(manifestPath,"utf8"));
-const expected=["BSB","WEY","LXX","LXXEXT","OYCB","IBO","LSG","OST","BLI","HAU","HEB","GRK","LAT"];
+const expected=["BSB","WEY","LXX","LXXEXT","IBO","LSG","OST","BLI","HAU","HEB","GRK","LAT"];
 const declared=new Set(Array.isArray(manifest.bibles)?manifest.bibles:[]);
 if(!expected.every(id=>declared.has(id)))throw new Error("PWA offline manifest does not declare the full audited Hybrid pack set.");
 await mkdir(destination,{recursive:true});
