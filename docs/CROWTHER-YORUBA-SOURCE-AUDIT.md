@@ -896,3 +896,11 @@ This register validates chapter-opening locations only. It does not validate the
 - No separate `ORI 1` heading is printed; the chapter begins directly with the opening text.
 - Hebrews begins on PDF p933.
 - Register: `docs/philemon-chapter-starts-verified.csv` (1 entry; chapter 1).
+
+### Hebrews — 13/13 chapters visually verified
+
+- Chapter openings visually checked on PDF pages 933–941.
+- Mapping: 1 p933; 2–3 p934; 4–5 p935; 6–7 p936; 8–9 p937; 10 p938; 11 p939; 12–13 p941.
+- Printed folios: p933=928, p934=929, p935=930, p936=931, p937=932, p938=933, p939=934, p941=936.
+- James begins on PDF p942.
+- Register: `docs/hebrews-chapter-starts-verified.csv` (13 entries; chapters 1–13, no gaps or duplicates).
