@@ -402,3 +402,10 @@ The scan-image survey covers all four Ruth chapter openings. The register is `do
 The register contains four entries for chapter numbers 1–4, with no missing or duplicate chapter IDs. Ruth 1 begins on PDF p234 (printed folio 229), Ruth 2 on p235 (folio 230), and Ruth 3 and 4 share PDF p236 (folio 231), in the left and right columns respectively.
 
 **Scope limitation:** this is a structural chapter-opening inventory only. It does not validate verse-by-verse transcription, verse numbering, Yoruba diacritics, punctuation, poetry/paragraph structure or completeness. No scripture text has been imported into the active app; the Crowther-line source remains research-only.
+## 1 Samuel: all 31 chapter starts visually indexed
+
+The scan-image survey covers all 31 chapter openings. The register is `docs/1-samuel-chapter-starts-verified.csv`, recording PDF page, printed folio, column and approximate vertical region.
+
+The register contains 31 entries for chapter numbers 1–31, with no missing or duplicate chapter IDs. The book begins on PDF p237 (printed folio 232). Multiple openings share pages: chapters 5–6 (p241), 8–9 (p243), 11–12 (p246), 19–20 (p255), 21–22 (p257), and 29–30 (p264). PDF p244 and p249 were checked as continuation pages between chapter-opening landmarks. Chapter 31 begins on PDF p265 (printed folio 260).
+
+**Scope limitation:** this is a structural chapter-opening inventory only. It does not validate verse-by-verse transcription, verse numbering, Yoruba diacritics, punctuation, poetry/paragraph structure or completeness. No scripture text has been imported into the active app; the Crowther-line source remains research-only.
