@@ -809,3 +809,9 @@ This register validates chapter-opening locations only. It does not validate the
 The 1900 scan was rendered and inspected directly across PDF pages 814–838. All 21 chapter headings (`ORI 1` through `ORI 21`) were checked against the rendered page images and recorded in `docs/john-chapter-starts-verified.csv`. The register contains 21 rows, 21 unique chapter numbers, and no missing or duplicate chapter IDs. John begins on PDF page 814 (printed folio 809), below the `JOHANNU` title. Chapter 21 begins on PDF page 838 (printed folio 833). Several chapters share pages or begin after a continuation page; the register records the page containing each visible chapter heading.
 
 This register validates chapter-opening locations only. It does not validate the complete John text, individual verse numbering, or transcription accuracy. Jeremiah's separate chapter-opening register remains pending and is not counted as completed.
+
+## Acts: all 28 chapter openings visually checked
+
+The 1900 scan was rendered and inspected across PDF pages 839–869. The 28 chapter-opening locations are recorded in `docs/acts-chapter-starts-verified.csv`; the register has 28 rows, 28 unique chapter numbers, and no missing or duplicate chapter IDs. Acts begins on PDF page 839 (printed folio 834) beneath the `ISE AWON APOSTELI` title. Chapter 28 begins on PDF page 869 (printed folio 864). Several chapter openings share a page, and some intervening pages carry continuation text; the register records the page bearing each chapter heading.
+
+This register validates chapter-opening locations only. It does not validate the complete Acts text, individual verse numbering, or transcription accuracy. Jeremiah's separate chapter-opening register remains pending and is not counted as completed.
