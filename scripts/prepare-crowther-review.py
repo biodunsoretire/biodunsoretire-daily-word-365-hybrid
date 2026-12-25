@@ -48,11 +48,25 @@ def main() -> None:
     raw = result.stdout.decode("utf-8", errors="replace")
     pages = raw.split("\f")
     rows: list[dict[str, object]] = []
-    chapter_candidates = verse_candidates = 0
+    chapter_candidates = verse_candidates = page_header_candidates = 0
 
     for page_number, page in enumerate(pages, start=1):
         if page_number < 10:  # Bible text begins at PDF page 10.
             continue
+        nonempty_lines = [(n, line.strip()) for n, line in enumerate(page.splitlines(), start=1) if line.strip()]
+        # Preserve the first four non-empty lines as page-header candidates.
+        # Running heads often contain book/chapter ranges even when OCR fails
+        # to recognise the in-text ORI heading. These remain unverified hints.
+        for line_number, line in nonempty_lines[:4]:
+            page_header_candidates += 1
+            rows.append({
+                "pdf_page": page_number,
+                "line": line_number,
+                "kind": "page-header-candidate",
+                "chapter_candidate": "",
+                "verse_candidate": "",
+                "raw_text": line,
+            })
         for line_number, raw_line in enumerate(page.splitlines(), start=1):
             line = raw_line.strip()
             if not line:
@@ -103,6 +117,7 @@ def main() -> None:
         "source_sha256": digest.hexdigest(),
         "pdf_pages_including_trailing_form_feed": len(pages),
         "scripture_starts_at_pdf_page": 10,
+        "page_header_candidates": page_header_candidates,
         "chapter_heading_candidates": chapter_candidates,
         "verse_start_line_candidates": verse_candidates,
         "review_rows": len(rows),
