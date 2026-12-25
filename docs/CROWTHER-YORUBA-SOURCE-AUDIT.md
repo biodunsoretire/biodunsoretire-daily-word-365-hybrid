@@ -371,3 +371,13 @@ The register contains 36 entries for chapter numbers 1–36. Several pages conta
 
 **Scope limitation:** the inventory locates chapter headings only. It does not validate every verse, verse numbering, Yoruba diacritics, punctuation, poetry/paragraph structure or transcription completeness. No scripture text has been imported into the active app; the Crowther-line source remains research-only.
 
+## Deuteronomy: all 34 chapter starts visually indexed
+
+The scan-image survey now covers all 34 Deuteronomy chapter openings. The register is `docs/deuteronomy-chapter-starts-verified.csv`, with PDF page, printed folio, column and approximate vertical region for each start.
+
+The first chapter begins on PDF p157, on the same page as the end of Numbers 36 and below the Deuteronomy title. The final chapter opening, Deuteronomy 34, is located on PDF p189. Multiple openings occur on shared pages, including chapters 18–19 (p175), 21–22 (p177), 23–24 (p179), and 26–27 (p181).
+
+The Deuteronomy scan's printed folios run from 152 through 184 across the surveyed pages. The register records the printed folio visible on each page, not a computed page number.
+
+**Scope limitation:** this is a structural chapter-opening inventory only. It does not validate verse-by-verse transcription, verse numbering, Yoruba diacritics, punctuation, poetry/paragraph structure or completeness. The Crowther-line text remains research-only and has not been imported into the active app.
+
