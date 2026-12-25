@@ -8,7 +8,7 @@ const byId=new Map(registry.editions.map(item=>[item.id,item]));
 
 test("provenance register contains every active reader edition exactly once",()=>{
   assert.equal(registry.schemaVersion,1);
-  assert.equal(registry.editions.length,19);
+  assert.equal(registry.editions.length,17)
   assert.equal(byId.size,19);
   assert.deepEqual([...byId.keys()].sort(),TRANSLATIONS.map(item=>item.id).sort());
   for(const item of registry.editions){
@@ -17,10 +17,8 @@ test("provenance register contains every active reader edition exactly once",()=
   }
 });
 
-test("YOR is not conflated with OYCB and remains conditional on its edition metadata",()=>{
-  assert.notEqual(byId.get("YOR").source,byId.get("OYCB").source);
-  assert.equal(byId.get("YOR").rightsStatus,"conditional");
-  assert.equal(byId.get("OYCB").licence,"CC BY-SA 4.0");
+test("restricted Yoruba editions are absent from the active register",()=>{
+ assert.equal(byId.has("YOR"),false);assert.equal(byId.has("OYCB"),false);assert.equal(registry.editions.some(item=>item.language.toLowerCase()==="yoruba"),false);
 });
 
 test("API.Bible translations remain restricted rather than cleared for offline redistribution",()=>{
@@ -50,5 +48,5 @@ test("unresolved source and territorial questions remain explicit release gates"
   assert.equal(byId.get("WEY").rightsStatus,"cleared");
   assert.match(byId.get("WEY").licence,/Nigeria/);
   assert.match(byId.get("WEY").changes,/1932/);
-  assert.ok(registry.releaseGates.some(note=>note.includes("YOR")&&note.includes("licence metadata")));
+  assert.ok(!registry.releaseGates.some(note=>/YOR|Yoruba/i.test(note)));
 });
