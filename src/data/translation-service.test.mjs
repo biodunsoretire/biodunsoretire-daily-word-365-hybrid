@@ -28,4 +28,5 @@ test("API.Bible audio follows the verified edition-specific permissions",()=>{
   assert.equal(getTranslationAudioPolicy("MSG").allowed,true);
   assert.equal(getTranslationAudioPolicy("AMP").allowed,false);
   assert.equal(getTranslationAudioPolicy("KJV").allowed,true);
+  assert.equal(getTranslationAudioPolicy("YOR").allowed,true);
 });
