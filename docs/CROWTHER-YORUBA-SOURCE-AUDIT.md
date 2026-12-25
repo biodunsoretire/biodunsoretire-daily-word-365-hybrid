@@ -952,3 +952,11 @@ This register validates chapter-opening locations only. It does not validate the
 - The single chapter begins on PDF page 956, printed folio 951, in the lower-left portion beneath the heading `EPISTELI TI JUDA`.
 - Jude shares PDF page 956 with the continuation of 3 John above it; there is no separate `ORI 1` heading.
 - Register: `docs/jude-chapter-starts-verified.csv` (1 entry).
+
+### Revelation — 22/22 chapters visually verified
+
+- Chapter openings visually checked on PDF pages 957–971.
+- Chapter page mapping: 1 p957; 2 p958; 3 p959; 4–5 p960; 6–7 p961; 8–9 p962; 10–11 p963; 12 p964; 13–14 p965; 15–16 p966; 17 p967; 18 p968; 19–20 p969; 21 p970; 22 p971.
+- Printed folios run from 952 (PDF p957) through 966 (PDF p971).
+- The Revelation text concludes on PDF p971; the following scan pages are non-text/back matter.
+- Register: `docs/revelation-chapter-starts-verified.csv` (22 entries; chapters 1–22, no gaps or duplicates).
