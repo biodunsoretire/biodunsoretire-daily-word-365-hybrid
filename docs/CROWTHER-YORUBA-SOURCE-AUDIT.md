@@ -106,3 +106,12 @@ Further visually verified book-opening landmarks from rendered source pages:
 - PDF page 429: **IWE JOBU**, ORI 1 begins at the top of the page. The heading and opening verses were checked visually; no printed page number is legible in the scan.
 
 All four are image-verified. OCR was used only to identify candidate pages; the book headings and chapter-one positions were confirmed against the page images.
+
+
+## Psalms: book opening and poetic chapter structure
+
+- PDF page 453: **ORIN DAFIDI**, **IWE I**, and **ORIN 1** are clearly printed. Psalm 1 begins at the top of the first column; Psalms 2, 3 and 4 begin later on the same page. All four chapter starts were visually confirmed from the page image.
+- PDF page 454 carries the running header **ORIN DAFIDI 5—7** and contains the starts of Psalms 5, 6 and 7. Its printed page number is 449.
+- This is a poetry book. Chapter headings such as **ORIN 2**, **ORIN 3**, etc. are chapter boundaries, not prose paragraph markers. Verse numbers and poetic line/stanza layout must be preserved independently; do not merge the lines into ordinary prose paragraphs.
+- The book-opening page itself has no clearly legible printed page number in the scan; the following page is printed 449. No printed page number is assigned to PDF page 453.
+- The embedded text extraction identifies later chapter headings, but this entry records only the visually checked opening page and the following page. A complete 150-Psalm heading/verse audit remains outstanding.
