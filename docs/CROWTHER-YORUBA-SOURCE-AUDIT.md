@@ -990,3 +990,8 @@ Additional Acts landmark corrections from the continued high-resolution pass:
 - Chapter 27: PDF p868, left column, middle section (corrected from right/lower).
 
 These changes correct the chapter-opening position metadata only; the PDF page and printed folio values remain unchanged. The Acts landmark QC is still in progress, and the register must not yet be described as fully certified.
+
+
+### Acts landmark QC — opening section rechecked
+
+A further high-resolution page-image review of PDF pages 839–858 rechecked the chapter-opening sequence from Acts 1 through the opening of Acts 18 against the CSV register. The page/column placements were consistent with the scan; no additional corrections were identified in this pass. This review supplements, but does not replace, the previously recorded individual corrections for chapters 3–6 and 16–17. The vertical-region labels remain descriptive landmarks rather than exact coordinates. The Acts register is still subject to a final completeness review before this stage is closed.
