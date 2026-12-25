@@ -189,7 +189,7 @@ function parseHelloAoChapter(content) {
   }
   return rows;
 }
-export function createHelloAoEditionEvidence(edition,retrievedAtMs=Date.now()) {
+export function createHelloAoEditionEvidence(edition,retrievedAtMs=Date.now(),catalogue={}) {
   if(!edition||!edition.id)throw new Error("HelloAO source edition metadata has no edition ID.");
   return {
     provider:"HelloAO Free Use Bible API",
@@ -200,6 +200,13 @@ export function createHelloAoEditionEvidence(edition,retrievedAtMs=Date.now()) {
     licence:edition.license||{},
     licenceNotice:edition.licenseNotice||edition.license?.notice||"",
     licenceUrl:edition.licenseUrl||"",
+    catalogueRights:{
+      commercialUse:catalogue.commercialUse??null,
+      derivatives:catalogue.derivatives??null,
+      copyleft:catalogue.copyleft??null,
+      publicDomain:catalogue.publicDomain??null
+    },
+    catalogueRightsScope:"Provider-wide API metadata; it does not replace or override this translation edition's own licence.",
     retrievedAt:new Date(retrievedAtMs).toISOString(),
     retrievedAtMs,
     raw:edition
@@ -228,7 +235,7 @@ async function resolveHelloAoYorEvidence() {
       if(!(licence.publicDomain===true||licence.derivatives==="allowed")){
         throw new Error("The selected Bíbélì Mímọ́ source did not return the previously verified permission for use and adaptation.");
       }
-      const evidence=createHelloAoEditionEvidence(match,Date.now());
+      const evidence=createHelloAoEditionEvidence(match,Date.now(),payload);
       await dbSet("meta",key,evidence);
       return evidence;
     })().catch(error=>{helloAoYorEvidencePromise=null;throw error;});
