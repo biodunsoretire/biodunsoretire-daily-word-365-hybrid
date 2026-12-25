@@ -1000,3 +1000,8 @@ A further high-resolution page-image review of PDF pages 839–858 rechecked the
 ### Acts landmark QC — final consistency check passed
 
 The complete 28-row Acts register was checked for sequential chapter IDs (1–28), page range (PDF pp. 839–869), nondecreasing page order, populated left/right column labels, and visual-verification status. All checks passed. The printed folio values were also checked against the page images and the register's page-to-folio mapping. This caught one additional metadata error: chapter 3 is on PDF p842, whose visible printed folio is 837 (not 836); the CSV has been corrected. The Acts chapter-opening landmark register is now complete for this stage. This certifies chapter-opening locations and their page/column metadata only; it does not certify verse transcription, verse numbering, or the complete Acts text.
+
+
+### Acts 1 verse-segmentation pilot — completed
+
+PDF pages 839–840 (printed folios 834–835) were rendered at 220 dpi and visually reviewed. Acts 1 begins below the *IṢẸ AWỌN APOSTELI* title on p839. The visible verse markers run 1–26 without a missing or duplicated marker. Continuity points: verse 3 crosses the column break on p839; verse 6 crosses the page break from p839 to p840; verse 21 crosses the column break on p840. Acts 2 begins below Acts 1:26 on p840 under ORI 2. This pilot records physical segmentation only, not full wording verification. See docs/crowther-acts-1-verse-segmentation-review.md for the page/column map and limitations.
