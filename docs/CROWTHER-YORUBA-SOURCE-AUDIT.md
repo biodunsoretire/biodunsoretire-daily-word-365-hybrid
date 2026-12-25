@@ -166,3 +166,42 @@ All entries below were checked against rendered page images of the checksum-iden
 - PDF page 883: the page is headed **EPISTELI IKINI TI PAULU APOSTELI SI AWỌN ARA KORINTI.**
 - **ORI 1.** begins below the title in the left column; the chapter continues in the right column.
 - The page image was checked directly. No printed folio is asserted from this image. This is an opening-layout landmark only, not a validation of the complete epistle transcription.
+
+
+## Second Corinthians: Pauline epistle opening visually verified
+
+- PDF page 896 is headed **EPISTELI KEJI TI PAULU APOSTELI** and **AWỌN ARA KORINTI.**
+- **ORI 1.** begins below the epistle title at the top of the left column; the chapter continues in the right column.
+- The title, chapter heading and two-column layout were checked directly against the page image. No printed folio is asserted from this image.
+
+## Galatians: Pauline epistle opening visually verified
+
+- PDF page 904, printed page 899: the end of 2 Corinthians appears in the upper portion.
+- A divider separates it from **AWỌN ARA GALATIA.** in the lower half.
+- **ORI 1.** begins below the title in the left column. The page image confirms the printed folio, title and chapter opening.
+
+## Ephesians: Pauline epistle opening visually verified
+
+- PDF page 909: **AWỌN ARA EFESU.** appears at the top of the page.
+- **ORI 1.** begins below the title in the left column; **ORI 2.** begins lower in the right column.
+- The heading and both chapter starts were checked against the page image. No printed folio is asserted.
+
+## Philippians: Pauline epistle opening visually verified
+
+- PDF page 913, printed page 908: the final portion of Ephesians concludes in the upper half.
+- A divider separates it from **AWỌN ARA FILIPPI.** in the lower half.
+- **ORI 1.** begins below the title in the left column. The book heading, chapter start and printed folio were checked visually.
+
+## Colossians: Pauline epistle opening visually verified
+
+- PDF page 917: **AWỌN ARA KOLOSSE.** appears at the top of the page.
+- **ORI 1.** begins below the title in the left column; the text continues in the right column.
+- The title, chapter-one start and two-column layout were checked directly against the page image. No printed folio is asserted.
+
+## First Thessalonians: Pauline epistle opening visually verified
+
+- PDF page 920 is headed **EPISTELI IKINI TI PAULU APOSTELI** and **AWỌN ARA TESSALONIKA.**
+- **ORI 1.** begins below the title in the left column. **ORI 2.** begins in the lower left column on the same page.
+- Both chapter starts and the two-column layout were checked against the page image. No printed folio is asserted.
+
+These are visual checks of book/epistle headings and page structure only. They do not validate complete text, verse numbering or the entire chapter sequence of any of these epistles.
