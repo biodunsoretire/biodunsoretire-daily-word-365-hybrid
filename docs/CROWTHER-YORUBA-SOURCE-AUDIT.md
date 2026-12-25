@@ -302,3 +302,32 @@ Examples of important corrections and cautions:
 - Pages 28, 36, 42 and 47 repeat the preceding chapter's running head and are recorded as continuation pages, not falsely counted as new chapters.
 
 This is a verified *page-header inventory*, not yet a complete 50-row chapter-start register. A chapter number in a running head can refer to content carried over from a previous page, so the exact in-text start still needs to be located and checked. The source text remains untranscribed and unvalidated.
+
+## Genesis: all 50 chapter starts visually verified
+
+**Status update (supersedes the earlier Genesis-pilot statements above that said the 50-chapter map was still incomplete):** all 50 Genesis chapter openings have now been located and checked directly against the high-resolution page images of the checksum-identified 1900 scan. The complete register is committed at `docs/crowther-genesis-chapter-starts-verified.csv`.
+
+The register contains exactly 50 unique chapter numbers (1–50), with no missing or duplicate chapter IDs. Each row records the PDF page, printed folio, column, approximate vertical region, visual-verification status and a short locator note. Several pages contain two chapter starts, and the register records both independently.
+
+The final thirteen entries added in this review were checked as follows:
+
+| Genesis chapter | PDF page | Printed folio | Column | Approximate position |
+|---:|---:|---:|---|---|
+| 38 | 43 | 38 | Left | Upper |
+| 39 | 43 | 38 | Left | Lower |
+| 40 | 44 | 39 | Right | Lower |
+| 41 | 45 | 40 | Left | Lower |
+| 42 | 46 | 41 | Right | Lower |
+| 43 | 48 | 43 | Left | Upper-middle |
+| 44 | 49 | 44 | Left | Middle |
+| 45 | 50 | 45 | Left | Middle |
+| 46 | 51 | 46 | Left | Upper-middle |
+| 47 | 52 | 47 | Left | Middle |
+| 48 | 53 | 48 | Left | Upper |
+| 49 | 53 | 48 | Right | Lower |
+| 50 | 54 | 49 | Right | Lower |
+
+PDF page 42 was also inspected: it carries the continuation of Genesis 37 and does not contain a new ORI heading. PDF page 47 continues Genesis 42 and likewise has no new chapter heading. These negative checks help prevent false chapter-start assignments.
+
+**Scope limitation:** this completes only the visual location register for the 50 Genesis chapter headings. It does not validate Genesis verse text, verse numbering, diacritics, punctuation, paragraph/poetry structure, or completeness of the OCR transcription. The Yoruba source remains research-only and must not be enabled or packaged as a selectable translation on the strength of this chapter map alone.
+
