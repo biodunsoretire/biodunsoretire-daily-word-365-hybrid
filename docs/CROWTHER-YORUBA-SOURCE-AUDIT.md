@@ -869,3 +869,9 @@ This register validates chapter-opening locations only. It does not validate the
 The 1900 scan pages 923–924 were rendered and inspected directly. All three chapter headings (`ORI 1` through `ORI 3`) were checked against the page images and recorded in `docs/2-thessalonians-chapter-starts-verified.csv`. The register contains three rows, three unique chapter numbers, and no missing or duplicate chapter IDs. Chapters 1 and 2 begin in opposite columns on PDF page 923 (printed folio 918); chapter 3 begins in the lower-left column of PDF page 924 (printed folio 919). The epistle concludes on page 924, before 1 Timothy begins lower on that page.
 
 This register validates chapter-opening locations only. It does not validate the complete 2 Thessalonians text, individual verse numbering, or transcription accuracy. Jeremiah's separate chapter-opening register remains pending and is not counted as completed.
+
+## 1 Timothy: all 6 chapter openings visually verified
+
+The 1900 scan was rendered and inspected directly across PDF pages 924–927. All six chapter headings (`ORI 1` through `ORI 6`) were checked against the page images and recorded in `docs/1-timothy-chapter-starts-verified.csv`. The register contains six rows, six unique chapter numbers, and no missing or duplicate chapter IDs. Chapter 1 begins beneath the `TIMOTEU` title on PDF page 924 (printed folio 919). Chapters 2–3 share page 925 (printed folio 920), chapters 4–5 share page 926 (printed folio 921), and chapter 6 begins on page 927 (printed folio 922).
+
+This register validates chapter-opening locations only. It does not validate the complete 1 Timothy text, individual verse numbering, or transcription accuracy. Jeremiah's separate chapter-opening register remains pending and is not counted as completed.
