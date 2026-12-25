@@ -567,3 +567,14 @@ The user-supplied 1900 scan was rendered and inspected directly for PDF pages 42
 All 42 chapter headings (`ORI 1` through `ORI 42`) were checked against rendered page images. Multiple chapter openings share pages: 2–3 (p430), 4–5 (p431), 6–7 (p432), 8–9 (p433), 10–11 (p434), 12–13 (p435), 15–16 (p437), 17–19 (p438), 21–22 (p440), 23–24 (p441), 25–27 (p442), 29–30 (p444), 32–33 (p446), 35–36 (p448), 37–38 (p449), and 40–41 (p451). The opening page p429 has no legible printed folio in the scan; it is left blank rather than inferred.
 
 This register validates chapter-opening locations only. It does not validate the complete Job text, individual verse numbering, or transcription accuracy.
+
+
+## Psalms: all 150 chapter openings visually verified
+
+The user-supplied 1900 scan was rendered and inspected across PDF pages 453–510. All 150 chapter headings (`ORIN 1` through `ORIN 150`) were located and recorded in `docs/psalms-chapter-starts-verified.csv`. The register records PDF page, printed folio where visible, column, and approximate vertical region.
+
+Psalms begins on PDF page 453. The first opening page has no printed folio visible; from PDF page 454 onward, the printed folio is recorded. Psalm 119 is unusually long and spans multiple scanned pages; its opening is on PDF page 499 (printed folio 494). Psalms 150 begins on PDF page 509 and continues onto PDF page 510. The next book begins after that continuation.
+
+The page-level visual survey shows many shared-page starts, including four Psalms on PDF page 453, four on page 456, four on page 457, and up to seven short psalms on page 503. OCR was used only as an aid to locating headings; OCR misreads and missed headings were checked against the rendered page images and corrected in the register.
+
+This register validates chapter-opening locations only. It does not validate the complete Psalms text, individual verse numbering, poetic lineation, or transcription accuracy.
