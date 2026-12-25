@@ -619,3 +619,25 @@ The user-supplied 1900 scan was rendered and inspected directly for PDF pages 51
 | 31 | 528 | 523 | Lower-right column |
 
 Multiple chapter openings share pages: 1–2 (p510), 4–5 (p512), 6–7 (p513), 9–10 (p515), 11–12 (p516), 14–15 (p518), 17–18 (p520), 19–20 (p521), 22–23 (p523), 25–26 (p525), and 27–28 (p526). The Proverbs title and chapter 1 appear on the same scan page. This register validates chapter-opening locations only; it does not validate the complete text, verse numbering, or transcription accuracy.
+
+
+## Ecclesiastes: all 12 chapter openings visually verified
+
+The 1900 scan was rendered and inspected directly for PDF pages 529–535. All 12 chapter headings (`ORI 1` through `ORI 12`) were checked against the page images. Their locations are recorded in `docs/ecclesiastes-chapter-starts-verified.csv`.
+
+| Chapter | PDF page | Printed folio | Position |
+|---:|---:|---:|---|
+| 1 | 529 | 524 | Lower-left column, below book title |
+| 2 | 530 | 525 | Left column, middle |
+| 3 | 530 | 525 | Lower-right column |
+| 4 | 531 | 526 | Upper-right column |
+| 5 | 532 | 527 | Upper-left column |
+| 6 | 532 | 527 | Right column, middle |
+| 7 | 532 | 527 | Lower-right column |
+| 8 | 533 | 528 | Right column, middle |
+| 9 | 534 | 529 | Lower-left column |
+| 10 | 534 | 529 | Lower-right column |
+| 11 | 535 | 530 | Lower-left column |
+| 12 | 535 | 530 | Upper-right column |
+
+Multiple chapter openings share pages: 2–3 (p530), 5–7 (p532), 9–10 (p534), and 11–12 (p535). Chapter 1 begins on the same page as the Ecclesiastes title, below the heading. The printed folio on p529 is 524 because the preceding book's text occupies the upper portion of that scan page. This register validates chapter-opening locations only, not complete text, verse numbering, or transcription accuracy.
