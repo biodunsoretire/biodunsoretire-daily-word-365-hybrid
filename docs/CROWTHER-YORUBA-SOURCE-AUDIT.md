@@ -430,3 +430,10 @@ The scan-image survey covers all 25 chapter openings. The register is `docs/2-ki
 The register contains 25 entries for chapter numbers 1–25, with no missing or duplicate chapter IDs. The book begins on PDF p317 (printed folio 312). Chapters 16 and 17 begin in opposite columns on PDF p333; chapters 20 and 21 begin in opposite columns on p338. PDF p323 was checked as a continuation before chapter 7 begins on p324. Chapter 25 begins on PDF p342 (printed folio 337).
 
 **Scope limitation:** this is a structural chapter-opening inventory only. It does not validate verse-by-verse transcription, verse numbering, Yoruba diacritics, punctuation, poetry/paragraph structure or completeness. No scripture text has been imported into the active app; the Crowther-line source remains research-only.
+## 1 Chronicles: all 29 chapter starts visually indexed
+
+The scan-image survey covers all 29 chapter openings. The register is `docs/1-chronicles-chapter-starts-verified.csv`, recording PDF page, column and approximate vertical region, with printed folios where transcribed.
+
+The register contains 29 entries for chapter numbers 1–29, with no missing or duplicate chapter IDs. The book begins on PDF p343. Multiple openings share pages: chapters 3–4 (p346), 13–14 (p356), 18–19 (p360), 20–21 (p361), and 28–29 (p368). The scan's printed foliation is irregular in this section; uncertain folio values are deliberately left blank rather than inferred. The PDF page and visual chapter heading are the controlling locator.
+
+**Scope limitation:** this is a structural chapter-opening inventory only. It does not validate verse-by-verse transcription, verse numbering, Yoruba diacritics, punctuation, poetry/paragraph structure or completeness. No scripture text has been imported into the active app; the Crowther-line source remains research-only.
