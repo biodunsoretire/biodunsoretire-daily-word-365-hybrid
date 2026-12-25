@@ -904,3 +904,11 @@ This register validates chapter-opening locations only. It does not validate the
 - Printed folios: p933=928, p934=929, p935=930, p936=931, p937=932, p938=933, p939=934, p941=936.
 - James begins on PDF p942.
 - Register: `docs/hebrews-chapter-starts-verified.csv` (13 entries; chapters 1–13, no gaps or duplicates).
+
+### James — 5/5 chapters visually verified
+
+- Chapter openings visually checked on PDF pages 942–945.
+- Mapping: chapter 1 p942; chapter 2 p943; chapters 3–4 p944; chapter 5 p945.
+- Printed folios: p942=937, p943=938, p944=939, p945=940.
+- 1 Peter begins after James on the next source page.
+- Register: `docs/james-chapter-starts-verified.csv` (5 entries; chapters 1–5, no gaps or duplicates).
