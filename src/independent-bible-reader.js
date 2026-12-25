@@ -312,7 +312,7 @@ if (screen && !screen.dataset.independentReaderMounted) {
       writings:new Set(["JOB","PSA","PRO","RUT","SNG","ECC","LAM","EST","DAN","EZR","NEH","1CH","2CH"]),
       "gospel-acts":new Set(["MAT","MRK","LUK","JHN","ACT"]),
       "pauline-epistles":new Set(["ROM","1CO","2CO","GAL","EPH","PHP","COL","1TH","2TH","1TI","2TI","TIT","PHM"]),
-      "general-epistles":new Set(["HEB","JAS","1PE","2PE","1JN","2JN","3JN","JUD","REV"])
+      "general-epistles":new Set(["HEB","JAS","1PE","2PE","1JN","2JN","3JN","JUD"])
     };
     const scanChapter=async(bookId,chapterNo)=>{
       const rows=(bookId===state.book&&chapterNo===state.chapter)?state.rows:await getChapterVerses(state.translation,bookId,chapterNo);
