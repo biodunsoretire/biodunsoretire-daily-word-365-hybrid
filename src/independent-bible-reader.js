@@ -84,22 +84,27 @@ if (screen && !screen.dataset.independentReaderMounted) {
   const copyRange=el("button",{type:"button",className:"secondary"},"Copy range");
   const highlightRange=el("button",{type:"button",className:"secondary"},"Highlight range");
   const compareVerse=el("button",{type:"button",className:"secondary"},"Compare verse");
-  const compareEdition=el("select",{"aria-label":"Compare with translation"});
   const compareChoices=options.filter(item=>item.selectable);
-  compareChoices.forEach(item=>compareEdition.add(new Option(item.name+" · "+item.id,item.id)));
-  compareEdition.value=compareChoices.find(item=>item.id!==state.translation)?.id||state.translation;
-  actionButtons.append(copyRange,highlightRange,compareVerse,compareEdition);
+  const compareEditionA=el("select",{"aria-label":"First translation to compare"});
+  const compareEditionB=el("select",{"aria-label":"Second translation to compare"});
+  compareChoices.forEach(item=>{compareEditionA.add(new Option(item.name+" · "+item.id,item.id));compareEditionB.add(new Option(item.name+" · "+item.id,item.id));});
+  const compareLabelA=el("label",{},"First edition"),compareLabelB=el("label",{},"Second edition");
+  compareLabelA.append(compareEditionA);compareLabelB.append(compareEditionB);
+  compareEditionA.value=state.translation;
+  compareEditionB.value=compareChoices.find(item=>item.id!==state.translation)?.id||state.translation;
+  actionButtons.append(copyRange,highlightRange,compareVerse,compareLabelA,compareLabelB);
   const compareResults=el("div",{className:"independent-reader-compare", "aria-live":"polite"});
   verseActions.append(rangeGrid,actionButtons,compareResults);
 
   const searchDetails=el("details",{className:"independent-reader-category"});
   searchDetails.append(el("summary",{},"Search the Bible"));
   const searchControls=el("div",{className:"independent-reader-search-controls"});
-  const searchScope=el("select",{"aria-label":"Search scope"});
-  [["chapter","Current chapter"],["book","Current book"],["bible","Entire Bible"]].forEach(([value,label])=>searchScope.add(new Option(label,value)));
+  const searchScope=el("select",{"aria-label":"Search category"});
+  [["bible","Entire available Bible"],["chapter","Current chapter"],["book","Current book"],["old-testament","Old Testament"],["new-testament","New Testament"],["pentateuch","Pentateuch"],["prophets","Prophets"],["writings","Writings"],["gospel-acts","Gospel & Acts"],["pauline-epistles","Pauline Epistles"],["general-epistles","General Epistles"]].forEach(([value,label])=>searchScope.add(new Option(label,value)));
   const searchInput=el("input",{type:"search",placeholder:"Find a word or phrase","aria-label":"Search Bible text"});
   const searchButton=el("button",{type:"button",className:"secondary"},"Search");
-  searchControls.append(searchScope,searchInput,searchButton);
+  const searchClose=el("button",{type:"button",className:"secondary"},"Close search");
+  searchControls.append(searchScope,searchInput,searchButton,searchClose);
   const searchResults=el("div",{className:"independent-reader-search-results","aria-live":"polite"});
   searchDetails.append(searchControls,searchResults);
 
@@ -251,7 +256,7 @@ if (screen && !screen.dataset.independentReaderMounted) {
     if(start>end)[start,end]=[end,start];
     return {start,end};
   };
-  const plainVerseText=row=>plainText(row?.text||row?.rawText||"").replace(/\\s+/g," ").trim();
+  const plainVerseText=row=>plainText(row?.text||row?.rawText||"").replace(/\s+/g," ").trim();
   copyRange.addEventListener("click",async()=>{
     const {start,end}=selectedRange(),parts=[];
     for(let n=start;n<=end;n++){
@@ -259,7 +264,7 @@ if (screen && !screen.dataset.independentReaderMounted) {
       if(row)parts.push(bookRow()?.[1]+" "+state.chapter+":"+n+" "+plainVerseText(row));
     }
     if(!parts.length){setStatus("Choose a valid verse range to copy.");return;}
-    const value=parts.join("\\n");
+    const value=parts.join("\n");
     try{
       if(navigator.clipboard?.writeText)await navigator.clipboard.writeText(value);
       else{const field=el("textarea");field.value=value;field.style.position="fixed";field.style.opacity="0";document.body.append(field);field.select();const copied=document.execCommand("copy");field.remove();if(!copied)throw new Error("Clipboard access is unavailable.");}
@@ -280,17 +285,17 @@ if (screen && !screen.dataset.independentReaderMounted) {
     setStatus("Highlight range updated.");
   });
   compareVerse.addEventListener("click",async()=>{
-    const target=compareEdition.value;
-    if(!target||target===state.translation){setStatus("Choose a different translation to compare.");return;}
+    const first=compareEditionA.value,second=compareEditionB.value;
+    if(!first||!second||first===second){setStatus("Choose two different translations to compare.");return;}
     compareResults.textContent="Loading verse comparison…";
-    const selected=state.rows.find(item=>state.verse>=Number(item.verse)&&state.verse<=Number(item.verseEnd||item.verse));
-    const rows=[{name:options.find(item=>item.id===state.translation)?.name||state.translation,text:plainVerseText(selected)}];
     try{
-      const other=await getChapterVerses(target,state.book,state.chapter);
-      const match=other.find(item=>state.verse>=Number(item.verse)&&state.verse<=Number(item.verseEnd||item.verse));
-      rows.push({name:options.find(item=>item.id===target)?.name||target,text:plainVerseText(match)||"This verse is not available in the selected edition."});
+      const editions=await Promise.all([first,second].map(async id=>{
+        const chapterRows=id===state.translation?state.rows:await getChapterVerses(id,state.book,state.chapter);
+        const match=chapterRows.find(item=>state.verse>=Number(item.verse)&&state.verse<=Number(item.verseEnd||item.verse));
+        return {name:options.find(item=>item.id===id)?.name||id,text:plainVerseText(match)||"This verse is not available in the selected edition."};
+      }));
       compareResults.replaceChildren(el("strong",{},bookRow()?.[1]+" "+state.chapter+":"+state.verse+" · Comparison"));
-      rows.forEach(item=>{const p=el("p");p.append(el("strong",{},item.name+": "),document.createTextNode(item.text));compareResults.append(p);});
+      editions.forEach(item=>{const p=el("p");p.append(el("strong",{},item.name+": "),document.createTextNode(item.text));compareResults.append(p);});
     }catch(error){compareResults.textContent="Comparison could not be loaded: "+(error?.message||"unknown error");}
   });
   let searchRequest=0;
@@ -299,6 +304,16 @@ if (screen && !screen.dataset.independentReaderMounted) {
     searchResults.replaceChildren();
     if(!query){setStatus("Enter a word or phrase to search.");return;}
     const token=++searchRequest,scope=searchScope.value,found=[],limit=150;
+    const categoryBooks={
+      "old-testament":new Set(BOOKS.filter(row=>row[0]<=39).map(row=>row[3])),
+      "new-testament":new Set(BOOKS.filter(row=>row[0]>=40).map(row=>row[3])),
+      pentateuch:new Set(["GEN","EXO","LEV","NUM","DEU"]),
+      prophets:new Set(["ISA","JER","LAM","EZK","DAN","HOS","JOL","AMO","OBA","JON","MIC","NAM","HAB","ZEP","HAG","ZEC","MAL"]),
+      writings:new Set(["JOB","PSA","PRO","RUT","SNG","ECC","LAM","EST","DAN","EZR","NEH","1CH","2CH"]),
+      "gospel-acts":new Set(["MAT","MRK","LUK","JHN","ACT"]),
+      "pauline-epistles":new Set(["ROM","1CO","2CO","GAL","EPH","PHP","COL","1TH","2TH","1TI","2TI","TIT","PHM"]),
+      "general-epistles":new Set(["HEB","JAS","1PE","2PE","1JN","2JN","3JN","JUD","REV"])
+    };
     const scanChapter=async(bookId,chapterNo)=>{
       const rows=(bookId===state.book&&chapterNo===state.chapter)?state.rows:await getChapterVerses(state.translation,bookId,chapterNo);
       for(const row of rows){
@@ -312,8 +327,9 @@ if (screen && !screen.dataset.independentReaderMounted) {
     };
     try{
       const books=state.availableBooks;
-      const targets=scope==="chapter"?books.filter(item=>item[3]===state.book):scope==="book"?books.filter(item=>item[3]===state.book):books;
-      setStatus("Searching "+(scope==="chapter"?bookRow()?.[1]+" "+state.chapter:scope==="book"?bookRow()?.[1]:"the available Bible books")+"…");
+      const targets=scope==="chapter"||scope==="book"?books.filter(item=>item[3]===state.book):categoryBooks[scope]?books.filter(item=>categoryBooks[scope].has(item[3])):books;
+      const categoryName=searchScope.selectedOptions[0]?.textContent||"the available Bible books";
+      setStatus("Searching "+(scope==="chapter"?bookRow()?.[1]+" "+state.chapter:scope==="book"?bookRow()?.[1]:categoryName)+"…");
       for(const item of targets){
         const chapters=scope==="chapter"?[state.chapter]:await getChapterNumbers(state.translation,item[3],item[2]);
         for(const chapterNo of chapters){
@@ -325,17 +341,30 @@ if (screen && !screen.dataset.independentReaderMounted) {
       }
       if(token!==searchRequest)return;
       if(!found.length){searchResults.textContent="No matches found.";setStatus("Search completed · no matches.");return;}
+      const appendMatch=(parent,value,term)=>{
+        const source=String(value||""),needle=String(term||"").toLocaleLowerCase();let cursor=0;
+        while(needle){
+          const index=source.toLocaleLowerCase().indexOf(needle,cursor);
+          if(index<0)break;
+          parent.append(document.createTextNode(source.slice(cursor,index)));
+          parent.append(el("mark",{},source.slice(index,index+needle.length)));
+          cursor=index+needle.length;
+        }
+        parent.append(document.createTextNode(source.slice(cursor)));
+      };
       found.forEach(item=>{
         const button=el("button",{type:"button",className:"secondary"});
         const bookName=state.availableBooks.find(entry=>entry[3]===item.bookId)?.[1]||item.bookId;
-        button.append(el("strong",{},bookName+" "+item.chapter+":"+item.verse),document.createTextNode(" · "+item.text.slice(0,240)));
-        button.addEventListener("click",()=>{searchDetails.open=false;openPassage(item.bookId,item.chapter,item.verse);});
+        button.append(el("strong",{},bookName+" "+item.chapter+":"+item.verse),document.createTextNode(" · "));
+        appendMatch(button,item.text.slice(0,240),searchInput.value.trim());
+        button.addEventListener("click",()=>{searchDetails.open=true;openPassage(item.bookId,item.chapter,item.verse);});
         searchResults.append(button);
       });
       setStatus("Found "+found.length+(found.length===limit?" or more":"")+" matches. Select a result to open it.");
     }catch(error){if(token===searchRequest)setStatus("Search could not be completed: "+(error?.message||"unknown error"));}
   }
   searchButton.addEventListener("click",runSearch);
+  searchClose.addEventListener("click",()=>{searchDetails.open=false;searchResults.replaceChildren();searchInput.value="";setStatus("Bible search closed.");});
   searchInput.addEventListener("keydown",event=>{if(event.key==="Enter")runSearch();});
   rangeStart.addEventListener("change",()=>{const {start}=selectedRange();rangeStart.value=String(start);});
   rangeEnd.addEventListener("change",()=>{const {end}=selectedRange();rangeEnd.value=String(end);});
@@ -365,7 +394,8 @@ if (screen && !screen.dataset.independentReaderMounted) {
   strongDialog.addEventListener("click",event=>{if(event.target===strongDialog)strongDialog.hidden=true;});
   translation.addEventListener("change",()=>{
     state.translation=translation.value;
-    compareEdition.value=compareChoices.find(item=>item.id!==state.translation)?.id||state.translation;
+    compareEditionA.value=state.translation;
+    compareEditionB.value=compareChoices.find(item=>item.id!==state.translation)?.id||state.translation;
     updateBookOptions();
     state.chapter=1;state.verse=1;
     openPassage(state.book,1,1);
