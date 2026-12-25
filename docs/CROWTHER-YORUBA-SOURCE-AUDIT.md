@@ -388,3 +388,10 @@ The scan-image survey now covers all 24 Joshua chapter openings. The register is
 The register contains 24 entries for chapter numbers 1–24, with no missing or duplicate chapter IDs. Joshua opens on PDF p190 (printed folio 185), following the title and IWE JOSUA. Two chapters share PDF p192 (chapters 3 and 4), p204 (chapters 16 and 17), and p207 (chapters 20 and 21). Chapter 22 begins on PDF p209; p208 was checked as a continuation page. Chapters 23 and 24 begin on PDF p210 and p211 respectively. The survey used page images across PDF pp190–211, with enlarged checks of the shared-opening pages p192, p204 and p207.
 
 **Scope limitation:** this is a structural chapter-opening inventory only. It does not validate verse-by-verse transcription, verse numbering, Yoruba diacritics, punctuation, poetry/paragraph structure or completeness. No scripture text has been imported into the active app; the Crowther-line source remains research-only.
+## Judges: all 21 chapter starts visually indexed
+
+The scan-image survey covers all 21 Judges chapter openings. The register is `docs/judges-chapter-starts-verified.csv`, recording PDF page, printed folio, column and approximate vertical region for each chapter start.
+
+The register contains 21 entries for chapter numbers 1–21, with no missing or duplicate chapter IDs. Judges begins on PDF p212 (printed folio 207). Multiple chapter openings share pages: chapters 10–11 on PDF p223, chapters 12–13 on p225, chapters 15–16 on p227, and chapters 17–18 on p229. PDF p220 was checked as a continuation page before chapter 9 begins on p221. The final chapter, Judges 21, begins on PDF p233 (printed folio 228).
+
+**Scope limitation:** this is a structural chapter-opening inventory only. It does not validate verse-by-verse transcription, verse numbering, Yoruba diacritics, punctuation, poetry/paragraph structure or completeness. No scripture text has been imported into the active app; the Crowther-line source remains research-only.
