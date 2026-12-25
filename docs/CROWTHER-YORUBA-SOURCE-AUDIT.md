@@ -22,8 +22,10 @@ The contents page lists 39 Old Testament books and 27 New Testament books. The c
 
 Using Poppler `pdftotext -raw` on the user-supplied PDF produced a text layer of approximately 4.9 MB, 55,200 lines and 866,255 whitespace-delimited tokens. The PDF has 969 non-empty text pages, including front matter and the printer's colophon. A review-index script was run against this exact checksum and produced 820 isolated chapter-heading candidates and 30,063 verse-start line candidates. Those counts are deliberately reported as candidates: the 820 chapter headings are fewer than the 1,189 chapters listed in the contents, so the index is not complete and must not be treated as a parsed canon.
 
-Sampled locations:
-- PDF page 10: Genesis 1.
+Sampled locations and page-image checks:
+- PDF page 10: Genesis 1; the opening book title and chapter heading are visibly present.
+- PDF page 55: Genesis 50 concludes in the upper portion; the new book title **EKSODU** and `ORI 1` begin in the lower portion. This confirms that book boundaries can occur mid-page and must retain column/vertical-position provenance.
+- PDF page 92: Exodus 40 concludes in the upper portion; **LEFITIKU** and `ORI 1` begin in the lower portion. This independently confirms a second mid-page book transition.
 - PDF page 500: Psalm 119.
 - PDF page 901: 2 Corinthians 9–10.
 - PDF page 971: Revelation 22.
