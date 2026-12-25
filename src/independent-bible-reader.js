@@ -119,7 +119,7 @@ if (screen && !screen.dataset.independentReaderMounted) {
   const searchInput=el("input",{type:"search",placeholder:"Find a word or phrase","aria-label":"Search Bible text"});
   const searchButton=el("button",{type:"button",className:"secondary"},"Search");
   const searchClose=el("button",{type:"button",className:"secondary"},"Close search");
-  const searchMore=el("button",{type:"button",className:"secondary"},"Load more results");searchMore.hidden=true;
+  const searchMore=el("button",{type:"button",className:"secondary",id:"dw365-search-more"},"Load more results");searchMore.hidden=true;
   searchControls.append(searchScope,searchInput,searchButton,searchClose);
   const searchResults=el("div",{className:"independent-reader-search-results","aria-live":"polite"});
   searchDetails.append(searchControls,searchResults,searchMore);
