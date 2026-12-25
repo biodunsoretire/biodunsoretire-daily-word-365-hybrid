@@ -53,3 +53,14 @@ The title page of this 1900 witness names the BFBS publisher, not the translator
 ## Reproducibility
 
 The source PDF was materialised for analysis in the current work session at `/mnt/data/files/Bibeli_mimo copy.pdf`. The exact file checksum above identifies this witness. The extracted text was kept as an analysis artifact and has not been committed as scripture data.
+
+
+## Additional visually verified book-opening landmarks
+
+The following are page-image checks against the supplied PDF, not OCR-only inferences:
+
+- PDF page 119: **NUMERI**, ORI 1 begins in the lower portion after Leviticus 27 ends in the upper portion.
+- PDF page 158: **DEUTERONOMI 1** begins at the top of the page.
+- PDF page 190: **JOSUA 1** begins at the top of the page.
+
+These observations reinforce the need to record a book/chapter start as a page location plus its position within the page (column and vertical region), not merely as a page number. The page-image samples are available in the analysis workspace; the source PDF checksum above remains the identifier for the witness.
