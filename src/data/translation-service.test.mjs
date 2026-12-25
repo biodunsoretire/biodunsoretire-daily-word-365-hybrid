@@ -45,10 +45,13 @@ test("Yoruba book mapping retains canonical app ordering and labels",()=>{
 
 test("HelloAO Yoruba source evidence preserves exact edition metadata and retrieval time",()=>{
   const edition={id:"yor-test-edition",language:"yor",name:"Bíbélì Mímọ́",license:{publicDomain:true,derivatives:"allowed",notice:"Source notice"},licenseUrl:"https://example.org/licence"};
-  const evidence=createHelloAoEditionEvidence(edition,Date.UTC(2026,11,25,12,0,0));
+  const catalogue={commercialUse:"allowed",derivatives:"allowed",copyleft:false,publicDomain:false};
+  const evidence=createHelloAoEditionEvidence(edition,Date.UTC(2026,11,25,12,0,0),catalogue);
   assert.equal(evidence.provider,"HelloAO Free Use Bible API");
   assert.equal(evidence.editionId,"yor-test-edition");
   assert.deepEqual(evidence.licence,edition.license);
+  assert.deepEqual(evidence.catalogueRights,catalogue);
+  assert.match(evidence.catalogueRightsScope,/does not replace or override/);
   assert.equal(evidence.retrievedAt,"2026-12-25T12:00:00.000Z");
   assert.deepEqual(evidence.raw,edition);
   assert.match(evidence.metadataEndpoint,/available_translations\.json$/);
