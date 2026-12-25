@@ -1,0 +1,8 @@
+chapter,pdf_page,printed_folio,column,vertical_region,verification,note
+1,708,708,left,lower-half below MIKA title,visual,"ORI 1 heading checked in rendered page image; printed folio appears anomalously as 708"
+2,709,704,left,upper,visual,"ORI 2 heading checked in rendered page image"
+3,709,704,right,upper,visual,"ORI 3 heading checked in rendered page image"
+4,709,704,right,lower,visual,"ORI 4 heading checked in rendered page image"
+5,710,705,right,upper,visual,"ORI 5 heading checked in rendered page image"
+6,711,706,left,upper,visual,"ORI 6 heading checked in rendered page image"
+7,711,706,right,upper,visual,"ORI 7 heading checked in rendered page image"
