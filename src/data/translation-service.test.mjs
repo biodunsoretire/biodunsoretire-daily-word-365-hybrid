@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { getReaderBooks, getTranslationOptions, getTranslationAudioPolicy, LXX_EXTENDED_BOOKS } from "../translation-service.mjs";
+import { getReaderBooks, getTranslationOptions, getTranslationAudioPolicy, LXX_EXTENDED_BOOKS, mapHelloAoBooks } from "../translation-service.mjs";
 import { BOOKS } from "./programme-365.mjs";
 
 test("independent Reader exposes all nineteen catalogue editions",()=>{
@@ -29,4 +29,16 @@ test("API.Bible audio follows the verified edition-specific permissions",()=>{
   assert.equal(getTranslationAudioPolicy("AMP").allowed,false);
   assert.equal(getTranslationAudioPolicy("KJV").allowed,true);
   assert.equal(getTranslationAudioPolicy("YOR").allowed,true);
+});
+
+test("Yoruba book list is constrained to books and chapter counts supplied by the source",()=>{
+  const rows=mapHelloAoBooks({books:[
+    {id:"GEN",numberOfChapters:50},{id:"PSA",numberOfChapters:150},{id:"JHN",numberOfChapters:21},
+    {id:"REV",numberOfChapters:22},{id:"XXX",numberOfChapters:99},{id:"EXO",numberOfChapters:0}
+  ]},BOOKS);
+  assert.deepEqual(rows.map(row=>[row[3],row[2]]),[["GEN",50],["PSA",150],["JHN",21],["REV",22]]);
+});
+test("Yoruba book mapping retains canonical app ordering and labels",()=>{
+  const rows=mapHelloAoBooks({books:[{id:"JHN",numberOfChapters:21},{id:"GEN",numberOfChapters:50}]},BOOKS);
+  assert.deepEqual(rows.map(row=>row[1]),["Genesis","John"]);
 });
