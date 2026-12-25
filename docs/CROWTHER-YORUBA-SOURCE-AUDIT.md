@@ -641,3 +641,21 @@ The 1900 scan was rendered and inspected directly for PDF pages 529–535. All 1
 | 12 | 535 | 530 | Upper-right column |
 
 Multiple chapter openings share pages: 2–3 (p530), 5–7 (p532), 9–10 (p534), and 11–12 (p535). Chapter 1 begins on the same page as the Ecclesiastes title, below the heading. The printed folio on p529 is 524 because the preceding book's text occupies the upper portion of that scan page. This register validates chapter-opening locations only, not complete text, verse numbering, or transcription accuracy.
+
+
+## Song of Solomon: all 8 chapter openings visually verified
+
+The 1900 scan was rendered and inspected directly for PDF pages 536–539. All eight chapter headings (`ORI 1` through `ORI 8`) were checked against the page images. Their locations are recorded in `docs/song-of-solomon-chapter-starts-verified.csv`.
+
+| Chapter | PDF page | Printed folio | Position |
+|---:|---:|---:|---|
+| 1 | 536 | 531 | Lower-left column, below book title |
+| 2 | 536 | 531 | Lower-right column |
+| 3 | 537 | 532 | Lower-left column |
+| 4 | 537 | 532 | Upper-right column |
+| 5 | 537 | 532 | Lower-right column |
+| 6 | 538 | 533 | Lower-left column |
+| 7 | 538 | 533 | Lower-right column |
+| 8 | 539 | 534 | Left column, below upper continuation text |
+
+Multiple chapter openings share pages: 1–2 (p536), 3–5 (p537), and 6–7 (p538). Chapter 1 begins below the book title, while the preceding book's final verses remain at the top of p536. Chapter 8 is the final chapter and appears on p539 before the Isaiah title and opening. This register validates chapter-opening locations only, not the complete text, verse numbering, or transcription accuracy.
