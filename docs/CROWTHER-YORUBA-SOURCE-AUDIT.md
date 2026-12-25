@@ -286,3 +286,19 @@ A raw 45-page locator table has been committed as `docs/crowther-genesis-page-he
 The contact-sheet image survey confirms that the printed running heads and in-text ORI headings are useful locators, but the extracted text is too noisy to build an authoritative chapter-to-page map automatically. The next review pass must compare each candidate against a high-resolution crop of the page header and the in-text chapter heading, recording separate evidence when the chapter begins mid-page or mid-column.
 
 **Pilot result:** Genesis page-level raw evidence is now preserved; a complete 50-chapter verified location map has not yet been established. No scripture text has been imported or corrected.
+
+
+### Genesis: visual running-head inventory completed for PDF pages 10–54
+
+I generated enlarged header crops from the original scan and checked the running heads page by page. The visually transcribed record is in `docs/crowther-genesis-visual-running-heads.csv`. It covers all 45 Genesis body pages, including continuation pages, and deliberately distinguishes a printed chapter number in the running head from a verified in-text chapter start.
+
+Examples of important corrections and cautions:
+- PDF p11 visibly reads **GENESISI 2, 3**; the embedded text layer corrupts the second number.
+- PDF p14 visibly reads **GENESISI 6, 7**, and the body visibly contains **ORI 6**.
+- PDF p15 visibly reads **GENESISI 8, 9**, although the OCR chapter-heading scan finds neither heading on that page.
+- PDF p20 visibly reads **GENESISI 15, 16**.
+- PDF p38 visibly reads **GENESISI 33, 34**, and both ORI headings are detected in the text layer.
+- PDF p43 visibly reads **GENESISI 38, 39**; the body contains the chapter 38 heading and the running head signals the later chapter.
+- Pages 28, 36, 42 and 47 repeat the preceding chapter's running head and are recorded as continuation pages, not falsely counted as new chapters.
+
+This is a verified *page-header inventory*, not yet a complete 50-row chapter-start register. A chapter number in a running head can refer to content carried over from a previous page, so the exact in-text start still needs to be located and checked. The source text remains untranscribed and unvalidated.
