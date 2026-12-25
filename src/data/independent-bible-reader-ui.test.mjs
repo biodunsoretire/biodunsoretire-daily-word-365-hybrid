@@ -83,3 +83,23 @@ test("continuous Bible audio replenishes the native queue until the end of the b
   assert.match(reader, /nextChapterIndex:state\.chapters\.indexOf\(lastQueuedChapter\)\+1/);
   assert.match(reader, /audioQueueSession\+\+;activeAudioQueue=null/);
 });
+
+const displaySettings = await readFile(new URL("../display-settings.js", import.meta.url), "utf8");
+const nativeTtsPlugin = await readFile(new URL("../../native-tts/DailyWordTtsPlugin.java", import.meta.url), "utf8");
+
+test("screen-awake preference uses browser Wake Lock with native Android fallback", () => {
+  assert.match(displaySettings, /navigator\.wakeLock\?\.request/);
+  assert.match(displaySettings, /DailyWordTts\?\.setKeepScreenOn/);
+  assert.match(displaySettings, /setNativeKeepScreenOn\(true\)/);
+  assert.match(displaySettings, /setNativeKeepScreenOn\(false\)/);
+  assert.match(displaySettings, /visibilitychange/);
+  assert.match(displaySettings, /localStorage\.setItem\("dw_wakeLock"/);
+});
+
+test("native TTS Capacitor plugin controls the Android window keep-screen-on flag", () => {
+  assert.match(nativeTtsPlugin, /@PluginMethod\s+public void setKeepScreenOn\(PluginCall call\)/);
+  assert.match(nativeTtsPlugin, /WindowManager\.LayoutParams\.FLAG_KEEP_SCREEN_ON/);
+  assert.match(nativeTtsPlugin, /window\.addFlags\(/);
+  assert.match(nativeTtsPlugin, /window\.clearFlags\(/);
+  assert.match(nativeTtsPlugin, /call\.resolve\(result\)/);
+});
