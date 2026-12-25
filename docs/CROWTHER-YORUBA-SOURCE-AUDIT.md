@@ -946,3 +946,9 @@ This register validates chapter-opening locations only. It does not validate the
 - The single chapter begins on PDF page 956 in the upper-left portion beneath the heading `EPISTELI EKETA TI JOHANNU`.
 - No separate `ORI 1` heading or legible printed folio is visible on the opening page.
 - Register: `docs/3-john-chapter-starts-verified.csv` (1 entry).
+
+### Jude — 1/1 chapter visually verified
+
+- The single chapter begins on PDF page 956, printed folio 951, in the lower-left portion beneath the heading `EPISTELI TI JUDA`.
+- Jude shares PDF page 956 with the continuation of 3 John above it; there is no separate `ORI 1` heading.
+- Register: `docs/jude-chapter-starts-verified.csv` (1 entry).
