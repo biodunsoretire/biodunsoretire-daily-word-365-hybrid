@@ -409,3 +409,10 @@ The scan-image survey covers all 31 chapter openings. The register is `docs/1-sa
 The register contains 31 entries for chapter numbers 1–31, with no missing or duplicate chapter IDs. The book begins on PDF p237 (printed folio 232). Multiple openings share pages: chapters 5–6 (p241), 8–9 (p243), 11–12 (p246), 19–20 (p255), 21–22 (p257), and 29–30 (p264). PDF p244 and p249 were checked as continuation pages between chapter-opening landmarks. Chapter 31 begins on PDF p265 (printed folio 260).
 
 **Scope limitation:** this is a structural chapter-opening inventory only. It does not validate verse-by-verse transcription, verse numbering, Yoruba diacritics, punctuation, poetry/paragraph structure or completeness. No scripture text has been imported into the active app; the Crowther-line source remains research-only.
+## 2 Samuel: all 24 chapter starts visually indexed
+
+The scan-image survey covers all 24 chapter openings. The register is `docs/2-samuel-chapter-starts-verified.csv`, recording PDF page, printed folio, column and approximate vertical region.
+
+The register contains 24 entries for chapter numbers 1–24, with no missing or duplicate chapter IDs. The book begins on PDF p266 (printed folio 261). Multiple openings share a page: chapters 6–7 and 10–11 both share their respective pages (p271 and p274). PDF p277 and p284 were checked as continuation pages; chapter 14 begins on p278 and chapter 20 on p285. Chapter 24 begins on PDF p289 (printed folio 284).
+
+**Scope limitation:** this is a structural chapter-opening inventory only. It does not validate verse-by-verse transcription, verse numbering, Yoruba diacritics, punctuation, poetry/paragraph structure or completeness. No scripture text has been imported into the active app; the Crowther-line source remains research-only.
