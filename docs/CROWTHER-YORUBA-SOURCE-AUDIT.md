@@ -139,3 +139,12 @@ All four are image-verified. OCR was used only to identify candidate pages; the 
 - PDF page 539, printed page 534: Song of Solomon concludes in the upper portion. A divider separates it from the prophetic books. The heading **IWE WOLI ISAIAH.** appears below; **ORI 1.** and Isaiah 1 begin in the lower portion. The book heading and chapter opening were visually confirmed.
 - PDF page 582: **IWE WOLI JEREMIAH.** and **ORI 1.** begin at the top. Jeremiah 1 starts in the left column; **ORI 2.** begins in the right column on the same page. Both chapter starts and the two-column reading order were visually confirmed. A printed folio is not legible on this page, so none is assigned.
 - These are prophetic books. Chapter headings are structural boundaries; retain verse numbering and column order. Do not infer prose paragraph boundaries from line breaks alone.
+
+
+## Lamentations, Ezekiel and Daniel: visually verified openings
+
+- PDF page 630, printed page 625: Jeremiah concludes in the upper portion. A divider separates the next book, headed **EKÚN JEREMIAH.** Lamentations **ORI 1.** begins in the lower half. The heading and opening chapter were visually confirmed.
+- PDF page 631, printed page 626: running header **EKÚN JEREMIAH 2**; **ORI 2.** begins in the left column. This confirms the chapter progression in the five-chapter Lamentations section.
+- PDF page 634, printed page 629: the running header identifies **ESEKIELI 1.** The page begins with the preceding Ezekiel text and **ORI 5** above; a divider introduces **IWE WOLI ESEKIELI.**, then **ORI 1.** and Ezekiel 1 begin in the lower portion. The page image confirms the transition and the chapter-one start.
+- PDF page 678: **IWE WOLI DANIELI.** and **ORI 1.** begin at the top of the page; **ORI 2.** begins in the lower right column. Both starts were visually confirmed. A printed folio is not legible in this image, so none is assigned.
+- These pages use two-column text. Column order and chapter headings must be preserved. Lamentations' poetic structure should not be flattened into prose paragraphs.
