@@ -98,7 +98,8 @@ if (screen && !screen.dataset.independentReaderMounted) {
       const label=el("label",{},"Edition "+(index+1));
       const select=el("select",{"aria-label":"Translation "+(index+1)+" to compare"});
       compareChoices.forEach(item=>select.add(new Option(item.name+" · "+item.id,item.id)));
-      const preferred=index===0?state.translation:compareChoices.find(item=>item.id!==state.translation)?.id||state.translation;
+      const alternatives=compareChoices.filter(item=>item.id!==state.translation);
+      const preferred=index===0?state.translation:(alternatives[index-1]?.id||compareChoices[index]?.id||state.translation);
       select.value=compareChoices.some(item=>item.id===previous[index])?previous[index]:preferred;
       label.append(select);compareSelectors.append(label);
     }
@@ -446,8 +447,9 @@ if (screen && !screen.dataset.independentReaderMounted) {
   strongDialog.addEventListener("click",event=>{if(event.target===strongDialog)strongDialog.hidden=true;});
   translation.addEventListener("change",()=>{
     state.translation=translation.value;
-    compareEditionA.value=state.translation;
-    compareEditionB.value=compareChoices.find(item=>item.id!==state.translation)?.id||state.translation;
+    rebuildCompareSelectors();
+    const firstCompare=compareSelectors.querySelector("select");
+    if(firstCompare)firstCompare.value=state.translation;
     updateBookOptions();
     state.chapter=1;state.verse=1;
     openPassage(state.book,1,1);
