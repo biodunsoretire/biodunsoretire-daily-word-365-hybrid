@@ -40,7 +40,7 @@ test("Bíbélì Mímọ́ uses the HelloAO source resolver and caches chapter da
   assert.match(translationService, /resolveHelloAoYor/);
   assert.match(translationService, /fetchHelloAoChapter/);
   assert.match(translationService, /available_translations\.json/);
-  assert.match(translationService, /license\.derivatives==="allowed"/);
+  assert.match(translationService, /licence\.derivatives==="allowed"/);
 });
 
 test("NLT and MSG are restricted to one-chapter audio while AMP remains blocked", () => {
