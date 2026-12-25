@@ -940,3 +940,9 @@ This register validates chapter-opening locations only. It does not validate the
 - The single chapter begins on PDF page 955, printed folio 950, in the lower-left portion beneath the heading `EPISTELI EKEJI TI JOHANNU`.
 - No separate `ORI 1` heading is printed.
 - Register: `docs/2-john-chapter-starts-verified.csv` (1 entry).
+
+### 3 John — 1/1 chapter visually verified
+
+- The single chapter begins on PDF page 956 in the upper-left portion beneath the heading `EPISTELI EKETA TI JOHANNU`.
+- No separate `ORI 1` heading or legible printed folio is visible on the opening page.
+- Register: `docs/3-john-chapter-starts-verified.csv` (1 entry).
