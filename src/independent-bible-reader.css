@@ -33,3 +33,9 @@
 html[data-dw-theme="black"] .independent-reader-category,html[data-dw-theme="gray"] .independent-reader-category,html[data-dw-theme="sapphire"] .independent-reader-category,html[data-dw-theme="olive"] .independent-reader-category,html[data-dw-theme="rosewood"] .independent-reader-category{--dw-reader-soft:#202838;--dw-reader-control:#171f2d;--dw-reader-ink:#e9edf5;--dw-reader-border:#3a4557;--dw-reader-accent:#e4bd69}
 
 /* Categorised panels are intentionally collapsed until opened to keep reading uncluttered. */
+
+.independent-reader-action-buttons label{display:grid;gap:4px;flex:1 1 145px;min-width:0;font-size:.72rem;font-weight:700}
+.independent-reader-action-buttons label select{width:100%;min-width:0}
+.independent-reader-search-controls button:last-child{white-space:nowrap}
+.independent-reader-search-results mark{padding:0 2px;border-radius:3px;background:#ffe08a;color:#35270a;font-weight:850}
+html[data-dw-theme="black"] .independent-reader-search-results mark,html[data-dw-theme="gray"] .independent-reader-search-results mark,html[data-dw-theme="sapphire"] .independent-reader-search-results mark,html[data-dw-theme="olive"] .independent-reader-search-results mark,html[data-dw-theme="rosewood"] .independent-reader-search-results mark{background:#765a20;color:#fff3d1}
