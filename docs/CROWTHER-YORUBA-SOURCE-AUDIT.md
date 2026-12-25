@@ -995,3 +995,8 @@ These changes correct the chapter-opening position metadata only; the PDF page a
 ### Acts landmark QC — opening section rechecked
 
 A further high-resolution page-image review of PDF pages 839–858 rechecked the chapter-opening sequence from Acts 1 through the opening of Acts 18 against the CSV register. The page/column placements were consistent with the scan; no additional corrections were identified in this pass. This review supplements, but does not replace, the previously recorded individual corrections for chapters 3–6 and 16–17. The vertical-region labels remain descriptive landmarks rather than exact coordinates. The Acts register is still subject to a final completeness review before this stage is closed.
+
+
+### Acts landmark QC — final consistency check passed
+
+The complete 28-row Acts register was checked for sequential chapter IDs (1–28), page range (PDF pp. 839–869), nondecreasing page order, populated left/right column labels, and visual-verification status. All checks passed. The printed folio values were also checked against the page images and the register's page-to-folio mapping. This caught one additional metadata error: chapter 3 is on PDF p842, whose visible printed folio is 837 (not 836); the CSV has been corrected. The Acts chapter-opening landmark register is now complete for this stage. This certifies chapter-opening locations and their page/column metadata only; it does not certify verse transcription, verse numbering, or the complete Acts text.
