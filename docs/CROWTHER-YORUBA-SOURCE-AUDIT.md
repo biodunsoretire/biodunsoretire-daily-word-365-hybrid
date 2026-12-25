@@ -714,3 +714,12 @@ This register validates chapter-opening locations only. It does not validate the
 The 1900 scan was rendered and inspected directly across PDF pages 698–699. All three chapter headings (`ORI 1` through `ORI 3`) were checked against the page images and recorded in `docs/joel-chapter-starts-verified.csv`. The register contains three rows, three unique chapter numbers, and no missing or duplicate chapter IDs. Joel begins on PDF page 698 (printed folio 693), below the Joel title; chapters 1 and 2 both begin on p698. Chapter 3 begins on p699 (printed folio 694). Amos begins on PDF page 700.
 
 This register validates chapter-opening locations only. It does not validate the complete Joel text, individual verse numbering, or transcription accuracy. Jeremiah's separate chapter-opening register remains pending and is not counted as completed.
+
+
+## Amos: all 9 chapter openings visually verified
+
+The 1900 scan was rendered and inspected directly across PDF pages 700–705. All nine chapter headings (`ORI 1` through `ORI 9`) were checked against the page images and recorded in `docs/amos-chapter-starts-verified.csv`. The register contains nine rows, nine unique chapter numbers, and no missing or duplicate chapter IDs. Amos begins on PDF page 700 (printed folio 695), below the book title; chapter 9 begins on PDF page 705 (printed folio 700). Obadiah follows on the same page below the Amos text.
+
+Multiple chapter openings share pages: 2–3 (p701), 4–5 (p702), and 7–8 (p704). Chapter 6 begins on p703 and chapter 9 on p705. All locations were checked against the printed `ORI` headings in the page images.
+
+This register validates chapter-opening locations only. It does not validate the complete Amos text, individual verse numbering, or transcription accuracy. Jeremiah's separate chapter-opening register remains pending and is not counted as completed.
