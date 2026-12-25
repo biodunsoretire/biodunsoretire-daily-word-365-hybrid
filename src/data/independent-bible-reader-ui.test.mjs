@@ -106,3 +106,16 @@ test("native TTS Capacitor plugin controls the Android window keep-screen-on fla
   assert.match(nativeTtsPlugin, /window\.clearFlags\(/);
   assert.match(nativeTtsPlugin, /call\.resolve\(result\)/);
 });
+
+test("changing translation preserves the current book, chapter and verse", () => {
+  assert.match(reader, /const target=\{book:state\.book,chapter:state\.chapter,verse:state\.verse\}/);
+  assert.match(reader, /openPassage\(target\.book,target\.chapter,target\.verse\)/);
+  assert.doesNotMatch(reader, /state\.chapter=1;state\.verse=1;\s*openPassage\(state\.book,1,1\)/);
+});
+
+test("long translation names cannot expand the independent Reader beyond the phone viewport", () => {
+  assert.match(readerCss, /#independent-bible-reader\s*\{\s*overflow-x:clip/);
+  assert.match(readerCss, /\.independent-reader-nav select\s*\{[^}]*max-width:100%/s);
+  assert.match(readerCss, /\.independent-reader-nav select\s*\{[^}]*text-overflow:ellipsis/s);
+  assert.match(readerCss, /\.independent-reader-nav label\s*\{[^}]*min-width:0/s);
+});
