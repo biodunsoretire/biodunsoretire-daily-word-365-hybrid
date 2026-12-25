@@ -152,3 +152,17 @@ All entries below were checked against rendered page images of the checksum-iden
 - A divider separates it from **IṢE AWỌN APOSTELI.** (Acts), which begins in the lower half of the page.
 - **ORI 1.** begins below the heading in the left column; the text continues in the right column.
 - The printed folio, book heading and chapter-one start were visually confirmed. This remains a page-layout landmark only; the complete Acts transcription and verse sequence have not been audited.
+
+
+## Romans: Pauline epistle opening visually verified
+
+- PDF page 870, printed page 865: the end of Acts 28 occupies the upper portion.
+- A divider separates it from **EPISTELI TI PAULU APOSTELI SI AWỌN ARA ROMU.**
+- **ORI 1.** begins below the epistle heading in the lower left column; the text continues in the right column.
+- The title, chapter-one heading, printed folio and page layout were checked directly against the rendered image. This is not a full Romans text audit.
+
+## First Corinthians: Pauline epistle opening visually verified
+
+- PDF page 883: the page is headed **EPISTELI IKINI TI PAULU APOSTELI SI AWỌN ARA KORINTI.**
+- **ORI 1.** begins below the title in the left column; the chapter continues in the right column.
+- The page image was checked directly. No printed folio is asserted from this image. This is an opening-layout landmark only, not a validation of the complete epistle transcription.
