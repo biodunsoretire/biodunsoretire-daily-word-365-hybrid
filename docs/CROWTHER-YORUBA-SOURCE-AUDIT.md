@@ -341,3 +341,13 @@ Two chapters begin on the same page in this first segment (Exodus 5–6 on PDF p
 
 This is a partial structural inventory (18 of 40 Exodus chapters), not a verse transcription or a text-validation result. No extracted Yoruba text is being imported into the app.
 
+## Exodus: chapter-start register completed (40 chapters)
+
+**Status update (supersedes the preceding note that only the first 18 Exodus chapters had been indexed):** the scan-image survey now covers all 40 Exodus chapter openings. The complete page/column/position register is `docs/exodus-chapter-starts-verified.csv`.
+
+The register contains 40 rows for chapter numbers 1–40, with no missing or duplicate chapter IDs. Each row records PDF page, printed folio, column and approximate vertical region. Multi-chapter pages are represented separately: chapters 5–6 (PDF p59), 17–18 (p70), 24–25 (p76), and 31–32 (p83). PDF p81 was checked as a continuation page within chapter 29; no new ORI heading was entered there.
+
+**One explicit qualification:** on PDF page 66 (printed folio 61), the small running-head and ORI numeral is typographically ambiguous at the available scan rendering and resembles “18”. The chapter's opening wording and subject matter identify the passage as Exodus 13, so the register assigns chapter 13 but flags the numeral for a clearer crop/typographic recheck. This is a provisional chapter-number identification, not an OCR correction silently passed off as certain.
+
+The 40-row inventory verifies structural locations only. It does not establish that all 40 chapters' verse text is complete or accurately transcribed, and it does not validate verse numbering, Yoruba diacritics, punctuation, paragraphing or poetry. The scan remains research-only; no scripture text has been added to the active app.
+
