@@ -331,3 +331,13 @@ PDF page 42 was also inspected: it carries the continuation of Genesis 37 and do
 
 **Scope limitation:** this completes only the visual location register for the 50 Genesis chapter headings. It does not validate Genesis verse text, verse numbering, diacritics, punctuation, paragraph/poetry structure, or completeness of the OCR transcription. The Yoruba source remains research-only and must not be enabled or packaged as a selectable translation on the strength of this chapter map alone.
 
+## Exodus: first 18 chapter starts visually indexed
+
+The Exodus chapter-start review has begun using the same image-first method as the completed Genesis register. The first 18 chapter starts have been located in the original scan and recorded in `docs/exodus-chapter-starts-verified.csv`, with PDF page, printed folio, column and approximate vertical position.
+
+Two chapters begin on the same page in this first segment (Exodus 5–6 on PDF page 59; Exodus 17–18 on PDF page 70). The scan's two-column layout is therefore retained in the register rather than reducing each chapter to a page number alone.
+
+**Open typographic check:** PDF page 66 has a small chapter numeral in the running head and ORI heading that resembles an 8 at this rendering size, but the text immediately following is the opening of Exodus 13 (the consecration of the firstborn). The register provisionally identifies this as chapter 13 and explicitly flags the numeral for a second typographic check. This is not silently treated as certain from the OCR.
+
+This is a partial structural inventory (18 of 40 Exodus chapters), not a verse transcription or a text-validation result. No extracted Yoruba text is being imported into the app.
+
