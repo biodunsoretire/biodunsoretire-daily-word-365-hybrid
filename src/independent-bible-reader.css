@@ -50,3 +50,26 @@ html[data-dw-theme="black"] .independent-reader-search-results mark,html[data-dw
 .independent-verse.is-speaking{background:#dff5e5;outline:2px solid #45945d;box-shadow:inset 4px 0 #32834a;scroll-margin:38vh}
 .independent-verse.is-speaking.is-selected{outline:3px solid #32834a}
 html[data-dw-theme="black"] .independent-verse.is-speaking,html[data-dw-theme="gray"] .independent-verse.is-speaking,html[data-dw-theme="sapphire"] .independent-verse.is-speaking,html[data-dw-theme="olive"] .independent-verse.is-speaking,html[data-dw-theme="rosewood"] .independent-verse.is-speaking{background:#244632;outline-color:#76c58b;box-shadow:inset 4px 0 #76c58b}
+
+/* Keep long translation names and native select controls inside narrow phone viewports. */
+#independent-bible-reader,
+#independent-bible-reader .independent-reader-nav,
+#independent-bible-reader .independent-reader-nav label {
+  box-sizing:border-box;
+  width:100%;
+  max-width:100%;
+  min-width:0;
+}
+#independent-bible-reader {
+  overflow-x:clip;
+}
+#independent-bible-reader .independent-reader-nav select {
+  box-sizing:border-box;
+  display:block;
+  width:100%;
+  max-width:100%;
+  min-width:0;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+}
