@@ -1,0 +1,11 @@
+chapter,pdf_page,printed_folio,column,vertical_region,verification,notes
+1,400,,left,upper,visual,ORI 1 begins in upper-left column beneath the EZRA title.
+2,400,,right,upper,visual,ORI 2 begins in upper-right column on the same page as chapter 1.
+3,402,397,left,upper,visual,ORI 3 begins in upper-left column.
+4,402,397,right,middle,visual,ORI 4 begins in right column on the same page as chapter 3.
+5,403,398,right,upper,visual,ORI 5 begins in upper-right column.
+6,404,399,left,lower,visual,ORI 6 begins in lower-left column.
+7,405,400,left,middle,visual,ORI 7 begins in left column.
+8,406,401,left,upper,visual,ORI 8 begins in upper-left column.
+9,407,402,left,lower,visual,ORI 9 begins in lower-left column.
+10,408,403,left,upper,visual,ORI 10 begins in upper-left column.
