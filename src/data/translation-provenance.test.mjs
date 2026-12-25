@@ -37,3 +37,10 @@ test("mixed and partial-canon resources retain their limitations",()=>{
   assert.match(byId.get("GRK").coverage,/New Testament only/);
   assert.match(byId.get("LXXEXT").changes,/omissions/i);
 });
+
+test("unresolved source and territorial questions remain explicit release gates",()=>{
+  assert.ok(Array.isArray(registry.releaseGates)&&registry.releaseGates.length>=4);
+  assert.ok(registry.releaseGates.some(note=>note.includes("LXXEXT")&&note.includes("217")));
+  assert.ok(registry.releaseGates.some(note=>note.includes("WEY")&&note.includes("Nigerian")));
+  assert.ok(registry.releaseGates.some(note=>note.includes("YOR")&&note.includes("licence metadata")));
+});
