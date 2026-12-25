@@ -513,3 +513,57 @@ The user-supplied 1900 scan was rendered and inspected directly for PDF pages 42
 All ten chapter headings (`ORI 1` through `ORI 10`) were checked against rendered page images. Chapters 3–4 share PDF page 424; chapters 5–6 share p425; chapters 7–8 share p426. The chapter 1 opening appears below the centered ESTERI title on p422.
 
 This register validates chapter-opening locations only. It does not validate the complete Esther text, individual verse numbering, or transcription accuracy.
+
+
+## Job: all 42 chapter openings visually verified
+
+The user-supplied 1900 scan was rendered and inspected directly for PDF pages 429–452. Job's 42 chapter starts are recorded in `docs/job-chapter-starts-verified.csv`.
+
+| Chapter | PDF page | Printed folio | Position |
+|---:|---:|---:|---|
+| 1 | 429 | — | Upper-left column |
+| 2 | 430 | 425 | Upper-left column |
+| 3 | 430 | 425 | Lower-left column |
+| 4 | 431 | 426 | Left column, middle |
+| 5 | 431 | 426 | Upper-right column |
+| 6 | 432 | 427 | Left column, middle |
+| 7 | 432 | 427 | Lower-right column |
+| 8 | 433 | 428 | Lower-left column |
+| 9 | 433 | 428 | Lower-right column |
+| 10 | 434 | 429 | Lower-left column |
+| 11 | 434 | 429 | Lower-right column |
+| 12 | 435 | 430 | Lower-left column |
+| 13 | 435 | 430 | Lower-right column |
+| 14 | 436 | 431 | Upper-right column |
+| 15 | 437 | 432 | Upper-left column |
+| 16 | 437 | 432 | Right column, middle |
+| 17 | 438 | 433 | Left column, middle |
+| 18 | 438 | 433 | Upper-right column |
+| 19 | 438 | 433 | Lower-right column |
+| 20 | 439 | 434 | Right column, middle |
+| 21 | 440 | 435 | Lower-left column |
+| 22 | 440 | 435 | Lower-right column |
+| 23 | 441 | 436 | Upper-right column |
+| 24 | 441 | 436 | Lower-right column |
+| 25 | 442 | 437 | Upper-right column |
+| 26 | 442 | 437 | Right column, middle |
+| 27 | 442 | 437 | Lower-right column |
+| 28 | 443 | 438 | Lower-left column |
+| 29 | 444 | 439 | Upper-left column |
+| 30 | 444 | 439 | Upper-right column |
+| 31 | 445 | 440 | Left column, middle |
+| 32 | 446 | 441 | Lower-left column |
+| 33 | 446 | 441 | Upper-right column |
+| 34 | 447 | 442 | Lower-left column |
+| 35 | 448 | 443 | Upper-left column |
+| 36 | 448 | 443 | Lower-left column |
+| 37 | 449 | 444 | Left column, middle |
+| 38 | 449 | 444 | Right column, middle |
+| 39 | 450 | 445 | Upper-right column |
+| 40 | 451 | 446 | Upper-left column |
+| 41 | 451 | 446 | Upper-right column |
+| 42 | 452 | 447 | Lower-left column |
+
+All 42 chapter headings (`ORI 1` through `ORI 42`) were checked against rendered page images. Multiple chapter openings share pages: 2–3 (p430), 4–5 (p431), 6–7 (p432), 8–9 (p433), 10–11 (p434), 12–13 (p435), 15–16 (p437), 17–19 (p438), 21–22 (p440), 23–24 (p441), 25–27 (p442), 29–30 (p444), 32–33 (p446), 35–36 (p448), 37–38 (p449), and 40–41 (p451). The opening page p429 has no legible printed folio in the scan; it is left blank rather than inferred.
+
+This register validates chapter-opening locations only. It does not validate the complete Job text, individual verse numbering, or transcription accuracy.
