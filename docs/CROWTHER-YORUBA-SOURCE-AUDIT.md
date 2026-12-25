@@ -927,3 +927,10 @@ This register validates chapter-opening locations only. It does not validate the
 - Mapping: chapter 1 p949 (printed folio 944); chapter 2 p950 (printed folio 945); chapter 3 p951 (printed folio 946).
 - The three chapter headings begin in the left column: chapter 1 lower half, chapter 2 upper half, chapter 3 lower half.
 - Register: `docs/2-peter-chapter-starts-verified.csv` (3 entries; chapters 1–3, no gaps or duplicates).
+
+### 1 John — 5/5 chapters visually verified
+
+- Chapter openings visually checked on PDF pages 952–954.
+- Mapping: chapters 1–2 p952; chapter 3 p953; chapters 4–5 p954.
+- Printed folios: p953=948 and p954=949; no legible printed folio on opening page p952.
+- Register: `docs/1-john-chapter-starts-verified.csv` (5 entries; chapters 1–5, no gaps or duplicates).
