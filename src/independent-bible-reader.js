@@ -372,6 +372,10 @@ if (screen && !screen.dataset.independentReaderMounted) {
   async function startAudio(mode){
     const policy=getTranslationAudioPolicy(state.translation);
     if(!policy.allowed){setStatus(policy.reason);return;}
+    if(["NLT","MSG"].includes(state.translation)&&mode==="continuous"){
+      setStatus("NLT and MSG audio is permitted one chapter at a time. Choose Read chapter instead of Continuous.");
+      return;
+    }
     const service=window.Capacitor?.Plugins?.DailyWordTts;
     if(!service?.start){setStatus("Native background audio is unavailable in this build.");return;}
     const row=bookRow();
@@ -387,7 +391,7 @@ if (screen && !screen.dataset.independentReaderMounted) {
     const queue=chapters.flatMap(item=>item.rows.map(verseRow=>({book:row[1],chapter:item.chapter,verse:Number(verseRow.verse),text:verseRow.text,label:row[1]+" "+item.chapter+":"+verseRow.verse})));
     const selected=mode==="verse"?queue.filter(item=>item.chapter===state.chapter&&item.verse===state.verse):queue;
     if(!selected.length){setStatus("No readable verses are available for audio in this passage.");return;}
-    try{await service.start({queue:selected,rate:1,voice:"",language:"en-US",repeat:false,title:"Daily Word 365 · "+options.find(item=>item.id===state.translation).name,context:"reader-independent",refillEnabled:false});state.audioPaused=false;setStatus(mode==="verse"?"Reading selected verse.":mode==="continuous"?"Continuous reading started.":"Reading chapter.");}
+    try{await service.start({queue:selected,rate:1,voice:"",language:"en-US",repeat:false,title:"Daily Word 365 · "+options.find(item=>item.id===state.translation).name,context:"reader-independent",language:state.translation==="YOR"?"yo-NG":"en-US",refillEnabled:false});state.audioPaused=false;setStatus(mode==="verse"?"Reading selected verse.":mode==="continuous"?"Continuous reading started.":"Reading chapter.");}
     catch(error){setStatus("Audio could not start: "+(error?.message||"unknown error"));}
   }
   strongClose.addEventListener("click",()=>{strongDialog.hidden=true;});
