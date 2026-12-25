@@ -815,3 +815,9 @@ This register validates chapter-opening locations only. It does not validate the
 The 1900 scan was rendered and inspected across PDF pages 839–869. The 28 chapter-opening locations are recorded in `docs/acts-chapter-starts-verified.csv`; the register has 28 rows, 28 unique chapter numbers, and no missing or duplicate chapter IDs. Acts begins on PDF page 839 (printed folio 834) beneath the `ISE AWON APOSTELI` title. Chapter 28 begins on PDF page 869 (printed folio 864). Several chapter openings share a page, and some intervening pages carry continuation text; the register records the page bearing each chapter heading.
 
 This register validates chapter-opening locations only. It does not validate the complete Acts text, individual verse numbering, or transcription accuracy. Jeremiah's separate chapter-opening register remains pending and is not counted as completed.
+
+## Romans: all 16 chapter openings visually verified
+
+The 1900 scan was rendered and inspected directly across PDF pages 870–882. All 16 chapter headings (`ORI 1` through `ORI 16`) were checked against the page images and recorded in `docs/romans-chapter-starts-verified.csv`. The register contains 16 rows, 16 unique chapter numbers, and no missing or duplicate chapter IDs. Romans begins on PDF page 870 (printed folio 865) beneath the `AWON ARA ROMU` title. Chapter 16 begins on PDF page 882 (printed folio 877). Chapters 4–5 share page 873, chapters 9–10 share page 877, and chapters 13–14 share page 880.
+
+This register validates chapter-opening locations only. It does not validate the complete Romans text, individual verse numbering, or transcription accuracy. Jeremiah's separate chapter-opening register remains pending and is not counted as completed.
