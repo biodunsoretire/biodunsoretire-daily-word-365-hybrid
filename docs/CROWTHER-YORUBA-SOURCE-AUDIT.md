@@ -238,3 +238,13 @@ Additional page observations:
 - PDF page 957 contains the end of Jude in the upper part and the Revelation title and chapter-one opening below it.
 
 The image survey has not yet established the opening page for 2 John. PDF page 955 carries the running header **II. JOHANNU** and its text, but this inspection batch did not verify the beginning of that epistle. The 2 John opening remains an explicit page-location gap rather than an inferred one.
+
+
+## Second John: opening visually verified (gap closed)
+
+- PDF page 955, printed page 950.
+- The upper portion of the page finishes the preceding text under the running header **II. JOHANNU**.
+- A horizontal divider separates that text from the heading **EPISTELI EKEJI TI JOHANNU.**
+- The Second John text begins below the title in the lower half of the page and continues in two columns.
+- The page image confirms the title and opening text. The scan does not show a separate **ORI 1** heading here; do not insert one based on assumptions.
+- This closes the previously recorded 2 John opening-page location gap. It is a page-structure observation only, not validation of every verse in the epistle.
