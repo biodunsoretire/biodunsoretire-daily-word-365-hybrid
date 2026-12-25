@@ -753,3 +753,9 @@ This register validates chapter-opening locations only. It does not validate the
 The 1900 scan was rendered and inspected directly on PDF pages 712–713. All three chapter headings (`ORI 1` through `ORI 3`) were checked against the page images and recorded in `docs/nahum-chapter-starts-verified.csv`. The register contains three rows, three unique chapter numbers, and no missing or duplicate chapter IDs. Nahum begins on PDF page 712 (printed folio 707), below the `NAHUMU` title; chapter 1 begins in the lower-left column and chapter 2 in the upper-right column of that page. Chapter 3 begins in the lower-left column of PDF page 713 (printed folio 708).
 
 This register validates chapter-opening locations only. It does not validate the complete Nahum text, individual verse numbering, or transcription accuracy. Jeremiah's separate chapter-opening register remains pending and is not counted as completed.
+
+## Habakkuk: all 3 chapter openings visually verified
+
+The 1900 scan was rendered and inspected directly on PDF pages 714–715. All three chapter headings (`ORI 1` through `ORI 3`) were checked against the page images and recorded in `docs/habakkuk-chapter-starts-verified.csv`. The register contains three rows, three unique chapter numbers, and no missing or duplicate chapter IDs. Habakkuk begins on PDF page 714 (printed folio 709), below the `HABAKKUKU` title; chapter 1 begins in the upper-left column and chapter 2 in the lower-right column of that page. Chapter 3 begins in the lower-left column of PDF page 715 (printed folio 710), while chapter 2 continues above. Zephaniah begins on PDF page 716.
+
+This register validates chapter-opening locations only. It does not validate the complete Habakkuk text, individual verse numbering, or transcription accuracy. Jeremiah's separate chapter-opening register remains pending and is not counted as completed.
