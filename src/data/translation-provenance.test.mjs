@@ -31,7 +31,10 @@ test("API.Bible translations remain restricted rather than cleared for offline r
 });
 
 test("mixed and partial-canon resources retain their limitations",()=>{
-  assert.match(byId.get("LXX").licence,/Mixed/);
+  assert.match(byId.get("LXX").licence,/38 Swete books including Proverbs/);
+  assert.match(byId.get("LXX").licence,/Ecclesiastes supplement/);
+  assert.match(byId.get("LXX").changes,/29-chapter/);
+  assert.match(byId.get("LXX").changes,/927 chapters/);
   assert.match(byId.get("WEY").coverage,/New Testament only/);
   assert.match(byId.get("HEB").coverage,/Old Testament only/);
   assert.match(byId.get("GRK").coverage,/New Testament only/);
@@ -41,7 +44,8 @@ test("mixed and partial-canon resources retain their limitations",()=>{
 });
 
 test("unresolved source and territorial questions remain explicit release gates",()=>{
-  assert.ok(Array.isArray(registry.releaseGates)&&registry.releaseGates.length>=3);
+  assert.ok(Array.isArray(registry.releaseGates)&&registry.releaseGates.length>=2);
+  assert.ok(!registry.releaseGates.some(note=>note.startsWith("LXX:")));
   assert.ok(!registry.releaseGates.some(note=>note.startsWith("LXXEXT:")));
   assert.ok(registry.releaseGates.some(note=>note.includes("WEY")&&note.includes("Nigerian")));
   assert.ok(registry.releaseGates.some(note=>note.includes("YOR")&&note.includes("licence metadata")));
