@@ -851,3 +851,9 @@ This register validates chapter-opening locations only. It does not validate the
 The 1900 scan was rendered and inspected directly across PDF pages 913–916. All four chapter headings (`ORI 1` through `ORI 4`) were checked against the page images and recorded in `docs/philippians-chapter-starts-verified.csv`. The register contains four rows, four unique chapter numbers, and no missing or duplicate chapter IDs. Chapter 1 begins on PDF page 913 (printed folio 908) beneath the `AWON ARA FILIPPI` title. Chapters 2, 3, and 4 begin respectively on PDF pages 914, 915, and 916. Colossians begins on PDF page 917.
 
 This register validates chapter-opening locations only. It does not validate the complete Philippians text, individual verse numbering, or transcription accuracy. Jeremiah's separate chapter-opening register remains pending and is not counted as completed.
+
+## Colossians: all 4 chapter openings visually verified
+
+The 1900 scan was rendered and inspected directly across PDF pages 917–919. All four chapter headings (`ORI 1` through `ORI 4`) were checked against the page images and recorded in `docs/colossians-chapter-starts-verified.csv`. The register contains four rows, four unique chapter numbers, and no missing or duplicate chapter IDs. Chapter 1 begins beneath the `AWON ARA KOLOSSE` title on PDF page 917; its printed folio is not visible. Chapters 2 and 3 share PDF page 918 (printed folio 913), in opposite columns. Chapter 4 begins in the lower-left column of PDF page 919 (printed folio 914). First Thessalonians begins on PDF page 920.
+
+This register validates chapter-opening locations only. It does not validate the complete Colossians text, individual verse numbering, or transcription accuracy. Jeremiah's separate chapter-opening register remains pending and is not counted as completed.
