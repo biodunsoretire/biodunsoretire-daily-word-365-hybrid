@@ -845,3 +845,9 @@ This register validates chapter-opening locations only. It does not validate the
 The 1900 scan was rendered and inspected directly across PDF pages 909–912. All six chapter headings (`ORI 1` through `ORI 6`) were checked against the page images and recorded in `docs/ephesians-chapter-starts-verified.csv`. The register contains six rows, six unique chapter numbers, and no missing or duplicate chapter IDs. Chapter 1 begins on PDF page 909 (printed folio 81) beneath the `AWON ARA EFESU` title. Chapter 6 begins on PDF page 912 (printed folio 907). Chapters 1–2 share page 909, and chapters 4–5 share page 911.
 
 This register validates chapter-opening locations only. It does not validate the complete Ephesians text, individual verse numbering, or transcription accuracy. Jeremiah's separate chapter-opening register remains pending and is not counted as completed.
+
+## Philippians: all 4 chapter openings visually verified
+
+The 1900 scan was rendered and inspected directly across PDF pages 913–916. All four chapter headings (`ORI 1` through `ORI 4`) were checked against the page images and recorded in `docs/philippians-chapter-starts-verified.csv`. The register contains four rows, four unique chapter numbers, and no missing or duplicate chapter IDs. Chapter 1 begins on PDF page 913 (printed folio 908) beneath the `AWON ARA FILIPPI` title. Chapters 2, 3, and 4 begin respectively on PDF pages 914, 915, and 916. Colossians begins on PDF page 917.
+
+This register validates chapter-opening locations only. It does not validate the complete Philippians text, individual verse numbering, or transcription accuracy. Jeremiah's separate chapter-opening register remains pending and is not counted as completed.
