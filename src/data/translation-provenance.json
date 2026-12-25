@@ -119,14 +119,14 @@
       "name": "Weymouth New Testament in Modern Speech",
       "language": "English",
       "coverage": "New Testament only (27 books)",
-      "source": "Project Gutenberg editions 8828 and 8849",
+      "source": "Weymouth New Testament in Modern Speech, Third Edition (1912), revised and partly edited by Ernest Hampden-Cook; historical text source records retained in the PWA audit.",
       "sourceUrl": "https://www.gutenberg.org/ebooks/8828",
-      "licence": "Public domain in the United States; territorial status needs confirmation for Nigerian redistribution.",
-      "licenceUrl": "https://www.gutenberg.org/policy/license.html",
-      "rightsStatus": "conditional",
+      "licence": "Public Domain in Nigeria: both principal author Richard Francis Weymouth (d. 1902) and editor/part-reviser Ernest Hampden-Cook (d. 1932) are beyond the Copyright Act 2022 life-plus-70-year term.",
+      "licenceUrl": "https://copyright.gov.ng/CopyrightAct/CopyrightAct2023FinalPublication1.pdf",
+      "rightsStatus": "cleared",
       "delivery": "offline",
-      "attribution": "Weymouth New Testament in Modern Speech (1913); New Testament only. Handle Project Gutenberg source notices according to its terms.",
-      "changes": "Confirm Nigerian territorial copyright and Gutenberg notice handling before public redistribution."
+      "attribution": "Weymouth New Testament in Modern Speech, Third Edition (1912); by Richard Francis Weymouth, edited and partly revised by Ernest Hampden-Cook. New Testament only. Do not use Project Gutenberg branding.",
+      "changes": "Nigeria Copyright Act 2022 §19(1)(a): literary copyright lasts 70 years after the end of the author's death year. Weymouth died 27 December 1902; Hampden-Cook died 5 December 1932. The later term ended 31 December 2002. Build remains limited to the 27-book New Testament. Project Gutenberg's US status is not used as the Nigerian rights basis."
     },
     {
       "id": "LXX",
@@ -270,7 +270,6 @@
     }
   ],
   "releaseGates": [
-    "WEY: Project Gutenberg's US public-domain statement is not sufficient by itself to establish Nigerian territorial redistribution status. Resolve territorial rights before public release.",
     "YOR: retain the exact selected HelloAO edition ID, raw licence metadata and retrieval date as release evidence. API/cache operation and device-tested offline chapter caching do not establish full-book redistribution rights."
   ]
 }
