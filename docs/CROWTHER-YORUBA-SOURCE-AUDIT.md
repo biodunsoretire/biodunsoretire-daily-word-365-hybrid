@@ -967,3 +967,17 @@ This register validates chapter-opening locations only. It does not validate the
 - Chapter page mapping: 1–2 p582; 3 p583; 4 p584; 5 p585; 6 p586; 7 p587; 8 p588; 9 p589; 10 p590; 11 p591; 12–13 p592; 14 p593; 15 p594; 16–17 p595; 18 p596; 19 p597; 20–21 p598; 22 p599; 23 p600; 24 p601; 25 p602; 26 p603; 27 p604; 28–29 p605; 30 p606; 31 p607; 32 p609; 33 p610; 34 p611; 35 p612; 36 p613; 37 p614; 38 p615; 39 p616; 40–41 p617; 42 p618; 43–44 p619; 45–46 p621; 47–48 p622; 49 p624; 50 p625; 51 p627; 52 p629.
 - Printed folios on the sequence are irregular in the scan; the register records the visible folio corresponding to each PDF page rather than assuming continuous pagination.
 - Register: `docs/jeremiah-chapter-starts-verified.csv` (52 entries; chapters 1–52, no gaps or duplicates).
+
+
+### Acts landmark quality-control pass — in progress
+
+A higher-resolution review of the Acts scan (PDF pages 839–869) found and corrected several inaccuracies in the earlier chapter-opening register. Confirmed corrections in `docs/acts-chapter-starts-verified.csv`:
+
+- Chapter 3: PDF p842, left column, upper section (previously p841).
+- Chapter 4: PDF p842, right column, lower section.
+- Chapter 5: PDF p843, right column, lower section (previously p842).
+- Chapter 6: PDF p845, left column, lower section (previously p843).
+- Chapter 16: PDF p856, right column, upper section (not lower).
+- Chapter 17: PDF p857, right column, lower section (not left).
+
+The chapter sequence remains 1–28 with no missing chapter IDs, but this does not yet certify every Acts page/column landmark. The remaining entries still require page-image review. This is a landmark audit only, not verse transcription or segmentation validation.
