@@ -44,9 +44,11 @@ test("mixed and partial-canon resources retain their limitations",()=>{
 });
 
 test("unresolved source and territorial questions remain explicit release gates",()=>{
-  assert.ok(Array.isArray(registry.releaseGates)&&registry.releaseGates.length>=2);
+  assert.ok(Array.isArray(registry.releaseGates)&&registry.releaseGates.length>=1);
   assert.ok(!registry.releaseGates.some(note=>note.startsWith("LXX:")));
   assert.ok(!registry.releaseGates.some(note=>note.startsWith("LXXEXT:")));
-  assert.ok(registry.releaseGates.some(note=>note.includes("WEY")&&note.includes("Nigerian")));
+  assert.equal(byId.get("WEY").rightsStatus,"cleared");
+  assert.match(byId.get("WEY").licence,/Nigeria/);
+  assert.match(byId.get("WEY").changes,/1932/);
   assert.ok(registry.releaseGates.some(note=>note.includes("YOR")&&note.includes("licence metadata")));
 });
