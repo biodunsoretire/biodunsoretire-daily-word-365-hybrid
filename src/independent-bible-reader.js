@@ -539,7 +539,7 @@ if (screen && !screen.dataset.independentReaderMounted) {
   readChapter.addEventListener("click",()=>startAudio("chapter"));
   readContinuous.addEventListener("click",()=>startAudio("continuous"));
   pause.addEventListener("click",async()=>{const service=window.Capacitor?.Plugins?.DailyWordTts;if(!service)return;try{if(state.audioPaused){await service.resume();pause.textContent="Pause";}else{await service.pause();pause.textContent="Resume";}state.audioPaused=!state.audioPaused;}catch(error){setStatus("Audio control failed: "+(error?.message||"unknown error"));}});
-  stop.addEventListener("click",async()=>{try{await window.Capacitor?.Plugins?.DailyWordTts?.stop?.();}catch{}state.audioPaused=false;pause.textContent="Pause";setStatus("Bible audio stopped.");});
+  stop.addEventListener("click",async()=>{audioQueueSession++;activeAudioQueue=null;try{await window.Capacitor?.Plugins?.DailyWordTts?.stop?.();}catch{}state.audioPaused=false;pause.textContent="Pause";setStatus("Bible audio stopped.");});
   window.addEventListener("dw365:screen-shown",event=>{if(event.detail?.screen==="bible"&&!state.rows.length)openPassage();});
   const ttsService=window.Capacitor?.Plugins?.DailyWordTts;
   if(typeof ttsService?.addListener==="function"){
