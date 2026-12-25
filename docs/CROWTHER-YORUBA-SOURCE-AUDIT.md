@@ -578,3 +578,44 @@ Psalms begins on PDF page 453. The first opening page has no printed folio visib
 The page-level visual survey shows many shared-page starts, including four Psalms on PDF page 453, four on page 456, four on page 457, and up to seven short psalms on page 503. OCR was used only as an aid to locating headings; OCR misreads and missed headings were checked against the rendered page images and corrected in the register.
 
 This register validates chapter-opening locations only. It does not validate the complete Psalms text, individual verse numbering, poetic lineation, or transcription accuracy.
+
+
+## Proverbs: all 31 chapter openings visually verified
+
+The user-supplied 1900 scan was rendered and inspected directly for PDF pages 510–528. The 31 chapter headings (`ORI 1` through `ORI 31`) were checked against the page images. Their locations are recorded in `docs/proverbs-chapter-starts-verified.csv`.
+
+| Chapter | PDF page | Printed folio | Position |
+|---:|---:|---:|---|
+| 1 | 510 | 505 | Left column, middle |
+| 2 | 510 | 505 | Lower-right column |
+| 3 | 511 | 506 | Lower-left column |
+| 4 | 512 | 507 | Upper-left column |
+| 5 | 512 | 507 | Right column, middle |
+| 6 | 513 | 508 | Left column, middle |
+| 7 | 513 | 508 | Lower-right column |
+| 8 | 514 | 509 | Lower-left column |
+| 9 | 515 | 510 | Left column, middle |
+| 10 | 515 | 510 | Upper-right column |
+| 11 | 516 | 511 | Left column, middle |
+| 12 | 516 | 511 | Lower-right column |
+| 13 | 517 | 512 | Lower-left column |
+| 14 | 518 | 513 | Upper-left column |
+| 15 | 518 | 513 | Lower-right column |
+| 16 | 519 | 514 | Lower-left column |
+| 17 | 520 | 515 | Left column, middle |
+| 18 | 520 | 515 | Right column, middle |
+| 19 | 521 | 516 | Left column, middle |
+| 20 | 521 | 516 | Lower-right column |
+| 21 | 522 | 517 | Lower-left column |
+| 22 | 523 | 518 | Upper-left column |
+| 23 | 523 | 518 | Upper-right column |
+| 24 | 524 | 519 | Lower-left column |
+| 25 | 525 | 520 | Left column, middle |
+| 26 | 525 | 520 | Right column, middle |
+| 27 | 526 | 521 | Lower-left column |
+| 28 | 526 | 521 | Lower-right column |
+| 29 | 527 | 522 | Upper-right column |
+| 30 | 528 | 523 | Upper-left column |
+| 31 | 528 | 523 | Lower-right column |
+
+Multiple chapter openings share pages: 1–2 (p510), 4–5 (p512), 6–7 (p513), 9–10 (p515), 11–12 (p516), 14–15 (p518), 17–18 (p520), 19–20 (p521), 22–23 (p523), 25–26 (p525), and 27–28 (p526). The Proverbs title and chapter 1 appear on the same scan page. This register validates chapter-opening locations only; it does not validate the complete text, verse numbering, or transcription accuracy.
