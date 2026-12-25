@@ -723,3 +723,10 @@ The 1900 scan was rendered and inspected directly across PDF pages 700–705. Al
 Multiple chapter openings share pages: 2–3 (p701), 4–5 (p702), and 7–8 (p704). Chapter 6 begins on p703 and chapter 9 on p705. All locations were checked against the printed `ORI` headings in the page images.
 
 This register validates chapter-opening locations only. It does not validate the complete Amos text, individual verse numbering, or transcription accuracy. Jeremiah's separate chapter-opening register remains pending and is not counted as completed.
+
+
+## Obadiah: single chapter opening visually verified
+
+Obadiah is a one-chapter book in this scan. Its opening was checked directly on PDF page 705 (printed folio 700), in the lower half of the page beneath the `OBADIAH` title. Unlike multi-chapter books in this edition, no separate `ORI 1` heading is printed; the chapter begins with the first verse immediately below the title. The page continues with the end of Amos above. The register is recorded in `docs/obadiah-chapter-starts-verified.csv` and contains one chapter row.
+
+This register validates the chapter opening location only. It does not validate the complete Obadiah text, verse numbering, or transcription accuracy. Jeremiah's separate chapter-opening register remains pending and is not counted as completed.
