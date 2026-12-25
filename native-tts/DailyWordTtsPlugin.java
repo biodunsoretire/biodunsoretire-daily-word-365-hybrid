@@ -33,6 +33,7 @@ public class DailyWordTtsPlugin extends Plugin {
                 state.put("paused", intent.getBooleanExtra("paused", false));
                 state.put("context", intent.getStringExtra("context"));
                 state.put("needMore", intent.getBooleanExtra("needMore", false));
+                state.put("label", intent.getStringExtra("label"));
                 notifyListeners("state", state);
             }
         };

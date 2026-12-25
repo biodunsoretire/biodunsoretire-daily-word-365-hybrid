@@ -27,7 +27,7 @@
     try { localStorage.setItem("dw365-hybrid-active-screen", name); } catch (_) {}
   }
   function ignored(target) {
-    return !!target.closest("input,select,textarea,button,a,summary,[role=dialog],dialog,#bible-verses,#deep-study-reader-verses,.deep-study-reference-modal,.reader-wheel-details");
+    return !!target.closest("input,select,textarea,button,a,summary,[role=dialog],dialog,.deep-study-reference-modal,.reader-wheel-details");
   }
   nav.addEventListener("click", event => {
     const button = event.target.closest("[data-screen-target]");
@@ -37,22 +37,46 @@
     const button = event.target.closest("[data-go-screen]");
     if (button) show(button.dataset.goScreen, { behavior: "smooth" });
   });
-  let start = null;
-  const begin = (x,y,target,type) => { if (type==="mouse" || ignored(target)) { start=null; return; } start={x,y,target}; };
-  const finish = (x,y) => {
-    if (!start) return;
-    const dx=x-start.x, dy=y-start.y; start=null;
-    if (Math.abs(dx)<55 || Math.abs(dx)<Math.abs(dy)*1.35) return;
-    const index=order.indexOf(active), next=index+(dx<0?1:-1);
-    if(next>=0&&next<order.length) show(order[next],{behavior:"smooth"});
-  };
-  document.addEventListener("pointerdown",e=>begin(e.clientX,e.clientY,e.target,e.pointerType),{passive:true});
-  document.addEventListener("pointerup",e=>finish(e.clientX,e.clientY),{passive:true});
-  document.addEventListener("pointercancel",()=>{start=null;},{passive:true});
-  // Touch fallback for Android WebViews/launchers that cancel pointer sequences during scrolling.
-  document.addEventListener("touchstart",e=>{const t=e.changedTouches[0];if(t)begin(t.clientX,t.clientY,e.target,"touch");},{passive:true});
-  document.addEventListener("touchend",e=>{const t=e.changedTouches[0];if(t)finish(t.clientX,t.clientY);},{passive:true});
-  document.addEventListener("touchcancel",()=>{start=null;},{passive:true});
+  // Keep pointer and touch tracking independent. Android WebView can emit
+  // pointercancel as soon as it recognises a scroll; that must not cancel the
+  // touch fallback which is responsible for completing the section swipe.
+  let pointerStart = null;
+  let touchStart = null;
+  let lastSwipeAt = 0;
+  function finish(point, origin) {
+    if (!origin) return;
+    const dx = point.x - origin.x, dy = point.y - origin.y;
+    if (Math.abs(dx) < 72 || Math.abs(dx) < Math.abs(dy) * 1.3) return;
+    // The Bible text keeps its shorter left/right gesture for chapter turns.
+    // A deliberate longer swipe changes app section instead.
+    if (origin.target?.closest("#bible-verses") && Math.abs(dx) < 125) return;
+    const now = Date.now();
+    if (now - lastSwipeAt < 450) return; // avoid handling the same touch twice
+    const index = order.indexOf(active), next = index + (dx < 0 ? 1 : -1);
+    if (next >= 0 && next < order.length) {
+      lastSwipeAt = now;
+      show(order[next], { behavior: "smooth" });
+    }
+  }
+  document.addEventListener("pointerdown", e => {
+    if (e.pointerType === "mouse" || ignored(e.target)) { pointerStart = null; return; }
+    pointerStart = { x: e.clientX, y: e.clientY, target: e.target };
+  }, { passive: true });
+  document.addEventListener("pointerup", e => {
+    const origin = pointerStart; pointerStart = null;
+    finish({ x: e.clientX, y: e.clientY }, origin);
+  }, { passive: true });
+  document.addEventListener("pointercancel", () => { pointerStart = null; }, { passive: true });
+  document.addEventListener("touchstart", e => {
+    const t = e.changedTouches[0];
+    if (!t || ignored(e.target)) { touchStart = null; return; }
+    touchStart = { x: t.clientX, y: t.clientY, target: e.target };
+  }, { passive: true });
+  document.addEventListener("touchend", e => {
+    const t = e.changedTouches[0], origin = touchStart; touchStart = null;
+    if (t) finish({ x: t.clientX, y: t.clientY }, origin);
+  }, { passive: true });
+  document.addEventListener("touchcancel", () => { touchStart = null; }, { passive: true });
   window.DailyWordHybridNavigation = { show, getActive: () => active, next:()=>{const i=order.indexOf(active);if(i<order.length-1)show(order[i+1],{behavior:"smooth"});}, previous:()=>{const i=order.indexOf(active);if(i>0)show(order[i-1],{behavior:"smooth"});} };
   show("home");
 })();
