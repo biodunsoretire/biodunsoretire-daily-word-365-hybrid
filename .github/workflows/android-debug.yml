@@ -53,13 +53,19 @@ jobs:
         run: npm test
 
       - name: Check programme and reader JavaScript syntax
-        run: node --check src/translation-service.mjs && node --check src/display-settings.js && node --check src/independent-bible-reader.js && node --check scripts/copy-audited-translation-packs.mjs && node --check src/navigation.js && node --check src/memory-verse.js && node --check src/programme-ui.js && node --check src/bible-reader.js && node --check src/rebuilt-bible-reader-ui.js && node --check src/deep-study-reader.js && node --check src/deep-study-resources.js && node --check src/deep-study-commentary.js && node --check src/ministry-tools.js && node --check src/strongs-lexicon-worker.js && node --check scripts/install-native-tts.mjs && node --check src/data/deep-study-resources.test.mjs && node --check src/data/deep-study-commentary.test.mjs
+        run: node --check scripts/generate-resource-notices.mjs && node --check src/resource-licences.js && node --check src/translation-service.mjs && node --check src/display-settings.js && node --check src/independent-bible-reader.js && node --check scripts/copy-audited-translation-packs.mjs && node --check src/navigation.js && node --check src/memory-verse.js && node --check src/programme-ui.js && node --check src/bible-reader.js && node --check src/rebuilt-bible-reader-ui.js && node --check src/deep-study-reader.js && node --check src/deep-study-resources.js && node --check src/deep-study-commentary.js && node --check src/ministry-tools.js && node --check src/strongs-lexicon-worker.js && node --check scripts/install-native-tts.mjs && node --check src/data/deep-study-resources.test.mjs && node --check src/data/deep-study-commentary.test.mjs
 
       - name: Build web assets
         run: npm run build
 
       - name: Import and validate audited PWA translation packs
         run: node scripts/copy-audited-translation-packs.mjs ./pwa-source/offline-library ./www/offline-library/bible
+
+      - name: Generate per-edition resource manifest, checksums and licence notices
+        run: node scripts/generate-resource-notices.mjs ./www/offline-library/bible ./www/offline-library
+
+      - name: Verify generated resource manifest and notices
+        run: test -s www/offline-library/resource-manifest.json && test -s www/offline-library/RESOURCE-NOTICES.md && node -e "const m=require('./www/offline-library/resource-manifest.json'); if(m.editions.length!==19) throw Error('Expected 19 edition records'); if(!m.resources.length) throw Error('No packaged Bible resources found'); console.log(m.resources.length+' resource files indexed across '+m.editions.length+' editions')"
 
       - name: Generate the independent Android project
         run: npx cap add android
