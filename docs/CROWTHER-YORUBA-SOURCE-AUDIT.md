@@ -960,3 +960,10 @@ This register validates chapter-opening locations only. It does not validate the
 - Printed folios run from 952 (PDF p957) through 966 (PDF p971).
 - The Revelation text concludes on PDF p971; the following scan pages are non-text/back matter.
 - Register: `docs/revelation-chapter-starts-verified.csv` (22 entries; chapters 1–22, no gaps or duplicates).
+
+### Jeremiah — 52/52 chapter openings revisited and visually verified
+
+- The complete Jeremiah sequence was rechecked against the scanned page images on PDF pages 582–629. All 52 chapter openings are now indexed; several chapters share a page.
+- Chapter page mapping: 1–2 p582; 3 p583; 4 p584; 5 p585; 6 p586; 7 p587; 8 p588; 9 p589; 10 p590; 11 p591; 12–13 p592; 14 p593; 15 p594; 16–17 p595; 18 p596; 19 p597; 20–21 p598; 22 p599; 23 p600; 24 p601; 25 p602; 26 p603; 27 p604; 28–29 p605; 30 p606; 31 p607; 32 p609; 33 p610; 34 p611; 35 p612; 36 p613; 37 p614; 38 p615; 39 p616; 40–41 p617; 42 p618; 43–44 p619; 45–46 p621; 47–48 p622; 49 p624; 50 p625; 51 p627; 52 p629.
+- Printed folios on the sequence are irregular in the scan; the register records the visible folio corresponding to each PDF page rather than assuming continuous pagination.
+- Register: `docs/jeremiah-chapter-starts-verified.csv` (52 entries; chapters 1–52, no gaps or duplicates).
