@@ -123,3 +123,10 @@ All entries below were checked against rendered page images of the checksum-iden
 - PDF page 732 is headed **IHIN RERE TI MATTEU.** and begins **ORI 1.** at the top of the left column. **ORI 2.** begins in the right column on the same page.
 - The page image clearly shows the book heading and both chapter starts. The printed folio is not clearly legible in the rendered image, so no printed page number is asserted.
 - Matthew's opening has now been visually verified. This is a page-layout landmark only; it does not validate the complete Matthew transcription or settle the historical translator attribution for this 1900 witness.
+
+
+## Mark: New Testament opening visually verified
+
+- PDF page 762, printed page 757: the final portion of Matthew concludes in the upper part of the page. A divider separates it from the new heading **IHIN-RERE TI MARKU.**
+- **ORI 1.** begins in the lower left column; the chapter continues in the right column. The book heading, chapter heading and two-column reading order were checked directly against the rendered page image.
+- This is an image-verified book-opening landmark only. The complete Mark transcription and verse sequence remain unvalidated.
