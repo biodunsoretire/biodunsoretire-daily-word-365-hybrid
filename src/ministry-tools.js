@@ -6,67 +6,108 @@ const $ = id => document.getElementById(id);
 const bookSelect=$("ministry-commentary-book"),chapterSelect=$("ministry-commentary-chapter"),sectionSelect=$("ministry-commentary-section");
 const sourceSelect=$("ministry-commentary-source"),commentaryStatus=$("ministry-commentary-status"),commentaryHost=$("ministry-commentary-results");
 const dictionarySource=$("ministry-dictionary-source"),dictionaryQuery=$("ministry-dictionary-query"),dictionaryResults=$("ministry-dictionary-results"),dictionaryEntry=$("ministry-dictionary-entry");
-const reader=()=>window.DailyWordHybridReader;
-let commentarySections=[], commentaryLoadToken=0;
+const stickyBook=$("ministry-sticky-book"),stickyChapter=$("ministry-sticky-chapter"),stickySection=$("ministry-sticky-section");
+const audioPlugin=window.Capacitor?.Plugins?.DailyWordTts||null;
+let commentarySections=[], commentaryLoadToken=0, commentaryAudioPaused=false, activeCommentary=null;
 function fill(select,rows,value,label){
+ if(!select)return;
  select.replaceChildren();
  rows.forEach(row=>{const option=document.createElement("option");option.value=String(value(row));option.textContent=String(label(row));select.append(option);});
 }
 function selectedBook(){return BOOKS.find(row=>row[1]===bookSelect.value)||BOOKS[0];}
-function openPicker(select){
- if(!select||select.disabled)return;
- try{if(typeof select.showPicker==="function")select.showPicker();else select.focus();}catch(_){select.focus();}
+function shortBook(name){return String(name).replace(/^(\d)\s+/,"$1").split(/\s+/).map((part,index)=>index===0&&/^\d$/.test(part)?part:part.slice(0,3)).join(" ");}
+function syncSticky(){
+ if(!stickyBook)return;
+ if(!stickyBook.options.length)fill(stickyBook,BOOKS,row=>row[1],row=>shortBook(row[1]));
+ stickyBook.value=bookSelect.value;
+ fill(stickyChapter,[...chapterSelect.options].map(o=>({value:o.value,label:o.textContent})),row=>row.value,row=>row.label);
+ stickyChapter.value=chapterSelect.value;
+ fill(stickySection,[...sectionSelect.options].map(o=>({value:o.value,label:o.textContent})),row=>row.value,row=>row.label);
+ stickySection.value=sectionSelect.value;
+ stickyChapter.disabled=chapterSelect.disabled;stickySection.disabled=sectionSelect.disabled;
 }
-async function populateSections(openPickerAfter=false){
- const token=++commentaryLoadToken,book=selectedBook(),chapter=Number(chapterSelect.value)||1,source=sourceSelect.value;
- sectionSelect.disabled=true;sectionSelect.replaceChildren();
+function showCommentary(){
+ const selectedId=sectionSelect.value;
+ const section=commentarySections.find(item=>String(item.id)===selectedId);
  commentaryHost.replaceChildren();
+ if(!section){activeCommentary=null;return;}
+ activeCommentary=section;
+ const card=document.createElement("article");card.className="ministry-entry ministry-commentary-active";
+ const heading=document.createElement("strong");heading.textContent=section.label;
+ const body=document.createElement("p");body.textContent=section.text;
+ card.append(heading,body);commentaryHost.append(card);
+ const isHenry=sourceSelect.value==="matthew-henry";
+ commentaryStatus.textContent=selectedBook()[1]+" "+chapterSelect.value+" · "+(isHenry?"Matthew Henry paragraph":"John Gill verse")+" · "+section.label;
+ syncSticky();
+}
+async function populateSections(){
+ const token=++commentaryLoadToken,book=selectedBook(),chapter=Number(chapterSelect.value)||1,source=sourceSelect.value;
+ sectionSelect.disabled=true;sectionSelect.replaceChildren();commentaryHost.replaceChildren();commentarySections=[];activeCommentary=null;
  commentaryStatus.textContent="Loading "+(source==="matthew-henry"?"Matthew Henry paragraphs":"John Gill verses")+" for "+book[1]+" "+chapter+"…";
  try{
   const sections=await getCommentaryChapter(book[1],chapter,source);
   if(token!==commentaryLoadToken)return;
   commentarySections=sections;
-  const isHenry=source==="matthew-henry";
-  const options=[{id:"ALL",label:isHenry?"All paragraphs ("+sections.length+")":"All verses ("+sections.length+")"},...sections.map(item=>({id:item.id,label:item.label}))];
-  fill(sectionSelect,options,item=>item.id,item=>item.label);
+  fill(sectionSelect,sections,item=>item.id,item=>item.label);
   sectionSelect.disabled=sections.length===0;
-  commentaryStatus.textContent=sections.length
-   ? (isHenry?"Choose a Matthew Henry paragraph.":"Choose a John Gill verse.")+" "+sections.length+" entries available."
-   : "No commentary entries are available for this chapter.";
-  if(openPickerAfter&&sections.length)setTimeout(()=>openPicker(sectionSelect),90);
+  if(sections.length){sectionSelect.value=String(sections[0].id);showCommentary();}
+  else commentaryStatus.textContent="No commentary entries are available for this chapter.";
  }catch(error){
   if(token!==commentaryLoadToken)return;
-  commentaryStatus.textContent="Commentary selector could not load: "+(error?.message||"Please retry.");
+  commentaryStatus.textContent="Commentary could not load: "+(error?.message||"Please retry.");
   sectionSelect.disabled=true;
- }
+ }finally{syncSticky();}
 }
-function populateChapters(openPickerAfter=false){
+function populateChapters(){
  const book=selectedBook();
  fill(chapterSelect,Array.from({length:book[2]},(_,i)=>i+1),n=>n,n=>"Chapter "+n);
  chapterSelect.disabled=false;
- populateSections(false);
- if(openPickerAfter)setTimeout(()=>openPicker(chapterSelect),90);
+ populateSections();
 }
 fill(bookSelect,BOOKS,row=>row[1],row=>row[1]);
-populateChapters(false);
-bookSelect.addEventListener("change",()=>{commentarySections=[];populateChapters(true);});
-chapterSelect.addEventListener("change",()=>populateSections(true));
-sourceSelect.addEventListener("change",()=>populateSections(true));
-$("ministry-commentary-open").addEventListener("click",()=>{
- const selectedId=sectionSelect.value;
- const chosen=selectedId==="ALL"?commentarySections:commentarySections.filter(section=>section.id===selectedId);
- commentaryHost.replaceChildren();
- if(!chosen.length){commentaryStatus.textContent="Choose a commentary paragraph or verse first.";return;}
- const isHenry=sourceSelect.value==="matthew-henry";
- chosen.forEach(section=>{
-  const card=document.createElement("article");card.className="ministry-entry";
-  const heading=document.createElement("strong");heading.textContent=section.label;
-  const body=document.createElement("p");body.textContent=section.text;
-  card.append(heading,body);commentaryHost.append(card);
- });
- const selected=chosen.length===1?chosen[0].label:(isHenry?chosen.length+" paragraphs":" "+chosen.length+" verses");
- commentaryStatus.textContent=selectedBook()[1]+" "+chapterSelect.value+" · "+(isHenry?"Matthew Henry":"John Gill")+" · "+selected;
+populateChapters();
+bookSelect.addEventListener("change",populateChapters);
+chapterSelect.addEventListener("change",populateSections);
+sourceSelect.addEventListener("change",populateSections);
+sectionSelect.addEventListener("change",showCommentary);
+stickyBook?.addEventListener("change",()=>{bookSelect.value=stickyBook.value;populateChapters();});
+stickyChapter?.addEventListener("change",()=>{chapterSelect.value=stickyChapter.value;populateSections();});
+stickySection?.addEventListener("change",()=>{sectionSelect.value=stickySection.value;showCommentary();});
+function commentaryLabel(section){
+ const source=sourceSelect.value==="matthew-henry"?"Matthew Henry":"John Gill";
+ return selectedBook()[1]+" "+chapterSelect.value+" · "+source+" · "+(section?.label||"Commentary");
+}
+async function readCommentary(){
+ if(!audioPlugin){commentaryStatus.textContent="Commentary audio is unavailable in this build.";return;}
+ if(!activeCommentary?.text){commentaryStatus.textContent="Select a commentary paragraph or verse first.";return;}
+ try{
+  await audioPlugin.start({queue:[{text:activeCommentary.text,label:commentaryLabel(activeCommentary)}],rate:1,voice:"",language:"en-US",repeat:false,title:"Daily Word 365 · Commentary",context:"ministry-commentary",refillEnabled:false});
+  commentaryAudioPaused=false;$("ministry-commentary-pause").textContent="Pause";commentaryStatus.textContent="Reading "+commentaryLabel(activeCommentary);
+ }catch(error){commentaryStatus.textContent="Could not read commentary: "+(error?.message||"native audio unavailable");}
+}
+async function toggleCommentaryPause(){
+ if(!audioPlugin)return;
+ try{
+  if(commentaryAudioPaused){await audioPlugin.resume();commentaryAudioPaused=false;$("ministry-commentary-pause").textContent="Pause";}
+  else{await audioPlugin.pause();commentaryAudioPaused=true;$("ministry-commentary-pause").textContent="Resume";}
+ }catch(error){commentaryStatus.textContent="Audio control failed: "+(error?.message||"please try again");}
+}
+async function stopCommentary(){
+ if(audioPlugin){try{await audioPlugin.stop();}catch{}}
+ commentaryAudioPaused=false;$("ministry-commentary-pause").textContent="Pause";
+ commentaryHost.querySelectorAll(".ministry-commentary-active").forEach(node=>node.classList.remove("is-speaking"));
+}
+$("ministry-commentary-read").addEventListener("click",readCommentary);
+$("ministry-commentary-pause").addEventListener("click",toggleCommentaryPause);
+$("ministry-commentary-stop").addEventListener("click",stopCommentary);
+if(audioPlugin?.addListener)audioPlugin.addListener("state",state=>{
+ if(state?.context!=="ministry-commentary")return;
+ commentaryAudioPaused=!!state.paused;
+ $("ministry-commentary-pause").textContent=commentaryAudioPaused?"Resume":"Pause";
+ if(state.status)commentaryStatus.textContent=state.status;
+ if(state.status==="Finished reading"||state.status==="Stopped")commentaryAudioPaused=false;
 });
+
 function normalized(value){return String(value||"").toLocaleLowerCase().normalize("NFKC").replace(/[^\p{L}\p{N}]+/gu," ").trim();}
 function showDictionaryEntry(kind,key,entry){
  dictionaryEntry.replaceChildren();const title=document.createElement("h3");title.textContent=key;const body=document.createElement("div");body.className="ministry-entry";
@@ -101,7 +142,7 @@ $("download-commentary")?.addEventListener("click",async event=>{event.currentTa
 $("ministry-strong-search")?.addEventListener("click",async()=>{
  const code=$("ministry-strong-query").value.trim().toUpperCase(),status=$("ministry-strong-status");
  if(!/^[HG]\d{1,5}$/.test(code)){status.textContent="Enter a valid Strong's number such as H430 or G3056.";return;}
- const api=reader();if(!api||typeof api.openStrongEntry!=="function"){status.textContent="The Strong's lexicon is still preparing.";return;}
+ const api=window.DailyWordHybridReader;if(!api||typeof api.openStrongEntry!=="function"){status.textContent="The Strong's lexicon is still preparing.";return;}
  status.textContent="Opening "+code+"…";
  try{await api.openStrongEntry(code);status.textContent=code+" opened in the lexicon viewer.";}catch(error){status.textContent=error?.message||"The lexicon entry could not be opened.";}
 });

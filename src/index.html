@@ -79,6 +79,8 @@
     .deep-study-audio-controls { position:sticky; top:env(safe-area-inset-top, 0px); z-index:40; display:flex; flex-wrap:wrap; gap:8px; margin:12px -4px; padding:9px 4px; background:rgba(255,255,255,.96); border-bottom:1px solid #e5dfd1; box-shadow:0 7px 12px -10px #14213b88; backdrop-filter:blur(12px); -webkit-backdrop-filter:blur(12px); }
     .deep-study-audio-controls button { width:auto; min-height:38px; margin:0; padding:7px 12px; }
     .deep-study-verse.is-speaking { background:#e6f3e8; outline:2px solid #5d9a68; }
+    .deep-study-verse.is-speaking,.plan-chapter-reader .deep-study-verse.is-speaking { background:#fff0b8 !important; outline:3px solid #d39a24; box-shadow:0 0 0 4px rgba(211,154,36,.18); border-radius:9px; }
+    #bible-verses .verse-row.tts-speaking { background:#fff0b8 !important; outline:3px solid #d39a24; box-shadow:0 0 0 4px rgba(211,154,36,.18); border-radius:9px; scroll-margin:35vh; }
     .deep-study-verse.is-anchor { background:#fff3cf; outline:1px solid #e7c46a; }
     .deep-study-verse.is-anchor.is-speaking { background:#e6f3e8; outline:2px solid #5d9a68; }
 
@@ -108,9 +110,9 @@
     .reader-edition select { width: 100%; min-height: 44px; border: 1px solid #d8dce4; border-radius: 12px; padding: 8px 12px; background: #fff; color: #172033; font: inherit; }
     .strong-link { display: inline-block; width: auto; min-width: 0; min-height: 0; margin: 0 2px; padding: 0 4px; border: 1px solid #c9d7ee; border-radius: 5px; background: #edf3fc; color: #17427e; font: inherit; font-size: .68em; font-weight: 800; line-height: 1.45; vertical-align: super; cursor: pointer; }
     .strong-link:focus-visible { outline: 2px solid #d29a32; outline-offset: 2px; }
-    .strong-dialog { width: min(560px, calc(100% - 24px)); max-height: min(82dvh, 720px); margin: auto; padding: 0; border: 1px solid #d9dfe9; border-radius: 18px; background: #fff; color: #172033; box-shadow: 0 18px 60px #07152f55; }
-    .strong-dialog::backdrop { background: #07152f99; }
-    .strong-dialog-card { display: flex; flex-direction: column; max-height: min(82dvh, 720px); }
+    .strong-dialog { position:fixed; inset:0; z-index:10090; display:flex; align-items:center; justify-content:center; width:100%; height:100%; max-height:none; margin:0; padding:14px; border:0; background:rgba(7,21,47,.62); color:#172033; }
+    .strong-dialog[hidden] { display:none; }
+    .strong-dialog-card { display:flex; flex-direction:column; width:min(560px,100%); max-height:min(82dvh,720px); overflow:hidden; border:1px solid #d9dfe9; border-radius:18px; background:#fff; box-shadow:0 18px 60px #07152f55; }
     .strong-dialog-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 16px; border-bottom: 1px solid #e5e0d6; }
     .strong-dialog-head h3 { margin: 0; font-size: 1.05rem; }
     .strong-dialog-head button { width: auto; min-height: 38px; margin: 0; padding: 7px 12px; background: #eef1f6; color: #172033; }
@@ -118,13 +120,19 @@
     .strong-entry-heading { font-size: 1.08rem; }
     .strong-entry-meta, .strong-entry-source { color: #687184; font-size: .86rem; }
     .strong-entry-definition { white-space: pre-wrap; color: #253047; }
+    .reader-sticky-tools { position:sticky; top:env(safe-area-inset-top, 0px); z-index:55; display:flex; align-items:center; gap:6px; flex-wrap:nowrap; margin:10px -4px 14px; padding:8px 4px; overflow-x:auto; background:rgba(255,255,255,.97); border-bottom:1px solid #dce2ec; box-shadow:0 7px 12px -10px #14213b88; backdrop-filter:blur(12px); -webkit-backdrop-filter:blur(12px); }
+    .reader-sticky-tools select { flex:1 1 0; min-width:0; width:auto; max-width:42%; height:36px; min-height:36px; padding:4px 5px; border:1px solid #d8dce4; border-radius:8px; background:#fff; color:#172033; font:600 .78rem system-ui,sans-serif; }
+    .reader-sticky-tools button { flex:0 0 auto; width:auto; min-width:42px; min-height:36px; margin:0; padding:6px 9px; font-size:.78rem; }
+    .ministry-sticky-tools select { max-width:31%; }
+    .ministry-sticky-tools button { min-width:38px; padding:6px 7px; }
     .verse-row.selected-verse { background: #fff3cf; border-radius: 8px; outline: 2px solid #e7c46a; outline-offset: 3px; padding: 5px 8px; margin-left: -8px; margin-right: -8px; }
     #bible-verses { margin-top: 16px; color: #222b3a; line-height: 1.85; }
     .verse-row { margin: 0 0 8px; }
     .verse-number { display: inline-block; min-width: 1.6em; color: #8a681d; font-size: .75em; font-weight: 800; vertical-align: super; }
     .verse-heading { margin: 18px 0 7px; color: #102858; font-weight: 750; }
     .reader-status { margin-top: 12px; }
-    #bible-verses { touch-action: pan-y; }\n    #bible-verses .verse-row.tts-speaking { background:rgba(242,201,109,.28); outline:2px solid #D6A83F; border-radius:8px; scroll-margin:35vh; }
+    #bible-verses { touch-action: pan-y; }
+    #bible-verses .verse-row.tts-speaking { background:rgba(242,201,109,.38); outline:2px solid #D6A83F; border-radius:8px; box-shadow:0 0 0 3px rgba(214,168,63,.16); scroll-margin:35vh; }
   
     .reader-quick-navigation{margin:10px 0 14px;padding:12px;border:1px solid #dce2ec;border-radius:14px;background:#f8f9fc}.reader-quick-navigation .programme-heading{display:flex;gap:7px}.reader-quick-navigation input{flex:1;min-width:0}.reader-quick-navigation button{width:auto;min-height:42px;margin:0;padding:8px 12px}.reader-wheel-details{margin-top:10px;padding-top:8px;border-top:1px solid #e1e5ec}.reader-wheel-details summary{font-weight:700;cursor:pointer}.reader-wheel-row{display:grid;grid-template-columns:1.5fr .75fr .75fr;gap:7px}.reader-wheel-row label{min-width:0}.reader-wheel-row select{width:100%;height:104px;min-height:104px;border:1px solid #d8dce4;border-radius:10px;background:#fff;color:#172033;padding:7px;font:inherit}.reader-results-heading{margin-top:8px}.reader-results-heading button{width:auto}.ministry-results{display:grid;gap:8px;margin-top:10px}.ministry-results button{width:100%;margin:0;text-align:left;background:#f1f4f8;color:#172033}.ministry-entry{padding:14px;margin-top:10px;border:1px solid #e1e5ec;border-radius:12px;line-height:1.65;white-space:pre-wrap}.reader-toolbar:not(.ministry-selector-row){display:grid;grid-template-columns:1fr;gap:8px}.reader-toolbar:not(.ministry-selector-row)>label{display:grid;gap:4px}.reader-toolbar:not(.ministry-selector-row) select{width:100%;min-height:42px}.ministry-selector-row{grid-template-columns:1.5fr .75fr .75fr}.ministry-cascade{display:grid;gap:9px;margin:12px 0}.ministry-cascade label{display:grid;gap:5px;font-weight:650}.ministry-cascade select{width:100%;min-height:42px}.bottom-navigation{grid-template-columns:repeat(7,minmax(0,1fr));overflow-x:auto}.bottom-navigation button{min-width:0;padding-left:2px;padding-right:2px}.bottom-navigation small{font-size:.62rem}@media(max-width:370px){.bottom-navigation small{font-size:.56rem}.bottom-navigation span{font-size:1rem}}
 </style>
@@ -152,6 +160,7 @@
       <section class="panel" id="bible-reader">
         <h2>Bible Reader</h2>
         <p class="small">Offline reading · King James Version · all 66 books</p>
+        <div class="reader-sticky-tools" id="reader-sticky-tools" aria-label="Quick Bible reader controls"><select id="reader-sticky-book" aria-label="Current book"></select><select id="reader-sticky-chapter" aria-label="Current chapter"></select><select id="reader-sticky-verse" aria-label="Current verse"><option value="">Verse</option></select><button id="reader-sticky-pause" class="secondary" type="button">Pause</button><button id="reader-sticky-stop" class="secondary" type="button">Stop</button></div>
         <div class="reader-quick-navigation">
   <label for="reader-reference-input">Type a Bible reference</label>
   <div class="programme-heading"><input id="reader-reference-input" type="text" placeholder="e.g. John 3:16 or Psalm 23"><button id="reader-reference-go" type="button">Go</button><button id="reader-reference-voice" class="secondary" type="button" aria-label="Voice type a Bible reference">🎙</button></div>
@@ -169,7 +178,7 @@
           </label>
         </div>
         <div class="reader-edition">
-          <label for="bible-edition">Text edition</label>
+          <label for="bible-edition">Translation</label>
           <select id="bible-edition" aria-label="Bible text edition">
             <option value="lite">KJV Lite · without Strong's numbers</option>
             <option value="strongs">KJV with Strong's numbers</option>
@@ -200,7 +209,7 @@
         <div id="reader-audio-status" class="status" role="status" aria-live="polite">Bible audio is ready.</div>
         <div id="bible-reader-status" class="status reader-status" role="status" aria-live="polite">Preparing the offline Bible reader…</div>
         <div id="bible-verses" aria-live="polite"></div>
-        <dialog id="strong-dialog" class="strong-dialog" aria-labelledby="strong-dialog-title">
+        <div id="strong-dialog" class="strong-dialog" role="dialog" aria-modal="true" aria-labelledby="strong-dialog-title" hidden>
           <div class="strong-dialog-card">
             <div class="strong-dialog-head">
               <h3 id="strong-dialog-title">Strong's Lexicon</h3>
@@ -208,7 +217,7 @@
             </div>
             <div id="strong-dialog-body" class="strong-dialog-body" aria-live="polite"></div>
           </div>
-        </dialog>
+        </div>
       </section>
 
 
@@ -238,6 +247,7 @@
           <div><p class="small" style="margin:0;">DAILY READING PLAN</p><h2 id="plan-reader-title">Scripture</h2></div>
           <button id="plan-reader-back" class="secondary" type="button">Back to plan</button>
         </div>
+        <div class="reader-sticky-tools" id="plan-sticky-tools" aria-label="Quick reading plan controls"><select id="plan-sticky-book" aria-label="Reading plan book"></select><select id="plan-sticky-chapter" aria-label="Reading plan chapter"></select><select id="plan-sticky-verse" aria-label="Reading plan verse"><option value="">Verse</option></select><button id="plan-sticky-pause" class="secondary" type="button">Pause</button><button id="plan-sticky-stop" class="secondary" type="button">Stop</button></div>
         <div class="deep-study-audio-controls" aria-label="Reading plan audio controls">
           <button id="plan-reader-play-once" type="button">Play once</button>
           <button id="plan-reader-play-repeat" class="secondary" type="button">Repeat chapter</button>
@@ -373,6 +383,7 @@
     <p>Study Scripture independently of the daily Deep Study programme. Choose a commentary, book, chapter and paragraph or verse; search dictionary entries directly.</p>
     <div class="programme-divider"></div>
     <h3>Commentary Library</h3>
+    <div class="reader-sticky-tools ministry-sticky-tools" id="ministry-sticky-tools" aria-label="Quick commentary controls"><select id="ministry-sticky-book" aria-label="Commentary book"></select><select id="ministry-sticky-chapter" aria-label="Commentary chapter"></select><select id="ministry-sticky-section" aria-label="Commentary paragraph or verse"></select><button id="ministry-commentary-read" type="button">Read</button><button id="ministry-commentary-pause" class="secondary" type="button">Pause</button><button id="ministry-commentary-stop" class="secondary" type="button">Stop</button></div>
     <label for="ministry-commentary-source">Commentary</label>
     <select id="ministry-commentary-source"><option value="matthew-henry">Matthew Henry</option><option value="john-gill">John Gill</option></select>
     <div class="ministry-cascade">
@@ -380,7 +391,6 @@
       <label for="ministry-commentary-chapter">2. Choose chapter<select id="ministry-commentary-chapter" disabled></select></label>
       <label for="ministry-commentary-section">3. Choose paragraph / verse<select id="ministry-commentary-section" disabled></select></label>
     </div>
-    <button id="ministry-commentary-open" type="button">Open commentary</button>
     <div id="ministry-commentary-status" class="status" role="status" aria-live="polite">Choose a Bible reference to browse commentary.</div>
     <div id="ministry-commentary-results" class="ministry-results" aria-live="polite"></div>
     <div class="programme-divider"></div>
