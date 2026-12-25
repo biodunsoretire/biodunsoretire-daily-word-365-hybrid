@@ -2,7 +2,7 @@ import { BOOKS } from "./data/programme-365.mjs";
 import { renderChapter } from "./data/bible-reader-renderer.mjs";
 import { clampPassage, makeVerseOptions } from "./independent-bible-reader-core.mjs";
 import {
-  getTranslationOptions, getReaderBooks, getChapterNumbers, getChapterVerses,
+  getTranslationOptions, getReaderBookOptions, getChapterNumbers, getChapterVerses,
   getTranslationNotice, getTranslationAudioPolicy
 } from "./translation-service.mjs";
 
@@ -135,11 +135,15 @@ if (screen && !screen.dataset.independentReaderMounted) {
   const bookRow=()=>state.availableBooks.find(row=>row[3]===state.book)||state.availableBooks[0]||null;
   const persist=()=>{try{localStorage.setItem("dw365-independent-reader-passage",JSON.stringify({translation:state.translation,book:state.book,chapter:state.chapter,verse:state.verse,layout:state.layout}));}catch{}};
   const setStatus=message=>{status.textContent=message;};
-  function updateBookOptions(){
-    state.availableBooks=getReaderBooks(state.translation,BOOKS);
+  async function updateBookOptions(){
+    const requestedTranslation=state.translation;
+    const rows=await getReaderBookOptions(requestedTranslation,BOOKS);
+    if(requestedTranslation!==state.translation)return false;
+    state.availableBooks=rows;
     book.replaceChildren(...state.availableBooks.map(row=>new Option(row[1],row[3])));
     if(!state.availableBooks.some(row=>row[3]===state.book))state.book=state.availableBooks[0]?.[3]||"GEN";
     book.value=state.book;
+    return true;
   }
   function updateSelectors(count=1){
     const row=bookRow();
@@ -521,14 +525,16 @@ if (screen && !screen.dataset.independentReaderMounted) {
   }
   strongClose.addEventListener("click",()=>{strongDialog.hidden=true;});
   strongDialog.addEventListener("click",event=>{if(event.target===strongDialog)strongDialog.hidden=true;});
-  translation.addEventListener("change",()=>{
+  translation.addEventListener("change",async()=>{
     const target={book:state.book,chapter:state.chapter,verse:state.verse};
     state.translation=translation.value;
     rebuildCompareSelectors();
     const firstCompare=compareSelectors.querySelector("select");
     if(firstCompare)firstCompare.value=state.translation;
-    updateBookOptions();
-    openPassage(target.book,target.chapter,target.verse);
+    setStatus("Loading available books for "+state.translation+"…");
+    try{
+      if(await updateBookOptions())await openPassage(target.book,target.chapter,target.verse);
+    }catch(error){setStatus("Could not load the selected translation's book list: "+(error?.message||"unknown error"));}
   });
   book.addEventListener("change",()=>openPassage(book.value,1,1));
   chapter.addEventListener("change",()=>openPassage(state.book,chapter.value,1));
@@ -547,7 +553,6 @@ if (screen && !screen.dataset.independentReaderMounted) {
     Promise.resolve(ttsService.addListener("state",event=>{void followAudioPlayback(event);})).catch(()=>{});
   }
   layout.value=state.layout;
-  updateBookOptions();
   translation.value=state.translation;
-  openPassage();
+  updateBookOptions().then(()=>openPassage()).catch(error=>setStatus("Could not prepare the selected translation: "+(error?.message||"unknown error")));
 }
