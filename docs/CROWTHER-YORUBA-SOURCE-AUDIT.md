@@ -124,3 +124,11 @@ All four are image-verified. OCR was used only to identify candidate pages; the 
 - **ORI 2.** begins in the lower right column of the same page. Both chapter headings and their positions were checked against the page image.
 - The source uses a two-column page layout. The importer must preserve column order when reconstructing text; a simple top-to-bottom extraction across the full page would interleave the columns.
 - Printed page 505 is clearly visible. This entry is based on direct image inspection; OCR was used only to locate the candidate page.
+
+
+## Ecclesiastes and Song of Solomon: visually verified openings
+
+- PDF page 529, printed page 524: Proverbs concludes in the upper portion. A divider precedes the new heading **IWE ONIWASU.** Ecclesiastes **ORI 1** begins in the lower left column; **ORI 2** begins in the lower right column. The printed page number and both chapter starts were visually confirmed.
+- PDF page 536, printed page 531: Song of Solomon begins under the heading **ORIN SOLOMONI.** The running header identifies chapters 1 and 2; **ORI 1** begins in the left column and **ORI 2** in the right column. Both chapter starts and the book heading were visually confirmed.
+- Both pages use two columns. Column order must be retained when reconstructing the text.
+- Song of Solomon is poetry: preserve its verse and poetic line layout; do not flatten it into prose paragraphs. Ecclesiastes is wisdom literature and its chapter headings must remain distinct from paragraph boundaries.
