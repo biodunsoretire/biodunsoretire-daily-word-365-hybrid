@@ -881,3 +881,11 @@ This register validates chapter-opening locations only. It does not validate the
 The 1900 scan pages 928–930 were rendered and inspected directly. All four chapter headings (`ORI 1` through `ORI 4`) were checked against the page images and recorded in `docs/2-timothy-chapter-starts-verified.csv`. The register contains four rows, four unique chapter numbers, and no missing or duplicate chapter IDs. Chapter 1 begins in the lower-left portion of PDF page 928 (printed folio 923), beneath the `TIMOTEU` title. Chapters 2 and 3 begin in opposite columns on PDF page 929 (printed folio 924). Chapter 4 begins in the lower-left portion of PDF page 930 (printed folio 925). Titus begins on PDF page 931.
 
 This register validates chapter-opening locations only. It does not validate the complete 2 Timothy text, individual verse numbering, or transcription accuracy. Jeremiah's separate chapter-opening register remains pending and is not counted as completed.
+
+### Titus — 3/3 chapters visually verified
+
+- PDF pages 931–932.
+- Chapter 1 begins on PDF p931, left column, upper half, beneath the TITU title.
+- Chapter 2 begins on PDF p931, right column, upper half.
+- Chapter 3 begins on PDF p932 (printed folio 927), left column, middle region; Titus concludes on that page before the Filemoni title.
+- Register: `docs/titus-chapter-starts-verified.csv` (3 entries; chapters 1–3, no gaps or duplicates).
