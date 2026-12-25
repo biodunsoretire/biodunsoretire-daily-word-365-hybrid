@@ -321,6 +321,6 @@ export async function getTranslationNotice(translationId) {
 export function getTranslationAudioPolicy(translationId) {
   if(["NLT","MSG"].includes(translationId))return {allowed:true,reason:"Audio is permitted one chapter at a time; continuous multi-chapter playback is disabled for this edition."};
   if(translationId==="AMP")return {allowed:false,reason:"AMP audio requires separate written permission from the publisher."};
-  if(translationId==="YOR")return {allowed:false,reason:"This edition is not yet cleared for Hybrid use."};
+  if(translationId==="YOR")return {allowed:true,reason:"Yoruba text-to-speech is available through the device's installed yo-NG voice."};
   return {allowed:true,reason:""};
 }
