@@ -680,3 +680,12 @@ The 1900 scan was rendered and inspected directly across PDF pages 630–634. Al
 Lamentations begins on PDF page 630 (printed folio 625), below the continuation of Jeremiah. Its final chapter, `ORI 5`, begins on PDF page 634 (printed folio 629); the Ezekiel title follows lower on that page. The register contains five rows, five unique chapter numbers, and no missing or duplicate chapter IDs.
 
 This register validates chapter-opening locations only. It does not validate the complete Lamentations text, individual verse numbering, or transcription accuracy. Jeremiah's separate chapter-opening register remains pending and is not counted as completed.
+
+
+## Ezekiel: 48 chapter openings registered
+
+The 1900 scan was rendered and inspected directly across PDF pages 634–676. The 48 chapter headings (`ORI 1` through `ORI 48`) were checked against the page images and recorded in `docs/ezekiel-chapter-starts-verified.csv`. The register contains 48 rows and 48 unique chapter numbers. Printed folios in this range run from 629 to 671 (PDF page minus five).
+
+Multiple chapter openings share scan pages, including 2–3 (p635), 5–6 (p637), 9–10 (p640), 11–12 (p641), 15–16 (p644), 25–26 (p654), 31–32 (p660), 35–36 (p664), 37–38 (p666), 43–44 (p672), and 45–46 (p674). Ezekiel begins on p634 immediately after the Lamentations ending on the same page; its final chapter begins on p676, with continuation on p677.
+
+This register validates chapter-opening locations only. It does not validate the complete Ezekiel text, individual verse numbering, or transcription accuracy. Jeremiah's separate chapter-opening register remains pending and is not counted as completed.
