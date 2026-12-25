@@ -707,3 +707,10 @@ The 1900 scan was rendered and inspected directly across PDF pages 691–697. Al
 Multiple chapter openings share pages: 2–4 (p692), 6–8 (p694), 9–10 (p695), and 11–12 (p696). Chapter 1 begins below the Hosea title on p691; chapter 5 begins in the right column of p693, and chapters 13–14 share p697. All locations were checked against the printed `ORI` headings in the page images.
 
 This register validates chapter-opening locations only. It does not validate the complete Hosea text, individual verse numbering, or transcription accuracy. Jeremiah's separate chapter-opening register remains pending and is not counted as completed.
+
+
+## Joel: all 3 chapter openings visually verified
+
+The 1900 scan was rendered and inspected directly across PDF pages 698–699. All three chapter headings (`ORI 1` through `ORI 3`) were checked against the page images and recorded in `docs/joel-chapter-starts-verified.csv`. The register contains three rows, three unique chapter numbers, and no missing or duplicate chapter IDs. Joel begins on PDF page 698 (printed folio 693), below the Joel title; chapters 1 and 2 both begin on p698. Chapter 3 begins on p699 (printed folio 694). Amos begins on PDF page 700.
+
+This register validates chapter-opening locations only. It does not validate the complete Joel text, individual verse numbering, or transcription accuracy. Jeremiah's separate chapter-opening register remains pending and is not counted as completed.
