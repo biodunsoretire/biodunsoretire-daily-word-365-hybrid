@@ -981,3 +981,12 @@ A higher-resolution review of the Acts scan (PDF pages 839–869) found and corr
 - Chapter 17: PDF p857, right column, lower section (not left).
 
 The chapter sequence remains 1–28 with no missing chapter IDs, but this does not yet certify every Acts page/column landmark. The remaining entries still require page-image review. This is a landmark audit only, not verse transcription or segmentation validation.
+
+
+Additional Acts landmark corrections from the continued high-resolution pass:
+
+- Chapter 20: PDF p861, left column, upper section (corrected from lower section).
+- Chapter 21: PDF p862, left column, middle section (corrected from right/lower).
+- Chapter 27: PDF p868, left column, middle section (corrected from right/lower).
+
+These changes correct the chapter-opening position metadata only; the PDF page and printed folio values remain unchanged. The Acts landmark QC is still in progress, and the register must not yet be described as fully certified.
