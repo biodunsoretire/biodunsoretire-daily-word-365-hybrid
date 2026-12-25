@@ -3,6 +3,7 @@ import { TRANSLATIONS, API_BIBLE_IDS, getTranslation } from "./data/translation-
 const API_GATEWAY = "https://silent-cherry-b51a.biodunsoretire.workers.dev";
 const HELLOAO_API = "https://bible.helloao.org/api";
 let helloAoYorPromise = null;
+let helloAoYorBooksCache = null;
 const FRESH_MS = 14 * 24 * 60 * 60 * 1000;
 const MAX_CACHE_MS = 30 * 24 * 60 * 60 * 1000;
 const packCache = new Map();
@@ -207,6 +208,37 @@ async function resolveHelloAoYor() {
   }
   return helloAoYorPromise;
 }
+export function mapHelloAoBooks(payload,canonicalBooks) {
+  const source=Array.isArray(payload?.books)?payload.books:[];
+  const byId=new Map(source.map(item=>[String(item.id||"").toUpperCase(),item]));
+  return canonicalBooks.flatMap(row=>{
+    const item=byId.get(String(row[3]).toUpperCase());
+    if(!item)return [];
+    const count=Number(item.numberOfChapters)||0;
+    if(count<1)return [];
+    return [[row[0],row[1],count,row[3]]];
+  });
+}
+async function fetchHelloAoBooks(canonicalBooks) {
+  const key="helloao:YOR:books";
+  const cached=await dbGet("meta",key);
+  const savedAt=Number(cached?.savedAt||0);
+  if(Array.isArray(cached?.rows)&&cached.rows.length&&Date.now()-savedAt<=MAX_CACHE_MS){
+    helloAoYorBooksCache=cached.rows;
+    if(navigator.onLine===false||Date.now()-savedAt<=FRESH_MS)return cached.rows;
+  }
+  if(navigator.onLine===false){
+    if(Array.isArray(cached?.rows)&&cached.rows.length)return cached.rows;
+    throw new Error("Connect to the internet once to load the Bíbélì Mímọ́ book list.");
+  }
+  const edition=await resolveHelloAoYor();
+  const payload=await requestJson(HELLOAO_API+"/"+encodeURIComponent(edition.id)+"/books.json");
+  const rows=mapHelloAoBooks(payload,canonicalBooks);
+  if(!rows.length)throw new Error("The Bíbélì Mímọ́ source returned no canonical Bible books.");
+  helloAoYorBooksCache=rows;
+  await dbSet("meta",key,{rows,savedAt:Date.now()});
+  return rows;
+}
 async function fetchHelloAoChapter(bookId,chapter) {
   const key="helloao:YOR:"+bookId+":"+chapter;
   const cached=await dbGet("chapters",key);
@@ -266,10 +298,20 @@ export function getReaderBooks(translationId,canonicalBooks) {
   if(item.scope==="new-testament")return canonicalBooks.filter(row=>row[0]>=40);
   return canonicalBooks;
 }
+export async function getReaderBookOptions(translationId,canonicalBooks) {
+  const item=getTranslation(translationId);
+  if(!item)return [];
+  if(item.delivery==="helloao-cache")return fetchHelloAoBooks(canonicalBooks);
+  return getReaderBooks(translationId,canonicalBooks);
+}
 export async function getChapterNumbers(translationId,bookId,fallbackCount=1) {
   const item=getTranslation(translationId);
   if(!item)throw new Error("Unknown Bible translation.");
-  if(item.delivery==="helloao-cache"){await resolveHelloAoYor();return Array.from({length:fallbackCount},(_,i)=>i+1);}
+  if(item.delivery==="helloao-cache"){
+    const match=(helloAoYorBooksCache||[]).find(row=>row[3]===bookId);
+    if(!match)throw new Error("This book is not available in the selected Bíbélì Mímọ́ edition.");
+    return Array.from({length:match[2]},(_,i)=>i+1);
+  }
   if(item.delivery==="api-cache")return Array.from({length:fallbackCount},(_,i)=>i+1);
   const pack=await loadPack(translationId,bookId);
   return Object.keys(pack||{}).filter(key=>/^\d+$/.test(key)).map(Number).sort((a,b)=>a-b);
