@@ -36,11 +36,13 @@ test("mixed and partial-canon resources retain their limitations",()=>{
   assert.match(byId.get("HEB").coverage,/Old Testament only/);
   assert.match(byId.get("GRK").coverage,/New Testament only/);
   assert.match(byId.get("LXXEXT").changes,/omissions/i);
+  assert.match(byId.get("LXXEXT").coverage,/18 .*227 chapters/);
+  assert.match(byId.get("LXXEXT").coverage,/EST \(Esther with its additions; 10 chapters\)/);
 });
 
 test("unresolved source and territorial questions remain explicit release gates",()=>{
   assert.ok(Array.isArray(registry.releaseGates)&&registry.releaseGates.length>=4);
-  assert.ok(registry.releaseGates.some(note=>note.includes("LXXEXT")&&note.includes("217")));
+  assert.ok(!registry.releaseGates.some(note=>note.startsWith("LXXEXT:")));
   assert.ok(registry.releaseGates.some(note=>note.includes("WEY")&&note.includes("Nigerian")));
   assert.ok(registry.releaseGates.some(note=>note.includes("YOR")&&note.includes("licence metadata")));
 });
