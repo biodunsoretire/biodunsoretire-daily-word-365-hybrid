@@ -115,3 +115,12 @@ All four are image-verified. OCR was used only to identify candidate pages; the 
 - This is a poetry book. Chapter headings such as **ORIN 2**, **ORIN 3**, etc. are chapter boundaries, not prose paragraph markers. Verse numbers and poetic line/stanza layout must be preserved independently; do not merge the lines into ordinary prose paragraphs.
 - The book-opening page itself has no clearly legible printed page number in the scan; the following page is printed 449. No printed page number is assigned to PDF page 453.
 - The embedded text extraction identifies later chapter headings, but this entry records only the visually checked opening page and the following page. A complete 150-Psalm heading/verse audit remains outstanding.
+
+
+## Proverbs: visually verified book opening
+
+- PDF page 510, printed page 505: Psalms 136–140 conclude on the preceding pages. A clear divider separates the Psalm text from the new book.
+- The new heading **IWE OWE.** appears in the lower half of PDF page 510, followed by **ORI 1.** and the opening text of Proverbs 1.
+- **ORI 2.** begins in the lower right column of the same page. Both chapter headings and their positions were checked against the page image.
+- The source uses a two-column page layout. The importer must preserve column order when reconstructing text; a simple top-to-bottom extraction across the full page would interleave the columns.
+- Printed page 505 is clearly visible. This entry is based on direct image inspection; OCR was used only to locate the candidate page.
