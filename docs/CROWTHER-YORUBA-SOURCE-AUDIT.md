@@ -765,3 +765,9 @@ This register validates chapter-opening locations only. It does not validate the
 The 1900 scan was rendered and inspected directly on PDF pages 716–717. All three chapter headings (`ORI 1` through `ORI 3`) were checked against the page images and recorded in `docs/zephaniah-chapter-starts-verified.csv`. The register contains three rows, three unique chapter numbers, and no missing or duplicate chapter IDs. Zephaniah begins on PDF page 716 (printed folio 711), below the `SEFANIAH` title; chapter 1 begins in the upper-left column and chapter 2 in the lower-right column of that page. Chapter 3 begins in the lower-left column of PDF page 717 (printed folio 712). Haggai begins on PDF page 718.
 
 This register validates chapter-opening locations only. It does not validate the complete Zephaniah text, individual verse numbering, or transcription accuracy. Jeremiah's separate chapter-opening register remains pending and is not counted as completed.
+
+## Haggai: all 2 chapter openings visually verified
+
+The 1900 scan was rendered and inspected directly on PDF page 718. Both chapter headings (`ORI 1` and `ORI 2`) were checked against the page image and recorded in `docs/haggai-chapter-starts-verified.csv`. The register contains two rows, two unique chapter numbers, and no missing or duplicate chapter IDs. Haggai begins on PDF page 718 (printed folio 713), below the `HAGGAI` title; chapter 1 begins in the upper-left column and chapter 2 in the upper-right column on the same page. Zechariah begins on PDF page 719.
+
+This register validates chapter-opening locations only. It does not validate the complete Haggai text, individual verse numbering, or transcription accuracy. Jeremiah's separate chapter-opening register remains pending and is not counted as completed.
