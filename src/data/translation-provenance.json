@@ -45,34 +45,6 @@
       "changes": "BSB paragraph map is fallback structure only when a target translation has no meaningful native paragraph boundaries."
     },
     {
-      "id": "YOR",
-      "name": "Bíbélì Mímọ́",
-      "language": "Yoruba",
-      "coverage": "Source-defined book list and chapter counts; resolved dynamically from HelloAO.",
-      "source": "HelloAO Free Use Bible API",
-      "sourceUrl": "https://bible.helloao.org/api/available_translations.json",
-      "licence": "Edition-specific runtime licence metadata; retain source metadata with release evidence.",
-      "licenceUrl": "https://bible.helloao.org/",
-      "rightsStatus": "conditional",
-      "delivery": "api-cache",
-      "attribution": "Display the selected source edition's own copyright and licence notice.",
-      "changes": "Do not infer rights from OYCB or API availability. Build #360 validated source book list, chapter retrieval and chapter cache behaviour; this is not full-book redistribution permission."
-    },
-    {
-      "id": "OYCB",
-      "name": "Biblica Open Yoruba Contemporary Bible",
-      "language": "Yoruba",
-      "coverage": "Complete Bible",
-      "source": "eBible.org / Biblica",
-      "sourceUrl": "https://ebible.org/details.php?id=yor",
-      "licence": "CC BY-SA 4.0",
-      "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
-      "rightsStatus": "cleared-with-conditions",
-      "delivery": "offline",
-      "attribution": "Biblica® Open Yoruba Contemporary Bible™. CC BY-SA 4.0; preserve Biblica attribution and trademark notice.",
-      "changes": "Converted source USFM to chapter JSON; identify conversion changes and keep adapted text pack under ShareAlike."
-    },
-    {
       "id": "NLT",
       "name": "New Living Translation",
       "language": "English",
@@ -269,7 +241,5 @@
       "changes": "Preserve source numbering and omissions; retain ShareAlike and distinguish from the standard 39-book LXX."
     }
   ],
-  "releaseGates": [
-    "YOR: retain the exact selected HelloAO edition ID, raw licence metadata and retrieval date as release evidence. API/cache operation and device-tested offline chapter caching do not establish full-book redistribution rights."
-  ]
+  "releaseGates": []
 }
