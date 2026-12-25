@@ -89,8 +89,8 @@ const nativeTtsPlugin = await readFile(new URL("../../native-tts/DailyWordTtsPlu
 
 test("screen-awake preference uses browser Wake Lock with native Android fallback", () => {
   assert.match(displaySettings, /navigator\.wakeLock\?\.request/);
-  assert.match(displaySettings, /Plugins\\?\\.DailyWordTts/);
-  assert.match(displaySettings, /plugin\\?\\.setKeepScreenOn/);
+  assert.match(displaySettings, /Plugins\?\.DailyWordTts/);
+  assert.match(displaySettings, /plugin\?\.setKeepScreenOn/);
   assert.match(displaySettings, /setNativeKeepScreenOn\(true\)/);
   assert.match(displaySettings, /setNativeKeepScreenOn\(false\)/);
   assert.match(displaySettings, /visibilitychange/);
