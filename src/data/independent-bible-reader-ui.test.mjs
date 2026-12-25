@@ -7,14 +7,17 @@ const readerCss = await readFile(new URL("../independent-bible-reader.css", impo
 const html = await readFile(new URL("../index.html", import.meta.url), "utf8");
 const translationService = await readFile(new URL("../translation-service.mjs", import.meta.url), "utf8");
 
-test("independent Reader compares two user-selected editions", () => {
-  assert.match(reader, /compareEditionA/);
-  assert.match(reader, /compareEditionB/);
-  assert.match(reader, /First edition/);
-  assert.match(reader, /Second edition/);
+test("independent Reader lets users choose the number and identity of comparison editions", () => {
+  assert.match(reader, /Number of editions/);
+  assert.match(reader, /compareCount/);
+  assert.match(reader, /rebuildCompareSelectors/);
+  assert.match(reader, /new Set\(selected\)\.size!==selected\.length/);
+  assert.match(reader, /selected\.map\(async id/);
 });
 
-test("copy range uses real line breaks rather than literal backslash-n", () => {
+test("copy range respects verse and paragraph reading layouts", () => {
+  assert.match(reader, /state\.layout==="paragraph"/);
+  assert.match(reader, /bible-text-paragraph/);
   assert.match(reader, /parts\.join\("\\n"\)/);
   assert.doesNotMatch(reader, /parts\.join\("\\\\n"\)/);
 });
@@ -47,4 +50,14 @@ test("NLT and MSG are restricted to one-chapter audio while AMP remains blocked"
   assert.match(reader, /NLT and MSG audio is permitted one chapter at a time/);
   assert.match(translationService, /\["NLT","MSG"\].*allowed:true/);
   assert.match(translationService, /translationId==="AMP".*allowed:false/);
+});
+
+
+test("Bible search has progressive result loading with no fixed total result ceiling", () => {
+  assert.match(reader, /const searchMore=el\("button"/);
+  assert.match(reader, /Load more results/);
+  assert.match(reader, /batchSize=150/);
+  assert.match(reader, /scanSearchBatch/);
+  assert.match(reader, /searchMore\.addEventListener\("click"/);
+  assert.doesNotMatch(reader, /limit=150/);
 });
