@@ -140,7 +140,7 @@
       "rightsStatus": "cleared-with-conditions",
       "delivery": "offline",
       "attribution": "Attribute Swete digital transcription and eBible GRCLXX supplements separately; retain ShareAlike for Swete-derived data.",
-      "changes": "Do not apply one uniform public-domain label to the entire LXX pack. Verify book-level source split and chapter coverage."
+      "changes": "Do not apply one uniform public-domain label to the entire LXX pack. Verify book-level source split and chapter coverage. Audit discrepancy to resolve: catalogue body says 38 Swete books plus Ecclesiastes supplement, while implementation note says 37 Swete books plus Proverbs and Ecclesiastes supplements."
     },
     {
       "id": "IBO",
@@ -258,7 +258,7 @@
       "id": "LXXEXT",
       "name": "Expanded Greek Septuagint collection",
       "language": "Ancient Greek",
-      "coverage": "Separate 17-book/additions collection, 217 chapters; omissions include Odes 4 and Wisdom 15.",
+      "coverage": "PWA audit states 17 books/additions and 217 chapters; current packaged source assets contain 18 book files and 227 chapters. Book-by-book reconciliation is a release gate.",
       "source": "Open Greek and Latin / First1KGreek Swete transcription",
       "sourceUrl": "https://github.com/nathans/lxx-swete/tree/26bad3eb42bba98471d154c954e36a6f30a0279d",
       "licence": "CC BY-SA 4.0",
@@ -268,5 +268,11 @@
       "attribution": "Expanded Greek Septuagint collection from Swete / Open Greek and Latin / First1KGreek; CC BY-SA 4.0.",
       "changes": "Preserve source numbering and omissions; retain ShareAlike and distinguish from the standard 39-book LXX."
     }
+  ],
+  "releaseGates": [
+    "LXX: the PWA audit's main entry describes 38 Swete books plus an Ecclesiastes supplement, while its implementation note describes 37 Swete books plus public-domain Proverbs and Ecclesiastes supplements. Reconcile the exact per-book source/licence split before release.",
+    "LXXEXT: the PWA audit describes 17 additional books/additions and 217 chapters, while the packaged PWA assets currently contain 18 book files and 227 chapters. Reconcile every book and chapter against the pinned source; the generated build manifest reports actual files but does not settle the discrepancy.",
+    "WEY: Project Gutenberg's US public-domain statement is not sufficient by itself to establish Nigerian territorial redistribution status. Resolve territorial rights before public release.",
+    "YOR: retain the exact selected HelloAO edition ID, raw licence metadata and retrieval date as release evidence. API/cache operation and device-tested offline chapter caching do not establish full-book redistribution rights."
   ]
 }
