@@ -32,7 +32,17 @@ Sampled locations and page-image checks:
 
 The source pages use two-column typography. Raw text extraction generally follows the column reading order, but the embedded OCR contains material errors in Yoruba characters, names, punctuation and verse numbers. A separate 300-dpi Tesseract pass on sample pages also misrecognised Yoruba diacritics and some verse numbers. Visual comparison confirms concrete errors: on PDF page 10 the scan clearly labels the verse beginning “Ki nwọn ki o si jẹ imọlẹ...” as verse 15, while the embedded text layer labels it 16 (duplicating the next verse's 16); on PDF page 11 the scan clearly labels “Ati olukuluku igi igbe...” as Genesis 2:5, while the embedded text layer labels it 6, then also labels the following verse 6. The first verse in a chapter is printed without a numeric label in these examples, so an importer must identify chapter starts rather than simply count OCR numbers. OCR output is therefore a working transcription only, not app-ready scripture.
 
-## Reproducible review index\n\nThe repository now contains `scripts/prepare-crowther-review.py`. Run it with Poppler installed:\n\n```bash\npython3 scripts/prepare-crowther-review.py \\\n  \\\"Bibeli_mimo copy.pdf\\\" \\\n  --out crowther-review\n```\n\nIt creates a raw text extraction, a CSV of page/line chapter-heading and verse-start candidates, and a JSON audit containing the input checksum. It intentionally does not assign book IDs or repair OCR.\n\n## Import decision
+## Reproducible review index
+
+The repository contains `scripts/prepare-crowther-review.py`. Run it with Poppler installed:
+
+```bash
+python3 scripts/prepare-crowther-review.py "Bibeli_mimo copy.pdf" --out crowther-review
+```
+
+It creates a raw text extraction, a CSV of page/line chapter-heading and verse-start candidates, and a JSON audit containing the input checksum. It intentionally does not assign book IDs or repair OCR.
+
+## Import decision
 
 **Do not add the extracted text to the selectable translation catalogue yet.** First build a reproducible page/column/chapter/verse extraction pipeline and a human-review queue. Preserve the scan's historic spelling and diacritics; do not modernise, silently correct, or infer missing text.
 
@@ -52,99 +62,64 @@ The title page of this 1900 witness names the BFBS publisher, not the translator
 
 ## Reproducibility
 
-The source PDF was materialised for analysis in the current work session at `/mnt/data/files/Bibeli_mimo copy.pdf`. The exact file checksum above identifies this witness. The extracted text was kept as an analysis artifact and has not been committed as scripture data.
+The source PDF was analysed in the work session at `/mnt/data/Bibeli_mimo copy.pdf`. The exact file checksum above identifies this witness. The extracted text was kept as an analysis artifact and has not been committed as scripture data.
 
+## Visually verified Old Testament book-opening landmarks
 
-## Additional visually verified book-opening landmarks
+All entries below were checked against rendered page images of the checksum-identified source PDF. PDF page and printed page are separate references.
 
-The following are page-image checks against the supplied PDF, not OCR-only inferences:
+| Book | PDF page | Printed page | Opening position / note |
+|---|---:|---:|---|
+| Genesis | 10 | — | Chapter 1 |
+| Exodus | 55 | — | Chapter 1, lower portion |
+| Leviticus | 92 | — | Chapter 1, lower portion |
+| Numbers | 119 | — | Chapter 1, lower portion |
+| Deuteronomy | 158 | — | Chapter 1, top |
+| Joshua | 190 | — | Chapter 1, top |
+| Judges | 212 | 207 | Chapter 1, lower portion |
+| Ruth | 234 | 229 | Chapter 1, lower portion |
+| 1 Samuel | 237 | 232 | Chapter 1, lower portion |
+| 2 Samuel | 266 | 261 | Chapter 1, lower portion |
+| 1 Kings | 290 | 285 | Chapter 1, lower portion |
+| 2 Kings | 317 | 312 | Chapter 1, lower portion |
+| 1 Chronicles | 343 | 338 | Chapter 1, lower portion |
+| 2 Chronicles | 370 | 885* | Chapter 1, top |
+| Ezra | 400 | — | Chapter 1, top |
+| Nehemiah | 409 | 404 | Chapter 1, lower portion |
+| Esther | 422 | 417 | Chapter 1, lower portion |
+| Job | 429 | — | Chapter 1, top |
+| Psalms | 453 | — | Chapter 1; Psalms 1–4 begin on this page |
+| Proverbs | 510 | 505 | Chapter 1, lower half; chapter 2 begins in right column |
+| Ecclesiastes | 529 | 524 | Chapter 1, lower left; chapter 2, lower right |
+| Song of Solomon | 536 | 531 | Chapters 1 and 2 begin in separate columns |
+| Isaiah | 539 | 534 | Chapter 1, lower portion |
+| Jeremiah | 582 | — | Chapter 1, top; chapter 2 in right column |
+| Lamentations | 630 | 625 | Chapter 1, lower half |
+| Ezekiel | 634 | 629 | Chapter 1, lower portion |
+| Daniel | 678 | — | Chapter 1, top; chapter 2 in lower right column |
+| Hosea | 691 | 686 | Chapter 1, lower half |
+| Joel | 698 | 693 | Chapter 1, top |
+| Amos | 700 | 695 | Chapter 1, lower half |
+| Obadiah | 705 | 700 | Chapter 1, lower half |
+| Nahum | 712 | 707 | Chapter 1, lower half |
+| Habakkuk | 714 | 709 | Chapter 1, upper portion |
+| Zephaniah | 716 | 711 | Chapter 1, upper portion |
+| Haggai | 718 | 713 | Chapter 1, upper portion |
+| Zechariah | 719 | 714 | Chapter 1, lower half |
+| Malachi | 727 | 722 | Chapter 1, top |
 
-- PDF page 119: **NUMERI**, ORI 1 begins in the lower portion after Leviticus 27 ends in the upper portion.
-- PDF page 158: **DEUTERONOMI 1** begins at the top of the page.
-- PDF page 190: **JOSUA 1** begins at the top of the page.
+*For 2 Chronicles, the preceding page is printed 884 and the next page is inferred as 885; the printed number on PDF page 370 itself is not clearly legible. A dash means no printed folio was legible in the inspected image.*
 
-These observations reinforce the need to record a book/chapter start as a page location plus its position within the page (column and vertical region), not merely as a page number. The page-image samples are available in the analysis workspace; the source PDF checksum above remains the identifier for the witness.
+### Additional structural observations
 
+- Psalms: PDF page 453 visibly contains `ORIN DAFIDI`, `IWE I`, and `ORIN 1`; Psalms 1–4 begin on that page. PDF page 454 (printed page 449) contains Psalms 5–7. Preserve the 150 chapter headings and poetic line/stanza layout; do not flatten poetry into prose.
+- Lamentations: PDF page 631 (printed page 626) has the running header for chapter 2 and `ORI 2` in the left column.
+- The scan uses two-column pages throughout much of the canon. Page/column/vertical position must be retained when reconstructing text. Chapter headings are structural boundaries, not paragraph markers.
 
-## Further visually verified book-opening landmarks
+## New Testament: Matthew opening visually verified
 
-Continued page-image inspection of the same checksum-identified witness:
-
-- PDF page 212: **IWE AWON ONIDAJO** (Judges), ORI 1 begins in the lower portion after Joshua concludes in the upper portion.
-- PDF page 234: **IWE TI RUTU** (Ruth), ORI 1 begins in the lower portion after Judges concludes in the upper portion.
-
-The printed page numbers visible in these images are 207 for the Judges opening and 229 for the Ruth opening. These are separate from the PDF page indices. Both openings were checked directly against page images; OCR was used only to locate candidate pages. The next mapping pass should continue with I Samueli and later books, while retaining both PDF and printed page references.
-
-
-## Continued visually verified book-opening landmarks
-
-Further checks against rendered page images of the same source PDF:
-
-- PDF page 237: **IWE KINI TI SAMUELI** (1 Samuel), ORI 1 begins in the lower portion after Ruth concludes above. Printed page 232.
-- PDF page 266: **IWE KEJI TI SAMUELI** (2 Samuel), ORI 1 begins in the lower portion after 1 Samuel concludes above. Printed page 261.
-- PDF page 290: **IWE IKINI AWON QBA** (1 Kings), ORI 1 begins in the lower portion after 2 Samuel concludes above. Printed page 285.
-
-These three entries were confirmed visually from the page images. The 1 Samuel and 2 Samuel title forms are transcribed as printed, not modernised. Page 290 also confirms that the source's printed title for 1 Kings uses the form **AWỌN ỌBA** (OCR commonly renders the vowels incorrectly). Both PDF and printed page numbers are retained.
-
-
-Additional visually verified openings from rendered source pages:
-
-- PDF page 317: **IWE EKEJI AWON QBA** (2 Kings), ORI 1 begins in the lower portion after 1 Kings concludes above. Printed page 312.
-- PDF page 343: **IWE EKINI TI KRONIKA** (1 Chronicles), ORI 1 begins in the lower portion after 2 Kings concludes above. Printed page 338.
-
-Both headings and chapter-one text were checked against the page images. The source's printed forms are retained; OCR variants are not used as authority.
-
-
-- PDF page 370: **IWE EKEJI TI KRONIKA** (2 Chronicles), ORI 1 begins at the top of the page. The preceding 1 Chronicles ends on PDF page 369 (printed page 884); the next printed page is 885. The book title and chapter-one opening were visually confirmed.
-
-
-Further visually verified book-opening landmarks from rendered source pages:
-
-- PDF page 400: **EZRA**, ORI 1 begins at the top of the page. The heading and opening verses were checked visually. A printed page number is not legible on this opening page, so none is asserted.
-- PDF page 409: **IWE NEHEMIAH**, ORI 1 begins in the lower portion after Ezra concludes above. Printed page 404 is visible at the top.
-- PDF page 422: **IWE ESTERI**, ORI 1 begins in the lower portion after the preceding Nehemiah text concludes. Printed page 417 is visible.
-- PDF page 429: **IWE JOBU**, ORI 1 begins at the top of the page. The heading and opening verses were checked visually; no printed page number is legible in the scan.
-
-All four are image-verified. OCR was used only to identify candidate pages; the book headings and chapter-one positions were confirmed against the page images.
-
-
-## Psalms: book opening and poetic chapter structure
-
-- PDF page 453: **ORIN DAFIDI**, **IWE I**, and **ORIN 1** are clearly printed. Psalm 1 begins at the top of the first column; Psalms 2, 3 and 4 begin later on the same page. All four chapter starts were visually confirmed from the page image.
-- PDF page 454 carries the running header **ORIN DAFIDI 5—7** and contains the starts of Psalms 5, 6 and 7. Its printed page number is 449.
-- This is a poetry book. Chapter headings such as **ORIN 2**, **ORIN 3**, etc. are chapter boundaries, not prose paragraph markers. Verse numbers and poetic line/stanza layout must be preserved independently; do not merge the lines into ordinary prose paragraphs.
-- The book-opening page itself has no clearly legible printed page number in the scan; the following page is printed 449. No printed page number is assigned to PDF page 453.
-- The embedded text extraction identifies later chapter headings, but this entry records only the visually checked opening page and the following page. A complete 150-Psalm heading/verse audit remains outstanding.
-
-
-## Proverbs: visually verified book opening
-
-- PDF page 510, printed page 505: Psalms 136–140 conclude on the preceding pages. A clear divider separates the Psalm text from the new book.
-- The new heading **IWE OWE.** appears in the lower half of PDF page 510, followed by **ORI 1.** and the opening text of Proverbs 1.
-- **ORI 2.** begins in the lower right column of the same page. Both chapter headings and their positions were checked against the page image.
-- The source uses a two-column page layout. The importer must preserve column order when reconstructing text; a simple top-to-bottom extraction across the full page would interleave the columns.
-- Printed page 505 is clearly visible. This entry is based on direct image inspection; OCR was used only to locate the candidate page.
-
-
-## Ecclesiastes and Song of Solomon: visually verified openings
-
-- PDF page 529, printed page 524: Proverbs concludes in the upper portion. A divider precedes the new heading **IWE ONIWASU.** Ecclesiastes **ORI 1** begins in the lower left column; **ORI 2** begins in the lower right column. The printed page number and both chapter starts were visually confirmed.
-- PDF page 536, printed page 531: Song of Solomon begins under the heading **ORIN SOLOMONI.** The running header identifies chapters 1 and 2; **ORI 1** begins in the left column and **ORI 2** in the right column. Both chapter starts and the book heading were visually confirmed.
-- Both pages use two columns. Column order must be retained when reconstructing the text.
-- Song of Solomon is poetry: preserve its verse and poetic line layout; do not flatten it into prose paragraphs. Ecclesiastes is wisdom literature and its chapter headings must remain distinct from paragraph boundaries.
-
-
-## Isaiah and Jeremiah: visually verified book openings
-
-- PDF page 539, printed page 534: Song of Solomon concludes in the upper portion. A divider separates it from the prophetic books. The heading **IWE WOLI ISAIAH.** appears below; **ORI 1.** and Isaiah 1 begin in the lower portion. The book heading and chapter opening were visually confirmed.
-- PDF page 582: **IWE WOLI JEREMIAH.** and **ORI 1.** begin at the top. Jeremiah 1 starts in the left column; **ORI 2.** begins in the right column on the same page. Both chapter starts and the two-column reading order were visually confirmed. A printed folio is not legible on this page, so none is assigned.
-- These are prophetic books. Chapter headings are structural boundaries; retain verse numbering and column order. Do not infer prose paragraph boundaries from line breaks alone.
-
-
-## Lamentations, Ezekiel and Daniel: visually verified openings
-
-- PDF page 630, printed page 625: Jeremiah concludes in the upper portion. A divider separates the next book, headed **EKÚN JEREMIAH.** Lamentations **ORI 1.** begins in the lower half. The heading and opening chapter were visually confirmed.
-- PDF page 631, printed page 626: running header **EKÚN JEREMIAH 2**; **ORI 2.** begins in the left column. This confirms the chapter progression in the five-chapter Lamentations section.
-- PDF page 634, printed page 629: the running header identifies **ESEKIELI 1.** The page begins with the preceding Ezekiel text and **ORI 5** above; a divider introduces **IWE WOLI ESEKIELI.**, then **ORI 1.** and Ezekiel 1 begin in the lower portion. The page image confirms the transition and the chapter-one start.
-- PDF page 678: **IWE WOLI DANIELI.** and **ORI 1.** begin at the top of the page; **ORI 2.** begins in the lower right column. Both starts were visually confirmed. A printed folio is not legible in this image, so none is assigned.
-- These pages use two-column text. Column order and chapter headings must be preserved. Lamentations' poetic structure should not be flattened into prose paragraphs.
+- PDF page 730 is the New Testament title page, headed **MAJÈMU TITUN**, with the 1900 BFBS imprint.
+- PDF page 731 is a blank leaf.
+- PDF page 732 is headed **IHIN RERE TI MATTEU.** and begins **ORI 1.** at the top of the left column. **ORI 2.** begins in the right column on the same page.
+- The page image clearly shows the book heading and both chapter starts. The printed folio is not clearly legible in the rendered image, so no printed page number is asserted.
+- Matthew's opening has now been visually verified. This is a page-layout landmark only; it does not validate the complete Matthew transcription or settle the historical translator attribution for this 1900 witness.
