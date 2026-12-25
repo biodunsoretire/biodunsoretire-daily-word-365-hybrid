@@ -1,0 +1,37 @@
+chapter,pdf_page,printed_folio,column,vertical_region,verification,notes
+1,370,,left,upper,visual,Book opening; ORI 1 begins beneath the book title.
+2,370,,right,middle,visual,ORI 2 begins in the right column.
+3,371,366,right,middle,visual,ORI 3 begins in the right column; left column continues chapter 2.
+4,372,367,left,middle,visual,ORI 4 begins in the left column.
+5,372,367,right,lower,visual,ORI 5 begins in the lower-right column.
+6,373,368,left,lower,visual,ORI 6 begins in the lower-left column.
+7,374,369,left,lower,visual,Chapter 7 begins in the lower-left column.
+8,375,370,left,lower,visual,Chapter 8 begins in the lower-left column.
+9,376,371,left,lower,visual,Chapter 9 begins in the lower-left column.
+10,377,372,left,lower,visual,Chapter 10 begins in the lower-left column.
+11,378,373,left,upper,visual,ORI 11 begins near the top of the left column.
+12,378,373,right,middle,visual,ORI 12 begins in the right column.
+13,379,374,left,lower,visual,Chapter 13 begins in the lower-left column.
+14,380,375,left,middle,visual,ORI 14 begins in the left column.
+15,380,375,right,upper,visual,ORI 15 begins in the upper-right column.
+16,381,376,left,middle,visual,ORI 16 begins in the left column.
+17,381,376,right,middle,visual,ORI 17 begins in the right column.
+18,382,377,left,middle,visual,Chapter 18 begins in the left column.
+19,383,378,left,lower,visual,ORI 19 begins in the lower-left column.
+20,383,378,right,middle,visual,ORI 20 begins in the right column.
+21,385,380,left,middle,visual,ORI 21 begins in the left column.
+22,385,380,right,lower,visual,ORI 22 begins in the lower-right column.
+23,386,381,left,lower,visual,Chapter 23 begins in the lower-left column.
+24,387,382,left,lower,visual,Chapter 24 begins in the lower-left column.
+25,388,383,left,lower,visual,Chapter 25 begins in the lower-left column.
+26,389,384,left,lower,visual,Chapter 26 begins in the lower-left column.
+27,390,385,left,middle,visual,ORI 27 begins in the left column.
+28,390,385,left,lower,visual,ORI 28 begins further down the left column.
+29,391,386,left,middle,visual,Chapter 29 begins in the left column.
+30,392,387,left,lower,visual,Chapter 30 begins in the lower-left column.
+31,393,388,left,lower,visual,Chapter 31 begins in the lower-left column.
+32,394,389,left,lower,visual,Chapter 32 begins in the lower-left column.
+33,395,390,left,lower,visual,Chapter 33 begins in the lower-left column.
+34,396,391,right,lower,visual,ORI 34 begins in the lower-right column.
+35,398,393,left,middle,visual,ORI 35 begins in the left column.
+36,399,394,left,middle,visual,ORI 36 begins in the left column.
