@@ -466,3 +466,28 @@ The user-supplied 1900 scan was rendered and inspected directly for PDF pages 40
 All ten chapter headings (`ORI 1` through `ORI 10`) were checked against the rendered page images. Chapters 1–2 share PDF page 400; chapters 3–4 share PDF page 402. PDF page 409 begins Nehemiah and was inspected as the following-book boundary. A dash means the printed folio was not legible/visible on the relevant page image.
 
 This register validates chapter-opening locations only. It does not validate the complete Ezra text, individual verse numbering, or transcription accuracy.
+
+
+## Nehemiah: all 13 chapter openings visually verified
+
+The user-supplied 1900 scan was rendered and inspected directly for PDF pages 409–421. Nehemiah's thirteen chapter starts are recorded in `docs/nehemiah-chapter-starts-verified.csv`.
+
+| Chapter | PDF page | Printed folio | Position |
+|---:|---:|---:|---|
+| 1 | 409 | 404 | Lower-left column |
+| 2 | 409 | 404 | Lower-right column |
+| 3 | 410 | 405 | Lower-right column |
+| 4 | 411 | 406 | Lower-right column |
+| 5 | 412 | 407 | Right column, middle |
+| 6 | 413 | 408 | Lower-left column |
+| 7 | 414 | 409 | Upper-left column |
+| 8 | 415 | 410 | Right column, middle |
+| 9 | 416 | 411 | Lower-left column |
+| 10 | 418 | 413 | Upper-left column |
+| 11 | 418 | 413 | Lower-right column |
+| 12 | 419 | 414 | Lower-right column |
+| 13 | 421 | 416 | Lower-left column |
+
+All thirteen chapter headings (`ORI 1` through `ORI 13`) were checked against rendered page images. Chapters 1–2 share PDF page 409; chapters 10–11 share PDF page 418. PDF page 420 was checked as a continuation of chapter 12, not a new chapter opening. The printed folios are transcribed from the scan's page headers.
+
+This register validates chapter-opening locations only. It does not validate the complete Nehemiah text, individual verse numbering, or transcription accuracy.
