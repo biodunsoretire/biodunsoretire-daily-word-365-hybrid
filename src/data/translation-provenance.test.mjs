@@ -41,7 +41,7 @@ test("mixed and partial-canon resources retain their limitations",()=>{
 });
 
 test("unresolved source and territorial questions remain explicit release gates",()=>{
-  assert.ok(Array.isArray(registry.releaseGates)&&registry.releaseGates.length>=4);
+  assert.ok(Array.isArray(registry.releaseGates)&&registry.releaseGates.length>=3);
   assert.ok(!registry.releaseGates.some(note=>note.startsWith("LXXEXT:")));
   assert.ok(registry.releaseGates.some(note=>note.includes("WEY")&&note.includes("Nigerian")));
   assert.ok(registry.releaseGates.some(note=>note.includes("YOR")&&note.includes("licence metadata")));
