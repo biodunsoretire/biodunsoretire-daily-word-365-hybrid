@@ -9,7 +9,7 @@ const byId=new Map(registry.editions.map(item=>[item.id,item]));
 test("provenance register contains every active reader edition exactly once",()=>{
   assert.equal(registry.schemaVersion,1);
   assert.equal(registry.editions.length,17)
-  assert.equal(byId.size,19);
+  assert.equal(byId.size,17);
   assert.deepEqual([...byId.keys()].sort(),TRANSLATIONS.map(item=>item.id).sort());
   for(const item of registry.editions){
     assert.ok(item.name&&item.language&&item.coverage&&item.source&&item.sourceUrl&&item.licence&&item.licenceUrl&&item.rightsStatus&&item.delivery&&item.attribution&&item.changes,item.id+" is missing provenance fields");
@@ -41,8 +41,8 @@ test("mixed and partial-canon resources retain their limitations",()=>{
   assert.match(byId.get("LXXEXT").coverage,/EST \(Esther with its additions; 10 chapters\)/);
 });
 
-test("unresolved source and territorial questions remain explicit release gates",()=>{
-  assert.ok(Array.isArray(registry.releaseGates)&&registry.releaseGates.length>=1);
+test("no unresolved Yoruba, LXX or territorial provenance release gates remain",()=>{
+  assert.deepEqual(registry.releaseGates,[]);
   assert.ok(!registry.releaseGates.some(note=>note.startsWith("LXX:")));
   assert.ok(!registry.releaseGates.some(note=>note.startsWith("LXXEXT:")));
   assert.equal(byId.get("WEY").rightsStatus,"cleared");
