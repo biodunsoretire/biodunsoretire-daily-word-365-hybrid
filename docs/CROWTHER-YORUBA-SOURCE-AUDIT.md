@@ -351,3 +351,13 @@ The register contains 40 rows for chapter numbers 1–40, with no missing or dup
 
 The 40-row inventory verifies structural locations only. It does not establish that all 40 chapters' verse text is complete or accurately transcribed, and it does not validate verse numbering, Yoruba diacritics, punctuation, paragraphing or poetry. The scan remains research-only; no scripture text has been added to the active app.
 
+## Leviticus: all 27 chapter starts visually indexed
+
+The page-image survey now covers all 27 Leviticus chapter openings. The complete register is `docs/leviticus-chapter-starts-verified.csv`. It records the PDF page, printed folio, column and approximate vertical position for every chapter.
+
+The register contains 27 rows for chapter numbers 1–27, with no missing or duplicate chapter IDs. The book begins on PDF page 92 (printed folio 87), where **LEFITIKU** and ORI 1 appear in the lower left column. Leviticus concludes before the next book opening at PDF page 119.
+
+Several pages contain two chapter starts and are recorded separately: chapters 2–3 (PDF p93), 9–10 (p99), and 17–18 (p108). Pages 103, 107 and 116 were checked as continuation pages; no new chapter opening was entered on those pages. Chapter 26 begins near the top of the left column on PDF p117, and chapter 27 begins in the lower left column on PDF p118.
+
+**Scope limitation:** this is a structural chapter-location inventory only. It does not validate the completeness or accuracy of the Yoruba verse transcription, verse numbering, diacritics, punctuation, paragraph structure or poetry. No extracted scripture text has been imported into the active app; the Crowther-line edition remains research-only pending full text review.
+
