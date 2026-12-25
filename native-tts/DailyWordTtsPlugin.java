@@ -5,6 +5,8 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
 import android.os.Build;
+import android.view.Window;
+import android.view.WindowManager;
 
 import androidx.core.content.ContextCompat;
 
@@ -52,6 +54,34 @@ public class DailyWordTtsPlugin extends Plugin {
             stateReceiver = null;
         }
         super.handleOnDestroy();
+    }
+
+    @PluginMethod
+    public void setKeepScreenOn(PluginCall call) {
+        boolean enabled = call.getBoolean("enabled", false);
+        runOnMainThread(() -> {
+            try {
+                if (getActivity() == null || getActivity().isFinishing()) {
+                    call.reject("The Daily Word activity is not available for screen-awake control.");
+                    return;
+                }
+                Window window = getActivity().getWindow();
+                if (window == null) {
+                    call.reject("The Android window is not available for screen-awake control.");
+                    return;
+                }
+                if (enabled) {
+                    window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+                } else {
+                    window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+                }
+                JSObject result = new JSObject();
+                result.put("enabled", enabled);
+                call.resolve(result);
+            } catch (Exception error) {
+                call.reject("Could not update Android screen-awake setting.", error);
+            }
+        });
     }
 
     @PluginMethod
@@ -128,6 +158,11 @@ public class DailyWordTtsPlugin extends Plugin {
         JSObject result = new JSObject();
         result.put("available", true);
         call.resolve(result);
+    }
+
+    private void runOnMainThread(Runnable action) {
+        if (getActivity() != null) getActivity().runOnUiThread(action);
+        else action.run();
     }
 
     private void sendAction(String action) {
