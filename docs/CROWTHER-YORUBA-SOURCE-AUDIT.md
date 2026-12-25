@@ -20,7 +20,7 @@ The contents page lists 39 Old Testament books and 27 New Testament books. The c
 
 ## Text extraction experiment
 
-Using Poppler `pdftotext -raw` on the user-supplied PDF produced a text layer of approximately 4.9 MB, 55,200 lines and 866,255 whitespace-delimited tokens. The PDF has 969 non-empty text pages, including front matter and the printer's colophon.
+Using Poppler `pdftotext -raw` on the user-supplied PDF produced a text layer of approximately 4.9 MB, 55,200 lines and 866,255 whitespace-delimited tokens. The PDF has 969 non-empty text pages, including front matter and the printer's colophon. A review-index script was run against this exact checksum and produced 820 isolated chapter-heading candidates and 30,063 verse-start line candidates. Those counts are deliberately reported as candidates: the 820 chapter headings are fewer than the 1,189 chapters listed in the contents, so the index is not complete and must not be treated as a parsed canon.
 
 Sampled locations:
 - PDF page 10: Genesis 1.
@@ -30,7 +30,7 @@ Sampled locations:
 
 The source pages use two-column typography. Raw text extraction generally follows the column reading order, but the embedded OCR contains material errors in Yoruba characters, names, punctuation and verse numbers. A separate 300-dpi Tesseract pass on sample pages also misrecognised Yoruba diacritics and some verse numbers. For example, the Genesis 1 text layer repeats a verse number where the scan's sequential verse numbering needs visual checking. OCR output is therefore a working transcription only, not app-ready scripture.
 
-## Import decision
+## Reproducible review index\n\nThe repository now contains `scripts/prepare-crowther-review.py`. Run it with Poppler installed:\n\n```bash\npython3 scripts/prepare-crowther-review.py \\\n  \\\"Bibeli_mimo copy.pdf\\\" \\\n  --out crowther-review\n```\n\nIt creates a raw text extraction, a CSV of page/line chapter-heading and verse-start candidates, and a JSON audit containing the input checksum. It intentionally does not assign book IDs or repair OCR.\n\n## Import decision
 
 **Do not add the extracted text to the selectable translation catalogue yet.** First build a reproducible page/column/chapter/verse extraction pipeline and a human-review queue. Preserve the scan's historic spelling and diacritics; do not modernise, silently correct, or infer missing text.
 
