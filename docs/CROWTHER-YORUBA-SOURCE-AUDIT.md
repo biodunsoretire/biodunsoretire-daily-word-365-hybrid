@@ -659,3 +659,15 @@ The 1900 scan was rendered and inspected directly for PDF pages 536–539. All e
 | 8 | 539 | 534 | Left column, below upper continuation text |
 
 Multiple chapter openings share pages: 1–2 (p536), 3–5 (p537), and 6–7 (p538). Chapter 1 begins below the book title, while the preceding book's final verses remain at the top of p536. Chapter 8 is the final chapter and appears on p539 before the Isaiah title and opening. This register validates chapter-opening locations only, not the complete text, verse numbering, or transcription accuracy.
+
+
+## Isaiah: all 66 chapter openings visually verified
+
+The 1900 scan was rendered and inspected directly across PDF pages 539–580. All 66 chapter headings (`ORI 1` through `ORI 66`) were located and recorded in `docs/isaiah-chapter-starts-verified.csv`. The register records PDF page, printed folio, column, approximate vertical region, and visual verification status.
+
+Isaiah begins on PDF page 539 (printed folio 534), below the final Song of Solomon material on that page. Isaiah's final chapter, ORI 66, begins on PDF page 580 (printed folio 575). The book's chapter-opening register contains 66 rows, 66 unique chapter numbers, and no missing or duplicate chapter IDs.
+
+Several chapter openings share a scan page, including 4–5 (p542), 6–7 (p543), 9–10 (p545), 12–13 (p547), 16–19 (p550), 20–21 (p551), 22–23 (p552), 25–26 (p554), 27–28 (p555), 31–32 (p558), 34–35 (p560), 36–37 (p561), 39–40 (p563), 46–47 (p569), 48–49 (p570), 52–53 (p573), 54–55 (p574), 56–57 (p575), 58–59 (p576), 61–62 (p578), 63–64 (p579), and 65–66 (p580). These shared-page cases were checked against the page images rather than inferred from OCR alone.
+
+This register validates chapter-opening locations only. It does not validate the complete Isaiah text, individual verse numbering, or transcription accuracy.
+
