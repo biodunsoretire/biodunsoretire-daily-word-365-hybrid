@@ -39,3 +39,10 @@ html[data-dw-theme="black"] .independent-reader-category,html[data-dw-theme="gra
 .independent-reader-search-controls button:last-child{white-space:nowrap}
 .independent-reader-search-results mark{padding:0 2px;border-radius:3px;background:#ffe08a;color:#35270a;font-weight:850}
 html[data-dw-theme="black"] .independent-reader-search-results mark,html[data-dw-theme="gray"] .independent-reader-search-results mark,html[data-dw-theme="sapphire"] .independent-reader-search-results mark,html[data-dw-theme="olive"] .independent-reader-search-results mark,html[data-dw-theme="rosewood"] .independent-reader-search-results mark{background:#765a20;color:#fff3d1}
+
+.independent-reader-compare-selectors{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:8px;margin-top:9px}
+.independent-reader-compare-selectors label{display:grid;gap:4px;min-width:0;font-size:.74rem;font-weight:700}
+.independent-reader-compare-selectors select,.independent-reader-action-buttons input[type=number]{width:100%;min-width:0;min-height:38px;border:1px solid var(--dw-reader-border,#d8dce4);border-radius:9px;padding:6px 8px;background:var(--dw-reader-control,#fff);color:var(--dw-reader-ink,#202a38);font:inherit}
+.independent-reader-action-buttons label{flex:0 1 145px}
+#independent-bible-reader #dw365-search-more{width:100%;margin:9px 0 0;min-height:40px}
+#independent-bible-reader #dw365-search-more[hidden]{display:none}
