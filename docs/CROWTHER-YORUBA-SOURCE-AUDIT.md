@@ -132,3 +132,10 @@ All four are image-verified. OCR was used only to identify candidate pages; the 
 - PDF page 536, printed page 531: Song of Solomon begins under the heading **ORIN SOLOMONI.** The running header identifies chapters 1 and 2; **ORI 1** begins in the left column and **ORI 2** in the right column. Both chapter starts and the book heading were visually confirmed.
 - Both pages use two columns. Column order must be retained when reconstructing the text.
 - Song of Solomon is poetry: preserve its verse and poetic line layout; do not flatten it into prose paragraphs. Ecclesiastes is wisdom literature and its chapter headings must remain distinct from paragraph boundaries.
+
+
+## Isaiah and Jeremiah: visually verified book openings
+
+- PDF page 539, printed page 534: Song of Solomon concludes in the upper portion. A divider separates it from the prophetic books. The heading **IWE WOLI ISAIAH.** appears below; **ORI 1.** and Isaiah 1 begin in the lower portion. The book heading and chapter opening were visually confirmed.
+- PDF page 582: **IWE WOLI JEREMIAH.** and **ORI 1.** begin at the top. Jeremiah 1 starts in the left column; **ORI 2.** begins in the right column on the same page. Both chapter starts and the two-column reading order were visually confirmed. A printed folio is not legible on this page, so none is assigned.
+- These are prophetic books. Chapter headings are structural boundaries; retain verse numbering and column order. Do not infer prose paragraph boundaries from line breaks alone.
