@@ -21,7 +21,7 @@ async function walk(dir){
   for(const entry of entries){
     const full=path.join(dir,entry.name);
     if(entry.isDirectory())await walk(full);
-    else if(entry.isFile()&&(entry.name.endsWith(".json")||entry.name.endsWith(".json.gz")))files.push(full);
+    else if(entry.isFile()&&entry.name!=="verse-counts.json"&&(entry.name.endsWith(".json")||entry.name.endsWith(".json.gz")))files.push(full);
   }
 }
 await walk(bibleRoot);
