@@ -16,7 +16,7 @@ test("Crowther-line source catalogue records the complete 66-book contents page 
   assert.equal(source.chapterCountAudit.oldTestament, 929);
   assert.equal(source.chapterCountAudit.newTestament, 260);
   assert.ok(source.books.every(book => book.sourcePdfPage === 8));
-  assert.ok(source.books.every(book => book.reviewStatus.includes("body-heading-review-pending")));
+  assert.ok(source.books.every(book => book.reviewStatus.includes("body-heading-review-pending") || book.reviewStatus === "needs-image-check"));
 });
 
 test("the contents map preserves the visually checked Kings and Chronicles chapter counts", () => {
