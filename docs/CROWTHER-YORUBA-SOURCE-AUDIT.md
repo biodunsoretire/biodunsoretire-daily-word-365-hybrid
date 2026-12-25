@@ -248,3 +248,12 @@ The image survey has not yet established the opening page for 2 John. PDF page 9
 - The Second John text begins below the title in the lower half of the page and continues in two columns.
 - The page image confirms the title and opening text. The scan does not show a separate **ORI 1** heading here; do not insert one based on assumptions.
 - This closes the previously recorded 2 John opening-page location gap. It is a page-structure observation only, not validation of every verse in the epistle.
+
+
+## Jonah: opening visually verified
+
+- PDF page 706, printed page 701.
+- The preceding book's text ends in the upper portion of the page.
+- A divider separates it from the heading **JONA.** in the lower half.
+- **ORI 1.** begins below the Jonah title in the lower left column; the text continues in the right column.
+- The title, chapter-one heading, page number and two-column layout were checked directly against the scan. This resolves the earlier uncertainty about Jonah's opening location.
