@@ -64,3 +64,12 @@ test("Bible search has progressive result loading with no fixed total result cei
   assert.match(reader, /searchMore\.addEventListener\("click"/);
   assert.doesNotMatch(reader, /limit=150/);
 });
+
+test("independent Reader follows native background audio and highlights the spoken verse", () => {
+  assert.match(reader, /function followAudioPlayback\(detail\)/);
+  assert.match(reader, /context!==\"reader-independent\"/);
+  assert.match(reader, /ttsService\.addListener\(\"state\"/);
+  assert.match(reader, /activeVerse\.classList\.add\(\"is-speaking\"\)/);
+  assert.match(reader, /spokenChapter!==state\.chapter/);
+  assert.match(readerCss, /\.independent-verse\.is-speaking/);
+});
