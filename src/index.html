@@ -47,6 +47,7 @@
     .programme-complete { display:flex; align-items:center; gap:9px; color:#43516a; font-size:.9rem; }
     .programme-complete input { width:19px; min-height:19px; accent-color:#102858; }
     .programme-divider { height:1px; margin:18px 0; background:#e8e4dc; }
+    .resource-licence-list{display:grid;gap:8px;margin-top:12px}.resource-licence-item{border:1px solid #e1e5ec;border-radius:11px;background:#fff;padding:10px 12px}.resource-licence-item summary{font-weight:700;color:#24324a;cursor:pointer}.resource-licence-details{padding:8px 2px 2px}.resource-licence-details p{margin:7px 0;font-size:.88rem;overflow-wrap:anywhere}.resource-licence-details a{color:#174b91;text-decoration:underline;text-underline-offset:2px}
     @media (max-width:420px) { .programme-stepper strong { min-width:92px; font-size:.9rem; } .programme-item { align-items:flex-start; } .programme-item button { padding:7px 9px; } }
 
 
@@ -501,6 +502,12 @@
     <div class="programme-item"><strong>Bible translations and offline Bible packs</strong><button class="programme-open" type="button" data-go-screen="bible">Open Bible Reader</button></div>
     <div id="downloads-status" class="status" role="status" aria-live="polite">Choose a resource to prepare it for offline use.</div>
   </section>
+  <section class="panel" id="resource-licences">
+    <h2>Copyright and Translation Licences</h2>
+    <p>Review the source, edition coverage, licence, required attribution and use restrictions for each Bible edition available in Daily Word 365. A conditional or restricted status is not permission to redistribute the text.</p>
+    <div id="resource-licence-status" class="status" role="status" aria-live="polite">Loading the edition register…</div>
+    <div id="resource-licence-list" class="resource-licence-list"></div>
+  </section>
   <section class="panel">
     <h2>Daily Memory Verse Reminder</h2>
     <p>Set a daily reminder to return to your weekly memory verse. Android schedules this notification locally, so it does not depend on the app remaining open.</p>
@@ -541,6 +548,7 @@
 <script type="module" src="./programme-ui.js"></script>
   <script type="module" src="./independent-bible-reader.js"></script>
   <script type="module" src="./ministry-tools.js"></script>
+  <script src="./resource-licences.js" defer></script>
   <script>
     (() => {
       const plugin = window.Capacitor && window.Capacitor.Plugins ? window.Capacitor.Plugins.LocalNotifications : null;
