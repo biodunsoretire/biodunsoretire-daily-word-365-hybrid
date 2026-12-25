@@ -205,3 +205,36 @@ All entries below were checked against rendered page images of the checksum-iden
 - Both chapter starts and the two-column layout were checked against the page image. No printed folio is asserted.
 
 These are visual checks of book/epistle headings and page structure only. They do not validate complete text, verse numbering or the entire chapter sequence of any of these epistles.
+
+
+## Further New Testament openings checked against page images
+
+The following are direct page-image checks of book/epistle headings and chapter-one starts. They are structural landmarks, not full-text or verse-sequence validation.
+
+| Book / epistle | PDF page | Printed page | Image-checked position |
+|---|---:|---:|---|
+| 2 Thessalonians | 923 | — | Title and ORI 1 at top; ORI 2 begins in right column |
+| 1 Timothy | 924 | 919 | Title and ORI 1 begin in lower portion |
+| 2 Timothy | 928 | — | Title and ORI 1 begin in lower portion |
+| Titus | 931 | — | Title and ORI 1 at top |
+| Philemon | 932 | 927 | Title and opening text begin in lower portion |
+| Hebrews | 933 | 928 | Title and ORI 1 begin in lower portion |
+| James | 942 | 937 | Title and ORI 1 begin in lower portion |
+| 1 Peter | 946 | — | Title and ORI 1 at top |
+| 2 Peter | 949 | 944 | Title and ORI 1 begin in lower portion |
+| 1 John | 952 | — | Title and ORI 1 at top |
+| 3 John | 956 | — | Third epistle title and opening text at top; Jude begins lower on same page |
+| Jude | 956 | — | Title and opening text begin in lower portion |
+| Revelation | 957 | 952 | Title and ORI 1 begin in lower portion after Jude concludes |
+
+Additional page observations:
+- PDF page 924 shows the end of the preceding epistle above the 1 Timothy title and chapter-one opening.
+- PDF page 928 shows the end of 1 Timothy above the 2 Timothy title and chapter-one opening.
+- PDF page 932 shows the end of Titus above Philemon's title and opening.
+- PDF page 933 shows the end of Philemon above Hebrews' title and chapter-one opening.
+- PDF page 942 shows the end of Hebrews above James' title and chapter-one opening.
+- PDF page 949 shows 1 Peter's conclusion above the 2 Peter title and chapter-one opening.
+- PDF page 956 contains both 3 John and Jude, as separate epistle headings on the same page.
+- PDF page 957 contains the end of Jude in the upper part and the Revelation title and chapter-one opening below it.
+
+The image survey has not yet established the opening page for 2 John. PDF page 955 carries the running header **II. JOHANNU** and its text, but this inspection batch did not verify the beginning of that epistle. The 2 John opening remains an explicit page-location gap rather than an inferred one.
