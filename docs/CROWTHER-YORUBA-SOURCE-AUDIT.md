@@ -277,3 +277,12 @@ The chapter inventory has now moved from isolated ORI heading extraction to a tw
 The review-index script now records up to the first four non-empty text-layer lines on every scripture page as page-header-candidate rows, in addition to its existing chapter-heading and verse-start candidates. This is a discovery aid only; all rows remain unverified until checked against page images.
 
 **Current status:** no chapter in the 1,189-chapter inventory is being declared fully text-validated by this pilot. The work has improved the locator method, not yet produced a verified complete chapter inventory or a selectable Yoruba translation.
+
+
+### Genesis running-head evidence captured page by page
+
+A raw 45-page locator table has been committed as `docs/crowther-genesis-page-header-review.csv` for PDF pages 10–54. It preserves the first running-head text extracted from each page without silently correcting OCR. The table makes the OCR limitations visible: for example, page 11 reads `GENESISI 2, 8`, page 18 reads `GENESISI 12, 18. 18`, and page 43 reads `GENESISI 38, 89`. Those are raw strings, not accepted chapter references.
+
+The contact-sheet image survey confirms that the printed running heads and in-text ORI headings are useful locators, but the extracted text is too noisy to build an authoritative chapter-to-page map automatically. The next review pass must compare each candidate against a high-resolution crop of the page header and the in-text chapter heading, recording separate evidence when the chapter begins mid-page or mid-column.
+
+**Pilot result:** Genesis page-level raw evidence is now preserved; a complete 50-chapter verified location map has not yet been established. No scripture text has been imported or corrected.
