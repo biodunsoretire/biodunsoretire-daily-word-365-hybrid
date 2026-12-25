@@ -689,3 +689,12 @@ The 1900 scan was rendered and inspected directly across PDF pages 634–676. Th
 Multiple chapter openings share scan pages, including 2–3 (p635), 5–6 (p637), 9–10 (p640), 11–12 (p641), 15–16 (p644), 25–26 (p654), 31–32 (p660), 35–36 (p664), 37–38 (p666), 43–44 (p672), and 45–46 (p674). Ezekiel begins on p634 immediately after the Lamentations ending on the same page; its final chapter begins on p676, with continuation on p677.
 
 This register validates chapter-opening locations only. It does not validate the complete Ezekiel text, individual verse numbering, or transcription accuracy. Jeremiah's separate chapter-opening register remains pending and is not counted as completed.
+
+
+## Daniel: all 12 chapter openings visually verified
+
+The 1900 scan was rendered and inspected directly across PDF pages 678–691. All 12 chapter headings (`ORI 1` through `ORI 12`) were checked against the page images and recorded in `docs/daniel-chapter-starts-verified.csv`. The register contains 12 rows, 12 unique chapter numbers, and no missing or duplicate chapter IDs. Daniel begins on PDF page 678 (printed folio 673), below the book title; chapter 12 begins on PDF page 690 (printed folio 685) and continues onto PDF page 691 before the Hosea title.
+
+Chapter 2 begins on the same page as chapter 1 (p678). The remaining chapter openings are on p680 (3), p681 (4), p683 (5), p684 (6), p685 (7), p686 (8), p687 (9), p688 (10), p689 (11), and p690 (12). The intervening pages contain chapter continuations; chapter locations were checked against the printed `ORI` headings in the page images.
+
+This register validates chapter-opening locations only. It does not validate the complete Daniel text, individual verse numbering, or transcription accuracy. Jeremiah's separate chapter-opening register remains pending and is not counted as completed.
