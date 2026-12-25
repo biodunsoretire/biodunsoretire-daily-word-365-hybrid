@@ -1,0 +1,71 @@
+# Daily Word 365 Hybrid — translation provenance and rights register
+
+**Scope:** independent Hybrid Bible Reader and its offline/API translation sources.  
+**Reference audit:** Daily Word 365 PWA `BIBLE_TRANSLATION_CATALOG.md` (18 December 2026), Hybrid offline-library manifest and current reader integration.  
+**Status key:** `Cleared for stated use` means the referenced source audit identifies a licence/permission basis for that specific use; it is not a blanket legal opinion. `Conditional` means additional edition-specific evidence or attribution is required. `Restricted` means access must remain within the stated API/publisher limits. `Unverified` means do not package or redistribute the text until resolved.
+
+## Governing rules
+
+1. A translation ID is not a licence. Every edition has its own source, copyright holder, licence, coverage and attribution.
+2. A translation being downloadable or visible through an API does not grant permission to bundle, redistribute, adapt, or synthesize its text.
+3. Public-domain status must be assessed for the exact edition and applicable territories. Where the PWA audit only confirms US public-domain status, do not silently upgrade that to worldwide clearance.
+4. Keep each translation separately identifiable. Preserve copyright, trademark, attribution, change notices and ShareAlike obligations.
+5. Do not infer a licence for YOR Bíbélì Mímọ́ from OYCB. They are distinct Yoruba editions.
+6. API.Bible NLT, AMP and MSG remain API/publisher-governed. Do not package their full texts or turn chapter cache into a full-book/full-Bible download without written permission.
+7. The app's user-confirmed audio policy is separate from text access: NLT and MSG may use TTS one chapter at a time; AMP TTS remains restricted. Do not enable continuous multi-chapter TTS for NLT/MSG.
+8. This register describes the current integration and known evidence. Before a public release, refresh source notices, edition/version, coverage and file checksums.
+
+## Active reader catalogue (19 IDs)
+
+| ID | Edition / language | Source and coverage known to this project | Rights / attribution status | Hybrid use decision |
+|---|---|---|---|---|
+| KJV | King James Version, 1769 standardized reference text / English | Bolls Life static KJV dataset; current resource notice describes five Pentateuch books in the earlier manifest. PWA source has broader KJV data. | Public Domain. Reference notice: https://ebible.org/eng-kjv/copyright.htm. | Cleared as public-domain text. KJV Lite is derived from this text. Verify packaged book coverage and source checksums per build. |
+| KJV Lite | KJV without Strong's numbers / English | Derived from KJV; not an independent translation or source edition. | Inherits the underlying KJV text status; removal of Strong's markup does not clear third-party lexicon apparatus. | Cleared only as a KJV text derivative. Keep Strong's data out of KJV Lite. |
+| BSB | Berean Standard Bible / English | PWA's bundled BSB source; used also as paragraph-boundary fallback map only where a target translation has no meaningful native paragraph markers. | BSB text dedicated to the public domain on 30 April 2023, per the project's prior source verification. | Cleared as public-domain text. Preserve the rule that BSB paragraph mapping is structural fallback only, never overrides target-edition paragraph markers. |
+| YOR | Bíbélì Mímọ́ / Yoruba | HelloAO Free Use Bible API. Runtime resolver reads available-edition metadata, the actual source book list and chapter endpoints. Hybrid Build #360 device tests passed for book list, chapter access, attribution display, passage preservation and cached offline access. | **Edition-specific redistribution licence still requires a retained, auditable source record.** Do not infer from OYCB or from the API name. Runtime metadata guard must remain in place; only metadata explicitly permitting the intended use may pass. | API/cache access only under the exact runtime licence metadata. Do not bundle a full Yoruba Bible or assert offline full-book rights without separate evidence. |
+| OYCB | Open Yoruba Contemporary Bible / Yoruba | eBible.org edition: https://ebible.org/details.php?id=yor. Complete Bible listing; USFM/USFX and other formats. | CC BY-SA 4.0; preserve Biblica attribution/trademark notice and identify adaptations. | Cleared for redistribution/adaptation subject to CC BY-SA 4.0 and source notice. |
+| NLT | New Living Translation / English | API.Bible; live chapter retrieval and bounded cache. | Copyrighted publisher text; governed by API.Bible and publisher agreement. API access is not a full-text redistribution licence. | API/cache only within agreement. No bundled full text. User-confirmed TTS limit: one chapter at a time; no continuous multi-chapter TTS. |
+| AMP | Amplified Bible / English | API.Bible; live chapter retrieval and bounded cache. | Copyrighted publisher text; governed by API.Bible and publisher agreement. | API/cache only within agreement. No bundled full text. TTS restricted; do not enable AMP TTS. |
+| MSG | The Message / English | API.Bible; live chapter retrieval and bounded cache. | Copyrighted publisher text; governed by API.Bible and publisher agreement. | API/cache only within agreement. No bundled full text. User-confirmed TTS limit: one chapter at a time; no continuous multi-chapter TTS. |
+| WEY | Weymouth New Testament in Modern Speech / English | Project Gutenberg editions 8828 and 8849: https://www.gutenberg.org/ebooks/8828 and https://www.gutenberg.org/ebooks/8849. New Testament only (27 books). | Gutenberg identifies the historical edition as public domain in the United States; preserve/remove Gutenberg references according to its terms and confirm Nigerian territorial copyright before redistribution. | Conditional. Clearly label NT-only. Do not describe as a complete Bible or claim worldwide public-domain clearance until territorial review is complete. |
+| LXX | Greek Septuagint (Swete base with eBible supplement) / Ancient Greek | 39 app-mapped OT books. Swete source pinned to `26bad3eb42bba98471d154c954e36a6f30a0279d`; Greek Esdras B mapped into Ezra/Nehemiah. Proverbs follows Swete's 29-chapter structure; Ecclesiastes separately supplemented. | 38 Swete books: CC BY-SA 4.0 for digital text/annotations. Proverbs and Ecclesiastes supplements are identified by the PWA audit as public domain eBible GRCLXX material. Preserve source separation and notices. | Conditional/cleared by component. Maintain distinct attribution and ShareAlike obligations for Swete-derived material; do not imply a uniform PD licence for all LXX data. |
+| LXXEXT | Expanded Greek Septuagint collection / Ancient Greek | Separate 217-chapter collection of 17 additional books/textual additions. Source pinned to the same Swete repository revision. Odes 4 and Wisdom 15 are absent from the transcription; preserve chapter-number gaps. | CC BY-SA 4.0 for digital text and annotations. Source: https://github.com/nathans/lxx-swete and https://creativecommons.org/licenses/by-sa/4.0/. | Cleared subject to CC BY-SA 4.0, source attribution, change notice and clear distinction from the 39-book LXX navigator. |
+| IBO | Biblica Open Igbo Contemporary Bible / Igbo | eBible.org: https://ebible.org/details.php?id=ibo. Complete Bible listing. | CC BY-SA 4.0; preserve Biblica trademark and attribution notice. | Cleared subject to CC BY-SA 4.0 and exact source notice. |
+| LSG | Louis Segond 1910 / French | eBible.org: https://ebible.org/details.php?id=fraLSG. Complete Bible. | Public Domain according to the PWA audit. | Cleared as public-domain text; validate the exact downloaded edition and retain source metadata. |
+| OST | Ostervald, La Sainte Bible / French | eBible.org: https://ebible.org/details.php?id=fra_fob. Complete Bible. | Public Domain according to the PWA audit. | Cleared as public-domain text; validate exact edition and source files. |
+| BLI | Bíblia Livre (Brazilian Portuguese) / Portuguese | eBible.org: https://ebible.org/details.php?id=porbr2018. | CC BY 3.0 Brazil; preserve author/source attribution and applicable licence notice. | Cleared subject to CC BY 3.0 Brazil attribution and source-specific conditions. |
+| HAU | Biblica Open Hausa Contemporary Bible (2020) / Hausa | eBible.org source archive: https://ebible.org/Scriptures/hausa_usfm.zip. Complete 66-book Bible. | CC BY-SA 4.0; preserve Biblica trademark and attribution notice; identify conversion changes. | Cleared subject to CC BY-SA 4.0, source notice and ShareAlike for adapted text packs. |
+| HEB | Westminster Leningrad Codex, eBible edition / Biblical Hebrew | eBible.org: https://ebible.org/details.php?id=hebwlc. OT, 39 books. Use eBible PD edition, not the separate Groves Center NC-ND morphology/syntax datasets. | Public Domain for the eBible edition identified in the PWA audit. | Cleared for the stated 39-book OT text only. Do not imply the separate morphology/syntax data is included or cleared. |
+| GRK | SBL Greek New Testament / Ancient Greek | eBible.org source archive: https://ebible.org/Scriptures/grcsbl_usfm.zip. NT, 27 books. | CC BY 4.0; retain copyright/source notice and indicate conversion changes. | Cleared subject to CC BY 4.0 attribution and change notice. Do not label as a complete Bible. |
+| LAT | Clementine Vulgate 1598 (Glossa Ordinaria Migne 1880 source edition) / Latin | eBible.org: https://ebible.org/details.php?id=latVUC. Current app pack limited to the 66-book navigator; deuterocanonical books not represented. | Public Domain according to the PWA audit for the identified edition. | Cleared for the stated app-supported 66-book coverage. Do not claim deuterocanonical coverage. |
+
+## Not in the active 19-edition catalogue
+
+These are discovery/audit candidates, not permission to add them. The PWA audit identifies additional Nigerian-language editions (including Hausa NT, Tarok, Etulo NT, Amo NT, Ga'anda portions and Bu NT) and French, Spanish, Portuguese and original-language candidates. Each requires its own exact source, licence, coverage and app-validation record before inclusion. Do not add Nigerian Pidgin or Ikwo editions marked All Rights Reserved without separate written permission; do not add Boko under CC BY-NC-ND under the project's commercial-redistribution policy. No Syriac/Aramaic edition is cleared yet.
+
+## Resource-level fields still required for release
+
+For every actual bundled file/pack, the generated manifest or accompanying metadata must record:
+
+- translation ID and exact edition/title;
+- source URL and source revision/date (including pinned commit where relevant);
+- copyright holder and exact licence identifier/URL or publisher/API agreement reference;
+- language and dialect;
+- actual book/chapter coverage (not assumed canonical coverage);
+- transformation/conversion description and whether the pack is adapted;
+- required attribution, trademark, ShareAlike and change notices;
+- checksum for the source archive and generated pack;
+- retrieval/build date.
+
+The current `src/offline-library/RESOURCE-NOTICES.md` only describes the earlier KJV Pentateuch resource subset. It must not be treated as the complete notice for every translation. Expand the generated notices/manifest from the resource-level fields above before release. Do not fabricate missing checksums, source revisions or rights-holder details.
+
+## Verification gates
+
+- Keep API.Bible texts out of bundled offline translation packs unless written rights explicitly allow it.
+- Verify YOR's exact HelloAO edition ID, copyright holder, licence text and intended-use permissions; retain the raw metadata snapshot or stable evidence URL/version with the release.
+- Confirm WEY territorial rights and Gutenberg notice handling before public redistribution.
+- Confirm each offline pack's actual book/chapter coverage against the source and generated asset list.
+- Verify CC BY/CC BY-SA attribution and adapted-pack notices are visible in-app and included with distributable resources.
+- Re-run this audit when source edition, archive, licence, pack contents or transformation changes.
+
+This is an engineering provenance register, not legal advice. A listed source or licence is not a substitute for checking the exact release artifact.
