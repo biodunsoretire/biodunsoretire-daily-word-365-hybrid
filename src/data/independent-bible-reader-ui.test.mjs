@@ -73,3 +73,13 @@ test("independent Reader follows native background audio and highlights the spok
   assert.match(reader, /spokenChapter!==state\.chapter/);
   assert.match(readerCss, /\.independent-verse\.is-speaking/);
 });
+
+test("continuous Bible audio replenishes the native queue until the end of the book", () => {
+  assert.match(reader, /async function refillContinuousQueue\(\)/);
+  assert.match(reader, /detail\.needMore&&activeAudioQueue/);
+  assert.match(reader, /session\.service\.append\(\{queue:batch\}\)/);
+  assert.match(reader, /session\.service\.refillFailed\(\)/);
+  assert.match(reader, /refillEnabled:mode==="continuous"/);
+  assert.match(reader, /nextChapterIndex:state\.chapters\.indexOf\(lastQueuedChapter\)\+1/);
+  assert.match(reader, /audioQueueSession\+\+;activeAudioQueue=null/);
+});
