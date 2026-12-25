@@ -771,3 +771,11 @@ This register validates chapter-opening locations only. It does not validate the
 The 1900 scan was rendered and inspected directly on PDF page 718. Both chapter headings (`ORI 1` and `ORI 2`) were checked against the page image and recorded in `docs/haggai-chapter-starts-verified.csv`. The register contains two rows, two unique chapter numbers, and no missing or duplicate chapter IDs. Haggai begins on PDF page 718 (printed folio 713), below the `HAGGAI` title; chapter 1 begins in the upper-left column and chapter 2 in the upper-right column on the same page. Zechariah begins on PDF page 719.
 
 This register validates chapter-opening locations only. It does not validate the complete Haggai text, individual verse numbering, or transcription accuracy. Jeremiah's separate chapter-opening register remains pending and is not counted as completed.
+
+## Zechariah: all 14 chapter openings visually verified
+
+The 1900 scan was rendered and inspected directly across PDF pages 719–726. All 14 chapter headings (`ORI 1` through `ORI 14`) were checked against the page images and recorded in `docs/zechariah-chapter-starts-verified.csv`. The register contains 14 rows, 14 unique chapter numbers, and no missing or duplicate chapter IDs. Zechariah begins on PDF page 719 (printed folio 714), below the `SEKARIAH` title. The final chapter, ORI 14, begins in the upper-left column of PDF page 726 (printed folio 721); Malachi begins on PDF page 727.
+
+Several chapter openings share pages: 2–3 (p720), 4–6 (p721), 7–8 (p722), 10–11 (p724), and 12–13 (p725). Each heading was checked directly in the rendered page images.
+
+This register validates chapter-opening locations only. It does not validate the complete Zechariah text, individual verse numbering, or transcription accuracy. Jeremiah's separate chapter-opening register remains pending and is not counted as completed.
