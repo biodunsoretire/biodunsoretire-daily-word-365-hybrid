@@ -34,7 +34,7 @@ export const API_BIBLE_IDS = Object.freeze({
 export const TRANSLATION_POLICY = Object.freeze({
   apiCacheRefreshRecommendedDays: 14,
   apiCacheMaximumDays: 30,
-  copyrightedApiAudio: "Do not enable TTS/background audio without written rights-holder permission.",
+  copyrightedApiAudio: "NLT and MSG may be spoken one chapter at a time under the verified app permissions; AMP TTS remains restricted.",
   fullTextRedistribution: "Do not bundle or redistribute API translations unless the active publisher/API licence expressly permits it."
 });
 
