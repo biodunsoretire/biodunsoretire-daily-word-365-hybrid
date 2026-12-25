@@ -85,3 +85,11 @@ Further checks against rendered page images of the same source PDF:
 - PDF page 290: **IWE IKINI AWON QBA** (1 Kings), ORI 1 begins in the lower portion after 2 Samuel concludes above. Printed page 285.
 
 These three entries were confirmed visually from the page images. The 1 Samuel and 2 Samuel title forms are transcribed as printed, not modernised. Page 290 also confirms that the source's printed title for 1 Kings uses the form **AWỌN ỌBA** (OCR commonly renders the vowels incorrectly). Both PDF and printed page numbers are retained.
+
+
+Additional visually verified openings from rendered source pages:
+
+- PDF page 317: **IWE EKEJI AWON QBA** (2 Kings), ORI 1 begins in the lower portion after 1 Kings concludes above. Printed page 312.
+- PDF page 343: **IWE EKINI TI KRONIKA** (1 Chronicles), ORI 1 begins in the lower portion after 2 Kings concludes above. Printed page 338.
+
+Both headings and chapter-one text were checked against the page images. The source's printed forms are retained; OCR variants are not used as authority.
