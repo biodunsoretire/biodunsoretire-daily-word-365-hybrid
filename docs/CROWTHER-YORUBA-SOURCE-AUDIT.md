@@ -16,7 +16,7 @@
 
 ## Canonical structure checked against the printed contents page
 
-The contents page lists 39 Old Testament books and 27 New Testament books. The chapter counts printed there sum to 929 OT chapters + 260 NT chapters = 1,189 chapters across 66 books. This is consistent with the standard Protestant canon. This is a contents-page check, not yet proof that every chapter is present and correctly transcribed in the body.
+The contents page lists 39 Old Testament books and 27 New Testament books. The chapter counts printed there sum to 929 OT chapters + 260 NT chapters = 1,189 chapters across 66 books. This is consistent with the standard Protestant canon. I inspected the page image (not OCR alone) to resolve the labels Rutu, I/II Awon Qba (Kings), and I/II Kronika (Chronicles), which were garbled or displaced in the extracted text. The research-only machine-readable book map is `src/data/crowther-yoruba-source-catalogue.json`. This is a contents-page check, not yet proof that every chapter is present and correctly transcribed in the body.
 
 ## Text extraction experiment
 
