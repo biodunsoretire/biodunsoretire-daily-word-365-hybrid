@@ -74,3 +74,14 @@ Continued page-image inspection of the same checksum-identified witness:
 - PDF page 234: **IWE TI RUTU** (Ruth), ORI 1 begins in the lower portion after Judges concludes in the upper portion.
 
 The printed page numbers visible in these images are 207 for the Judges opening and 229 for the Ruth opening. These are separate from the PDF page indices. Both openings were checked directly against page images; OCR was used only to locate candidate pages. The next mapping pass should continue with I Samueli and later books, while retaining both PDF and printed page references.
+
+
+## Continued visually verified book-opening landmarks
+
+Further checks against rendered page images of the same source PDF:
+
+- PDF page 237: **IWE KINI TI SAMUELI** (1 Samuel), ORI 1 begins in the lower portion after Ruth concludes above. Printed page 232.
+- PDF page 266: **IWE KEJI TI SAMUELI** (2 Samuel), ORI 1 begins in the lower portion after 1 Samuel concludes above. Printed page 261.
+- PDF page 290: **IWE IKINI AWON QBA** (1 Kings), ORI 1 begins in the lower portion after 2 Samuel concludes above. Printed page 285.
+
+These three entries were confirmed visually from the page images. The 1 Samuel and 2 Samuel title forms are transcribed as printed, not modernised. Page 290 also confirms that the source's printed title for 1 Kings uses the form **AWỌN ỌBA** (OCR commonly renders the vowels incorrectly). Both PDF and printed page numbers are retained.
