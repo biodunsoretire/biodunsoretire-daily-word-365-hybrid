@@ -17,10 +17,15 @@ test("expanded Septuagint is a separate collection, not forced into the 66-book 
   assert.equal(LXX_EXTENDED_BOOKS.length,18);
   assert.equal(getReaderBooks("LXXEXT",BOOKS)[0][0],"EST");
 });
-test("unverified Yoruba edition is visible but not selectable",()=>{
-  assert.equal(getTranslationOptions().find(item=>item.id==="YOR").selectable,false);
+test("Bíbélì Mímọ́ is enabled through its source-verified Yoruba chapter feed",()=>{
+  const yor=getTranslationOptions().find(item=>item.id==="YOR");
+  assert.equal(yor.selectable,true);
+  assert.equal(yor.availability,"Online Yoruba chapter access with local cache");
+  assert.equal(getReaderBooks("YOR",BOOKS).length,66);
 });
-test("copyrighted API editions do not enter native background audio",()=>{
-  for(const id of ["NLT","AMP","MSG"])assert.equal(getTranslationAudioPolicy(id).allowed,false);
+test("API.Bible audio follows the verified edition-specific permissions",()=>{
+  assert.equal(getTranslationAudioPolicy("NLT").allowed,true);
+  assert.equal(getTranslationAudioPolicy("MSG").allowed,true);
+  assert.equal(getTranslationAudioPolicy("AMP").allowed,false);
   assert.equal(getTranslationAudioPolicy("KJV").allowed,true);
 });
