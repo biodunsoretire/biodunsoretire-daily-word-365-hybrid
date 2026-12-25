@@ -730,3 +730,10 @@ This register validates chapter-opening locations only. It does not validate the
 Obadiah is a one-chapter book in this scan. Its opening was checked directly on PDF page 705 (printed folio 700), in the lower half of the page beneath the `OBADIAH` title. Unlike multi-chapter books in this edition, no separate `ORI 1` heading is printed; the chapter begins with the first verse immediately below the title. The page continues with the end of Amos above. The register is recorded in `docs/obadiah-chapter-starts-verified.csv` and contains one chapter row.
 
 This register validates the chapter opening location only. It does not validate the complete Obadiah text, verse numbering, or transcription accuracy. Jeremiah's separate chapter-opening register remains pending and is not counted as completed.
+
+
+## Jonah: all 4 chapter openings visually verified
+
+The 1900 scan was rendered and inspected directly across PDF pages 706–707. All four chapter headings (`ORI 1` through `ORI 4`) were checked against the page images and recorded in `docs/jonah-chapter-starts-verified.csv`. The register contains four rows, four unique chapter numbers, and no missing or duplicate chapter IDs. Jonah begins on PDF page 706 (printed folio 701), below the `JONA` title; chapter 1 begins in the lower-left column. Chapters 2, 3, and 4 all begin in the right column of PDF page 707 (printed folio 702), in upper, middle, and lower positions respectively. Micah begins on PDF page 708.
+
+This register validates chapter-opening locations only. It does not validate the complete Jonah text, individual verse numbering, or transcription accuracy. Jeremiah's separate chapter-opening register remains pending and is not counted as completed.
