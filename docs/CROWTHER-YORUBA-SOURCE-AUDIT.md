@@ -737,3 +737,12 @@ This register validates the chapter opening location only. It does not validate 
 The 1900 scan was rendered and inspected directly across PDF pages 706–707. All four chapter headings (`ORI 1` through `ORI 4`) were checked against the page images and recorded in `docs/jonah-chapter-starts-verified.csv`. The register contains four rows, four unique chapter numbers, and no missing or duplicate chapter IDs. Jonah begins on PDF page 706 (printed folio 701), below the `JONA` title; chapter 1 begins in the lower-left column. Chapters 2, 3, and 4 all begin in the right column of PDF page 707 (printed folio 702), in upper, middle, and lower positions respectively. Micah begins on PDF page 708.
 
 This register validates chapter-opening locations only. It does not validate the complete Jonah text, individual verse numbering, or transcription accuracy. Jeremiah's separate chapter-opening register remains pending and is not counted as completed.
+
+
+## Micah: all 7 chapter openings visually verified
+
+The 1900 scan was rendered and inspected directly across PDF pages 708–711. All seven chapter headings (`ORI 1` through `ORI 7`) were checked against the page images and recorded in `docs/micah-chapter-starts-verified.csv`. The register contains seven rows, seven unique chapter numbers, and no missing or duplicate chapter IDs. Micah begins on PDF page 708 beneath the `MIKA` title; chapter 1 begins in the lower-left column. Chapters 2–4 begin on PDF page 709; chapter 5 begins on p710; chapters 6–7 begin on p711. Nahum begins on PDF page 712.
+
+The printed folio on PDF p708 appears as `708`, while the next pages are numbered 704, 705, and 706. This visible pagination discontinuity is preserved in the register rather than silently normalised. All chapter positions were checked against the printed `ORI` headings in the page images.
+
+This register validates chapter-opening locations only. It does not validate the complete Micah text, individual verse numbering, or transcription accuracy. Jeremiah's separate chapter-opening register remains pending and is not counted as completed.
