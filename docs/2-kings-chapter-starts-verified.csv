@@ -1,0 +1,26 @@
+chapter,pdf_page,printed_folio,column,vertical_region,verification,notes
+1,317,312,left,lower,visual,Book opening and ORI 1 begin in lower-left column.
+2,318,313,right,upper,visual,ORI 2 begins in upper-right column.
+3,319,314,left,lower,visual,ORI 3 begins in lower-left column.
+4,320,315,left,lower,visual,ORI 4 begins in lower-left column.
+5,321,316,right,lower,visual,ORI 5 begins in lower-right column.
+6,322,317,right,lower,visual,ORI 6 begins in lower-right column.
+7,324,319,left,middle,visual,ORI 7 begins in left column; PDF p323 is continuation.
+8,325,320,left,upper,visual,ORI 8 begins in upper-left column.
+9,326,321,left,middle,visual,ORI 9 begins in left column.
+10,327,322,left,lower,visual,ORI 10 begins in lower-left column.
+11,328,323,right,middle,visual,ORI 11 begins in right column.
+12,329,324,right,upper,visual,ORI 12 begins in upper-right column.
+13,330,325,left,lower,visual,ORI 13 begins in lower-left column.
+14,331,326,left,middle,visual,ORI 14 begins in left column.
+15,332,327,left,upper,visual,ORI 15 begins in upper-left column.
+16,333,328,left,lower,visual,ORI 16 begins in lower-left column.
+17,333,328,right,lower,visual,ORI 17 begins in lower-right column on same page as chapter 16.
+18,335,330,left,lower,visual,ORI 18 begins in lower-left column.
+19,336,331,right,lower,visual,ORI 19 begins in lower-right column.
+20,338,333,left,middle,visual,ORI 20 begins in left column.
+21,338,333,right,middle,visual,ORI 21 begins in right column on same page as chapter 20.
+22,339,334,right,middle,visual,ORI 22 begins in right column.
+23,340,335,left,lower,visual,ORI 23 begins in lower-left column.
+24,341,336,right,lower,visual,ORI 24 begins in lower-right column.
+25,342,337,right,middle,visual,ORI 25 begins in right column.
