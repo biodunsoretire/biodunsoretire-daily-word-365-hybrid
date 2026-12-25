@@ -522,13 +522,13 @@ if (screen && !screen.dataset.independentReaderMounted) {
   strongClose.addEventListener("click",()=>{strongDialog.hidden=true;});
   strongDialog.addEventListener("click",event=>{if(event.target===strongDialog)strongDialog.hidden=true;});
   translation.addEventListener("change",()=>{
+    const target={book:state.book,chapter:state.chapter,verse:state.verse};
     state.translation=translation.value;
     rebuildCompareSelectors();
     const firstCompare=compareSelectors.querySelector("select");
     if(firstCompare)firstCompare.value=state.translation;
     updateBookOptions();
-    state.chapter=1;state.verse=1;
-    openPassage(state.book,1,1);
+    openPassage(target.book,target.chapter,target.verse);
   });
   book.addEventListener("change",()=>openPassage(book.value,1,1));
   chapter.addEventListener("change",()=>openPassage(state.book,chapter.value,1));
