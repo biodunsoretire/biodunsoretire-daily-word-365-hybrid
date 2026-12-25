@@ -779,3 +779,9 @@ The 1900 scan was rendered and inspected directly across PDF pages 719–726. Al
 Several chapter openings share pages: 2–3 (p720), 4–6 (p721), 7–8 (p722), 10–11 (p724), and 12–13 (p725). Each heading was checked directly in the rendered page images.
 
 This register validates chapter-opening locations only. It does not validate the complete Zechariah text, individual verse numbering, or transcription accuracy. Jeremiah's separate chapter-opening register remains pending and is not counted as completed.
+
+## Malachi: all 4 chapter openings visually verified
+
+The 1900 scan was rendered and inspected directly across PDF pages 727–729. All four chapter headings (`ORI 1` through `ORI 4`) were checked against the page images and recorded in `docs/malachi-chapter-starts-verified.csv`. The register contains 4 rows, 4 unique chapter numbers, and no missing or duplicate chapter IDs. Malachi begins on PDF page 727 (printed folio 722); chapter 1 begins in the upper-left column below the `MALAKI` title, and chapter 2 begins in the right column on the same page. Chapter 3 begins in the lower-left column of PDF page 728 (printed folio 723), and chapter 4 begins at the upper-left of PDF page 729 (printed folio 724).
+
+This register validates chapter-opening locations only. It does not validate the complete Malachi text, individual verse numbering, or transcription accuracy. Jeremiah's separate chapter-opening register remains pending and is not counted as completed.
