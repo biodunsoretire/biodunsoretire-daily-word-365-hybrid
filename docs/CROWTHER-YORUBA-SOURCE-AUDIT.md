@@ -491,3 +491,25 @@ The user-supplied 1900 scan was rendered and inspected directly for PDF pages 40
 All thirteen chapter headings (`ORI 1` through `ORI 13`) were checked against rendered page images. Chapters 1–2 share PDF page 409; chapters 10–11 share PDF page 418. PDF page 420 was checked as a continuation of chapter 12, not a new chapter opening. The printed folios are transcribed from the scan's page headers.
 
 This register validates chapter-opening locations only. It does not validate the complete Nehemiah text, individual verse numbering, or transcription accuracy.
+
+
+## Esther: all ten chapter openings visually verified
+
+The user-supplied 1900 scan was rendered and inspected directly for PDF pages 422–428. Esther's ten chapter starts are recorded in `docs/esther-chapter-starts-verified.csv`.
+
+| Chapter | PDF page | Printed folio | Position |
+|---:|---:|---:|---|
+| 1 | 422 | 417 | Lower-left column |
+| 2 | 423 | 418 | Left column, middle |
+| 3 | 424 | 419 | Left column, middle |
+| 4 | 424 | 419 | Right column, middle |
+| 5 | 425 | 420 | Lower-left column |
+| 6 | 425 | 420 | Lower-right column |
+| 7 | 426 | 421 | Upper-right column |
+| 8 | 426 | 421 | Lower-right column |
+| 9 | 427 | 422 | Right column, middle |
+| 10 | 428 | 423 | Lower-right column |
+
+All ten chapter headings (`ORI 1` through `ORI 10`) were checked against rendered page images. Chapters 3–4 share PDF page 424; chapters 5–6 share p425; chapters 7–8 share p426. The chapter 1 opening appears below the centered ESTERI title on p422.
+
+This register validates chapter-opening locations only. It does not validate the complete Esther text, individual verse numbering, or transcription accuracy.
