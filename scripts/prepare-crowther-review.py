@@ -13,15 +13,16 @@ import argparse
 import csv
 import hashlib
 import json
+import re
 import shutil
 import subprocess
 from pathlib import Path
 
-CHAPTER = re_compile = __import__("re").compile(
+CHAPTER = re.compile(
     r"^\s*(?:ORI|OEI|OR1|OEl|0RI)\s+([0-9]{1,3})\s*\.?\s*$",
-    __import__("re").I,
+    re.I,
 )
-VERSE = __import__("re").compile(r"^\s*([0-9]{1,3})[.)]?\s+(.+?)\s*$")
+VERSE = re.compile(r"^\s*([0-9]{1,3})[.)]?\s+(.+?)\s*$")
 
 
 def main() -> None:
