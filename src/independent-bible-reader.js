@@ -428,6 +428,26 @@ if (screen && !screen.dataset.independentReaderMounted) {
   rangeStart.addEventListener("change",()=>{const {start}=selectedRange();rangeStart.value=String(start);});
   rangeEnd.addEventListener("change",()=>{const {end}=selectedRange();rangeEnd.value=String(end);});
 
+  function clearSpeakingVerse(){verses.querySelectorAll(".independent-verse.is-speaking").forEach(node=>node.classList.remove("is-speaking"));}
+  async function followAudioPlayback(detail){
+    if(detail?.context!=="reader-independent")return;
+    if(!detail.active){clearSpeakingVerse();return;}
+    const currentBook=bookRow();
+    const spokenBook=state.availableBooks.find(item=>item[1]===detail.book||item[3]===detail.book);
+    if(!currentBook||!spokenBook||spokenBook[3]!==state.book)return;
+    const spokenChapter=Math.max(1,Number(detail.chapter)||state.chapter);
+    const spokenVerse=Math.max(0,Number(detail.verse)||0);
+    if(spokenChapter!==state.chapter)await openPassage(state.book,spokenChapter,spokenVerse||1);
+    if(spokenVerse<1)return;
+    selectVerse(spokenVerse);
+    clearSpeakingVerse();
+    const activeVerse=verses.querySelector("#independent-verse-"+spokenVerse);
+    if(activeVerse){
+      activeVerse.classList.add("is-speaking");
+      activeVerse.scrollIntoView({block:"center",behavior:"smooth"});
+      setStatus("Now reading "+spokenBook[1]+" "+spokenChapter+":"+spokenVerse);
+    }
+  }
   async function startAudio(mode){
     const policy=getTranslationAudioPolicy(state.translation);
     if(!policy.allowed){setStatus(policy.reason);return;}
@@ -476,6 +496,10 @@ if (screen && !screen.dataset.independentReaderMounted) {
   pause.addEventListener("click",async()=>{const service=window.Capacitor?.Plugins?.DailyWordTts;if(!service)return;try{if(state.audioPaused){await service.resume();pause.textContent="Pause";}else{await service.pause();pause.textContent="Resume";}state.audioPaused=!state.audioPaused;}catch(error){setStatus("Audio control failed: "+(error?.message||"unknown error"));}});
   stop.addEventListener("click",async()=>{try{await window.Capacitor?.Plugins?.DailyWordTts?.stop?.();}catch{}state.audioPaused=false;pause.textContent="Pause";setStatus("Bible audio stopped.");});
   window.addEventListener("dw365:screen-shown",event=>{if(event.detail?.screen==="bible"&&!state.rows.length)openPassage();});
+  const ttsService=window.Capacitor?.Plugins?.DailyWordTts;
+  if(typeof ttsService?.addListener==="function"){
+    Promise.resolve(ttsService.addListener("state",event=>{void followAudioPlayback(event);})).catch(()=>{});
+  }
   layout.value=state.layout;
   updateBookOptions();
   translation.value=state.translation;
