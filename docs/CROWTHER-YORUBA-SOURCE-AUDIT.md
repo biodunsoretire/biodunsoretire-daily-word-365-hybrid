@@ -416,3 +416,10 @@ The scan-image survey covers all 24 chapter openings. The register is `docs/2-sa
 The register contains 24 entries for chapter numbers 1–24, with no missing or duplicate chapter IDs. The book begins on PDF p266 (printed folio 261). Multiple openings share a page: chapters 6–7 and 10–11 both share their respective pages (p271 and p274). PDF p277 and p284 were checked as continuation pages; chapter 14 begins on p278 and chapter 20 on p285. Chapter 24 begins on PDF p289 (printed folio 284).
 
 **Scope limitation:** this is a structural chapter-opening inventory only. It does not validate verse-by-verse transcription, verse numbering, Yoruba diacritics, punctuation, poetry/paragraph structure or completeness. No scripture text has been imported into the active app; the Crowther-line source remains research-only.
+## 1 Kings: all 22 chapter starts visually indexed
+
+The scan-image survey covers all 22 chapter openings. The register is `docs/1-kings-chapter-starts-verified.csv`, recording PDF page, printed folio, column and approximate vertical region.
+
+The register contains 22 entries for chapter numbers 1–22, with no missing or duplicate chapter IDs. The book begins on PDF p290 (printed folio 285). Chapters 17 and 18 begin in opposite columns on the same page (PDF p310). The gap between chapters 8 and 9 was checked: PDF pp299–300 are continuations, with chapter 9 beginning on p301. PDF p306 continues chapter 13; chapter 14 begins on p307. Chapter 22 begins on PDF p315 (printed folio 310).
+
+**Scope limitation:** this is a structural chapter-opening inventory only. It does not validate verse-by-verse transcription, verse numbering, Yoruba diacritics, punctuation, poetry/paragraph structure or completeness. No scripture text has been imported into the active app; the Crowther-line source remains research-only.
