@@ -4,6 +4,7 @@ const API_GATEWAY = "https://silent-cherry-b51a.biodunsoretire.workers.dev";
 const HELLOAO_API = "https://bible.helloao.org/api";
 let helloAoYorPromise = null;
 let helloAoYorBooksCache = null;
+let helloAoYorEvidencePromise = null;
 const FRESH_MS = 14 * 24 * 60 * 60 * 1000;
 const MAX_CACHE_MS = 30 * 24 * 60 * 60 * 1000;
 const packCache = new Map();
@@ -188,9 +189,33 @@ function parseHelloAoChapter(content) {
   }
   return rows;
 }
-async function resolveHelloAoYor() {
-  if(!helloAoYorPromise){
-    helloAoYorPromise=(async()=>{
+export function createHelloAoEditionEvidence(edition,retrievedAtMs=Date.now()) {
+  if(!edition||!edition.id)throw new Error("HelloAO source edition metadata has no edition ID.");
+  return {
+    provider:"HelloAO Free Use Bible API",
+    metadataEndpoint:HELLOAO_API+"/available_translations.json",
+    editionId:String(edition.id),
+    editionName:edition.name||edition.englishName||edition.shortName||"",
+    language:String(edition.language||""),
+    licence:edition.license||{},
+    licenceNotice:edition.licenseNotice||edition.license?.notice||"",
+    licenceUrl:edition.licenseUrl||"",
+    retrievedAt:new Date(retrievedAtMs).toISOString(),
+    retrievedAtMs,
+    raw:edition
+  };
+}
+async function resolveHelloAoYorEvidence() {
+  if(!helloAoYorEvidencePromise){
+    helloAoYorEvidencePromise=(async()=>{
+      const key="helloao:YOR:edition-evidence";
+      const cached=await dbGet("meta",key);
+      const age=Number(cached?.retrievedAtMs)?Date.now()-Number(cached.retrievedAtMs):Infinity;
+      if(cached?.raw&&age<=FRESH_MS)return cached;
+      if(navigator.onLine===false){
+        if(cached?.raw&&age<=MAX_CACHE_MS)return cached;
+        throw new Error("Connect to the internet to refresh the Bíbélì Mímọ́ source licence record.");
+      }
       const payload=await requestJson(HELLOAO_API+"/available_translations.json");
       const translations=Array.isArray(payload.translations)?payload.translations:[];
       const yoruba=translations.filter(item=>String(item.language||"").toLowerCase()==="yor");
@@ -203,10 +228,22 @@ async function resolveHelloAoYor() {
       if(!(licence.publicDomain===true||licence.derivatives==="allowed")){
         throw new Error("The selected Bíbélì Mímọ́ source did not return the previously verified permission for use and adaptation.");
       }
-      return match;
-    })().catch(error=>{helloAoYorPromise=null;throw error;});
+      const evidence=createHelloAoEditionEvidence(match,Date.now());
+      await dbSet("meta",key,evidence);
+      return evidence;
+    })().catch(error=>{helloAoYorEvidencePromise=null;throw error;});
+  }
+  return helloAoYorEvidencePromise;
+}
+async function resolveHelloAoYor() {
+  if(!helloAoYorPromise){
+    helloAoYorPromise=resolveHelloAoYorEvidence().then(evidence=>evidence.raw)
+      .catch(error=>{helloAoYorPromise=null;throw error;});
   }
   return helloAoYorPromise;
+}
+export async function getYorSourceEvidence() {
+  return resolveHelloAoYorEvidence();
 }
 export function mapHelloAoBooks(payload,canonicalBooks) {
   const source=Array.isArray(payload?.books)?payload.books:[];
@@ -342,8 +379,15 @@ export async function getTranslationNotice(translationId) {
   if(!item)return "";
   if(item.delivery==="helloao-cache"){
     try{
-      const edition=await resolveHelloAoYor();
-      return [edition.name||edition.englishName||item.name,edition.licenseNotice||edition.license?.notice||"Bíbélì Mímọ́ source edition; retain the publisher's attribution.",edition.licenseUrl||""].filter(Boolean).join(" · ");
+      const evidence=await getYorSourceEvidence();
+      const edition=evidence.raw;
+      return [
+        edition.name||edition.englishName||item.name,
+        "Source edition ID: "+evidence.editionId,
+        edition.licenseNotice||edition.license?.notice||"Bíbélì Mímọ́ source edition; retain the publisher's attribution.",
+        "Licence metadata retrieved: "+evidence.retrievedAt,
+        edition.licenseUrl||""
+      ].filter(Boolean).join(" · ");
     }catch(error){return item.attribution+" Source notice could not be retrieved: "+(error.message||"unknown error");}
   }
   if(item.delivery!=="api-cache")return item.attribution;
