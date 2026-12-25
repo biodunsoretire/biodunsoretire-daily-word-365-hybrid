@@ -257,3 +257,23 @@ The image survey has not yet established the opening page for 2 John. PDF page 9
 - A divider separates it from the heading **JONA.** in the lower half.
 - **ORI 1.** begins below the Jonah title in the lower left column; the text continues in the right column.
 - The title, chapter-one heading, page number and two-column layout were checked directly against the scan. This resolves the earlier uncertainty about Jonah's opening location.
+
+
+## Full chapter inventory: first-book pilot and OCR method revision
+
+The chapter inventory has now moved from isolated ORI heading extraction to a two-source page review method:
+
+1. Capture each page's first four non-empty OCR lines as running-head candidates. The printed running heads frequently carry the book and chapter or chapter range, including where the OCR text layer fails to recognise an in-text ORI heading.
+2. Retain isolated ORI heading candidates and verse-start candidates separately.
+3. Compare those candidate locations with the scanned page image before marking a chapter as verified. OCR candidates alone never establish a chapter boundary.
+
+### Genesis pilot (PDF pages 10–54)
+
+- The 45-page Genesis body range was reviewed as a contact-sheet survey.
+- The text-layer extractor found 40 isolated chapter-heading candidates in this range, but its apparent missing chapter numbers and misread digits show that this method is incomplete and sometimes wrong.
+- The page images show running heads containing chapter labels/ranges and visible in-text chapter headings that the OCR extraction missed or corrupted. For example, the Genesis 2 page image shows ORI 2, while the embedded text layer misreads the heading as OEI 2 and mislabels the opening verse sequence in Genesis 2:5–6.
+- Therefore, the earlier count of isolated headings must not be interpreted as the number of chapters present in the printed book. Genesis still requires chapter-by-chapter image verification before its inventory can be marked complete.
+
+The review-index script now records up to the first four non-empty text-layer lines on every scripture page as page-header-candidate rows, in addition to its existing chapter-heading and verse-start candidates. This is a discovery aid only; all rows remain unverified until checked against page images.
+
+**Current status:** no chapter in the 1,189-chapter inventory is being declared fully text-validated by this pilot. The work has improved the locator method, not yet produced a verified complete chapter inventory or a selectable Yoruba translation.
