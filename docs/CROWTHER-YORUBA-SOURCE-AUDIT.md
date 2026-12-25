@@ -96,3 +96,13 @@ Both headings and chapter-one text were checked against the page images. The sou
 
 
 - PDF page 370: **IWE EKEJI TI KRONIKA** (2 Chronicles), ORI 1 begins at the top of the page. The preceding 1 Chronicles ends on PDF page 369 (printed page 884); the next printed page is 885. The book title and chapter-one opening were visually confirmed.
+
+
+Further visually verified book-opening landmarks from rendered source pages:
+
+- PDF page 400: **EZRA**, ORI 1 begins at the top of the page. The heading and opening verses were checked visually. A printed page number is not legible on this opening page, so none is asserted.
+- PDF page 409: **IWE NEHEMIAH**, ORI 1 begins in the lower portion after Ezra concludes above. Printed page 404 is visible at the top.
+- PDF page 422: **IWE ESTERI**, ORI 1 begins in the lower portion after the preceding Nehemiah text concludes. Printed page 417 is visible.
+- PDF page 429: **IWE JOBU**, ORI 1 begins at the top of the page. The heading and opening verses were checked visually; no printed page number is legible in the scan.
+
+All four are image-verified. OCR was used only to identify candidate pages; the book headings and chapter-one positions were confirmed against the page images.
