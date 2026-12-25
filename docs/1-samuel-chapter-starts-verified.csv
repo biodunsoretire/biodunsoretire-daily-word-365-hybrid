@@ -1,0 +1,32 @@
+chapter,pdf_page,printed_folio,column,vertical_region,verification,notes
+1,237,232,left,lower,visual,Book opening and ORI 1 begin in lower-left column.
+2,238,233,left,middle,visual,ORI 2 begins in left column.
+3,239,234,right,lower,visual,ORI 3 begins in lower-right column.
+4,240,235,right,middle,visual,ORI 4 begins in right column.
+5,241,236,left,lower,visual,ORI 5 begins in lower-left column.
+6,241,236,right,middle,visual,ORI 6 begins in right column on same page as chapter 5.
+7,242,237,right,lower,visual,ORI 7 begins in lower-right column.
+8,243,238,left,lower,visual,ORI 8 begins in lower-left column.
+9,243,238,right,lower,visual,ORI 9 begins in lower-right column on same page as chapter 8.
+10,245,240,left,upper,visual,ORI 10 begins in upper-left column.
+11,246,241,left,upper,visual,ORI 11 begins in upper-left column.
+12,246,241,right,upper,visual,ORI 12 begins in upper-right column on same page as chapter 11.
+13,247,242,left,upper,visual,ORI 13 begins in upper-left column.
+14,248,243,right,middle,visual,ORI 14 begins in right column.
+15,250,245,left,upper,visual,ORI 15 begins in upper-left column.
+16,251,246,left,lower,visual,ORI 16 begins in lower-left column.
+17,252,247,left,lower,visual,ORI 17 begins in lower-left column.
+18,254,249,left,middle,visual,ORI 18 begins in left column.
+19,255,250,left,upper,visual,ORI 19 begins in upper-left column.
+20,255,250,left,lower,visual,ORI 20 begins in lower-left column on same page as chapter 19.
+21,256,251,left,lower,visual,ORI 21 begins in lower-left column.
+22,257,252,left,lower,visual,ORI 22 begins in lower-left column on same page as chapter 21.
+23,258,253,right,upper,visual,ORI 23 begins in upper-right column.
+24,259,254,left,lower,visual,ORI 24 begins in lower-left column.
+25,260,255,left,upper,visual,ORI 25 begins in upper-left column.
+26,261,256,right,upper,visual,ORI 26 begins in upper-right column.
+27,262,257,left,middle,visual,ORI 27 begins in left column.
+28,263,258,left,lower,visual,ORI 28 begins in lower-left column.
+29,264,259,left,upper,visual,ORI 29 begins in upper-left column.
+30,264,259,right,lower,visual,ORI 30 begins in lower-right column on same page as chapter 29.
+31,265,260,right,lower,visual,ORI 31 begins in lower-right column.
