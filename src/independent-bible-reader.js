@@ -114,7 +114,7 @@ if (screen && !screen.dataset.independentReaderMounted) {
   searchDetails.append(el("summary",{},"Search the Bible"));
   const searchControls=el("div",{className:"independent-reader-search-controls"});
   const searchScope=el("select",{"aria-label":"Search category"});
-  [["bible","Entire available Bible"],["chapter","Current chapter"],["book","Current book"],["old-testament","Old Testament"],["new-testament","New Testament"],["pentateuch","Pentateuch"],["prophets","Prophets"],["writings","Writings"],["gospel-acts","Gospel & Acts"],["pauline-epistles","Pauline Epistles"],["general-epistles","General Epistles"]].forEach(([value,label])=>searchScope.add(new Option(label,value)));
+  [["bible","Entire available Bible"],["chapter","Current chapter"],["book","Current book"],["old-testament","Old Testament"],["new-testament","New Testament"],["pentateuch","Pentateuch"],["prophets","Prophets"],["writings","Writings"],["gospel-acts","Gospel & Acts"],["pauline-epistles","Pauline Epistles"],["general-epistles","General Epistles"],["revelation","Revelation"]].forEach(([value,label])=>searchScope.add(new Option(label,value)));
   const searchInput=el("input",{type:"search",placeholder:"Find a word or phrase","aria-label":"Search Bible text"});
   const searchButton=el("button",{type:"button",className:"secondary"},"Search");
   const searchClose=el("button",{type:"button",className:"secondary"},"Close search");
@@ -408,8 +408,9 @@ if (screen && !screen.dataset.independentReaderMounted) {
       "old-testament":new Set(BOOKS.filter(row=>row[0]<=39).map(row=>row[3])),
       "new-testament":new Set(BOOKS.filter(row=>row[0]>=40).map(row=>row[3])),
       pentateuch:new Set(["GEN","EXO","LEV","NUM","DEU"]),
-      prophets:new Set(["ISA","JER","LAM","EZK","DAN","HOS","JOL","AMO","OBA","JON","MIC","NAM","HAB","ZEP","HAG","ZEC","MAL"]),
+      prophets:new Set(["ISA","JER","EZK","HOS","JOL","AMO","OBA","JON","MIC","NAM","HAB","ZEP","HAG","ZEC","MAL"]),
       writings:new Set(["JOB","PSA","PRO","RUT","SNG","ECC","LAM","EST","DAN","EZR","NEH","1CH","2CH"]),
+      revelation:new Set(["REV"]),
       "gospel-acts":new Set(["MAT","MRK","LUK","JHN","ACT"]),
       "pauline-epistles":new Set(["ROM","1CO","2CO","GAL","EPH","PHP","COL","1TH","2TH","1TI","2TI","TIT","PHM"]),
       "general-epistles":new Set(["HEB","JAS","1PE","2PE","1JN","2JN","3JN","JUD"])
