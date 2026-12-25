@@ -356,7 +356,10 @@ if (screen && !screen.dataset.independentReaderMounted) {
         const button=el("button",{type:"button",className:"secondary"});
         const bookName=state.availableBooks.find(entry=>entry[3]===item.bookId)?.[1]||item.bookId;
         button.append(el("strong",{},bookName+" "+item.chapter+":"+item.verse),document.createTextNode(" · "));
-        appendMatch(button,item.text.slice(0,240),searchInput.value.trim());
+        const term=searchInput.value.trim(),position=item.text.toLocaleLowerCase().indexOf(term.toLocaleLowerCase());
+        const excerptStart=position<0?0:Math.max(0,position-90),excerptEnd=Math.min(item.text.length,excerptStart+240);
+        const excerpt=(excerptStart>0?"…":"")+item.text.slice(excerptStart,excerptEnd)+(excerptEnd<item.text.length?"…":"");
+        appendMatch(button,excerpt,term);
         button.addEventListener("click",()=>{searchDetails.open=true;openPassage(item.bookId,item.chapter,item.verse);});
         searchResults.append(button);
       });
