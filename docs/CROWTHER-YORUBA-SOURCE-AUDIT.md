@@ -444,3 +444,25 @@ The scan-image survey covers all 36 chapter openings. The register is `docs/2-ch
 The register contains 36 entries for chapter numbers 1–36, with no missing or duplicate chapter IDs. The book opens on PDF p370 and ends with chapter 36 beginning on PDF p399. Multiple chapter openings share pages: chapters 4–5 (p372), 11–12 (p378), 14–15 (p380), 16–17 (p381), 19–20 (p383), 21–22 (p385), and 27–28 (p390). PDF p384 is a continuation page, not a new chapter opening. Printed folios run from 366 on PDF p371 through 394 on PDF p399; the opening page p370 has no printed folio.
 
 **Scope limitation:** this is a structural chapter-opening inventory only. It does not validate verse-by-verse transcription, verse numbering, Yoruba diacritics, punctuation, poetry/paragraph structure or completeness. No scripture text has been imported into the active app; the Crowther-line source remains research-only.
+
+
+## Ezra: all ten chapter openings visually verified
+
+The user-supplied 1900 scan was rendered and inspected directly for PDF pages 400–409. Ezra's ten chapter starts are recorded in `docs/ezra-chapter-starts-verified.csv`.
+
+| Chapter | PDF page | Printed folio | Position |
+|---:|---:|---:|---|
+| 1 | 400 | — | Upper-left column |
+| 2 | 400 | — | Upper-right column |
+| 3 | 402 | 397 | Upper-left column |
+| 4 | 402 | 397 | Right column, middle |
+| 5 | 403 | 398 | Upper-right column |
+| 6 | 404 | 399 | Lower-left column |
+| 7 | 405 | 400 | Left column, middle |
+| 8 | 406 | 401 | Upper-left column |
+| 9 | 407 | 402 | Lower-left column |
+| 10 | 408 | 403 | Upper-left column |
+
+All ten chapter headings (`ORI 1` through `ORI 10`) were checked against the rendered page images. Chapters 1–2 share PDF page 400; chapters 3–4 share PDF page 402. PDF page 409 begins Nehemiah and was inspected as the following-book boundary. A dash means the printed folio was not legible/visible on the relevant page image.
+
+This register validates chapter-opening locations only. It does not validate the complete Ezra text, individual verse numbering, or transcription accuracy.
