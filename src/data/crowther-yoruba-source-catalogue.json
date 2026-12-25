@@ -20,7 +20,7 @@
       "rawContentsLabel": "Genesisi",
       "chapters": 50,
       "sourcePdfPage": 8,
-      "reviewStatus": "needs-image-check"
+      "reviewStatus": "contents-page-image-checked; body-heading-review-pending"
     },
     {
       "id": "EXO",
@@ -73,7 +73,7 @@
     {
       "id": "RUT",
       "testament": "OT",
-      "rawContentsLabel": "Eutu (verify initial letter in scan)",
+      "rawContentsLabel": "Rutu",
       "chapters": 4,
       "sourcePdfPage": 8,
       "reviewStatus": "needs-image-check"
@@ -97,7 +97,7 @@
     {
       "id": "1KI",
       "testament": "OT",
-      "rawContentsLabel": "II. Awon Qba (contents order/numbering to verify)",
+      "rawContentsLabel": "I. Awon Qba",
       "chapters": 22,
       "sourcePdfPage": 8,
       "reviewStatus": "needs-image-check"
@@ -105,7 +105,7 @@
     {
       "id": "2KI",
       "testament": "OT",
-      "rawContentsLabel": "I. Awon Qba (contents order/numbering to verify)",
+      "rawContentsLabel": "II. Awon Qba",
       "chapters": 25,
       "sourcePdfPage": 8,
       "reviewStatus": "needs-image-check"
@@ -113,7 +113,7 @@
     {
       "id": "1CH",
       "testament": "OT",
-      "rawContentsLabel": "I. Eronika (verify printed spelling)",
+      "rawContentsLabel": "I. Kronika",
       "chapters": 29,
       "sourcePdfPage": 8,
       "reviewStatus": "needs-image-check"
