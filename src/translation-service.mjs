@@ -1,6 +1,8 @@
 import { TRANSLATIONS, API_BIBLE_IDS, getTranslation } from "./data/translation-catalogue.mjs";
 
 const API_GATEWAY = "https://silent-cherry-b51a.biodunsoretire.workers.dev";
+const HELLOAO_API = "https://bible.helloao.org/api";
+let helloAoYorPromise = null;
 const FRESH_MS = 14 * 24 * 60 * 60 * 1000;
 const MAX_CACHE_MS = 30 * 24 * 60 * 60 * 1000;
 const packCache = new Map();
@@ -156,6 +158,73 @@ async function requestJson(url) {
     throw error;
   }
 }
+function extractHelloAoText(value) {
+  if(value==null)return "";
+  if(typeof value==="string"||typeof value==="number")return String(value);
+  if(Array.isArray(value))return value.map(extractHelloAoText).join("");
+  if(typeof value==="object")return extractHelloAoText(value.text??value.content??value.value??"");
+  return "";
+}
+function parseHelloAoChapter(content) {
+  if(!Array.isArray(content))return [];
+  const rows=[];let heading="",headingPending=false,paragraphPending=true;
+  for(const item of content){
+    if(!item)continue;
+    if(item.type==="heading"||item.type==="hebrew_subtitle"){
+      const value=extractHelloAoText(item.content||item.text||item.heading||"");
+      if(value){heading=value;headingPending=true;paragraphPending=true;}
+      continue;
+    }
+    if(item.type==="line_break"){
+      if(typeof item.paragraph==="string"&&item.paragraph.trim())paragraphPending=true;
+      continue;
+    }
+    if(item.type!=="verse")continue;
+    const verse=Number(item.number),text=extractHelloAoText(item.content||item.text||"");
+    if(!text||!Number.isFinite(verse))continue;
+    rows.push({verse,text,paragraphStart:paragraphPending,sectionHeading:headingPending?heading:"",headingSource:"",verseEnd:verse});
+    headingPending=false;paragraphPending=false;
+  }
+  return rows;
+}
+async function resolveHelloAoYor() {
+  if(!helloAoYorPromise){
+    helloAoYorPromise=(async()=>{
+      const payload=await requestJson(HELLOAO_API+"/available_translations.json");
+      const translations=Array.isArray(payload.translations)?payload.translations:[];
+      const yoruba=translations.filter(item=>String(item.language||"").toLowerCase()==="yor");
+      const match=yoruba.find(item=>String(item.id||"").toUpperCase()==="YOR")||yoruba.find(item=>{
+        const label=[item.id,item.shortName,item.englishName,item.name].filter(Boolean).join(" ").toLowerCase();
+        return label.includes("bibeli mimo")||label.includes("yoruba bible")||label.includes("crowther");
+      });
+      if(!match)throw new Error("The verified Bíbélì Mímọ́ edition could not be found in the Yoruba source catalogue.");
+      const licence=match.license||{};
+      if(!(licence.publicDomain===true||licence.derivatives==="allowed")){
+        throw new Error("The selected Bíbélì Mímọ́ source did not return the previously verified permission for use and adaptation.");
+      }
+      return match;
+    })().catch(error=>{helloAoYorPromise=null;throw error;});
+  }
+  return helloAoYorPromise;
+}
+async function fetchHelloAoChapter(bookId,chapter) {
+  const key="helloao:YOR:"+bookId+":"+chapter;
+  const cached=await dbGet("chapters",key);
+  const savedAt=Number(await dbGet("meta",key+":savedAt")||0);
+  const age=savedAt?Date.now()-savedAt:Infinity;
+  if(Array.isArray(cached)&&cached.length&&age<=FRESH_MS)return cached;
+  if(navigator.onLine===false){
+    if(Array.isArray(cached)&&cached.length&&age<=MAX_CACHE_MS)return cached;
+    throw new Error("Bíbélì Mímọ́ needs an internet connection until this chapter has been cached.");
+  }
+  const edition=await resolveHelloAoYor();
+  const payload=await requestJson(HELLOAO_API+"/"+encodeURIComponent(edition.id)+"/"+encodeURIComponent(bookId)+"/"+chapter+".json");
+  const rows=parseHelloAoChapter(payload?.chapter?.content);
+  if(!rows.length)throw new Error("The Bíbélì Mímọ́ source returned no readable verses for this chapter.");
+  const result=rows.map(row=>({...row,sourceNotice:edition.licenseNotice||edition.license?.notice||"",sourceLicenseUrl:edition.licenseUrl||""}));
+  await dbSet("chapters",key,result);await dbSet("meta",key+":savedAt",Date.now());
+  return result;
+}
 async function fetchApiChapter(id,bookId,chapter) {
   const key="api:"+id+":"+bookId+":"+chapter;
   const cached=await dbGet("chapters",key);
@@ -185,15 +254,14 @@ async function fetchApiChapter(id,bookId,chapter) {
 export function getTranslationOptions() {
   return TRANSLATIONS.map(item=>({
     ...item,
-    selectable:item.id!=="YOR",
-    availability:item.id==="YOR"?"Not packaged; source/licence verification pending":item.delivery==="api-cache"?"Online chapter access with limited local cache":item.id==="KJVLITE"?"Derived from KJV":"Offline Scripture pack"
+    selectable:true,
+    availability:item.delivery==="helloao-cache"?"Online Yoruba chapter access with local cache":item.delivery==="api-cache"?"Online chapter access with limited local cache":item.id==="KJVLITE"?"Derived from KJV":"Offline Scripture pack"
   }));
 }
 export function getReaderBooks(translationId,canonicalBooks) {
   const item=getTranslation(translationId);
   if(!item)return [];
   if(translationId==="LXXEXT")return LXX_EXTENDED_BOOKS;
-  if(translationId==="YOR")return [];
   if(item.scope==="old-testament")return canonicalBooks.filter(row=>row[0]<=39);
   if(item.scope==="new-testament")return canonicalBooks.filter(row=>row[0]>=40);
   return canonicalBooks;
@@ -201,7 +269,7 @@ export function getReaderBooks(translationId,canonicalBooks) {
 export async function getChapterNumbers(translationId,bookId,fallbackCount=1) {
   const item=getTranslation(translationId);
   if(!item)throw new Error("Unknown Bible translation.");
-  if(item.id==="YOR")throw new Error("Bíbélì Mímọ́ is listed in the catalogue, but its Hybrid source and redistribution rights have not yet been verified.");
+  if(item.delivery==="helloao-cache"){await resolveHelloAoYor();return Array.from({length:fallbackCount},(_,i)=>i+1);}
   if(item.delivery==="api-cache")return Array.from({length:fallbackCount},(_,i)=>i+1);
   const pack=await loadPack(translationId,bookId);
   return Object.keys(pack||{}).filter(key=>/^\d+$/.test(key)).map(Number).sort((a,b)=>a-b);
@@ -209,7 +277,7 @@ export async function getChapterNumbers(translationId,bookId,fallbackCount=1) {
 export async function getChapterVerses(translationId,bookId,chapter) {
   const item=getTranslation(translationId);
   if(!item)throw new Error("Unknown Bible translation.");
-  if(item.id==="YOR")throw new Error("Bíbélì Mímọ́ is not yet available in Hybrid pending source and licence verification.");
+  if(item.delivery==="helloao-cache")return fetchHelloAoChapter(bookId,chapter);
   if(item.delivery==="api-cache")return fetchApiChapter(translationId,bookId,chapter);
   const pack=await loadPack(translationId,bookId);
   const rows=pack?.[String(chapter)];
@@ -230,6 +298,12 @@ export async function getChapterVerses(translationId,bookId,chapter) {
 export async function getTranslationNotice(translationId) {
   const item=getTranslation(translationId);
   if(!item)return "";
+  if(item.delivery==="helloao-cache"){
+    try{
+      const edition=await resolveHelloAoYor();
+      return [edition.name||edition.englishName||item.name,edition.licenseNotice||edition.license?.notice||"Bíbélì Mímọ́ source edition; retain the publisher's attribution.",edition.licenseUrl||""].filter(Boolean).join(" · ");
+    }catch(error){return item.attribution+" Source notice could not be retrieved: "+(error.message||"unknown error");}
+  }
   if(item.delivery!=="api-cache")return item.attribution;
   const key="notice:"+translationId;
   const cached=await dbGet("meta",key);
@@ -245,7 +319,7 @@ export async function getTranslationNotice(translationId) {
   }
 }
 export function getTranslationAudioPolicy(translationId) {
-  if(["NLT","MSG"].includes(translationId))return {allowed:false,reason:"The current API.Bible permission allows only limited temporary in-app reading; native background audio is not enabled for this edition."};
+  if(["NLT","MSG"].includes(translationId))return {allowed:true,reason:"Audio is permitted one chapter at a time; continuous multi-chapter playback is disabled for this edition."};
   if(translationId==="AMP")return {allowed:false,reason:"AMP audio requires separate written permission from the publisher."};
   if(translationId==="YOR")return {allowed:false,reason:"This edition is not yet cleared for Hybrid use."};
   return {allowed:true,reason:""};
