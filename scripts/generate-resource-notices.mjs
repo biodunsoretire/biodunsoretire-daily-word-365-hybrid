@@ -36,14 +36,14 @@ for(const file of files.sort()){
   const jsonBytes=file.endsWith(".json.gz")?gunzipSync(bytes):bytes;
   const pack=JSON.parse(jsonBytes.toString("utf8"));
   if(!pack||typeof pack!=="object"||Array.isArray(pack))throw new Error("Invalid Scripture pack: "+relative);
-  const chapters=Object.entries(pack).filter(([key])=>/^\\d+$/.test(key));
+  const chapters=Object.entries(pack).filter(([key])=>/^\d+$/.test(key));
   if(!chapters.length)throw new Error("No numeric chapters in Scripture pack: "+relative);
   let verseCount=0;
   for(const [chapter,rows] of chapters){
     if(!Array.isArray(rows)||!rows.length||!rows.every(row=>row&&Number(row.verse)>0&&typeof row.text==="string"))throw new Error("Invalid verse data in "+relative+" chapter "+chapter);
     verseCount+=rows.length;
   }
-  const book=path.basename(file).replace(/\\.json(?:\\.gz)?$/,"");
+  const book=path.basename(file).replace(/\.json(?:\.gz)?$/,"");
   resources.push({
     id:translationId+"-"+book,translationId,edition:edition.name,language:edition.language,
     book,coverage:{chapters:chapters.length,verses:verseCount},format:file.endsWith(".gz")?"gzip-json":"json",
@@ -54,7 +54,7 @@ for(const file of files.sort()){
 }
 const manifest={schemaVersion:2,generatedBy:"scripts/generate-resource-notices.mjs",editions:registry.editions.map(({id,name,language,coverage,source,sourceUrl,licence,licenceUrl,rightsStatus,delivery,attribution,changes})=>({id,name,language,coverage,source,sourceUrl,licence,licenceUrl,rightsStatus,delivery,attribution,changes})),resources};
 await mkdir(outputRoot,{recursive:true});
-await writeFile(path.join(outputRoot,"resource-manifest.json"),JSON.stringify(manifest,null,2)+"\\n");
+await writeFile(path.join(outputRoot,"resource-manifest.json"),JSON.stringify(manifest,null,2)+"\n");
 const totals=new Map();
 for(const item of resources){
   const total=totals.get(item.translationId)||{books:0,chapters:0,verses:0};
@@ -86,6 +86,6 @@ for(const edition of registry.editions){
 lines.push("## Packaged resource file inventory","","| Translation | Book ID | Format | Chapters | Verses | Bytes | SHA-256 |","|---|---|---:|---:|---:|---:|---|");
 for(const item of resources)lines.push("| "+item.translationId+" | "+item.book+" | "+item.format+" | "+item.coverage.chapters+" | "+item.coverage.verses+" | "+item.bytes+" | `"+item.sha256+"` |");
 lines.push("","## Release safeguards","","- Rights status `conditional` or `restricted` is not a redistribution clearance.","- API.Bible and HelloAO text must remain governed by the active edition/account permissions; cached chapters do not imply full-book redistribution rights.","- The LXX pack has mixed source/licence components. Keep Swete and eBible supplements separately attributed.","- A resource checksum proves file identity only; it does not prove copyright ownership or licence compliance.","- Confirm territorial rights for WEY before public redistribution and preserve the source-specific notices.","");
-await writeFile(path.join(outputRoot,"RESOURCE-NOTICES.md"),lines.join("\\n"));
+await writeFile(path.join(outputRoot,"RESOURCE-NOTICES.md"),lines.join("\n"));
 console.log("Generated resource manifest and notices: "+resources.length+" files across "+totals.size+" translation IDs.");
 for(const [id,total] of totals)console.log(id+": "+total.books+" books, "+total.chapters+" chapters, "+total.verses+" verses");
