@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { getReaderBooks, getTranslationOptions, getTranslationAudioPolicy, LXX_EXTENDED_BOOKS, mapHelloAoBooks } from "../translation-service.mjs";
+import { getReaderBooks, getTranslationOptions, getTranslationAudioPolicy, LXX_EXTENDED_BOOKS, mapHelloAoBooks, createHelloAoEditionEvidence } from "../translation-service.mjs";
 import { BOOKS } from "./programme-365.mjs";
 
 test("independent Reader exposes all nineteen catalogue editions",()=>{
@@ -41,4 +41,15 @@ test("Yoruba book list is constrained to books and chapter counts supplied by th
 test("Yoruba book mapping retains canonical app ordering and labels",()=>{
   const rows=mapHelloAoBooks({books:[{id:"JHN",numberOfChapters:21},{id:"GEN",numberOfChapters:50}]},BOOKS);
   assert.deepEqual(rows.map(row=>row[1]),["Genesis","John"]);
+});
+
+test("HelloAO Yoruba source evidence preserves exact edition metadata and retrieval time",()=>{
+  const edition={id:"yor-test-edition",language:"yor",name:"Bíbélì Mímọ́",license:{publicDomain:true,derivatives:"allowed",notice:"Source notice"},licenseUrl:"https://example.org/licence"};
+  const evidence=createHelloAoEditionEvidence(edition,Date.UTC(2026,11,25,12,0,0));
+  assert.equal(evidence.provider,"HelloAO Free Use Bible API");
+  assert.equal(evidence.editionId,"yor-test-edition");
+  assert.deepEqual(evidence.licence,edition.license);
+  assert.equal(evidence.retrievedAt,"2026-12-25T12:00:00.000Z");
+  assert.deepEqual(evidence.raw,edition);
+  assert.match(evidence.metadataEndpoint,/available_translations\\.json$/);
 });
