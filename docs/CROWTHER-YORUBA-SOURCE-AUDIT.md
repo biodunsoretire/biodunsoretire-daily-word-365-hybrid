@@ -920,3 +920,10 @@ This register validates chapter-opening locations only. It does not validate the
 - Printed folios: p947=942, p948=943, p949=944; opening page p946 has no legible printed folio.
 - 2 Peter begins on PDF p949 beneath the closing portion of 1 Peter.
 - Register: `docs/1-peter-chapter-starts-verified.csv` (5 entries; chapters 1–5, no gaps or duplicates).
+
+### 2 Peter — 3/3 chapters visually verified
+
+- Chapter openings visually checked on PDF pages 949–951.
+- Mapping: chapter 1 p949 (printed folio 944); chapter 2 p950 (printed folio 945); chapter 3 p951 (printed folio 946).
+- The three chapter headings begin in the left column: chapter 1 lower half, chapter 2 upper half, chapter 3 lower half.
+- Register: `docs/2-peter-chapter-starts-verified.csv` (3 entries; chapters 1–3, no gaps or duplicates).
