@@ -833,3 +833,9 @@ This register validates chapter-opening locations only. It does not validate the
 The 1900 scan was rendered and inspected directly across PDF pages 896–904. All 13 chapter headings (`ORI 1` through `ORI 13`) were checked against the page images and recorded in `docs/2-corinthians-chapter-starts-verified.csv`. The register contains 13 rows, 13 unique chapter numbers, and no missing or duplicate chapter IDs. Chapter 1 begins beneath the `AWON ARA KORINTI` title on PDF page 896; the printed folio is not confidently legible. Chapter 13 begins on PDF page 904 (printed folio 899), above the `GALATIA` title; Galatians begins lower on that same page. Chapters 2–3 share page 897, 4–5 share page 898, and 6–7 share page 899.
 
 This register validates chapter-opening locations only. It does not validate the complete 2 Corinthians text, individual verse numbering, or transcription accuracy. Jeremiah's separate chapter-opening register remains pending and is not counted as completed.
+
+## Galatians: all 6 chapter openings visually verified
+
+The 1900 scan was rendered and inspected directly across PDF pages 904–908. All six chapter headings (`ORI 1` through `ORI 6`) were checked against the page images and recorded in `docs/galatians-chapter-starts-verified.csv`. The register contains six rows, six unique chapter numbers, and no missing or duplicate chapter IDs. Chapter 1 begins on PDF page 904 (printed folio 899) beneath the `GALATIA 1` running heading. Chapter 6 begins on PDF page 908 (printed folio 903). Chapters 4 and 5 share PDF page 907, in opposite columns.
+
+This register validates chapter-opening locations only. It does not validate the complete Galatians text, individual verse numbering, or transcription accuracy. Jeremiah's separate chapter-opening register remains pending and is not counted as completed.
