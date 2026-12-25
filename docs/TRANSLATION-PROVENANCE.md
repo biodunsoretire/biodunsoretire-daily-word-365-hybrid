@@ -64,7 +64,7 @@ The current `src/offline-library/RESOURCE-NOTICES.md` only describes the earlier
 - Keep API.Bible texts out of bundled offline translation packs unless written rights explicitly allow it.
 - Verify YOR's exact HelloAO edition ID, copyright holder, licence text and intended-use permissions; retain the raw metadata snapshot or stable evidence URL/version with the release.
 - Confirm WEY territorial rights and Gutenberg notice handling before public redistribution.
-- Confirm each offline pack's actual book/chapter coverage against the source and generated asset list.
+- Confirm each offline pack's actual book/chapter coverage against the source and generated asset list. For LXX, Build #375 verified 39 app-mapped books, 927 chapters and 22,906 verse records.
 - Verify CC BY/CC BY-SA attribution and adapted-pack notices are visible in-app and included with distributable resources.
 - Re-run this audit when source edition, archive, licence, pack contents or transformation changes.
 
