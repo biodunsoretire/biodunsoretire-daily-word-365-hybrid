@@ -889,3 +889,10 @@ This register validates chapter-opening locations only. It does not validate the
 - Chapter 2 begins on PDF p931, right column, upper half.
 - Chapter 3 begins on PDF p932 (printed folio 927), left column, middle region; Titus concludes on that page before the Filemoni title.
 - Register: `docs/titus-chapter-starts-verified.csv` (3 entries; chapters 1–3, no gaps or duplicates).
+
+### Philemon — 1/1 chapter visually verified
+
+- The single chapter begins on PDF p932 (printed folio 927), beneath the `FILEMONI` title in the lower half of the page.
+- No separate `ORI 1` heading is printed; the chapter begins directly with the opening text.
+- Hebrews begins on PDF p933.
+- Register: `docs/philemon-chapter-starts-verified.csv` (1 entry; chapter 1).
