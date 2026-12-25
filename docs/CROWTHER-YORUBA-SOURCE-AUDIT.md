@@ -803,3 +803,9 @@ This register validates chapter-opening locations only. It does not validate the
 The 1900 scan was rendered and inspected directly across PDF pages 782–812. All 24 chapter headings (`ORI 1` through `ORI 24`) were checked against the page images and recorded in `docs/luke-chapter-starts-verified.csv`. The register contains 24 rows, 24 unique chapter numbers, and no missing or duplicate chapter IDs. Luke begins on PDF page 782 beneath the `LUKU` title; chapter 24 begins on PDF page 812. Chapters 15 and 16 share PDF page 802. The opening leaf's printed folio is not clearly visible and is left blank rather than inferred. John begins on PDF page 814.
 
 This register validates chapter-opening locations only. It does not validate the complete Luke text, individual verse numbering, or transcription accuracy. Jeremiah's separate chapter-opening register remains pending and is not counted as completed.
+
+## John: all 21 chapter openings visually verified
+
+The 1900 scan was rendered and inspected directly across PDF pages 814–839. All 21 chapter headings (`ORI 1` through `ORI 21`) were checked against the rendered page images and recorded in `docs/john-chapter-starts-verified.csv`. The register contains 21 rows, 21 unique chapter numbers, and no missing or duplicate chapter IDs. John begins on PDF page 814 (printed folio 809), below the `JOHANNU` title. Chapter 21 begins on PDF page 839 (printed folio 834). Several chapters share pages or begin after a continuation page; the register records the page containing each visible chapter heading.
+
+This register validates chapter-opening locations only. It does not validate the complete John text, individual verse numbering, or transcription accuracy. Jeremiah's separate chapter-opening register remains pending and is not counted as completed.
