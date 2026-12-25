@@ -934,3 +934,9 @@ This register validates chapter-opening locations only. It does not validate the
 - Mapping: chapters 1–2 p952; chapter 3 p953; chapters 4–5 p954.
 - Printed folios: p953=948 and p954=949; no legible printed folio on opening page p952.
 - Register: `docs/1-john-chapter-starts-verified.csv` (5 entries; chapters 1–5, no gaps or duplicates).
+
+### 2 John — 1/1 chapter visually verified
+
+- The single chapter begins on PDF page 955, printed folio 950, in the lower-left portion beneath the heading `EPISTELI EKEJI TI JOHANNU`.
+- No separate `ORI 1` heading is printed.
+- Register: `docs/2-john-chapter-starts-verified.csv` (1 entry).
