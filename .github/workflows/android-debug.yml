@@ -65,7 +65,7 @@ jobs:
         run: node scripts/generate-resource-notices.mjs ./www/offline-library/bible ./www/offline-library
 
       - name: Verify generated resource manifest and notices
-        run: test -s www/offline-library/resource-manifest.json && test -s www/offline-library/RESOURCE-NOTICES.md && node -e "const m=require('./www/offline-library/resource-manifest.json'); if(m.editions.length!==17) throw Error('Expected 19 edition records'); if(!m.resources.length) throw Error('No packaged Bible resources found'); console.log(m.resources.length+' resource files indexed across '+m.editions.length+' editions')"
+        run: test -s www/offline-library/resource-manifest.json && test -s www/offline-library/RESOURCE-NOTICES.md && node -e "const m=require('./www/offline-library/resource-manifest.json'); if(m.editions.length!==17) throw Error('Expected 17 edition records'); if(!m.resources.length) throw Error('No packaged Bible resources found'); console.log(m.resources.length+' resource files indexed across '+m.editions.length+' editions')"
 
       - name: Generate the independent Android project
         run: npx cap add android
