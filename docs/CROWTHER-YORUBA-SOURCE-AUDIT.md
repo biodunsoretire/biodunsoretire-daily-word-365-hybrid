@@ -698,3 +698,12 @@ The 1900 scan was rendered and inspected directly across PDF pages 678–691. Al
 Chapter 2 begins on the same page as chapter 1 (p678). The remaining chapter openings are on p680 (3), p681 (4), p683 (5), p684 (6), p685 (7), p686 (8), p687 (9), p688 (10), p689 (11), and p690 (12). The intervening pages contain chapter continuations; chapter locations were checked against the printed `ORI` headings in the page images.
 
 This register validates chapter-opening locations only. It does not validate the complete Daniel text, individual verse numbering, or transcription accuracy. Jeremiah's separate chapter-opening register remains pending and is not counted as completed.
+
+
+## Hosea: all 14 chapter openings visually verified
+
+The 1900 scan was rendered and inspected directly across PDF pages 691–697. All 14 chapter headings (`ORI 1` through `ORI 14`) were checked against the page images and recorded in `docs/hosea-chapter-starts-verified.csv`. The register contains 14 rows, 14 unique chapter numbers, and no missing or duplicate chapter IDs. Hosea begins on PDF page 691 (printed folio 686), below the continuation of Daniel; chapter 14 begins on PDF page 697 (printed folio 692). Joel follows on PDF page 698.
+
+Multiple chapter openings share pages: 2–4 (p692), 6–8 (p694), 9–10 (p695), and 11–12 (p696). Chapter 1 begins below the Hosea title on p691; chapter 5 begins in the right column of p693, and chapters 13–14 share p697. All locations were checked against the printed `ORI` headings in the page images.
+
+This register validates chapter-opening locations only. It does not validate the complete Hosea text, individual verse numbering, or transcription accuracy. Jeremiah's separate chapter-opening register remains pending and is not counted as completed.
