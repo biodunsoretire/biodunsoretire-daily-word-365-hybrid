@@ -428,9 +428,42 @@ if (screen && !screen.dataset.independentReaderMounted) {
   rangeStart.addEventListener("change",()=>{const {start}=selectedRange();rangeStart.value=String(start);});
   rangeEnd.addEventListener("change",()=>{const {end}=selectedRange();rangeEnd.value=String(end);});
 
+  let audioQueueSession=0,activeAudioQueue=null;
+  async function refillContinuousQueue(){
+    const session=activeAudioQueue;
+    if(!session||session.refillInFlight)return;
+    session.refillInFlight=true;
+    try{
+      const batch=[];
+      let loadedChapters=0;
+      while(session.nextChapterIndex<session.chapters.length&&loadedChapters<3){
+        const chapterNo=session.chapters[session.nextChapterIndex++];
+        const rows=await getChapterVerses(session.translation,session.bookId,chapterNo);
+        batch.push(...rows.map(row=>({book:session.bookName,chapter:chapterNo,verse:Number(row.verse),text:row.text,label:session.bookName+" "+chapterNo+":"+row.verse})));
+        loadedChapters++;
+      }
+      if(session.id!==audioQueueSession)return;
+      if(batch.length){
+        await session.service.append({queue:batch});
+        setStatus("Continuous reading · loaded "+loadedChapters+" more chapter"+(loadedChapters===1?"":"s")+".");
+      }else{
+        await session.service.refillFailed();
+        activeAudioQueue=null;
+      }
+    }catch(error){
+      if(session.id===audioQueueSession){
+        try{await session.service.refillFailed();}catch{}
+        activeAudioQueue=null;
+        setStatus("The next chapters could not be loaded: "+(error?.message||"source unavailable"));
+      }
+    }finally{
+      if(session.id===audioQueueSession)session.refillInFlight=false;
+    }
+  }
   function clearSpeakingVerse(){verses.querySelectorAll(".independent-verse.is-speaking").forEach(node=>node.classList.remove("is-speaking"));}
   async function followAudioPlayback(detail){
     if(detail?.context!=="reader-independent")return;
+    if(detail.needMore&&activeAudioQueue)void refillContinuousQueue();
     if(!detail.active){clearSpeakingVerse();return;}
     const currentBook=bookRow();
     const spokenBook=state.availableBooks.find(item=>item[1]===detail.book||item[3]===detail.book);
@@ -458,6 +491,8 @@ if (screen && !screen.dataset.independentReaderMounted) {
     const service=window.Capacitor?.Plugins?.DailyWordTts;
     if(!service?.start){setStatus("Native background audio is unavailable in this build.");return;}
     const row=bookRow();
+    const sessionId=++audioQueueSession;
+    activeAudioQueue=null;
     let chapters=[{chapter:state.chapter,rows:state.rows}];
     if(mode==="continuous"){
       for(let i=1;i<4&&chapters.reduce((sum,item)=>sum+item.rows.length,0)<100;i++){
@@ -470,8 +505,18 @@ if (screen && !screen.dataset.independentReaderMounted) {
     const queue=chapters.flatMap(item=>item.rows.map(verseRow=>({book:row[1],chapter:item.chapter,verse:Number(verseRow.verse),text:verseRow.text,label:row[1]+" "+item.chapter+":"+verseRow.verse})));
     const selected=mode==="verse"?queue.filter(item=>item.chapter===state.chapter&&item.verse===state.verse):queue;
     if(!selected.length){setStatus("No readable verses are available for audio in this passage.");return;}
-    try{await service.start({queue:selected,rate:1,voice:"",language:"en-US",repeat:false,title:"Daily Word 365 · "+options.find(item=>item.id===state.translation).name,context:"reader-independent",language:state.translation==="YOR"?"yo-NG":"en-US",refillEnabled:false});state.audioPaused=false;setStatus(mode==="verse"?"Reading selected verse.":mode==="continuous"?"Continuous reading started.":"Reading chapter.");}
-    catch(error){setStatus("Audio could not start: "+(error?.message||"unknown error"));}
+    if(mode==="continuous"){
+      const lastQueuedChapter=chapters[chapters.length-1].chapter;
+      activeAudioQueue={id:sessionId,service,translation:state.translation,bookId:row[3],bookName:row[1],chapters:[...state.chapters],nextChapterIndex:state.chapters.indexOf(lastQueuedChapter)+1,refillInFlight:false};
+    }
+    try{
+      await service.start({queue:selected,rate:1,voice:"",language:state.translation==="YOR"?"yo-NG":"en-US",repeat:false,title:"Daily Word 365 · "+options.find(item=>item.id===state.translation).name,context:"reader-independent",refillEnabled:mode==="continuous"});
+      state.audioPaused=false;
+      setStatus(mode==="verse"?"Reading selected verse.":mode==="continuous"?"Continuous reading started.":"Reading chapter.");
+    }catch(error){
+      if(sessionId===audioQueueSession)activeAudioQueue=null;
+      setStatus("Audio could not start: "+(error?.message||"unknown error"));
+    }
   }
   strongClose.addEventListener("click",()=>{strongDialog.hidden=true;});
   strongDialog.addEventListener("click",event=>{if(event.target===strongDialog)strongDialog.hidden=true;});
