@@ -52,7 +52,7 @@ for(const file of files.sort()){
     rightsStatus:edition.rightsStatus,attribution:edition.attribution,changes:edition.changes
   });
 }
-const manifest={schemaVersion:2,generatedBy:"scripts/generate-resource-notices.mjs",editions:registry.editions.map(({id,name,language,coverage,source,sourceUrl,licence,licenceUrl,rightsStatus,delivery,attribution,changes})=>({id,name,language,coverage,source,sourceUrl,licence,licenceUrl,rightsStatus,delivery,attribution,changes})),resources};
+const manifest={schemaVersion:2,generatedBy:"scripts/generate-resource-notices.mjs",releaseGates:registry.releaseGates||[],editions:registry.editions.map(({id,name,language,coverage,source,sourceUrl,licence,licenceUrl,rightsStatus,delivery,attribution,changes})=>({id,name,language,coverage,source,sourceUrl,licence,licenceUrl,rightsStatus,delivery,attribution,changes})),resources};
 await mkdir(outputRoot,{recursive:true});
 await writeFile(path.join(outputRoot,"resource-manifest.json"),JSON.stringify(manifest,null,2)+"\n");
 const totals=new Map();
