@@ -1,0 +1,30 @@
+chapter,pdf_page,printed_folio,column,vertical_region,verification,notes
+1,343,838,left,lower,visual,Book opening and ORI 1 begin in lower-left column.
+2,344,839,right,lower,visual,ORI 2 begins in lower-right column.
+3,346,841,left,middle,visual,ORI 3 begins in left column.
+4,346,841,right,middle,visual,ORI 4 begins in right column on same page as chapter 3.
+5,347,842,right,lower,visual,ORI 5 begins in lower-right column.
+6,348,843,right,middle,visual,ORI 6 begins in right column.
+7,350,845,left,lower,visual,ORI 7 begins in lower-left column.
+8,351,846,right,upper,visual,ORI 8 begins in upper-right column.
+9,352,847,left,lower,visual,ORI 9 begins in lower-left column.
+10,353,848,left,lower,visual,ORI 10 begins in lower-left column.
+11,354,849,left,lower,visual,ORI 11 begins in lower-left column.
+12,355,850,left,lower,visual,ORI 12 begins in lower-left column.
+13,356,851,left,lower,visual,ORI 13 begins in lower-left column.
+14,356,851,right,lower,visual,ORI 14 begins in lower-right column on same page as chapter 13.
+15,357,852,left,lower,visual,ORI 15 begins in lower-left column.
+16,358,858,left,lower,visual,ORI 16 begins in lower-left column; printed folio jumps and is preserved as printed.
+17,359,,left,lower,visual,ORI 17 begins in lower-left column; printed folio requires separate visual transcription.
+18,360,855,left,lower,visual,ORI 18 begins in lower-left column.
+19,360,855,right,lower,visual,ORI 19 begins in lower-right column on same page as chapter 18.
+20,361,,left,lower,visual,ORI 20 begins in left column; printed folio requires separate visual transcription.
+21,361,,right,lower,visual,ORI 21 begins in right column on same page as chapter 20; printed folio requires separate visual transcription.
+22,362,,left,lower,visual,ORI 22 begins in left column; printed folio requires separate visual transcription.
+23,363,,left,lower,visual,ORI 23 begins in left column; printed folio requires separate visual transcription.
+24,364,,left,lower,visual,ORI 24 begins in left column; printed folio requires separate visual transcription.
+25,365,,left,lower,visual,ORI 25 begins in left column; printed folio requires separate visual transcription.
+26,366,,left,lower,visual,ORI 26 begins in left column; printed folio requires separate visual transcription.
+27,367,,left,lower,visual,ORI 27 begins in left column; printed folio requires separate visual transcription.
+28,368,,left,middle,visual,ORI 28 begins in left column; printed folio requires separate visual transcription.
+29,368,,right,lower,visual,ORI 29 begins in right column on same page as chapter 28; printed folio requires separate visual transcription.
