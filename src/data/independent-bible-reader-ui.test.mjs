@@ -26,7 +26,7 @@ test("copy range respects verse and paragraph reading layouts", () => {
 });
 
 test("Bible search restores all established categories and highlights matches", () => {
-  for (const category of ["Old Testament","New Testament","Pentateuch","Prophets","Writings","Gospel & Acts","Pauline Epistles","General Epistles"]) {
+  for (const category of ["Old Testament","New Testament","Pentateuch","Prophets","Writings","Gospel & Acts","Pauline Epistles","General Epistles","Revelation"]) {
     assert.ok(reader.includes(category), "Missing search category: " + category);
   }
   assert.match(reader, /appendMatch/);
@@ -34,6 +34,8 @@ test("Bible search restores all established categories and highlights matches", 
   assert.match(reader, /Close search/);
   assert.match(reader, /searchClose\.addEventListener/);
   assert.match(readerCss, /independent-reader-search-results mark/);
+  assert.match(reader, /revelation:new Set\(\["REV"\]\)/);
+  assert.match(reader, /prophets:new Set\(\["ISA","JER","EZK"/);
 });
 
 test("fixed bottom navigation remains available across all app screens", () => {
