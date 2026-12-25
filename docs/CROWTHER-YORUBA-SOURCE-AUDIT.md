@@ -64,3 +64,13 @@ The following are page-image checks against the supplied PDF, not OCR-only infer
 - PDF page 190: **JOSUA 1** begins at the top of the page.
 
 These observations reinforce the need to record a book/chapter start as a page location plus its position within the page (column and vertical region), not merely as a page number. The page-image samples are available in the analysis workspace; the source PDF checksum above remains the identifier for the witness.
+
+
+## Further visually verified book-opening landmarks
+
+Continued page-image inspection of the same checksum-identified witness:
+
+- PDF page 212: **IWE AWON ONIDAJO** (Judges), ORI 1 begins in the lower portion after Joshua concludes in the upper portion.
+- PDF page 234: **IWE TI RUTU** (Ruth), ORI 1 begins in the lower portion after Judges concludes in the upper portion.
+
+The printed page numbers visible in these images are 207 for the Judges opening and 229 for the Ruth opening. These are separate from the PDF page indices. Both openings were checked directly against page images; OCR was used only to locate candidate pages. The next mapping pass should continue with I Samueli and later books, while retaining both PDF and printed page references.
