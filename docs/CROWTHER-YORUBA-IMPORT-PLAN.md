@@ -16,6 +16,13 @@ The only Yoruba edition to be considered for Daily Word 365 is the historical **
   - Describes the complete Yoruba Bible completed in the mid-1880s and states that the 1884 text must be public domain; it also records that a digital text was difficult to locate.
 - WorldCat catalogue record for the 1900 print witness: https://search.worldcat.org/title/771216411
   - Identifies *Bibeli Mimo tabi Majemu Lailai ati Titun*, Yoruba, published by B. & F.B.S., London, 1900.
+- Open Library / Harvard MARC record: https://openlibrary.org/show-records/harvard_bibliographic_metadata/20220215_005.bib.mrc:248298908:1291
+  - Confirms the digitised library copy is a 1900 edition with a 1912 printing note, 966 pages, digitised by Google Books Library Project in 2010.
+  - Harvard's record explicitly warns that access to portions may be restricted. Do not treat that Google scan as an unrestricted redistribution source.
+- Google Books 1884 full-view record: https://books.google.com/books?id=GnX5SYjRUnkC
+  - Search indexing exposes Yoruba OCR words and bibliographic details, suggesting a useful research/collation source. It is not a complete, downloadable, verse-structured text and must not be scraped or repackaged absent applicable access and rights.
+- Public-domain 1887 NT witness at Emory Pitts: https://digital.pitts.emory.edu/s/digital-collections/item/8182
+  - Emory's record explicitly describes the online edition as public domain. It may support a separately labelled NT collation dataset, but it does not solve the full-Bible source requirement.
 - Emory Pitts Digital Collections 1887 New Testament: https://digital.pitts.emory.edu/s/digital-collections/item/8182
   - A separate public-domain 1887 Yoruba New Testament scan. It is useful as a secondary collation witness only; it is not a complete Bible and must not be silently combined with a different edition.
 
@@ -32,7 +39,7 @@ The only Yoruba edition to be considered for Daily Word 365 is the historical **
 Digital Bible Society links to:
 https://archive.org/download/YOROLD_DBS_HS/Yoruba-%281900%29-Bible-%28Bibeli-Memo%29.pdf
 
-This is a scan, not a verified verse-structured source file. The build environment could not retrieve the PDF during this work session. The PDF must be supplied to the project workspace (or fetched by a connected build environment) before OCR/import can proceed. Do not manufacture Bible text from search snippets.
+This is a scan, not a verified verse-structured source file. The build environment could not retrieve the PDF during this work session. The Open Library/Harvard record confirms a Google Books scan exists but also warns that portions may be access-restricted; the indexed Google Books OCR is not a complete verse-structured download. The PDF must be supplied to the project workspace (or acquired through a permitted institutional download) before OCR/import can proceed. Do not manufacture Bible text from search snippets.
 
 ## Import workflow and release gates
 
