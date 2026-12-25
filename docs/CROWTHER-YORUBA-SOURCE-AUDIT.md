@@ -361,3 +361,13 @@ Several pages contain two chapter starts and are recorded separately: chapters 2
 
 **Scope limitation:** this is a structural chapter-location inventory only. It does not validate the completeness or accuracy of the Yoruba verse transcription, verse numbering, diacritics, punctuation, paragraph structure or poetry. No extracted scripture text has been imported into the active app; the Crowther-line edition remains research-only pending full text review.
 
+## Numbers: all 36 chapter starts visually indexed
+
+The scan-image survey now covers all 36 Numbers chapter openings. The complete register is `docs/numbers-chapter-starts-verified.csv`, recording PDF page, printed folio, column and approximate vertical region for each heading.
+
+The register contains 36 entries for chapter numbers 1–36. Several pages contain multiple openings and are represented separately: chapters 6–7 (PDF p126), 9–10 (p130), 17–18 (p138), 19–20 (p140), and 23–24 (p144). The book title and ORI 1 were checked directly on PDF p119. The final chapter heading ORI 36 is visible on PDF p157, before the Deuteronomy title page at p158.
+
+**Pagination note:** the printed folios in this scan are not fully sequential near the end of Numbers. The register preserves the folio printed on each page rather than calculating it from the PDF page number. For example, the scan visibly labels PDF p150 as folio 148, PDF p151 as folio 146, and PDF p157 as folio 151. These are source-printing anomalies, not corrections made by the audit.
+
+**Scope limitation:** the inventory locates chapter headings only. It does not validate every verse, verse numbering, Yoruba diacritics, punctuation, poetry/paragraph structure or transcription completeness. No scripture text has been imported into the active app; the Crowther-line source remains research-only.
+
