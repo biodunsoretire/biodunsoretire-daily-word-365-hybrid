@@ -671,3 +671,12 @@ Several chapter openings share a scan page, including 4–5 (p542), 6–7 (p543)
 
 This register validates chapter-opening locations only. It does not validate the complete Isaiah text, individual verse numbering, or transcription accuracy.
 
+
+
+## Lamentations: all 5 chapter openings visually verified
+
+The 1900 scan was rendered and inspected directly across PDF pages 630–634. All five chapter headings (`ORI 1` through `ORI 5`) were checked against the page images and recorded in `docs/lamentations-chapter-starts-verified.csv`.
+
+Lamentations begins on PDF page 630 (printed folio 625), below the continuation of Jeremiah. Its final chapter, `ORI 5`, begins on PDF page 634 (printed folio 629); the Ezekiel title follows lower on that page. The register contains five rows, five unique chapter numbers, and no missing or duplicate chapter IDs.
+
+This register validates chapter-opening locations only. It does not validate the complete Lamentations text, individual verse numbering, or transcription accuracy. Jeremiah's separate chapter-opening register remains pending and is not counted as completed.
