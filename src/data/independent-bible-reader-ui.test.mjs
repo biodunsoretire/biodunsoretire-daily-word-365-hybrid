@@ -44,11 +44,9 @@ test("fixed bottom navigation remains available across all app screens", () => {
   assert.match(html, /data-screen-target="deep-study"/);
 });
 
-test("Bíbélì Mímọ́ uses the HelloAO source resolver and caches chapter data", () => {
-  assert.match(translationService, /resolveHelloAoYor/);
-  assert.match(translationService, /fetchHelloAoChapter/);
-  assert.match(translationService, /available_translations\.json/);
-  assert.match(translationService, /licence\.derivatives==="allowed"/);
+test("restricted Yoruba sources and HelloAO resolver are absent from the rebuilt Reader", () => {
+  assert.doesNotMatch(translationService, /helloao\.org|HelloAO|resolveHelloAoYor|fetchHelloAoChapter/);
+  assert.doesNotMatch(translationService, /translationId==="YOR"/);
 });
 
 test("NLT and MSG are restricted to one-chapter audio while AMP remains blocked", () => {
