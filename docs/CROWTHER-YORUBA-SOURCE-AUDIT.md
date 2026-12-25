@@ -395,3 +395,10 @@ The scan-image survey covers all 21 Judges chapter openings. The register is `do
 The register contains 21 entries for chapter numbers 1–21, with no missing or duplicate chapter IDs. Judges begins on PDF p212 (printed folio 207). Multiple chapter openings share pages: chapters 10–11 on PDF p223, chapters 12–13 on p225, chapters 15–16 on p227, and chapters 17–18 on p229. PDF p220 was checked as a continuation page before chapter 9 begins on p221. The final chapter, Judges 21, begins on PDF p233 (printed folio 228).
 
 **Scope limitation:** this is a structural chapter-opening inventory only. It does not validate verse-by-verse transcription, verse numbering, Yoruba diacritics, punctuation, poetry/paragraph structure or completeness. No scripture text has been imported into the active app; the Crowther-line source remains research-only.
+## Ruth: all 4 chapter starts visually indexed
+
+The scan-image survey covers all four Ruth chapter openings. The register is `docs/ruth-chapter-starts-verified.csv`, recording PDF page, printed folio, column and approximate vertical region.
+
+The register contains four entries for chapter numbers 1–4, with no missing or duplicate chapter IDs. Ruth 1 begins on PDF p234 (printed folio 229), Ruth 2 on p235 (folio 230), and Ruth 3 and 4 share PDF p236 (folio 231), in the left and right columns respectively.
+
+**Scope limitation:** this is a structural chapter-opening inventory only. It does not validate verse-by-verse transcription, verse numbering, Yoruba diacritics, punctuation, poetry/paragraph structure or completeness. No scripture text has been imported into the active app; the Crowther-line source remains research-only.
