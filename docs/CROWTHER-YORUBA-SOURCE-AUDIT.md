@@ -1,0 +1,53 @@
+# Crowther-line Yoruba scan: acquisition and OCR audit
+
+## Acquired witness
+
+- User-supplied file: `Bibeli_mimo copy.pdf`
+- PDF pages: 977
+- File size: 47,595,674 bytes
+- SHA-256: `1d599ff4d2f8736d6a73a6b1320f2c18d9410c3c9d75f6191dd83a12325bc637`
+- Title page: PDF page 6, *Bibeli Mimo tabi Majemu Lailai ati Titun*, London, British and Foreign Bible Society, 1900.
+- Harvard library leaf: PDF page 7; gift dated 23 September 1910; printed note says "5000 reprinted 1908." Preserve this nuance: the title page is dated 1900, while the library leaf records a 1908 reprint statement.
+- Contents: PDF page 8.
+- Scripture begins: PDF page 10, Genesis 1.
+- Final scripture page: PDF page 971, Revelation 22, printed page 966.
+- Printer's colophon: PDF page 972, Richard Clay & Sons, Limited, London and Bungay.
+- The PDF contains Google Books digitisation notices and a Harvard/British and Foreign Bible Society provenance leaf. Do not redistribute the scan itself as an app asset.
+
+## Canonical structure checked against the printed contents page
+
+The contents page lists 39 Old Testament books and 27 New Testament books. The chapter counts printed there sum to 929 OT chapters + 260 NT chapters = 1,189 chapters across 66 books. This is consistent with the standard Protestant canon. This is a contents-page check, not yet proof that every chapter is present and correctly transcribed in the body.
+
+## Text extraction experiment
+
+Using Poppler `pdftotext -raw` on the user-supplied PDF produced a text layer of approximately 4.9 MB, 55,200 lines and 866,255 whitespace-delimited tokens. The PDF has 969 non-empty text pages, including front matter and the printer's colophon.
+
+Sampled locations:
+- PDF page 10: Genesis 1.
+- PDF page 500: Psalm 119.
+- PDF page 901: 2 Corinthians 9–10.
+- PDF page 971: Revelation 22.
+
+The source pages use two-column typography. Raw text extraction generally follows the column reading order, but the embedded OCR contains material errors in Yoruba characters, names, punctuation and verse numbers. A separate 300-dpi Tesseract pass on sample pages also misrecognised Yoruba diacritics and some verse numbers. For example, the Genesis 1 text layer repeats a verse number where the scan's sequential verse numbering needs visual checking. OCR output is therefore a working transcription only, not app-ready scripture.
+
+## Import decision
+
+**Do not add the extracted text to the selectable translation catalogue yet.** First build a reproducible page/column/chapter/verse extraction pipeline and a human-review queue. Preserve the scan's historic spelling and diacritics; do not modernise, silently correct, or infer missing text.
+
+Required validation before import:
+1. Map all 66 printed book headings to stable app book IDs.
+2. Detect and index every chapter heading (`ORI`) with source PDF page and printed page.
+3. Split verse records while preserving source order and page/column provenance.
+4. Compare OCR verse numbering and text against page images; flag ambiguous or missing verse numbers rather than guessing.
+5. Review Yoruba diacritics, proper names, punctuation, poetry and paragraph boundaries.
+6. Compare selected New Testament passages with the separately catalogued public-domain 1887 witness only as a collation aid; do not silently merge editions.
+7. Validate each book's chapter count against the contents page, and every chapter's verse sequence against an independently checked reference.
+8. Keep this edition separate from modern YOR/HelloAO and OYCB. The active app remains Yoruba-free until the Crowther-line resource passes review.
+
+## Historical attribution
+
+The title page of this 1900 witness names the BFBS publisher, not the translator. The historical 1884 bibliographic record attributes the Yoruba translation to Samuel A. Crowther except Matthew and John, translated by Thomas King, with David Hinderer as editor. Keep that distinction in the edition's attribution and verify the relationship between this 1900 printing and the 1884 edition before release.
+
+## Reproducibility
+
+The source PDF was materialised for analysis in the current work session at `/mnt/data/files/Bibeli_mimo copy.pdf`. The exact file checksum above identifies this witness. The extracted text was kept as an analysis artifact and has not been committed as scripture data.
