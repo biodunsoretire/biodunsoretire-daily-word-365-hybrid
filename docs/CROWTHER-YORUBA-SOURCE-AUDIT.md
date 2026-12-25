@@ -130,3 +130,25 @@ All entries below were checked against rendered page images of the checksum-iden
 - PDF page 762, printed page 757: the final portion of Matthew concludes in the upper part of the page. A divider separates it from the new heading **IHIN-RERE TI MARKU.**
 - **ORI 1.** begins in the lower left column; the chapter continues in the right column. The book heading, chapter heading and two-column reading order were checked directly against the rendered page image.
 - This is an image-verified book-opening landmark only. The complete Mark transcription and verse sequence remain unvalidated.
+
+
+## Luke: New Testament book opening visually verified
+
+- PDF page 782 is headed **IHIN RERE TI LUKU.**
+- **ORI 1.** begins at the top of the left column. The chapter continues in the right column; the visible opening includes verses 16 onward in that column.
+- The book heading, chapter-one heading and two-column order were checked directly against the rendered page image.
+- No printed folio is asserted from this image. This is an opening-layout check, not a complete Luke transcription or verse-sequence validation.
+
+## John: New Testament book opening visually verified
+
+- PDF page 814, printed page 809: the final portion of Luke concludes in the upper part of the page.
+- A divider separates it from **IHIN RERE TI JOHANNU.** in the lower half.
+- **ORI 1.** begins below the book heading in the lower left column; the chapter continues in the right column.
+- The book heading, chapter-one start and two-column layout were confirmed from the page image. This does not validate the complete John transcription.
+
+## Acts: New Testament book opening visually verified
+
+- PDF page 839, printed page 834: the preceding Gospel text concludes in the upper portion.
+- A divider separates it from **IṢE AWỌN APOSTELI.** (Acts), which begins in the lower half of the page.
+- **ORI 1.** begins below the heading in the left column; the text continues in the right column.
+- The printed folio, book heading and chapter-one start were visually confirmed. This remains a page-layout landmark only; the complete Acts transcription and verse sequence have not been audited.
