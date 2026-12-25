@@ -1,0 +1,546 @@
+{
+  "schemaVersion": 1,
+  "editionId": "YOROLD",
+  "workingTitle": "Bibeli Mimo (BFBS 1900 print witness; Harvard leaf notes 5,000 reprinted 1908)",
+  "status": "research-only-not-selectable",
+  "sourcePdfPage": 8,
+  "oldTestamentBooks": 39,
+  "newTestamentBooks": 27,
+  "totalChapters": 1189,
+  "chapterCountAudit": {
+    "oldTestament": 929,
+    "newTestament": 260
+  },
+  "historicalAttribution": "1884 bibliographic record attributes the Yoruba translation to Samuel A. Crowther except Matthew and John, translated by Thomas King; David Hinderer is named as editor. Relationship of this exact 1900/1908 print witness to the 1884 edition remains to be textually checked.",
+  "textValidation": "none-yet",
+  "books": [
+    {
+      "id": "GEN",
+      "testament": "OT",
+      "rawContentsLabel": "Genesisi",
+      "chapters": 50,
+      "sourcePdfPage": 8,
+      "reviewStatus": "needs-image-check"
+    },
+    {
+      "id": "EXO",
+      "testament": "OT",
+      "rawContentsLabel": "Eksodu",
+      "chapters": 40,
+      "sourcePdfPage": 8,
+      "reviewStatus": "needs-image-check"
+    },
+    {
+      "id": "LEV",
+      "testament": "OT",
+      "rawContentsLabel": "Lefitiku",
+      "chapters": 27,
+      "sourcePdfPage": 8,
+      "reviewStatus": "needs-image-check"
+    },
+    {
+      "id": "NUM",
+      "testament": "OT",
+      "rawContentsLabel": "Numeri",
+      "chapters": 36,
+      "sourcePdfPage": 8,
+      "reviewStatus": "needs-image-check"
+    },
+    {
+      "id": "DEU",
+      "testament": "OT",
+      "rawContentsLabel": "Deuteronomi",
+      "chapters": 34,
+      "sourcePdfPage": 8,
+      "reviewStatus": "needs-image-check"
+    },
+    {
+      "id": "JOS",
+      "testament": "OT",
+      "rawContentsLabel": "Josua",
+      "chapters": 24,
+      "sourcePdfPage": 8,
+      "reviewStatus": "needs-image-check"
+    },
+    {
+      "id": "JDG",
+      "testament": "OT",
+      "rawContentsLabel": "Awon Onidajo",
+      "chapters": 21,
+      "sourcePdfPage": 8,
+      "reviewStatus": "needs-image-check"
+    },
+    {
+      "id": "RUT",
+      "testament": "OT",
+      "rawContentsLabel": "Eutu (verify initial letter in scan)",
+      "chapters": 4,
+      "sourcePdfPage": 8,
+      "reviewStatus": "needs-image-check"
+    },
+    {
+      "id": "1SA",
+      "testament": "OT",
+      "rawContentsLabel": "I. Samueli",
+      "chapters": 31,
+      "sourcePdfPage": 8,
+      "reviewStatus": "needs-image-check"
+    },
+    {
+      "id": "2SA",
+      "testament": "OT",
+      "rawContentsLabel": "II. Samueli",
+      "chapters": 24,
+      "sourcePdfPage": 8,
+      "reviewStatus": "needs-image-check"
+    },
+    {
+      "id": "1KI",
+      "testament": "OT",
+      "rawContentsLabel": "II. Awon Qba (contents order/numbering to verify)",
+      "chapters": 22,
+      "sourcePdfPage": 8,
+      "reviewStatus": "needs-image-check"
+    },
+    {
+      "id": "2KI",
+      "testament": "OT",
+      "rawContentsLabel": "I. Awon Qba (contents order/numbering to verify)",
+      "chapters": 25,
+      "sourcePdfPage": 8,
+      "reviewStatus": "needs-image-check"
+    },
+    {
+      "id": "1CH",
+      "testament": "OT",
+      "rawContentsLabel": "I. Eronika (verify printed spelling)",
+      "chapters": 29,
+      "sourcePdfPage": 8,
+      "reviewStatus": "needs-image-check"
+    },
+    {
+      "id": "2CH",
+      "testament": "OT",
+      "rawContentsLabel": "II. Kronika",
+      "chapters": 36,
+      "sourcePdfPage": 8,
+      "reviewStatus": "needs-image-check"
+    },
+    {
+      "id": "EZR",
+      "testament": "OT",
+      "rawContentsLabel": "Esra",
+      "chapters": 10,
+      "sourcePdfPage": 8,
+      "reviewStatus": "needs-image-check"
+    },
+    {
+      "id": "NEH",
+      "testament": "OT",
+      "rawContentsLabel": "Nehemiah",
+      "chapters": 13,
+      "sourcePdfPage": 8,
+      "reviewStatus": "needs-image-check"
+    },
+    {
+      "id": "EST",
+      "testament": "OT",
+      "rawContentsLabel": "Esteri",
+      "chapters": 10,
+      "sourcePdfPage": 8,
+      "reviewStatus": "needs-image-check"
+    },
+    {
+      "id": "JOB",
+      "testament": "OT",
+      "rawContentsLabel": "Jobu",
+      "chapters": 42,
+      "sourcePdfPage": 8,
+      "reviewStatus": "needs-image-check"
+    },
+    {
+      "id": "PSA",
+      "testament": "OT",
+      "rawContentsLabel": "Orin Dafidi",
+      "chapters": 150,
+      "sourcePdfPage": 8,
+      "reviewStatus": "needs-image-check"
+    },
+    {
+      "id": "PRO",
+      "testament": "OT",
+      "rawContentsLabel": "Owe",
+      "chapters": 31,
+      "sourcePdfPage": 8,
+      "reviewStatus": "needs-image-check"
+    },
+    {
+      "id": "ECC",
+      "testament": "OT",
+      "rawContentsLabel": "Oniwasu",
+      "chapters": 12,
+      "sourcePdfPage": 8,
+      "reviewStatus": "needs-image-check"
+    },
+    {
+      "id": "SNG",
+      "testament": "OT",
+      "rawContentsLabel": "Orin Solomoni",
+      "chapters": 8,
+      "sourcePdfPage": 8,
+      "reviewStatus": "needs-image-check"
+    },
+    {
+      "id": "ISA",
+      "testament": "OT",
+      "rawContentsLabel": "Isaiah",
+      "chapters": 66,
+      "sourcePdfPage": 8,
+      "reviewStatus": "needs-image-check"
+    },
+    {
+      "id": "JER",
+      "testament": "OT",
+      "rawContentsLabel": "Jeremiah",
+      "chapters": 52,
+      "sourcePdfPage": 8,
+      "reviewStatus": "needs-image-check"
+    },
+    {
+      "id": "LAM",
+      "testament": "OT",
+      "rawContentsLabel": "Ekun Jeremiah",
+      "chapters": 5,
+      "sourcePdfPage": 8,
+      "reviewStatus": "needs-image-check"
+    },
+    {
+      "id": "EZK",
+      "testament": "OT",
+      "rawContentsLabel": "Esekieli",
+      "chapters": 48,
+      "sourcePdfPage": 8,
+      "reviewStatus": "needs-image-check"
+    },
+    {
+      "id": "DAN",
+      "testament": "OT",
+      "rawContentsLabel": "Danieli",
+      "chapters": 12,
+      "sourcePdfPage": 8,
+      "reviewStatus": "needs-image-check"
+    },
+    {
+      "id": "HOS",
+      "testament": "OT",
+      "rawContentsLabel": "Hosea",
+      "chapters": 14,
+      "sourcePdfPage": 8,
+      "reviewStatus": "needs-image-check"
+    },
+    {
+      "id": "JOL",
+      "testament": "OT",
+      "rawContentsLabel": "Joeli",
+      "chapters": 3,
+      "sourcePdfPage": 8,
+      "reviewStatus": "needs-image-check"
+    },
+    {
+      "id": "AMO",
+      "testament": "OT",
+      "rawContentsLabel": "Amosi",
+      "chapters": 9,
+      "sourcePdfPage": 8,
+      "reviewStatus": "needs-image-check"
+    },
+    {
+      "id": "OBA",
+      "testament": "OT",
+      "rawContentsLabel": "Obadiah",
+      "chapters": 1,
+      "sourcePdfPage": 8,
+      "reviewStatus": "needs-image-check"
+    },
+    {
+      "id": "JON",
+      "testament": "OT",
+      "rawContentsLabel": "Jona",
+      "chapters": 4,
+      "sourcePdfPage": 8,
+      "reviewStatus": "needs-image-check"
+    },
+    {
+      "id": "MIC",
+      "testament": "OT",
+      "rawContentsLabel": "Mika",
+      "chapters": 7,
+      "sourcePdfPage": 8,
+      "reviewStatus": "needs-image-check"
+    },
+    {
+      "id": "NAM",
+      "testament": "OT",
+      "rawContentsLabel": "Nahumu",
+      "chapters": 3,
+      "sourcePdfPage": 8,
+      "reviewStatus": "needs-image-check"
+    },
+    {
+      "id": "HAB",
+      "testament": "OT",
+      "rawContentsLabel": "Habakkuku",
+      "chapters": 3,
+      "sourcePdfPage": 8,
+      "reviewStatus": "needs-image-check"
+    },
+    {
+      "id": "ZEP",
+      "testament": "OT",
+      "rawContentsLabel": "Sefania",
+      "chapters": 3,
+      "sourcePdfPage": 8,
+      "reviewStatus": "needs-image-check"
+    },
+    {
+      "id": "HAG",
+      "testament": "OT",
+      "rawContentsLabel": "Haggai",
+      "chapters": 2,
+      "sourcePdfPage": 8,
+      "reviewStatus": "needs-image-check"
+    },
+    {
+      "id": "ZEC",
+      "testament": "OT",
+      "rawContentsLabel": "Sakaria",
+      "chapters": 14,
+      "sourcePdfPage": 8,
+      "reviewStatus": "needs-image-check"
+    },
+    {
+      "id": "MAL",
+      "testament": "OT",
+      "rawContentsLabel": "Malaki",
+      "chapters": 4,
+      "sourcePdfPage": 8,
+      "reviewStatus": "needs-image-check"
+    },
+    {
+      "id": "MAT",
+      "testament": "NT",
+      "rawContentsLabel": "Matteu",
+      "chapters": 28,
+      "sourcePdfPage": 8,
+      "reviewStatus": "needs-image-check"
+    },
+    {
+      "id": "MRK",
+      "testament": "NT",
+      "rawContentsLabel": "Marku",
+      "chapters": 16,
+      "sourcePdfPage": 8,
+      "reviewStatus": "needs-image-check"
+    },
+    {
+      "id": "LUK",
+      "testament": "NT",
+      "rawContentsLabel": "Luku",
+      "chapters": 24,
+      "sourcePdfPage": 8,
+      "reviewStatus": "needs-image-check"
+    },
+    {
+      "id": "JHN",
+      "testament": "NT",
+      "rawContentsLabel": "Johannu",
+      "chapters": 21,
+      "sourcePdfPage": 8,
+      "reviewStatus": "needs-image-check"
+    },
+    {
+      "id": "ACT",
+      "testament": "NT",
+      "rawContentsLabel": "Ise ti awon Aposteli",
+      "chapters": 28,
+      "sourcePdfPage": 8,
+      "reviewStatus": "needs-image-check"
+    },
+    {
+      "id": "ROM",
+      "testament": "NT",
+      "rawContentsLabel": "Episteli si awon ara Romu",
+      "chapters": 16,
+      "sourcePdfPage": 8,
+      "reviewStatus": "needs-image-check"
+    },
+    {
+      "id": "1CO",
+      "testament": "NT",
+      "rawContentsLabel": "I. Korinti",
+      "chapters": 16,
+      "sourcePdfPage": 8,
+      "reviewStatus": "needs-image-check"
+    },
+    {
+      "id": "2CO",
+      "testament": "NT",
+      "rawContentsLabel": "II. Korinti",
+      "chapters": 13,
+      "sourcePdfPage": 8,
+      "reviewStatus": "needs-image-check"
+    },
+    {
+      "id": "GAL",
+      "testament": "NT",
+      "rawContentsLabel": "Galatia",
+      "chapters": 6,
+      "sourcePdfPage": 8,
+      "reviewStatus": "needs-image-check"
+    },
+    {
+      "id": "EPH",
+      "testament": "NT",
+      "rawContentsLabel": "Efesu",
+      "chapters": 6,
+      "sourcePdfPage": 8,
+      "reviewStatus": "needs-image-check"
+    },
+    {
+      "id": "PHP",
+      "testament": "NT",
+      "rawContentsLabel": "Filippi",
+      "chapters": 4,
+      "sourcePdfPage": 8,
+      "reviewStatus": "needs-image-check"
+    },
+    {
+      "id": "COL",
+      "testament": "NT",
+      "rawContentsLabel": "Kolosse",
+      "chapters": 4,
+      "sourcePdfPage": 8,
+      "reviewStatus": "needs-image-check"
+    },
+    {
+      "id": "1TH",
+      "testament": "NT",
+      "rawContentsLabel": "I. Tessalonika",
+      "chapters": 5,
+      "sourcePdfPage": 8,
+      "reviewStatus": "needs-image-check"
+    },
+    {
+      "id": "2TH",
+      "testament": "NT",
+      "rawContentsLabel": "II. Tessalonika",
+      "chapters": 3,
+      "sourcePdfPage": 8,
+      "reviewStatus": "needs-image-check"
+    },
+    {
+      "id": "1TI",
+      "testament": "NT",
+      "rawContentsLabel": "I. Episteli si Timoteu",
+      "chapters": 6,
+      "sourcePdfPage": 8,
+      "reviewStatus": "needs-image-check"
+    },
+    {
+      "id": "2TI",
+      "testament": "NT",
+      "rawContentsLabel": "II. Episteli si Timoteu",
+      "chapters": 4,
+      "sourcePdfPage": 8,
+      "reviewStatus": "needs-image-check"
+    },
+    {
+      "id": "TIT",
+      "testament": "NT",
+      "rawContentsLabel": "Titu",
+      "chapters": 3,
+      "sourcePdfPage": 8,
+      "reviewStatus": "needs-image-check"
+    },
+    {
+      "id": "PHM",
+      "testament": "NT",
+      "rawContentsLabel": "Filemoni",
+      "chapters": 1,
+      "sourcePdfPage": 8,
+      "reviewStatus": "needs-image-check"
+    },
+    {
+      "id": "HEB",
+      "testament": "NT",
+      "rawContentsLabel": "Episteli si awon Heberu",
+      "chapters": 13,
+      "sourcePdfPage": 8,
+      "reviewStatus": "needs-image-check"
+    },
+    {
+      "id": "JAS",
+      "testament": "NT",
+      "rawContentsLabel": "Episteli ti Jakobu",
+      "chapters": 5,
+      "sourcePdfPage": 8,
+      "reviewStatus": "needs-image-check"
+    },
+    {
+      "id": "1PE",
+      "testament": "NT",
+      "rawContentsLabel": "I. Peteru",
+      "chapters": 5,
+      "sourcePdfPage": 8,
+      "reviewStatus": "needs-image-check"
+    },
+    {
+      "id": "2PE",
+      "testament": "NT",
+      "rawContentsLabel": "II. Peteru",
+      "chapters": 3,
+      "sourcePdfPage": 8,
+      "reviewStatus": "needs-image-check"
+    },
+    {
+      "id": "1JN",
+      "testament": "NT",
+      "rawContentsLabel": "I. Johannu",
+      "chapters": 5,
+      "sourcePdfPage": 8,
+      "reviewStatus": "needs-image-check"
+    },
+    {
+      "id": "2JN",
+      "testament": "NT",
+      "rawContentsLabel": "II. Johannu",
+      "chapters": 1,
+      "sourcePdfPage": 8,
+      "reviewStatus": "needs-image-check"
+    },
+    {
+      "id": "3JN",
+      "testament": "NT",
+      "rawContentsLabel": "III. Johannu",
+      "chapters": 1,
+      "sourcePdfPage": 8,
+      "reviewStatus": "needs-image-check"
+    },
+    {
+      "id": "JUD",
+      "testament": "NT",
+      "rawContentsLabel": "Juda",
+      "chapters": 1,
+      "sourcePdfPage": 8,
+      "reviewStatus": "needs-image-check"
+    },
+    {
+      "id": "REV",
+      "testament": "NT",
+      "rawContentsLabel": "Ifihan ti Johannu",
+      "chapters": 22,
+      "sourcePdfPage": 8,
+      "reviewStatus": "needs-image-check"
+    }
+  ]
+}
