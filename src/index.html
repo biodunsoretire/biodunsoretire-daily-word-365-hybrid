@@ -191,6 +191,37 @@
   </style>
   <link rel="stylesheet" href="./rebuilt-bible-reader.css">
   <link rel="stylesheet" href="./independent-bible-reader.css">
+  <style id="dw365-fixed-bottom-navigation">
+    body { padding-bottom:calc(88px + env(safe-area-inset-bottom,0px)); }
+    .bottom-navigation {
+      position:fixed;left:0;right:0;bottom:0;z-index:1100;
+      display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px;
+      width:100%;margin:0;padding:7px 5px calc(7px + env(safe-area-inset-bottom,0px));
+      border-top:1px solid #dce2ec;background:rgba(255,255,255,.97);
+      box-shadow:0 -7px 22px rgba(16,35,67,.12);
+      backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+    }
+    .bottom-navigation button {
+      display:grid;place-items:center;align-content:center;gap:3px;
+      min-width:0;min-height:52px;margin:0;padding:4px 1px;
+      border:0;border-radius:10px;background:transparent;color:#536078;
+      line-height:1.1;
+    }
+    .bottom-navigation button span {font-size:1.12rem;line-height:1;}
+    .bottom-navigation button small {font-size:clamp(.53rem,2.1vw,.66rem);font-weight:700;white-space:nowrap;}
+    .bottom-navigation button[aria-current="page"] {background:#edf2fa;color:#102858;}
+    body[data-dw-theme="black"] .bottom-navigation,body[data-dw-theme="gray"] .bottom-navigation,
+    body[data-dw-theme="sapphire"] .bottom-navigation,body[data-dw-theme="olive"] .bottom-navigation,
+    body[data-dw-theme="rosewood"] .bottom-navigation {background:rgba(16,24,39,.97);border-color:#39465d;}
+    body[data-dw-theme="black"] .bottom-navigation button,body[data-dw-theme="gray"] .bottom-navigation button,
+    body[data-dw-theme="sapphire"] .bottom-navigation button,body[data-dw-theme="olive"] .bottom-navigation button,
+    body[data-dw-theme="rosewood"] .bottom-navigation button {color:#c8d2e2;}
+    body[data-dw-theme="black"] .bottom-navigation button[aria-current="page"],
+    body[data-dw-theme="gray"] .bottom-navigation button[aria-current="page"],
+    body[data-dw-theme="sapphire"] .bottom-navigation button[aria-current="page"],
+    body[data-dw-theme="olive"] .bottom-navigation button[aria-current="page"],
+    body[data-dw-theme="rosewood"] .bottom-navigation button[aria-current="page"] {background:#28364d;color:#f3d38c;}
+  </style>
 </head>
 <body>
   <main>
