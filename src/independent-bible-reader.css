@@ -46,3 +46,7 @@ html[data-dw-theme="black"] .independent-reader-search-results mark,html[data-dw
 .independent-reader-action-buttons label{flex:0 1 145px}
 #independent-bible-reader #dw365-search-more{width:100%;margin:9px 0 0;min-height:40px}
 #independent-bible-reader #dw365-search-more[hidden]{display:none}
+
+.independent-verse.is-speaking{background:#dff5e5;outline:2px solid #45945d;box-shadow:inset 4px 0 #32834a;scroll-margin:38vh}
+.independent-verse.is-speaking.is-selected{outline:3px solid #32834a}
+html[data-dw-theme="black"] .independent-verse.is-speaking,html[data-dw-theme="gray"] .independent-verse.is-speaking,html[data-dw-theme="sapphire"] .independent-verse.is-speaking,html[data-dw-theme="olive"] .independent-verse.is-speaking,html[data-dw-theme="rosewood"] .independent-verse.is-speaking{background:#244632;outline-color:#76c58b;box-shadow:inset 4px 0 #76c58b}
