@@ -1,6 +1,6 @@
 # Daily Word 365 Hybrid — translation provenance and rights register
 
-**Scope:** independent Hybrid Bible Reader and its offline/API translation sources.  
+**Scope:** independent Hybrid Bible Reader and its offline/API translation sources. Yoruba editions with non-public-domain or ShareAlike terms have been removed from the active catalogue; Crowther Old Yoruba remains pending verified text acquisition.  
 **Reference audit:** Daily Word 365 PWA `BIBLE_TRANSLATION_CATALOG.md` (18 December 2026), Hybrid offline-library manifest and current reader integration.  
 **Status key:** `Cleared for stated use` means the referenced source audit identifies a licence/permission basis for that specific use; it is not a blanket legal opinion. `Conditional` means additional edition-specific evidence or attribution is required. `Restricted` means access must remain within the stated API/publisher limits. `Unverified` means do not package or redistribute the text until resolved.
 
@@ -10,20 +10,18 @@
 2. A translation being downloadable or visible through an API does not grant permission to bundle, redistribute, adapt, or synthesize its text.
 3. Public-domain status must be assessed for the exact edition and applicable territories. Where the PWA audit only confirms US public-domain status, do not silently upgrade that to worldwide clearance.
 4. Keep each translation separately identifiable. Preserve copyright, trademark, attribution, change notices and ShareAlike obligations.
-5. Do not infer a licence for YOR Bíbélì Mímọ́ from OYCB. They are distinct Yoruba editions.
+5. Do not include a Yoruba edition in Hybrid until the exact Crowther historical text, source files and public-domain provenance have been verified. HelloAO `yor_bib` and Biblica OYCB are excluded from the active catalogue.
 6. API.Bible NLT, AMP and MSG remain API/publisher-governed. Do not package their full texts or turn chapter cache into a full-book/full-Bible download without written permission.
 7. The app's user-confirmed audio policy is separate from text access: NLT and MSG may use TTS one chapter at a time; AMP TTS remains restricted. Do not enable continuous multi-chapter TTS for NLT/MSG.
 8. This register describes the current integration and known evidence. Before a public release, refresh source notices, edition/version, coverage and file checksums.
 
-## Active reader catalogue (19 IDs)
+## Active reader catalogue (17 IDs)
 
 | ID | Edition / language | Source and coverage known to this project | Rights / attribution status | Hybrid use decision |
 |---|---|---|---|---|
 | KJV | King James Version, 1769 standardized reference text / English | Bolls Life static KJV dataset; current resource notice describes five Pentateuch books in the earlier manifest. PWA source has broader KJV data. | Public Domain. Reference notice: https://ebible.org/eng-kjv/copyright.htm. | Cleared as public-domain text. KJV Lite is derived from this text. Verify packaged book coverage and source checksums per build. |
 | KJV Lite | KJV without Strong's numbers / English | Derived from KJV; not an independent translation or source edition. | Inherits the underlying KJV text status; removal of Strong's markup does not clear third-party lexicon apparatus. | Cleared only as a KJV text derivative. Keep Strong's data out of KJV Lite. |
 | BSB | Berean Standard Bible / English | PWA's bundled BSB source; used also as paragraph-boundary fallback map only where a target translation has no meaningful native paragraph markers. | BSB text dedicated to the public domain on 30 April 2023, per the project's prior source verification. | Cleared as public-domain text. Preserve the rule that BSB paragraph mapping is structural fallback only, never overrides target-edition paragraph markers. |
-| YOR | Bíbélì Mímọ́ / Yoruba | HelloAO Free Use Bible API. Runtime resolver reads available-edition metadata, the actual source book list and chapter endpoints. Hybrid Build #360 device tests passed for book list, chapter access, attribution display, passage preservation and cached offline access. | **Edition-specific redistribution licence still requires a retained, auditable source record.** Do not infer from OYCB or from the API name. Runtime metadata guard must remain in place; only metadata explicitly permitting the intended use may pass. | API/cache access only under the exact runtime licence metadata. Do not bundle a full Yoruba Bible or assert offline full-book rights without separate evidence. |
-| OYCB | Open Yoruba Contemporary Bible / Yoruba | eBible.org edition: https://ebible.org/details.php?id=yor. Complete Bible listing; USFM/USFX and other formats. | CC BY-SA 4.0; preserve Biblica attribution/trademark notice and identify adaptations. | Cleared for redistribution/adaptation subject to CC BY-SA 4.0 and source notice. |
 | NLT | New Living Translation / English | API.Bible; live chapter retrieval and bounded cache. | Copyrighted publisher text; governed by API.Bible and publisher agreement. API access is not a full-text redistribution licence. | API/cache only within agreement. No bundled full text. User-confirmed TTS limit: one chapter at a time; no continuous multi-chapter TTS. |
 | AMP | Amplified Bible / English | API.Bible; live chapter retrieval and bounded cache. | Copyrighted publisher text; governed by API.Bible and publisher agreement. | API/cache only within agreement. No bundled full text. TTS restricted; do not enable AMP TTS. |
 | MSG | The Message / English | API.Bible; live chapter retrieval and bounded cache. | Copyrighted publisher text; governed by API.Bible and publisher agreement. | API/cache only within agreement. No bundled full text. User-confirmed TTS limit: one chapter at a time; no continuous multi-chapter TTS. |
@@ -41,7 +39,7 @@
 
 ## Not in the active 19-edition catalogue
 
-These are discovery/audit candidates, not permission to add them. The PWA audit identifies additional Nigerian-language editions (including Hausa NT, Tarok, Etulo NT, Amo NT, Ga'anda portions and Bu NT) and French, Spanish, Portuguese and original-language candidates. Each requires its own exact source, licence, coverage and app-validation record before inclusion. Do not add Nigerian Pidgin or Ikwo editions marked All Rights Reserved without separate written permission; do not add Boko under CC BY-NC-ND under the project's commercial-redistribution policy. No Syriac/Aramaic edition is cleared yet.
+These are discovery/audit candidates, not permission to add them. The Old Yoruba Bible (YOROLD), in the Samuel Ajayi Crowther tradition, is the selected future Yoruba target; it is not yet packaged because a complete verified digital text has not been obtained. The PWA audit identifies additional Nigerian-language editions (including Hausa NT, Tarok, Etulo NT, Amo NT, Ga'anda portions and Bu NT) and French, Spanish, Portuguese and original-language candidates. Each requires its own exact source, licence, coverage and app-validation record before inclusion. Do not add Nigerian Pidgin or Ikwo editions marked All Rights Reserved without separate written permission; do not add Boko under CC BY-NC-ND under the project's commercial-redistribution policy. No Syriac/Aramaic edition is cleared yet.
 
 ## Resource-level fields still required for release
 
@@ -62,7 +60,7 @@ The current `src/offline-library/RESOURCE-NOTICES.md` only describes the earlier
 ## Verification gates
 
 - Keep API.Bible texts out of bundled offline translation packs unless written rights explicitly allow it.
-- Verify YOR's exact HelloAO edition ID, copyright holder, licence text and intended-use permissions; retain the raw metadata snapshot or stable evidence URL/version with the release.
+- Crowther Yoruba is a future candidate: Digital Bible Society catalogues Old Yoruba Bible (YOROLD) as public domain, and CrossWire identifies the 1884 text as public domain. Obtain and validate the complete digitised Crowther-line text before adding it. The 1884 edition credits Thomas King for Matthew and John; preserve accurate historical attribution. Do not substitute HelloAO `yor_bib` / Biblica OYCB.
 - Confirm each offline pack's actual book/chapter coverage against the source and generated asset list. For LXX, Build #375 verified 39 app-mapped books, 927 chapters and 22,906 verse records.
 - Verify CC BY/CC BY-SA attribution and adapted-pack notices are visible in-app and included with distributable resources.
 - Re-run this audit when source edition, archive, licence, pack contents or transformation changes.
