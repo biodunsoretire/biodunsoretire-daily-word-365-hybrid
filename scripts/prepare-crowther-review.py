@@ -46,7 +46,7 @@ def main() -> None:
         stderr=subprocess.PIPE,
     )
     raw = result.stdout.decode("utf-8", errors="replace")
-    pages = raw.split("\\f")
+    pages = raw.split("\f")
     rows: list[dict[str, object]] = []
     chapter_candidates = verse_candidates = 0
 
@@ -115,7 +115,7 @@ def main() -> None:
         ),
     }
     (out / "audit.json").write_text(
-        json.dumps(report, ensure_ascii=False, indent=2) + "\\n",
+        json.dumps(report, ensure_ascii=False, indent=2) + "\n",
         encoding="utf-8",
     )
     print(json.dumps(report, ensure_ascii=False, indent=2))
