@@ -51,5 +51,5 @@ test("HelloAO Yoruba source evidence preserves exact edition metadata and retrie
   assert.deepEqual(evidence.licence,edition.license);
   assert.equal(evidence.retrievedAt,"2026-12-25T12:00:00.000Z");
   assert.deepEqual(evidence.raw,edition);
-  assert.match(evidence.metadataEndpoint,/available_translations\\.json$/);
+  assert.match(evidence.metadataEndpoint,/available_translations\.json$/);
 });
