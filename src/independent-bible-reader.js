@@ -85,7 +85,7 @@ if (screen && !screen.dataset.independentReaderMounted) {
   const highlightRange=el("button",{type:"button",className:"secondary"},"Highlight range");
   const compareVerse=el("button",{type:"button",className:"secondary"},"Compare verse");
   const compareChoices=options.filter(item=>item.selectable);
-  const compareCountLabel=el("label",{},"Number of editions");
+  const compareCountLabel=el("label",{},"Number of translations");
   const compareCount=el("input",{type:"number",min:"2",max:String(compareChoices.length),step:"1",value:"2","aria-label":"Number of translations to compare"});
   compareCountLabel.append(compareCount);
   const compareSelectors=el("div",{className:"independent-reader-compare-selectors"});
@@ -95,7 +95,7 @@ if (screen && !screen.dataset.independentReaderMounted) {
     const previous=[...compareSelectors.querySelectorAll("select")].map(select=>select.value);
     compareSelectors.replaceChildren();
     for(let index=0;index<count;index++){
-      const label=el("label",{},"Edition "+(index+1));
+      const label=el("label",{},"Translation "+(index+1));
       const select=el("select",{"aria-label":"Translation "+(index+1)+" to compare"});
       compareChoices.forEach(item=>select.add(new Option(item.name+" · "+item.id,item.id)));
       const alternatives=compareChoices.filter(item=>item.id!==state.translation);
@@ -107,9 +107,8 @@ if (screen && !screen.dataset.independentReaderMounted) {
   compareCount.addEventListener("change",rebuildCompareSelectors);
   rebuildCompareSelectors();
   actionButtons.append(copyRange,highlightRange,compareVerse,compareCountLabel);
-  verseActions.append(compareSelectors);
   const compareResults=el("div",{className:"independent-reader-compare", "aria-live":"polite"});
-  verseActions.append(rangeGrid,actionButtons,compareResults);
+  verseActions.append(rangeGrid,actionButtons,compareSelectors,compareResults);
 
   const searchDetails=el("details",{className:"independent-reader-category"});
   searchDetails.append(el("summary",{},"Search the Bible"));
@@ -321,12 +320,23 @@ if (screen && !screen.dataset.independentReaderMounted) {
     if(selected.length<2||new Set(selected).size!==selected.length){setStatus("Choose a different translation in each comparison row.");return;}
     compareResults.textContent="Loading "+selected.length+" translation comparison…";
     try{
-      const editions=await Promise.all(selected.map(async id=>{
-        const chapterRows=id===state.translation?state.rows:await getChapterVerses(id,state.book,state.chapter);
-        const match=chapterRows.find(item=>state.verse>=Number(item.verse)&&state.verse<=Number(item.verseEnd||item.verse));
-        return {name:options.find(item=>item.id===id)?.name||id,text:plainVerseText(match)||"This verse is not available in the selected edition."};
-      }));
-      compareResults.replaceChildren(el("strong",{},bookRow()?.[1]+" "+state.chapter+":"+state.verse+" · "+editions.length+" editions"));
+      // Load selected editions in small batches. Large selections can otherwise
+      // overwhelm the WebView/network stack and leave the comparison action unresponsive.
+      const editions=[];
+      for(let offset=0;offset<selected.length;offset+=4){
+        const batch=selected.slice(offset,offset+4);
+        const loaded=await Promise.all(batch.map(async id=>{
+          try{
+            const chapterRows=id===state.translation?state.rows:await getChapterVerses(id,state.book,state.chapter);
+            const match=chapterRows.find(item=>state.verse>=Number(item.verse)&&state.verse<=Number(item.verseEnd||item.verse));
+            return {name:options.find(item=>item.id===id)?.name||id,text:plainVerseText(match)||"This verse is not available in the selected translation."};
+          }catch(error){
+            return {name:options.find(item=>item.id===id)?.name||id,text:"This translation could not be loaded: "+(error?.message||"source unavailable")};
+          }
+        }));
+        editions.push(...loaded);
+      }
+      compareResults.replaceChildren(el("strong",{},bookRow()?.[1]+" "+state.chapter+":"+state.verse+" · "+editions.length+" translations"));
       editions.forEach(item=>{const p=el("p");p.append(el("strong",{},item.name+": "),document.createTextNode(item.text));compareResults.append(p);});
     }catch(error){compareResults.textContent="Comparison could not be loaded: "+(error?.message||"unknown error");}
   });
