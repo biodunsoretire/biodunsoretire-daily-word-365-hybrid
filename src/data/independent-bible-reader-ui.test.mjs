@@ -8,11 +8,14 @@ const html = await readFile(new URL("../index.html", import.meta.url), "utf8");
 const translationService = await readFile(new URL("../translation-service.mjs", import.meta.url), "utf8");
 
 test("independent Reader lets users choose the number and identity of comparison editions", () => {
-  assert.match(reader, /Number of editions/);
+  assert.match(reader, /Number of translations/);
   assert.match(reader, /compareCount/);
   assert.match(reader, /rebuildCompareSelectors/);
   assert.match(reader, /new Set\(selected\)\.size!==selected\.length/);
-  assert.match(reader, /selected\.map\(async id/);
+  assert.match(reader, /for\(let offset=0;offset<selected\.length;offset\+=4\)/);
+  assert.match(reader, /Translation \"\+\(index\+1\)/);
+  assert.ok(reader.indexOf("verseActions.append(rangeGrid,actionButtons,compareSelectors,compareResults)")>reader.indexOf("const compareSelectors="));
+
 });
 
 test("copy range respects verse and paragraph reading layouts", () => {
