@@ -34,13 +34,22 @@ The only Yoruba edition to be considered for Daily Word 365 is the historical **
 - Bible.com version 2754 labels its text “Yoruba Bible 1884 Edition (Crowther)” but identifies Bible Society of Nigeria as publisher. The label alone does not establish redistribution rights for that digital transcription; do not scrape or package it without written permission.
 - The modern reserved-rights YORBSN edition and OYCB remain excluded.
 
-## Scan candidate
+## Acquired scan and current status
 
-Digital Bible Society links to:
-https://archive.org/download/YOROLD_DBS_HS/Yoruba-%281900%29-Bible-%28Bibeli-Memo%29.pdf
+The user has now supplied `Bibeli_mimo copy.pdf`. It is a 977-page, 47,595,674-byte PDF (SHA-256 `1d599ff4d2f8736d6a73a6b1320f2c18d9410c3c9d75f6191dd83a12325bc637`).
 
-This is a scan, not a verified verse-structured source file. The build environment could not retrieve the PDF during this work session. The Open Library/Harvard record confirms a Google Books scan exists but also warns that portions may be access-restricted; the indexed Google Books OCR is not a complete verse-structured download. The PDF must be supplied to the project workspace (or acquired through a permitted institutional download) before OCR/import can proceed. Do not manufacture Bible text from search snippets.
+- PDF page 6 title page: *Bibeli Mimo tabi Majemu Lailai ati Titun*, British and Foreign Bible Society, London, 1900.
+- PDF page 7 Harvard library leaf: gift dated 23 September 1910; notes "5000 reprinted 1908."
+- PDF page 8 contents: 39 OT books and 27 NT books; listed chapter counts sum to 1,189 (929 OT + 260 NT).
+- Scripture body begins at PDF page 10 (Genesis 1) and ends at PDF page 971 (Revelation 22; printed page 966); printer's colophon is PDF page 972.
+- The PDF itself carries Google Books digitisation notices and Harvard/BFBS provenance. Do not package or redistribute the scan itself.
 
+Poppler text extraction produced about 4.9 MB / 55,200 lines / 866,255 tokens. The scan uses two columns. The embedded OCR and a separate 300-dpi Tesseract sample both contain material errors in Yoruba diacritics, proper names and verse numbers. These are candidate transcriptions, not app-ready scripture. Do not import them directly.
+
+See [CROWTHER-YORUBA-SOURCE-AUDIT.md](CROWTHER-YORUBA-SOURCE-AUDIT.md) for file checksum, page landmarks, extraction observations and release requirements.
+
+The source is now available for the extraction and proofing work. The active translation catalogue remains free of YOR and OYCB until a corrected, verse-validated Crowther-line resource is ready.
+ 
 ## Import workflow and release gates
 
 1. Acquire the full scan and record its exact source URL, file checksum, edition/title page, publication date, repository rights statement, and acquisition date.
