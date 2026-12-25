@@ -93,3 +93,6 @@ Additional visually verified openings from rendered source pages:
 - PDF page 343: **IWE EKINI TI KRONIKA** (1 Chronicles), ORI 1 begins in the lower portion after 2 Kings concludes above. Printed page 338.
 
 Both headings and chapter-one text were checked against the page images. The source's printed forms are retained; OCR variants are not used as authority.
+
+
+- PDF page 370: **IWE EKEJI TI KRONIKA** (2 Chronicles), ORI 1 begins at the top of the page. The preceding 1 Chronicles ends on PDF page 369 (printed page 884); the next printed page is 885. The book title and chapter-one opening were visually confirmed.
