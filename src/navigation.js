@@ -70,6 +70,7 @@
       }));
       return;
     }
+    if (readerText && !onBibleText && Math.abs(dx) < 110) return;
     if (onBibleText && Math.abs(dx) < 145) return;
     const index = order.indexOf(active), next = index + (dx < 0 ? 1 : -1);
     if (next >= 0 && next < order.length) {
