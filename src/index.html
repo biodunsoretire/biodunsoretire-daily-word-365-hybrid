@@ -290,6 +290,25 @@
     body[data-dw-theme="olive"] .bottom-navigation button[aria-current="page"],
     body[data-dw-theme="rosewood"] .bottom-navigation button[aria-current="page"] {background:#28364d;color:#f3d38c;}
   </style>
+
+  <style id="dw365-nav-dropdown-polish">
+    #bottom-navigation button{height:64px!important;min-height:64px!important;align-self:stretch!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:4px!important;padding:5px 1px!important;line-height:1!important}
+    #bottom-navigation button>span{display:block!important;flex:0 0 auto!important;line-height:1!important;margin:0!important}
+    #bottom-navigation button>small{display:block!important;flex:0 0 auto!important;line-height:1.15!important;margin:0!important;text-align:center!important;align-self:center!important}
+    .dw365-select-enhanced{position:relative;display:inline-flex;vertical-align:middle;min-width:0;max-width:100%;flex:1 1 auto}
+    .dw365-select-enhanced>.dw365-select-native{position:absolute!important;width:1px!important;height:1px!important;opacity:0!important;pointer-events:none!important;left:0!important;bottom:0!important}
+    .dw365-select-trigger{display:flex;align-items:center;justify-content:space-between;gap:9px;width:100%;min-width:0;min-height:38px;padding:7px 10px;border:1px solid var(--dw-select-border,#d8dce4);border-radius:9px;background:var(--dw-select-bg,#fff);color:var(--dw-select-fg,#172033);font:inherit;text-align:left;white-space:nowrap}
+    .dw365-select-trigger:after{content:"";width:7px;height:7px;flex:0 0 auto;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg) translateY(-2px);opacity:.7}
+    .dw365-select-menu{position:absolute;z-index:30000;left:0;right:0;top:calc(100% + 5px);max-height:min(55vh,360px);overflow:auto;padding:5px;border:1px solid var(--dw-select-border,#d8dce4);border-radius:11px;background:var(--dw-select-menu-bg,#fff);color:var(--dw-select-fg,#172033);box-shadow:0 12px 30px #0004}
+    .dw365-select-menu.dw365-select-up{top:auto;bottom:calc(100% + 5px)}
+    .dw365-select-option{display:block;width:100%;min-height:38px;padding:8px 10px;border:0;border-radius:7px;background:transparent;color:inherit;font:inherit;text-align:left;white-space:normal}
+    .dw365-select-option[aria-selected=true]{background:var(--dw-select-active,#e8edf5);font-weight:700}
+    .dw365-select-option:focus,.dw365-select-option:hover{outline:none;background:var(--dw-select-hover,#e8edf5)}
+    .dw365-select-option:disabled{opacity:.45}
+    body[data-dw-theme="black"],body[data-dw-theme="gray"],body[data-dw-theme="sapphire"],body[data-dw-theme="olive"],body[data-dw-theme="rosewood"]{--dw-select-bg:#171e2d;--dw-select-menu-bg:#111a2a;--dw-select-fg:#f4f6fa;--dw-select-border:#46536b;--dw-select-active:#30415d;--dw-select-hover:#26354c}
+    body[data-dw-theme="white"]{--dw-select-bg:#fff;--dw-select-menu-bg:#fff;--dw-select-fg:#172033;--dw-select-border:#d8dce4;--dw-select-active:#e8edf5;--dw-select-hover:#edf1f7}
+  </style>
+
 </head>
 <body>
   <main>
@@ -642,6 +661,7 @@
   </nav>
   <script src="./display-settings.js" defer></script>
   <script src="./navigation.js" defer></script>
+  <script src="./themed-selects.js" defer></script>
   <script type="module" src="./memory-verse.js"></script>
   <script src="./bible-reader.js" defer></script>
   <script src="./rebuilt-bible-reader-ui.js" defer></script>
