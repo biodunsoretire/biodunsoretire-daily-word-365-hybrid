@@ -492,7 +492,7 @@ import { BOOKS, getReaderVerseCount } from "./data/programme-365.mjs";
       appendPlain(extracted.scripture.slice(cursor, match.index));
       const raw = String(match[1] || match[2] || "").toUpperCase();
       const code = /^[HG]/.test(raw) ? raw : prefix + raw;
-      const link = document.createElement("button"); link.type = "button"; link.className = "independent-strong-link"; link.textContent = code;
+      const link = document.createElement("button"); link.type = "button"; link.className = "strong-link"; link.textContent = code;
       link.setAttribute("aria-label", "Open Strong's entry " + code);
       link.addEventListener("click", event => { event.stopPropagation(); window.DailyWordHybridReader?.openStrongEntry?.(code); });
       parent.append(link); cursor = pattern.lastIndex;
