@@ -146,6 +146,7 @@
     apply();
   });
   $("dw365-about-open")?.addEventListener("click",()=>{const modal=$("dw365-about-modal");if(modal){modal.hidden=false;modal.setAttribute("aria-hidden","false");$("dw365-settings-menu")?.removeAttribute("open");}});
+  $("dw365-settings-close")?.addEventListener("click",()=>{$("dw365-settings-menu")?.removeAttribute("open");$("dw365-settings-menu")?.querySelector("> summary")?.focus();});
   function closeAbout(){const modal=$("dw365-about-modal");if(modal){modal.hidden=true;modal.setAttribute("aria-hidden","true");}}
   $("dw365-about-close")?.addEventListener("click",closeAbout);
   $("dw365-about-done")?.addEventListener("click",closeAbout);
