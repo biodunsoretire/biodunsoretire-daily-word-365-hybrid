@@ -437,6 +437,23 @@ body[data-dw-theme="rosewood"] #ministry-commentary-results .ministry-commentary
     #bottom-navigation button[data-screen-target="deep-study"]>small{max-width:44px!important;}
     @media(max-width:360px){#bottom-navigation button>small{font-size:.46rem!important;} }
   </style>
+
+  <style id="dw365-brand-mark-spacing-contrast">
+    /* Give the home-screen brand mark clear breathing room below the floating controls. */
+    .mark{margin-top:14px;}
+    /* Lift the mark's contrast on dark palettes without changing the warm-white design. */
+    body[data-dw-theme="black"] .mark,
+    body[data-dw-theme="gray"] .mark,
+    body[data-dw-theme="sapphire"] .mark,
+    body[data-dw-theme="olive"] .mark,
+    body[data-dw-theme="rosewood"] .mark{
+      background:#2b3b55!important;
+      color:#ffe39a!important;
+      border:1px solid #8293ad;
+      box-shadow:0 4px 14px rgba(0,0,0,.28);
+    }
+  </style>
+
 </head>
 <body>
   <main>
