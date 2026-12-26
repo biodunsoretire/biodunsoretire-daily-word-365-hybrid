@@ -221,3 +221,14 @@ test("all section sticky controls begin below the shared Settings/Wake Lock boun
   assert.match(html, /\.independent-reader-nav,#independent-bible-reader \.independent-reader-sticky,\.dw365-sticky-stack,#plan-sticky-stack,#deep-study-sticky-stack,#ministry-sticky-stack,[\s\S]*?top:var\(--dw365-sticky-top\)!important/);
   assert.match(html, /body\[data-dw-theme="black"\] \.dw365-global-controls::before[\s\S]*?background:rgba\(23,30,45,\.4\)/);
 });
+
+test("toolbar labels and instruction/guide copy share a readable standard size without changing Scripture sizing", () => {
+  assert.match(html, /id="dw365-standard-ui-typography"/);
+  assert.match(html, /--dw365-ui-copy-size:\.9rem/);
+  assert.match(html, /\.app-screen \.small,[\s\S]*?font-size:var\(--dw365-ui-copy-size\)!important/);
+  assert.match(html, /\.reader-toolbar label,[\s\S]*?\.dw365-settings-popover label[\s\S]*?font-size:var\(--dw365-ui-copy-size\)!important/);
+  assert.match(html, /\.dw365-sticky-nav \.dw365-select-trigger/);
+  assert.match(html, /#bottom-navigation button>small\{font-size:\.7rem!important\}/);
+  assert.match(html, /#bible-verses,\.deep-study-verses,\.programme-memory-text,\.ministry-commentary-body \{ font-size:var\(--dw-scripture-size\)!important/);
+  assert.match(readerCss, /font-size:var\(--dw-scripture-size/);
+});
