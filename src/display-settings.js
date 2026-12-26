@@ -42,6 +42,7 @@
     if (scope.querySelectorAll) hosts.push(...scope.querySelectorAll(hostSelector));
     const textNodes = [];
     if (scope.matches?.(textSelector) && scope.closest?.(hostSelector)) textNodes.push(scope);
+    if (scope.closest?.(hostSelector) && scope.querySelectorAll) textNodes.push(...scope.querySelectorAll(textSelector));
     hosts.forEach(host => {
       host.style.setProperty("font-size", sizeValue, "important");
       host.style.setProperty("font-family", fontValue, "important");
