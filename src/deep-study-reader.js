@@ -31,10 +31,6 @@ import { BOOKS, getReaderVerseCount } from "./data/programme-365.mjs";
   const journalText = $("deep-study-journal-text");
   const journalReference = $("deep-study-journal-reference");
   const journalStatus = $("deep-study-journal-status");
-  const strongModal = $("deep-study-strong-modal");
-  const strongTitle = $("deep-study-strong-title");
-  const strongBody = $("deep-study-strong-body");
-  const strongClose = $("deep-study-strong-close");
   const playOnce = $("deep-study-play-once");
   const playRepeat = $("deep-study-play-repeat");
   const pauseAudio = $("deep-study-pause-audio");
@@ -484,36 +480,25 @@ import { BOOKS, getReaderVerseCount } from "./data/programme-365.mjs";
     source = source.replace(/([.!?])\s+([^.!?]*?:\s*(?:Heb\.|Or\b|Chald\.|Gr\.)[\s\S]*)$/i, (_, punctuation, marginal) => { const clean = cleanKJVFootnoteText(marginal); if (clean) notes.push(clean); return punctuation; });
     return { scripture: source, notes };
   }
-  async function openDeepStrongEntry(code) {
-    if (!strongModal || !strongBody) return;
-    strongModal.hidden = false; strongTitle.textContent = "Strong's Lexicon · " + code; strongBody.textContent = "Looking up the offline Hebrew or Greek entry…";
-    try {
-      const entry = await window.DailyWordHybridReader?.lookupStrongEntry?.(code);
-      if (!entry) { strongBody.textContent = "No Strong's entry was found for " + code + ". Download the Strong's lexicon in Offline Assets and try again."; return; }
-      strongBody.replaceChildren();
-      const heading = document.createElement("strong"); heading.textContent = (entry.topic || code) + " · " + (entry.lexeme || "");
-      const meta = document.createElement("p"); meta.className = "small"; meta.textContent = [entry.language, entry.transliteration, entry.pronunciation].filter(Boolean).join(" · ");
-      const definition = document.createElement("p"); definition.textContent = entry.definition || entry.short_definition || "No definition is available.";
-      const source = document.createElement("p"); source.className = "small"; source.textContent = "James Strong's Hebrew and Greek dictionaries (1890/1894), digitised by Open Scriptures. Public-domain source text.";
-      strongBody.append(heading, meta, definition, source);
-    } catch (error) { strongBody.textContent = "The offline Strong's entry could not be loaded: " + (error?.message || "unknown error"); }
-  }
   function appendKJVStudyVerse(parent, row, context) {
-    let source = String(row.rawText || row.text || "");
+    const source = String(row.rawText || row.text || "");
     const extracted = row.footnotesReviewed ? { scripture: source, notes: Array.isArray(row.footnotes) ? row.footnotes : [] } : extractKJVFootnotes(source);
-    source = extracted.scripture;
     const pattern = /<S\b[^>]*>\s*([HG]?\d+)\s*<\/S>|\[\[STRONG:([HG]\d+)\]\]/gi;
-    const bookRow = BOOKS.find(item => item[1] === context.book); const prefix = Number(bookRow?.[0]) <= 39 ? "H" : "G";
+    const bookRow = BOOKS.find(item => item[1] === context.book);
+    const prefix = Number(bookRow?.[0]) <= 39 ? "H" : "G";
     let match, cursor = 0;
     const appendPlain = value => { const holder = document.createElement("div"); holder.innerHTML = String(value || ""); parent.append(document.createTextNode(holder.textContent || holder.innerText || "")); };
-    while ((match = pattern.exec(source))) {
-      appendPlain(source.slice(cursor, match.index));
-      const raw = String(match[1] || match[2] || "").toUpperCase(); const strongCode = /^[HG]/.test(raw) ? raw : prefix + raw;
-      const link = document.createElement("button"); link.type = "button"; link.className = "deep-study-strong-link"; link.textContent = strongCode; link.setAttribute("aria-label", "Open Strong's entry " + strongCode);
-      link.addEventListener("click", event => { event.stopPropagation(); openDeepStrongEntry(strongCode); }); parent.append(link); cursor = pattern.lastIndex;
+    while ((match = pattern.exec(extracted.scripture))) {
+      appendPlain(extracted.scripture.slice(cursor, match.index));
+      const raw = String(match[1] || match[2] || "").toUpperCase();
+      const code = /^[HG]/.test(raw) ? raw : prefix + raw;
+      const link = document.createElement("button"); link.type = "button"; link.className = "independent-strong-link"; link.textContent = code;
+      link.setAttribute("aria-label", "Open Strong's entry " + code);
+      link.addEventListener("click", event => { event.stopPropagation(); window.DailyWordHybridReader?.openStrongEntry?.(code); });
+      parent.append(link); cursor = pattern.lastIndex;
     }
-    appendPlain(source.slice(cursor));
-    (extracted.notes || []).forEach(note => { const footnote = document.createElement("div"); footnote.className = "deep-study-footnote"; const label = document.createElement("strong"); label.textContent = "† Footnote"; footnote.append(label, document.createElement("br"), document.createTextNode(String(note))); parent.append(footnote); });
+    appendPlain(extracted.scripture.slice(cursor));
+    return extracted.notes || [];
   }
 
   async function open(context) {
@@ -593,9 +578,10 @@ import { BOOKS, getReaderVerseCount } from "./data/programme-365.mjs";
         number.className = "deep-study-verse-number";
         number.textContent = row.verse;
         const textHost = document.createElement("span");
-        if (activeRenderedTranslation === "KJV") appendKJVStudyVerse(textHost, row, context); else appendLinkedVerseText(textHost, row.text, linkedRows[rowIndex] || []);
+        const kjvFootnotes = activeRenderedTranslation === "KJV" ? appendKJVStudyVerse(textHost, row, context) : (appendLinkedVerseText(textHost, row.text, linkedRows[rowIndex] || []), []);
         linkedVerseCount += textHost.querySelectorAll(".deep-study-isbe-link").length;
         verse.append(number, textHost);
+        kjvFootnotes.forEach(note => { const footnote = document.createElement("div"); footnote.className = "bible-footnote"; const label = document.createElement("strong"); label.textContent = "† Footnote"; footnote.append(label, document.createElement("br"), document.createTextNode(String(note))); verse.append(footnote); });
         addCommentaryButtons(verse, context.book, context.chapter, row.verse);
         const bookRow = BOOKS.find(item => item[1] === context.book);
         const highlightKey = [activeRenderedTranslation, bookRow?.[3] || context.book, context.chapter, row.verse].join(":");
@@ -663,8 +649,6 @@ import { BOOKS, getReaderVerseCount } from "./data/programme-365.mjs";
   stopAudio.addEventListener("click", stopDeepStudyAudio);
   if (audioPlugin?.addListener) audioPlugin.addListener("state", handleAudioState);
   modalClose.addEventListener("click", () => { modal.hidden = true; });
-  strongClose?.addEventListener("click", () => { strongModal.hidden = true; });
-  strongModal?.addEventListener("click", event => { if (event.target === strongModal) strongModal.hidden = true; });
   modal.addEventListener("click", event => { if (event.target === modal) modal.hidden = true; });
   scriptureClose?.addEventListener("click", () => { scriptureModal.hidden = true; });
   scriptureModal?.addEventListener("click", event => { if (event.target === scriptureModal) scriptureModal.hidden = true; });
