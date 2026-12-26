@@ -142,6 +142,7 @@ if (screen && !screen.dataset.independentReaderMounted) {
     verse.replaceChildren(...makeVerseOptions(total).map(number=>new Option(String(number),String(number))));
     state.verse=Math.min(Math.max(1,Number(state.verse)||1),total);
     verse.value=String(state.verse);
+    window.DW365Selects?.refresh(verse);
   };
   const persist=()=>{try{localStorage.setItem("dw365-independent-reader-passage",JSON.stringify({translation:state.translation,book:state.book,chapter:state.chapter,verse:state.verse,layout:state.layout}));}catch{}};
   const setStatus=message=>{status.textContent=message;};
@@ -153,6 +154,7 @@ if (screen && !screen.dataset.independentReaderMounted) {
     book.replaceChildren(...state.availableBooks.map(row=>new Option(bookNameOf(row),bookIdOf(row))));
     if(!state.availableBooks.some(row=>bookIdOf(row)===state.book))state.book=bookIdOf(state.availableBooks[0])||"GEN";
     book.value=state.book;
+    window.DW365Selects?.refresh(book);
     return true;
   }
   function updateSelectors(count=1){
@@ -160,6 +162,7 @@ if (screen && !screen.dataset.independentReaderMounted) {
     state.chapters=chaptersForBook(row);
     chapter.replaceChildren(...state.chapters.map(number=>new Option(String(number),String(number))));
     chapter.value=String(state.chapter);
+    window.DW365Selects?.refresh(chapter);
     populateVerseOptions(count);
     book.value=bookIdOf(row);
   }
@@ -230,6 +233,7 @@ if (screen && !screen.dataset.independentReaderMounted) {
     const provisionalVerseCount=verseCountFor(state.book,state.chapter);
     chapter.replaceChildren(...state.chapters.map(number=>new Option(String(number),String(number))));
     chapter.value=String(state.chapter);
+    window.DW365Selects?.refresh(chapter);
     populateVerseOptions(provisionalVerseCount);
     book.value=state.book;
     const token=++state.request;
