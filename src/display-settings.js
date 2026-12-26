@@ -29,6 +29,31 @@
   let wakeLock = null;
   let nativeWakeEnabled = false;
 
+  // Apply Scripture typography directly to the live reader text nodes. The
+  // reader windows are mounted asynchronously, so the observer below also
+  // covers chapters and reference passages inserted after settings load.
+  function applyReaderScriptureTypography(scope = document) {
+    const sizeValue = (size * 16) + "px";
+    const fontValue = fonts[font];
+    const hostSelector = "#bible-reader #bible-verses, #bible-verses, #independent-bible-reader .independent-reader-verses, #ministry-scripture-body, #ministry-commentary-results .ministry-commentary-text";
+    const textSelector = "p, .bible-text-paragraph, .bible-verse-block, .verse-row, .independent-verse";
+    const hosts = [];
+    if (scope.matches?.(hostSelector)) hosts.push(scope);
+    if (scope.querySelectorAll) hosts.push(...scope.querySelectorAll(hostSelector));
+    const textNodes = [];
+    if (scope.matches?.(textSelector) && scope.closest?.(hostSelector)) textNodes.push(scope);
+    if (scope.closest?.(hostSelector) && scope.querySelectorAll) textNodes.push(...scope.querySelectorAll(textSelector));
+    hosts.forEach(host => {
+      host.style.setProperty("font-size", sizeValue, "important");
+      host.style.setProperty("font-family", fontValue, "important");
+      textNodes.push(...host.querySelectorAll(textSelector));
+    });
+    textNodes.forEach(node => {
+      node.style.setProperty("font-size", sizeValue, "important");
+      node.style.setProperty("font-family", fontValue, "important");
+    });
+  }
+
   function apply() {
     // The root rem scale keeps interface typography consistent across every section.
     root.style.fontSize = (16 * appTextScale) + "px";
@@ -38,6 +63,7 @@
     root.style.setProperty("--dw-app-text-scale", String(appTextScale));
     root.style.setProperty("--dw-scripture-size", (size * 16) + "px");
     root.style.setProperty("--dw-scripture-font", fonts[font]);
+    applyReaderScriptureTypography();
     root.dataset.dwTheme = theme;
     root.dataset.dwScriptureLayout = layout;
     const [color,background] = themes[theme];
@@ -47,7 +73,7 @@
     document.body.style.setProperty("--dw-app-text-scale", String(appTextScale));
     document.body.classList.toggle("dw365-paragraph-layout", layout === "paragraph");
     document.body.classList.toggle("dw365-verse-layout", layout === "verse");
-    document.querySelectorAll("#bible-verses, .deep-study-verses, .plan-chapter-reader .deep-study-verses, .programme-memory-text, .ministry-commentary-body").forEach(el => {
+    document.querySelectorAll("#bible-verses, .deep-study-verses, .plan-chapter-reader .deep-study-verses, .independent-reader-verses, #ministry-scripture-body, .programme-memory-text, .ministry-commentary-body").forEach(el => {
       el.classList.toggle("dw365-paragraph-layout", layout === "paragraph");
       el.classList.toggle("dw365-verse-layout", layout === "verse");
     });
@@ -133,5 +159,17 @@
     if(nativeWakeEnabled) setNativeKeepScreenOn(false);
   });
   apply();
+  const scriptureTypographyObserver = new MutationObserver(records => {
+    records.forEach(record => record.addedNodes.forEach(node => {
+      if (node.nodeType === Node.ELEMENT_NODE) {
+        if (node.matches?.("#bible-reader #bible-verses, #bible-verses, #independent-bible-reader .independent-reader-verses, #ministry-scripture-body")) {
+          applyReaderScriptureTypography({querySelectorAll:selector => [node, ...node.querySelectorAll(selector)]});
+        } else {
+          applyReaderScriptureTypography(node);
+        }
+      }
+    }));
+  });
+  scriptureTypographyObserver.observe(document.documentElement, {childList:true,subtree:true});
   if(keepAwake) acquireWakeLock(true);
 })();

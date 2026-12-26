@@ -257,6 +257,15 @@
   <style id="dw365-display-settings-css">
     :root { --dw-scripture-size:1.04rem; --dw-scripture-font:Inter,'Segoe UI',system-ui,sans-serif; }
     #bible-verses,.deep-study-verses,.programme-memory-text,.ministry-commentary-body { font-size:var(--dw-scripture-size)!important; font-family:var(--dw-scripture-font)!important; }
+    /* Scripture controls govern reader text only; general app typography must not override these windows. */
+    #bible-reader #bible-verses,
+    .independent-reader-verses,
+    #plan-reader-verses .deep-study-verse,
+    #deep-study-reader-verses .deep-study-verse,
+    #ministry-scripture-body p {
+      font-size:var(--dw-scripture-size)!important;
+      font-family:var(--dw-scripture-font)!important;
+    }
     #display-settings-panel select { width:100%; min-height:44px; border:1px solid #d8dce4; border-radius:10px; padding:8px 10px; background:#fff; color:#172033; font:inherit; }
     #display-settings-panel input[type=range] { width:100%; min-height:34px; }
     #display-settings-panel summary { cursor:pointer; }
@@ -396,6 +405,18 @@ body[data-dw-theme="olive"]{--dw365-study-anchor-bg:#f4d78f;--dw365-study-anchor
 body[data-dw-theme="rosewood"]{--dw365-study-anchor-bg:#d8c5ff;--dw365-study-anchor-text:#211333;--dw365-study-anchor-border:#7150a2;--dw365-study-speaking-bg:#ffd0df;--dw365-study-speaking-text:#351321;--dw365-study-speaking-border:#a23d65}
 #deep-study-reader .deep-study-verse.is-anchor,#plan-chapter-reader .deep-study-verse.is-anchor{background:var(--dw365-study-anchor-bg)!important;color:var(--dw365-study-anchor-text)!important;outline:2px solid var(--dw365-study-anchor-border)!important;outline-offset:1px}
 #deep-study-reader .deep-study-verse.is-speaking,#plan-chapter-reader .deep-study-verse.is-speaking{background:var(--dw365-study-speaking-bg)!important;color:var(--dw365-study-speaking-text)!important;outline:3px solid var(--dw365-study-speaking-border)!important;box-shadow:0 0 0 4px color-mix(in srgb,var(--dw365-study-speaking-border) 22%,transparent)!important;border-radius:9px}
+/* Ministry commentary selection and audio-follow highlights use the same
+   theme-aware contrast palette as the other study readers. */
+body[data-dw-theme="black"] #ministry-commentary-results .ministry-commentary-active,
+body[data-dw-theme="gray"] #ministry-commentary-results .ministry-commentary-active,
+body[data-dw-theme="sapphire"] #ministry-commentary-results .ministry-commentary-active,
+body[data-dw-theme="olive"] #ministry-commentary-results .ministry-commentary-active,
+body[data-dw-theme="rosewood"] #ministry-commentary-results .ministry-commentary-active{background:var(--dw365-study-anchor-bg)!important;color:var(--dw365-study-anchor-text)!important;outline:2px solid var(--dw365-study-anchor-border)!important;outline-offset:1px;border-radius:12px}
+body[data-dw-theme="black"] #ministry-commentary-results .ministry-commentary-active.is-speaking,
+body[data-dw-theme="gray"] #ministry-commentary-results .ministry-commentary-active.is-speaking,
+body[data-dw-theme="sapphire"] #ministry-commentary-results .ministry-commentary-active.is-speaking,
+body[data-dw-theme="olive"] #ministry-commentary-results .ministry-commentary-active.is-speaking,
+body[data-dw-theme="rosewood"] #ministry-commentary-results .ministry-commentary-active.is-speaking{background:var(--dw365-study-speaking-bg)!important;color:var(--dw365-study-speaking-text)!important;outline:3px solid var(--dw365-study-speaking-border)!important;box-shadow:0 0 0 4px color-mix(in srgb,var(--dw365-study-speaking-border) 22%,transparent)!important;border-radius:12px}
 #deep-study-return-daily{grid-column:1/-1!important;display:block!important;width:100%!important;min-width:0!important;min-height:34px!important;margin:0!important;padding:6px 10px!important;white-space:nowrap!important}
 #deep-study-return-daily[hidden]{display:none!important}
 </style>

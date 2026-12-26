@@ -38,3 +38,19 @@ test("Deep Study always returns the viewport to its reader heading after opening
   assert.match(deepStudy, /requestAnimationFrame\(\(\) => panel\.scrollIntoView\(\{ behavior: "auto", block: "start" \}\)\)/);
   assert.doesNotMatch(deepStudy, /const initialTarget = context\.openAtSectionHeading/);
 });
+
+
+test("Scripture size and font controls override app typography in all scripture reader windows", async () => {
+  const displaySettings = await readFile(new URL("display-settings.js", root), "utf8");
+  assert.match(html, /#bible-reader #bible-verses/);
+  assert.match(html, /\.independent-reader-verses/);
+  assert.match(html, /#plan-reader-verses \.deep-study-verse/);
+  assert.match(html, /#deep-study-reader-verses \.deep-study-verse/);
+  assert.match(html, /#ministry-scripture-body p/);
+  assert.match(html, /font-size:var\(--dw-scripture-size\)!important/);
+  assert.match(html, /font-family:var\(--dw-scripture-font\)!important/);
+  assert.match(displaySettings, /--dw-scripture-size/);
+  assert.match(displaySettings, /--dw-scripture-font/);
+  assert.match(displaySettings, /\.independent-reader-verses, #ministry-scripture-body/);
+  assert.match(html, /#bible-verses,\.deep-study-verses,\.programme-memory-text,\.ministry-commentary-body\s*\{\s*font-size:var\(--dw-scripture-size\)!important/);
+});
