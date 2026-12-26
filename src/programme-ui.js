@@ -159,7 +159,9 @@ async function openPlanReference(bookName,chapterNumber,verseNumber=0,sourceInde
   activePlanVerses.forEach(row=>{
    const verse=document.createElement("p");verse.className="deep-study-verse";verse.id="plan-reader-verse-"+row.verse;
    const number=document.createElement("sup");number.className="deep-study-verse-number";number.textContent=String(row.verse);
-   verse.append(number,document.createTextNode(row.text));fragment.append(verse);
+   verse.append(number,document.createTextNode(row.text));
+   (row.footnotes||[]).forEach(note=>{const footnote=document.createElement("div");footnote.className="bible-footnote";const label=document.createElement("strong");label.textContent="† Footnote";footnote.append(label,document.createElement("br"),document.createTextNode(String(note)));verse.append(footnote);});
+   fragment.append(verse);
    const option=document.createElement("option");option.value=String(row.verse);option.textContent=String(row.verse);verseSelect.append(option);
   });
   host.replaceChildren(fragment);
