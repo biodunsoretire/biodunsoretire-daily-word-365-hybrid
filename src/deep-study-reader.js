@@ -478,11 +478,12 @@ import { BOOKS, getReaderVerseCount } from "./data/programme-365.mjs";
     programme.hidden = true;
     window.DailyWordHybridNavigation?.show("deep-study");
     panel.hidden = false;
-    title.textContent = `${context.book} ${context.chapter}`;
+    const dailyDisplayContext = dailyStudyContext || context;
+    title.textContent = `${dailyDisplayContext.book} ${dailyDisplayContext.chapter}`;
     theme.textContent = [context.pillar, context.day ? `Deep Study · Day ${context.day}` : ""].filter(Boolean).join(" · ");
     status.textContent = "Loading the offline study chapter…";
     host.replaceChildren();
-    panel.scrollIntoView({ behavior: "smooth", block: "start" });
+    panel.scrollIntoView({ behavior: "auto", block: "start" });
     try {
       const verses = await reader.getChapterVerses(context.book, context.chapter);
       if (token !== requestToken) return;
@@ -530,10 +531,9 @@ import { BOOKS, getReaderVerseCount } from "./data/programme-365.mjs";
       host.replaceChildren(fragment);
       status.textContent = `${context.book} ${context.chapter} · KJV` +
         (isbeAvailable ? ` · ${linkedVerseCount} ISBE links` : " · ISBE not yet saved; prepare resources while online");
-      const initialTarget = context.openAtSectionHeading
-        ? (host.querySelector(".verse-heading") || host.querySelector(".deep-study-verse"))
-        : $("deep-study-verse-" + Number(context.verse));
-      if (initialTarget) requestAnimationFrame(() => initialTarget.scrollIntoView({ behavior: "auto", block: context.openAtSectionHeading ? "start" : "center" }));
+      // Keep every Deep Study opening anchored at the reader heading, not at
+      // the first verse/section or the last navigator position.
+      requestAnimationFrame(() => panel.scrollIntoView({ behavior: "auto", block: "start" }));
     } catch (error) {
       if (token !== requestToken) return;
       status.textContent = error?.message || "The Deep Study chapter could not be loaded.";

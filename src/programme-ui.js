@@ -86,12 +86,11 @@ function populatePlanChapters(bookName){
  if(!chapter||!verse)return;
  const allowed=getDailyReading(planDay).filter(item=>item.name===bookName).map(item=>Number(item.c));
  chapter.replaceChildren();
- const placeholder=document.createElement("option");placeholder.value="";placeholder.textContent="Choose chapter…";chapter.append(placeholder);
- [...new Set(allowed)].forEach(number=>{const option=document.createElement("option");option.value=String(number);option.textContent="Chapter "+number;chapter.append(option);});
+ [...new Set(allowed)].forEach(number=>{const option=document.createElement("option");option.value=String(number);option.textContent=String(number);chapter.append(option);});
  chapter.disabled=allowed.length===0;chapter.value="";
  window.DW365Selects?.refresh(chapter);window.DW365Selects?.refresh(verse);
  verse.replaceChildren();
- const versePlaceholder=document.createElement("option");versePlaceholder.value="";versePlaceholder.textContent="Choose verse…";verse.append(versePlaceholder);verse.disabled=true;
+ verse.disabled=true;
 }
 function syncPlanSticky(){
  const book=$("plan-sticky-book"),chapter=$("plan-sticky-chapter"),verse=$("plan-sticky-verse");
@@ -106,7 +105,6 @@ function syncPlanSticky(){
  const currentChapter=Number(activePlanReference?.c)||0;
  if(currentChapter&&[...chapter.options].some(option=>Number(option.value)===currentChapter))chapter.value=String(currentChapter);
  if(activePlanVerses.length){
-  const placeholder=document.createElement("option");placeholder.value="";placeholder.textContent="Choose verse…";verse.replaceChildren(placeholder);
   activePlanVerses.forEach(row=>{const option=document.createElement("option");option.value=String(row.verse);option.textContent=String(row.verse);verse.append(option);});
   verse.disabled=false;
  }
@@ -144,7 +142,6 @@ async function openPlanReference(bookName,chapterNumber,verseNumber=0,sourceInde
  syncPlanSticky();
  const verseSelect=$("plan-sticky-verse");
  verseSelect.replaceChildren();
- const placeholder=document.createElement("option");placeholder.value="";placeholder.textContent="Choose verse…";verseSelect.append(placeholder);
  const provisionalCount=getReaderVerseCount(bookRow[3],chapter);
  for(let number=1;number<=provisionalCount;number++){const option=document.createElement("option");option.value=String(number);option.textContent=String(number);verseSelect.append(option);}
  verseSelect.disabled=provisionalCount<1;
@@ -155,18 +152,19 @@ async function openPlanReference(bookName,chapterNumber,verseNumber=0,sourceInde
   if(token!==planReaderRequestToken)return;
   activePlanVerses=verses.filter(row=>row.verse);
   const fragment=document.createDocumentFragment();
+  verseSelect.replaceChildren();
   activePlanVerses.forEach(row=>{
    const verse=document.createElement("p");verse.className="deep-study-verse";verse.id="plan-reader-verse-"+row.verse;
    const number=document.createElement("sup");number.className="deep-study-verse-number";number.textContent=String(row.verse);
    verse.append(number,document.createTextNode(row.text));fragment.append(verse);
-   const option=document.createElement("option");option.value=String(row.verse);option.textContent=String(row.verse);$("plan-sticky-verse").append(option);
+   const option=document.createElement("option");option.value=String(row.verse);option.textContent=String(row.verse);verseSelect.append(option);
   });
   host.replaceChildren(fragment);
   const target=Number(verseNumber);
   if(target>0&&activePlanVerses.some(row=>Number(row.verse)===target))selectPlanVerse(target);
   else $("plan-sticky-verse").value="";
-  $("plan-sticky-verse").disabled=false;
-  window.DW365Selects?.refresh($("plan-sticky-verse"));
+  verseSelect.disabled=!activePlanVerses.length;
+  window.DW365Selects?.refresh(verseSelect);
   status.textContent=bookRow[1]+" "+chapter+" · KJV";
  }catch(error){
   if(token!==planReaderRequestToken)return;
