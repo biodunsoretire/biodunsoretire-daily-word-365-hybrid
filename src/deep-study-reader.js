@@ -353,7 +353,10 @@ import { BOOKS, getReaderVerseCount } from "./data/programme-365.mjs";
         queue: activeVerses.filter(row => row.verse).map(row => ({
           verse: row.verse,
           text: row.text,
-          label: activeContext.book + " " + activeContext.chapter + ":" + row.verse
+          label: activeContext.book + " " + activeContext.chapter + ":" + row.verse,
+          book: activeContext.book,
+          chapter: Number(activeContext.chapter),
+          verse: Number(row.verse)
         })),
         rate: 1.0,
         voice: "",
@@ -404,26 +407,35 @@ import { BOOKS, getReaderVerseCount } from "./data/programme-365.mjs";
   }
 
   function handleAudioState(state) {
-    if (!state) return;
-    if (state.context && state.context !== "deep-study") return;
+    if (!state || (state.context && state.context !== "deep-study")) return;
     audioActive = !!state.active;
     audioPaused = !!state.paused;
     pauseAudio.textContent = audioPaused ? "Resume" : "Pause";
-    const label = String(state.label || state.status || "");
-    const match = label.match(/(?:Reading\s+)?(.+?)\s+(\d+):(\d+)$/);
+    const terminal = state.status === "Finished reading" || state.status === "Stopped";
     host.querySelectorAll(".deep-study-verse.is-speaking").forEach(node => node.classList.remove("is-speaking"));
-    if (match) {
-      const verseNumber = Number(match[3]);
-      const current = $("deep-study-verse-" + verseNumber);
-      if (current) {
-        current.classList.add("is-speaking");
-        if (navVerse) navVerse.value = String(verseNumber);
-        current.scrollIntoView({ behavior:"smooth", block:"center" });
-      }
-    }
-    if (state.status === "Finished reading" || state.status === "Stopped") {
+    if (terminal) {
       audioActive = false; audioPaused = false; pauseAudio.textContent = "Pause";
-      host.querySelectorAll(".deep-study-verse.is-speaking").forEach(node => node.classList.remove("is-speaking"));
+    } else {
+      // Prefer the native service's explicit queue position to parsing its
+      // notification label, which may lag behind the verse being spoken.
+      const label = String(state.label || "");
+      const match = label.match(/(?:Reading\\s+)?(.+?)\\s+(\\d+):(\\d+)$/);
+      const verseNumber = Number(state.verse) || (match ? Number(match[3]) : 0);
+      const stateBook = String(state.book || "");
+      const stateChapter = Number(state.chapter) || 0;
+      const belongsToOpenPassage = (!stateBook || stateBook === activeContext?.book) &&
+        (!stateChapter || stateChapter === Number(activeContext?.chapter));
+      if (verseNumber > 0 && belongsToOpenPassage) {
+        const current = host.querySelector("#deep-study-verse-" + verseNumber);
+        if (current) {
+          current.classList.add("is-speaking");
+          if (navVerse) {
+            navVerse.value = String(verseNumber);
+            window.DW365Selects?.refresh(navVerse);
+          }
+          current.scrollIntoView({ behavior:"smooth", block:"center" });
+        }
+      }
     }
     if (state.status) status.textContent = state.status;
   }
@@ -513,6 +525,7 @@ import { BOOKS, getReaderVerseCount } from "./data/programme-365.mjs";
     // Otherwise changing book/chapter and spreading activeContext would replace
     // the original daily destination with the user's temporary location.
     const { setDailyStudyTarget, ...navigationContext } = context;
+    navigationContext.verse = Math.max(1, Number(navigationContext.verse) || 1);
     activeContext = { ...navigationContext };
     populateDeepNavigator(navigationContext.book, navigationContext.chapter, navigationContext.verse);
     if (audioPlugin && audioActive) { try { await audioPlugin.stop(); } catch {} }
@@ -549,7 +562,7 @@ import { BOOKS, getReaderVerseCount } from "./data/programme-365.mjs";
         navVerse.replaceChildren();
         const placeholder=document.createElement("option"); placeholder.value=""; placeholder.textContent=""; navVerse.append(placeholder);
         verses.filter(row=>row.verse).forEach(row=>{const option=document.createElement("option");option.value=String(row.verse);option.textContent=String(row.verse);navVerse.append(option);});
-        navVerse.value=context.verse?String(context.verse):"";
+        navVerse.value=String(activeContext.verse);
         navVerse.disabled=navVerse.options.length<=1;
         window.DW365Selects?.refresh(navVerse);
       }
@@ -573,7 +586,7 @@ import { BOOKS, getReaderVerseCount } from "./data/programme-365.mjs";
         const verse = document.createElement("p");
         verse.className = "deep-study-verse";
         verse.id = `deep-study-verse-${row.verse}`;
-        if (Number(row.verse) === Number(context.verse)) verse.classList.add("is-anchor");
+        if (Number(row.verse) === Number(activeContext.verse)) verse.classList.add("is-anchor");
         const number = document.createElement("sup");
         number.className = "deep-study-verse-number";
         number.textContent = row.verse;
@@ -704,7 +717,23 @@ import { BOOKS, getReaderVerseCount } from "./data/programme-365.mjs";
     open({...activeContext,chapter:Number(navChapter.value),verse:0});
     setTimeout(()=>openDeepSelect(navVerse),120);
   });
-  navVerse?.addEventListener("change", () => { const number=Number(navVerse.value); if(!number)return; host.querySelectorAll(".deep-study-verse.is-anchor").forEach(node=>node.classList.remove("is-anchor")); const row=host.querySelector("#deep-study-verse-"+number); if(row){row.scrollIntoView({behavior:"smooth",block:"center"});row.classList.add("is-anchor");if(activeContext)activeContext.verse=number;updateReturnToDailyVisibility();} });
+  function focusDeepStudyVerse(number, behavior = "smooth") {
+    const target = Number(number);
+    if (!Number.isInteger(target) || target < 1) return false;
+    const row = host.querySelector("#deep-study-verse-" + target);
+    if (!row) return false;
+    host.querySelectorAll(".deep-study-verse.is-anchor").forEach(node => node.classList.remove("is-anchor"));
+    row.classList.add("is-anchor");
+    if (activeContext) activeContext.verse = target;
+    row.scrollIntoView({ behavior, block:"center" });
+    updateReturnToDailyVisibility();
+    return true;
+  }
+  navVerse?.addEventListener("change", () => {
+    const number = Number(navVerse.value);
+    if (!number || !focusDeepStudyVerse(number)) return;
+    window.DW365Selects?.refresh(navVerse);
+  });
   host.addEventListener("dw365:chapter-swipe",event=>{
     const delta=Number(event.detail?.delta)||0;
     if(!delta||!activeContext)return;
