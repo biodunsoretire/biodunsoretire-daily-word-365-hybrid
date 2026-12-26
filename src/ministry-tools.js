@@ -1,4 +1,5 @@
-import { BOOKS } from "./data/programme-365.mjs";
+import { BOOKS, getReaderVerseCount } from "./data/programme-365.mjs";
+import { HENRY_PARAGRAPH_MAP } from "./data/generated/henry-paragraph-map.mjs";
 import { getCommentaryChapter } from "./deep-study-commentary.js";
 import { getWebsterEntry, getISBEIndex, getISBEArticle, prepareWebsterOffline, prepareISBEOffline } from "./deep-study-resources.js";
 
@@ -49,42 +50,44 @@ function showCommentary(){
  const isHenry=sourceSelect.value==="matthew-henry";
  commentaryStatus.textContent=selectedBook()[1]+" "+chapterSelect.value+" · "+(isHenry?"Matthew Henry paragraph":"John Gill verse")+" · "+section.label;
 }
-async function populateSections(openPicker=false){
+async function populateSections(){
  const token=++commentaryLoadToken,book=selectedBook(),chapter=Number(chapterSelect.value)||1,source=sourceSelect.value;
- sectionSelect.disabled=true;sectionSelect.replaceChildren();commentaryHost.replaceChildren();commentarySections=[];activeCommentary=null;
- commentaryStatus.textContent="Loading "+(source==="matthew-henry"?"Matthew Henry paragraphs":"John Gill verses")+" for "+book[1]+" "+chapter+"…";
+ const isHenry=source==="matthew-henry";
+ const bookId=book[3];
+ commentarySections=[];activeCommentary=null;commentaryHost.replaceChildren();
+ const immediateOptions=isHenry
+  ? (HENRY_PARAGRAPH_MAP.books?.[bookId]?.[String(chapter)]||[])
+  : Array.from({length:getReaderVerseCount(bookId,chapter)},(_,index)=>({id:String(index+1),label:"Verse "+(index+1)}));
+ fill(sectionSelect,immediateOptions,item=>item.id,item=>item.label);
+ sectionSelect.disabled=immediateOptions.length===0;
+ if(immediateOptions.length)sectionSelect.value=String(immediateOptions[0].id);
+ commentaryStatus.textContent="Loading "+(isHenry?"Matthew Henry paragraph text":"John Gill verse commentary")+" for "+book[1]+" "+chapter+"…";
+ syncSticky();
+ if(!immediateOptions.length){
+  commentaryStatus.textContent=isHenry?"No documented Matthew Henry paragraphs are indexed for this chapter.":"Verse-count metadata is unavailable for this chapter.";
+  return;
+ }
  try{
   const sections=await getCommentaryChapter(book[1],chapter,source);
   if(token!==commentaryLoadToken)return;
   commentarySections=sections;
-  fill(sectionSelect,sections,item=>item.id,item=>item.label);
-  sectionSelect.disabled=sections.length===0;
-  if(sections.length){sectionSelect.value=String(sections[0].id);showCommentary();}
-  else commentaryStatus.textContent="No commentary entries are available for this chapter.";
+  showCommentary();
  }catch(error){
   if(token!==commentaryLoadToken)return;
-  commentaryStatus.textContent="Commentary could not load: "+(error?.message||"Please retry.");
-  sectionSelect.disabled=true;
+  commentaryStatus.textContent="Commentary text could not load: "+(error?.message||"Please retry.");
  }finally{syncSticky();}
 }
-function openCommentarySelect(select){
- if(!select||select.disabled)return;
- if(window.DW365Selects?.open(select))return;
- try{if(typeof select.showPicker==="function")select.showPicker();else select.focus();}
- catch{select.focus();}
-}
-function populateChapters(openPicker=false){
+function populateChapters(){
  const book=selectedBook();
  fill(chapterSelect,Array.from({length:book[2]},(_,i)=>i+1),n=>n,n=>"Chapter "+n);
  chapterSelect.disabled=false;
- populateSections(false);
- if(openPicker)openCommentarySelect(chapterSelect);
+ populateSections();
 }
 fill(bookSelect,BOOKS,row=>row[1],row=>row[1]);
 populateChapters(false);
-bookSelect.addEventListener("change",()=>populateChapters(false));
-chapterSelect.addEventListener("change",()=>populateSections(false));
-sourceSelect.addEventListener("change",()=>populateSections(false));
+bookSelect.addEventListener("change",()=>populateChapters());
+chapterSelect.addEventListener("change",()=>populateSections());
+sourceSelect.addEventListener("change",()=>populateSections());
 sectionSelect.addEventListener("change",showCommentary);
 
 function commentaryLabel(section){
