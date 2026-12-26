@@ -29,6 +29,25 @@
   let wakeLock = null;
   let nativeWakeEnabled = false;
 
+  // Apply Scripture typography directly to the live reader text nodes. The
+  // reader windows are mounted asynchronously, so the observer below also
+  // covers chapters and reference passages inserted after settings load.
+  function applyReaderScriptureTypography(scope = document) {
+    const sizeValue = (size * 16) + "px";
+    const fontValue = fonts[font];
+    const hosts = scope.querySelectorAll
+      ? scope.querySelectorAll("#bible-reader #bible-verses, #bible-verses, #independent-bible-reader .independent-reader-verses, #ministry-scripture-body")
+      : [];
+    hosts.forEach(host => {
+      host.style.setProperty("font-size", sizeValue, "important");
+      host.style.setProperty("font-family", fontValue, "important");
+      host.querySelectorAll("p, .bible-text-paragraph, .bible-verse-block, .verse-row, .independent-verse").forEach(node => {
+        node.style.setProperty("font-size", sizeValue, "important");
+        node.style.setProperty("font-family", fontValue, "important");
+      });
+    });
+  }
+
   function apply() {
     // The root rem scale keeps interface typography consistent across every section.
     root.style.fontSize = (16 * appTextScale) + "px";
@@ -38,6 +57,7 @@
     root.style.setProperty("--dw-app-text-scale", String(appTextScale));
     root.style.setProperty("--dw-scripture-size", (size * 16) + "px");
     root.style.setProperty("--dw-scripture-font", fonts[font]);
+    applyReaderScriptureTypography();
     root.dataset.dwTheme = theme;
     root.dataset.dwScriptureLayout = layout;
     const [color,background] = themes[theme];
@@ -133,5 +153,17 @@
     if(nativeWakeEnabled) setNativeKeepScreenOn(false);
   });
   apply();
+  const scriptureTypographyObserver = new MutationObserver(records => {
+    records.forEach(record => record.addedNodes.forEach(node => {
+      if (node.nodeType === Node.ELEMENT_NODE) {
+        if (node.matches?.("#bible-reader #bible-verses, #bible-verses, #independent-bible-reader .independent-reader-verses, #ministry-scripture-body")) {
+          applyReaderScriptureTypography({querySelectorAll:selector => [node, ...node.querySelectorAll(selector)]});
+        } else {
+          applyReaderScriptureTypography(node);
+        }
+      }
+    }));
+  });
+  scriptureTypographyObserver.observe(document.documentElement, {childList:true,subtree:true});
   if(keepAwake) acquireWakeLock(true);
 })();
