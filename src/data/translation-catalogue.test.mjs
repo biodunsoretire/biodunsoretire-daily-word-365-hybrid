@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { TRANSLATIONS, API_BIBLE_IDS, getTranslation, isClearedForOfflineDistribution } from "./translation-catalogue.mjs";
 
 test("PWA translation catalogue is represented without dropping editions", () => {
-  const expected=["KJV","KJVLITE","NLT","AMP","MSG","BSB","WEY","LXX","IBO","LSG","OST","BLI","HAU","HEB","GRK","LAT","LXXEXT"];
+  const expected=["KJV","KJVLITE","NLT","AMP","MSG","BSB","WEY","LXX","IBO","LSG","OST","BLI","HAU","HEB","GRK","LAT","LXXEXT","OYCB"];
   assert.deepEqual(TRANSLATIONS.map(item=>item.id),expected);
 });
 
@@ -19,7 +19,8 @@ test("only editions with an audited redistribution basis are cleared for offline
   for (const id of ["KJV","KJVLITE","BSB","WEY","LXX","IBO","LSG","OST","BLI","HAU","HEB","GRK","LAT","LXXEXT"]) assert.equal(isClearedForOfflineDistribution(id),true,id);
   for (const id of ["NLT","AMP","MSG"]) assert.equal(isClearedForOfflineDistribution(id),false,id);
   assert.equal(getTranslation("YOR"),null);
-  assert.equal(getTranslation("OYCB"),null);
+  assert.equal(getTranslation("OYCB").licence,"CC-BY-SA-4.0");
+  assert.equal(isClearedForOfflineDistribution("OYCB"),true);
 });
 
 test("every edition has explicit paragraph coverage metadata", () => {
