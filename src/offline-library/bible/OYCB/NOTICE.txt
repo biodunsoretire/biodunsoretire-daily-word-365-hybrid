@@ -10,9 +10,14 @@ Conversion: USFM Scripture data was structurally converted to chapter JSON for o
 Licence: Creative Commons Attribution-ShareAlike 4.0 International (CC BY-SA 4.0)
 Licence text: https://creativecommons.org/licenses/by-sa/4.0/
 
-Attribution:
-“Original work by Biblica, Inc. is available for free at www.biblica.com and open.bible.”
-Copyright © 2009, 2017 Biblica, Inc.
+Copyright-page notice for this converted edition:
+
+Open Yoruba Contemporary Bible (OYCB)
+Copyright © 2009, 2017 by Biblica, Inc.
+
+The original work by Biblica, Inc. is available for free at www.biblica.com and open.bible.
+
+Changes made: the source USFM data was converted into compressed per-book chapter JSON to support Daily Word 365 offline reading. No intentional changes were made to the Yoruba Scripture wording. This is a format conversion; the Scripture data and redistributed adaptations are made available under CC BY-SA 4.0.
 
 This Scripture data and the format-converted collection are made available under CC BY-SA 4.0. Any redistributed adaptations of this Scripture data must be made available under the same licence. Daily Word 365 is an independent application; Biblica does not endorse this application or its use.
 
