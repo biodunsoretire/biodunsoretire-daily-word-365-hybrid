@@ -25,6 +25,12 @@ import { BOOKS, getReaderVerseCount } from "./data/programme-365.mjs";
   const navChapter = $("deep-study-nav-chapter");
   const navVerse = $("deep-study-nav-verse");
   const returnToDaily = $("deep-study-return-daily");
+  const journalOpen = $("deep-study-journal-open");
+  const journalModal = $("deep-study-journal-modal");
+  const journalClose = $("deep-study-journal-close");
+  const journalText = $("deep-study-journal-text");
+  const journalReference = $("deep-study-journal-reference");
+  const journalStatus = $("deep-study-journal-status");
   const playOnce = $("deep-study-play-once");
   const playRepeat = $("deep-study-play-repeat");
   const pauseAudio = $("deep-study-pause-audio");
@@ -578,6 +584,27 @@ import { BOOKS, getReaderVerseCount } from "./data/programme-365.mjs";
   }
 
   back.addEventListener("click", restoreProgramme);
+  function currentJournalDay() { return Number(dailyStudyContext?.day || activeContext?.day || 0); }
+  function openStudyJournal() {
+    if (!journalModal || !journalText) return;
+    const day = currentJournalDay();
+    if (!day) { status.textContent = "Study notes are available when a daily study passage is open."; return; }
+    const context = dailyStudyContext || activeContext;
+    journalReference.textContent = "Day " + day + " · " + context.book + " " + context.chapter;
+    try { journalText.value = localStorage.getItem("dw_note_" + day) || ""; } catch { journalText.value = ""; }
+    journalModal.hidden = false;
+    journalText.focus();
+  }
+  function saveStudyJournal() {
+    const day = currentJournalDay();
+    if (!day || !journalText) return;
+    try { localStorage.setItem("dw_note_" + day, journalText.value); if (journalStatus) journalStatus.textContent = "✓ Saved on this device"; }
+    catch { if (journalStatus) journalStatus.textContent = "Could not save notes on this device."; }
+  }
+  journalOpen?.addEventListener("click", openStudyJournal);
+  journalClose?.addEventListener("click", () => { saveStudyJournal(); journalModal.hidden = true; });
+  journalModal?.addEventListener("click", event => { if (event.target === journalModal) { saveStudyJournal(); journalModal.hidden = true; } });
+  journalText?.addEventListener("input", saveStudyJournal);
   returnToDaily?.addEventListener("click", () => {
     if (dailyStudyContext) open({ ...dailyStudyContext, verse: 1, openAtSectionHeading: true });
   });
