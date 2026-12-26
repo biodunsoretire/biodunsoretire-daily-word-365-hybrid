@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { getGospelPlaylist, getGospelPlaylistBookIds } from "./gospel-playlists.mjs";
+import { getGospelPlaylist, getGospelPlaylistBookIds, isGospelPlaylistAvailable } from "./gospel-playlists.mjs";
 
 test("all four Gospel books map to their supplied YouTube playlists", () => {
   assert.deepEqual(getGospelPlaylistBookIds(), ["MAT", "MRK", "LUK", "JHN"]);
@@ -23,4 +23,12 @@ test("non-Gospel books do not expose a Gospel playlist", () => {
   assert.equal(getGospelPlaylist("GEN"), null);
   assert.equal(getGospelPlaylist("ACT"), null);
   assert.equal(getGospelPlaylist(""), null);
+});
+
+test("Yoruba Gospel audio is offered only with OYCB selected", () => {
+  for (const bookId of ["MAT", "MRK", "LUK", "JHN"]) {
+    assert.equal(isGospelPlaylistAvailable(bookId, "OYCB"), true);
+    assert.equal(isGospelPlaylistAvailable(bookId, "KJV"), false);
+  }
+  assert.equal(isGospelPlaylistAvailable("GEN", "OYCB"), false);
 });
