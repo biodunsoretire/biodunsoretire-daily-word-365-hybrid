@@ -442,14 +442,14 @@ import { BOOKS, getReaderVerseCount } from "./data/programme-365.mjs";
     }
     if (navChapter) {
       navChapter.replaceChildren();
-      const placeholder=document.createElement("option"); placeholder.value=""; placeholder.textContent="Choose chapter…"; navChapter.append(placeholder);
+      const placeholder=document.createElement("option"); placeholder.value=""; placeholder.textContent=""; navChapter.append(placeholder);
       for (let n=1;n<=Number(bookRow[2]||0);n++) { const option=document.createElement("option"); option.value=String(n); option.textContent=String(n); navChapter.append(option); }
       navChapter.value = Number(chapterNumber)>0 ? String(chapterNumber) : "";
       navChapter.disabled = navChapter.options.length <= 1;
     }
     if (navVerse) {
       navVerse.replaceChildren();
-      const placeholder=document.createElement("option"); placeholder.value=""; placeholder.textContent="Choose verse…"; navVerse.append(placeholder);
+      const placeholder=document.createElement("option"); placeholder.value=""; placeholder.textContent=""; navVerse.append(placeholder);
       const count = Number(chapterNumber)>0 ? getReaderVerseCount(bookRow[3], chapterNumber) : 0;
       for (let n=1;n<=count;n++) { const option=document.createElement("option"); option.value=String(n); option.textContent=String(n); navVerse.append(option); }
       navVerse.value = Number(verseNumber)>0 && Number(verseNumber)<=count ? String(verseNumber) : "";
@@ -495,7 +495,7 @@ import { BOOKS, getReaderVerseCount } from "./data/programme-365.mjs";
       populateDeepNavigator(context.book, context.chapter, context.verse);
       if (navVerse) {
         navVerse.replaceChildren();
-        const placeholder=document.createElement("option"); placeholder.value=""; placeholder.textContent="Choose verse…"; navVerse.append(placeholder);
+        const placeholder=document.createElement("option"); placeholder.value=""; placeholder.textContent=""; navVerse.append(placeholder);
         verses.filter(row=>row.verse).forEach(row=>{const option=document.createElement("option");option.value=String(row.verse);option.textContent=String(row.verse);navVerse.append(option);});
         navVerse.value=context.verse?String(context.verse):"";
         navVerse.disabled=navVerse.options.length<=1;
@@ -561,8 +561,10 @@ import { BOOKS, getReaderVerseCount } from "./data/programme-365.mjs";
   function updateReturnToDailyVisibility() {
     if (!returnToDaily) return;
     const hasDailyTarget = Boolean(dailyStudyContext?.book && Number(dailyStudyContext?.chapter));
-    const isDailyChapter = hasDailyTarget && activeContext?.book === dailyStudyContext.book && Number(activeContext?.chapter) === Number(dailyStudyContext.chapter);
-    returnToDaily.hidden = !hasDailyTarget || isDailyChapter;
+    const isDailyPassage = hasDailyTarget && activeContext?.book === dailyStudyContext.book &&
+      Number(activeContext?.chapter) === Number(dailyStudyContext.chapter) &&
+      Number(activeContext?.verse || 1) === Number(dailyStudyContext?.verse || 1);
+    returnToDaily.hidden = !hasDailyTarget || isDailyPassage;
   }
   function openDeepSelect(select) {
     if (!select || select.disabled) return;
@@ -574,7 +576,7 @@ import { BOOKS, getReaderVerseCount } from "./data/programme-365.mjs";
     if (!navVerse) return;
     navVerse.replaceChildren();
     const placeholder=document.createElement("option");
-    placeholder.value=""; placeholder.textContent="Choose verse…";
+    placeholder.value=""; placeholder.textContent="";
     navVerse.append(placeholder); navVerse.disabled=true;
   }
   function populateDeepBookChapters(bookName) {
@@ -582,7 +584,7 @@ import { BOOKS, getReaderVerseCount } from "./data/programme-365.mjs";
     const bookRow=BOOKS.find(row=>row[1]===bookName);
     navChapter.replaceChildren();
     const placeholder=document.createElement("option");
-    placeholder.value=""; placeholder.textContent="Choose chapter…";
+    placeholder.value=""; placeholder.textContent="";
     navChapter.append(placeholder);
     for(let n=1;n<=(bookRow?.[2]||0);n++){
       const option=document.createElement("option");
@@ -608,7 +610,7 @@ import { BOOKS, getReaderVerseCount } from "./data/programme-365.mjs";
     open({...activeContext,chapter:Number(navChapter.value),verse:0});
     setTimeout(()=>openDeepSelect(navVerse),120);
   });
-  navVerse?.addEventListener("change", () => { const number=Number(navVerse.value); if(!number)return; host.querySelectorAll(".deep-study-verse.is-anchor").forEach(node=>node.classList.remove("is-anchor")); const row=host.querySelector("#deep-study-verse-"+number); if(row){row.scrollIntoView({behavior:"smooth",block:"center"});row.classList.add("is-anchor");if(activeContext)activeContext.verse=number;} });
+  navVerse?.addEventListener("change", () => { const number=Number(navVerse.value); if(!number)return; host.querySelectorAll(".deep-study-verse.is-anchor").forEach(node=>node.classList.remove("is-anchor")); const row=host.querySelector("#deep-study-verse-"+number); if(row){row.scrollIntoView({behavior:"smooth",block:"center"});row.classList.add("is-anchor");if(activeContext)activeContext.verse=number;updateReturnToDailyVisibility();} });
   host.addEventListener("dw365:chapter-swipe",event=>{
     const delta=Number(event.detail?.delta)||0;
     if(!delta||!activeContext)return;
