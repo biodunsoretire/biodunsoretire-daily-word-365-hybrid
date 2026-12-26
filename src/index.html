@@ -170,7 +170,61 @@
     @keyframes dw365-toolbar-tap { 0%{transform:scale(1);filter:brightness(1);box-shadow:0 0 0 0 rgba(214,168,63,0)} 38%{transform:scale(.94);filter:brightness(.94);box-shadow:0 0 0 5px rgba(214,168,63,.22)} 100%{transform:scale(1);filter:brightness(1);box-shadow:0 0 0 0 rgba(214,168,63,0)} }
     .dw365-tap-feedback{animation:dw365-toolbar-tap .28s ease-out both!important;transform-origin:center;}
     @media(prefers-reduced-motion:reduce){.dw365-tap-feedback{animation-duration:.01ms!important;}}
-</style>
+
+    /* App-wide controls remain available above every section. */
+    .dw365-global-controls{position:sticky;top:env(safe-area-inset-top,0px);z-index:500;display:flex;justify-content:flex-end;align-items:flex-start;gap:8px;min-height:48px;margin:0 -4px 12px;padding:4px;background:rgba(250,248,245,.97);border-bottom:1px solid #dce2ec;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+    .dw365-settings-menu{position:relative;flex:0 0 auto}
+    .dw365-settings-menu>summary{display:grid;place-items:center;list-style:none;width:42px;height:40px;min-height:40px;padding:7px;border:1px solid #d8dce4;border-radius:10px;background:#fff;color:#172033;cursor:pointer}
+    .dw365-settings-menu>summary::-webkit-details-marker{display:none}
+    .dw365-menu-bars{display:grid;gap:4px;width:20px}
+    .dw365-menu-bars i{display:block;width:20px;height:2px;border-radius:2px;background:currentColor}
+    .dw365-settings-popover{position:absolute;right:0;top:47px;width:min(calc(100vw - 36px),360px);max-height:min(78dvh,680px);overflow-y:auto;padding:17px;border:1px solid #d8dce4;border-radius:16px;background:#fff;color:#172033;box-shadow:0 16px 42px #07152f35}
+    .dw365-settings-popover h2{margin:0 0 7px;font-size:1.05rem}
+    .dw365-settings-popover label{display:block;margin:13px 0 6px;font-weight:650}
+    .dw365-settings-popover input[type=range]{width:100%;min-height:32px}
+    .dw365-settings-popover select{width:100%;min-height:42px;padding:8px 10px;border:1px solid #d8dce4;border-radius:10px;background:#fff;color:#172033;font:inherit}
+    .dw365-wake-toggle{display:flex;align-items:center;justify-content:center;gap:6px;width:auto;min-width:74px;height:40px;min-height:40px;margin:0;padding:6px 10px;border:1px solid #d8dce4;border-radius:10px;background:#fff;color:#172033;font:600 .8rem system-ui,sans-serif}
+    .dw365-wake-toggle[aria-pressed=true]{background:#e9f3e9;border-color:#7da786;color:#205b30}
+    .dw365-settings-popover .dw365-about-open{width:100%;min-height:42px;margin:14px 0 0;padding:9px 12px;border-radius:10px;background:#102858;color:#fff}
+    .dw365-about-modal{position:fixed;inset:0;z-index:20000;display:flex;align-items:center;justify-content:center;padding:12px;background:rgba(4,9,18,.76)}
+    .dw365-about-modal[hidden]{display:none}
+    .dw365-about-card{display:flex;flex-direction:column;width:min(620px,100%);max-height:92dvh;overflow:hidden;border:1px solid #d8dce4;border-radius:18px;background:#fff;color:#172033;box-shadow:0 20px 60px #0007}
+    .dw365-about-card>header,.dw365-about-card>footer{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 16px;border-bottom:1px solid #e5e0d6}
+    .dw365-about-card>header h2{margin:0;font-size:1.05rem}
+    .dw365-about-card>header button{width:38px;min-width:38px;min-height:38px;margin:0;padding:6px;background:#eef1f6;color:#172033}
+    .dw365-about-body{overflow:auto;padding:15px 17px;line-height:1.65}
+    .dw365-about-body section{margin:0 0 13px;padding:13px;border:1px solid #e5e0d6;border-radius:12px;background:#f8f9fc}
+    .dw365-about-body h3{margin:0 0 6px;font-size:.98rem}
+    .dw365-about-body p{margin:0 0 7px}
+    .dw365-about-body ul{padding-left:20px;margin:7px 0}
+    .dw365-about-body li{margin:0 0 7px}
+    .dw365-about-intro{background:#f6f1e4!important;border-color:#d7c28e!important}
+    .dw365-about-thanks{text-align:center;font-weight:650}
+    .dw365-about-card>footer{justify-content:flex-end;border-top:1px solid #e5e0d6;border-bottom:0}
+    .dw365-about-card>footer button{width:auto;min-width:100px;min-height:40px;margin:0}
+    body[data-dw-theme="black"] .dw365-global-controls,body[data-dw-theme="gray"] .dw365-global-controls,body[data-dw-theme="sapphire"] .dw365-global-controls,body[data-dw-theme="olive"] .dw365-global-controls,body[data-dw-theme="rosewood"] .dw365-global-controls{background:rgba(12,18,30,.97);border-color:#39465d}
+    body[data-dw-theme="black"] .dw365-settings-menu>summary,body[data-dw-theme="gray"] .dw365-settings-menu>summary,body[data-dw-theme="sapphire"] .dw365-settings-menu>summary,body[data-dw-theme="olive"] .dw365-settings-menu>summary,body[data-dw-theme="rosewood"] .dw365-settings-menu>summary,body[data-dw-theme="black"] .dw365-wake-toggle,body[data-dw-theme="gray"] .dw365-wake-toggle,body[data-dw-theme="sapphire"] .dw365-wake-toggle,body[data-dw-theme="olive"] .dw365-wake-toggle,body[data-dw-theme="rosewood"] .dw365-wake-toggle{background:#171e2d;color:#f4f6fa;border-color:#46536b}
+    body[data-dw-theme="black"] .dw365-wake-toggle[aria-pressed=true],body[data-dw-theme="gray"] .dw365-wake-toggle[aria-pressed=true],body[data-dw-theme="sapphire"] .dw365-wake-toggle[aria-pressed=true],body[data-dw-theme="olive"] .dw365-wake-toggle[aria-pressed=true],body[data-dw-theme="rosewood"] .dw365-wake-toggle[aria-pressed=true]{background:#183426;color:#b8e7c5;border-color:#397a55}
+    body[data-dw-theme="black"] .dw365-settings-popover,body[data-dw-theme="gray"] .dw365-settings-popover,body[data-dw-theme="sapphire"] .dw365-settings-popover,body[data-dw-theme="olive"] .dw365-settings-popover,body[data-dw-theme="rosewood"] .dw365-settings-popover,body[data-dw-theme="black"] .dw365-about-card,body[data-dw-theme="gray"] .dw365-about-card,body[data-dw-theme="sapphire"] .dw365-about-card,body[data-dw-theme="olive"] .dw365-about-card,body[data-dw-theme="rosewood"] .dw365-about-card{background:#111a2a!important;color:#f4f6fa!important;border-color:#46536b}
+    body[data-dw-theme="black"] .dw365-settings-popover p,body[data-dw-theme="gray"] .dw365-settings-popover p,body[data-dw-theme="sapphire"] .dw365-settings-popover p,body[data-dw-theme="olive"] .dw365-settings-popover p,body[data-dw-theme="rosewood"] .dw365-settings-popover p,body[data-dw-theme="black"] .dw365-about-body p,body[data-dw-theme="gray"] .dw365-about-body p,body[data-dw-theme="sapphire"] .dw365-about-body p,body[data-dw-theme="olive"] .dw365-about-body p,body[data-dw-theme="rosewood"] .dw365-about-body p{color:#cbd5e1}
+    body[data-dw-theme="black"] .dw365-settings-popover select,body[data-dw-theme="gray"] .dw365-settings-popover select,body[data-dw-theme="sapphire"] .dw365-settings-popover select,body[data-dw-theme="olive"] .dw365-settings-popover select,body[data-dw-theme="rosewood"] .dw365-settings-popover select{background:#171e2d!important;color:#f4f6fa!important;border-color:#46536b!important;color-scheme:dark}
+    body[data-dw-theme="black"] .dw365-about-body section,body[data-dw-theme="gray"] .dw365-about-body section,body[data-dw-theme="sapphire"] .dw365-about-body section,body[data-dw-theme="olive"] .dw365-about-body section,body[data-dw-theme="rosewood"] .dw365-about-body section{background:#172235!important;border-color:#46536b!important}
+    body[data-dw-theme="black"] .dw365-about-card>header,body[data-dw-theme="gray"] .dw365-about-card>header,body[data-dw-theme="sapphire"] .dw365-about-card>header,body[data-dw-theme="olive"] .dw365-about-card>header,body[data-dw-theme="rosewood"] .dw365-about-card>header,body[data-dw-theme="black"] .dw365-about-card>footer,body[data-dw-theme="gray"] .dw365-about-card>footer,body[data-dw-theme="sapphire"] .dw365-about-card>footer,body[data-dw-theme="olive"] .dw365-about-card>footer,body[data-dw-theme="rosewood"] .dw365-about-card>footer{border-color:#39465d}
+    body[data-dw-theme="black"] .reader-toolbar,body[data-dw-theme="gray"] .reader-toolbar,body[data-dw-theme="sapphire"] .reader-toolbar,body[data-dw-theme="olive"] .reader-toolbar,body[data-dw-theme="rosewood"] .reader-toolbar,body[data-dw-theme="black"] .dw365-sticky-stack,body[data-dw-theme="gray"] .dw365-sticky-stack,body[data-dw-theme="sapphire"] .dw365-sticky-stack,body[data-dw-theme="olive"] .dw365-sticky-stack,body[data-dw-theme="rosewood"] .dw365-sticky-stack,body[data-dw-theme="black"] .deep-study-audio-controls,body[data-dw-theme="gray"] .deep-study-audio-controls,body[data-dw-theme="sapphire"] .deep-study-audio-controls,body[data-dw-theme="olive"] .deep-study-audio-controls,body[data-dw-theme="rosewood"] .deep-study-audio-controls{background:#111a2a!important;color:#f4f6fa!important;border-color:#39465d!important}
+    body[data-dw-theme="black"] .reader-quick-navigation,body[data-dw-theme="gray"] .reader-quick-navigation,body[data-dw-theme="sapphire"] .reader-quick-navigation,body[data-dw-theme="olive"] .reader-quick-navigation,body[data-dw-theme="rosewood"] .reader-quick-navigation,body[data-dw-theme="black"] .reader-search-results button,body[data-dw-theme="gray"] .reader-search-results button,body[data-dw-theme="sapphire"] .reader-search-results button,body[data-dw-theme="olive"] .reader-search-results button,body[data-dw-theme="rosewood"] .reader-search-results button,body[data-dw-theme="black"] .programme-item,body[data-dw-theme="gray"] .programme-item,body[data-dw-theme="sapphire"] .programme-item,body[data-dw-theme="olive"] .programme-item,body[data-dw-theme="rosewood"] .programme-item{background:#172235!important;color:#e6edf7!important;border-color:#39465d!important}
+    body[data-dw-theme="black"] .reader-toolbar select,body[data-dw-theme="gray"] .reader-toolbar select,body[data-dw-theme="sapphire"] .reader-toolbar select,body[data-dw-theme="olive"] .reader-toolbar select,body[data-dw-theme="rosewood"] .reader-toolbar select,body[data-dw-theme="black"] .dw365-sticky-stack select,body[data-dw-theme="gray"] .dw365-sticky-stack select,body[data-dw-theme="sapphire"] .dw365-sticky-stack select,body[data-dw-theme="olive"] .dw365-sticky-stack select,body[data-dw-theme="rosewood"] .dw365-sticky-stack select,body[data-dw-theme="black"] .dw365-sticky-commentary select,body[data-dw-theme="gray"] .dw365-sticky-commentary select,body[data-dw-theme="sapphire"] .dw365-sticky-commentary select,body[data-dw-theme="olive"] .dw365-sticky-commentary select,body[data-dw-theme="rosewood"] .dw365-sticky-commentary select{background:#171e2d!important;color:#f4f6fa!important;border-color:#46536b!important;color-scheme:dark}
+    body[data-dw-theme="black"] .reader-actions button,body[data-dw-theme="gray"] .reader-actions button,body[data-dw-theme="sapphire"] .reader-actions button,body[data-dw-theme="olive"] .reader-actions button,body[data-dw-theme="rosewood"] .reader-actions button,body[data-dw-theme="black"] .deep-study-audio-controls button,body[data-dw-theme="gray"] .deep-study-audio-controls button,body[data-dw-theme="sapphire"] .deep-study-audio-controls button,body[data-dw-theme="olive"] .deep-study-audio-controls button,body[data-dw-theme="rosewood"] .deep-study-audio-controls button{background:#26354c!important;color:#f4f6fa!important;border:1px solid #46536b}
+    body[data-dw-theme="black"] .strong-dialog-card,body[data-dw-theme="gray"] .strong-dialog-card,body[data-dw-theme="sapphire"] .strong-dialog-card,body[data-dw-theme="olive"] .strong-dialog-card,body[data-dw-theme="rosewood"] .strong-dialog-card,body[data-dw-theme="black"] .deep-study-reference-card,body[data-dw-theme="gray"] .deep-study-reference-card,body[data-dw-theme="sapphire"] .deep-study-reference-card,body[data-dw-theme="olive"] .deep-study-reference-card,body[data-dw-theme="rosewood"] .deep-study-reference-card{background:#111a2a!important;color:#f4f6fa!important;border-color:#46536b}
+    body[data-dw-theme="black"] .strong-dialog-body,body[data-dw-theme="gray"] .strong-dialog-body,body[data-dw-theme="sapphire"] .strong-dialog-body,body[data-dw-theme="olive"] .strong-dialog-body,body[data-dw-theme="rosewood"] .strong-dialog-body,body[data-dw-theme="black"] .deep-study-reference-body,body[data-dw-theme="gray"] .deep-study-reference-body,body[data-dw-theme="sapphire"] .deep-study-reference-body,body[data-dw-theme="olive"] .deep-study-reference-body,body[data-dw-theme="rosewood"] .deep-study-reference-body{color:#e6edf7}
+    body[data-dw-theme="black"] .programme-memory-text,body[data-dw-theme="gray"] .programme-memory-text,body[data-dw-theme="sapphire"] .programme-memory-text,body[data-dw-theme="olive"] .programme-memory-text,body[data-dw-theme="rosewood"] .programme-memory-text{background:#172235!important;color:#e6edf7!important;border-color:#8b6c2e}
+    :root{color-scheme:light}
+    body[data-dw-theme="black"],body[data-dw-theme="gray"],body[data-dw-theme="sapphire"],body[data-dw-theme="olive"],body[data-dw-theme="rosewood"]{color-scheme:dark}
+    body[data-dw-theme="white"]{color-scheme:light}
+    body{--dw-app-text-scale:1}
+    body :is(p,label,button,select,input,textarea,summary,small,li,.status,.programme-item,h2,h3){font-size:calc(1rem * var(--dw-app-text-scale,1))}
+    @media(max-width:420px){.dw365-settings-popover{width:min(calc(100vw - 36px),360px)}}
+
+  </style>
   <style id="dw365-display-settings-css">
     :root { --dw-scripture-size:1.04rem; --dw-scripture-font:Inter,'Segoe UI',system-ui,sans-serif; }
     #bible-verses,.deep-study-verses,.programme-memory-text,.ministry-commentary-body { font-size:var(--dw-scripture-size)!important; font-family:var(--dw-scripture-font)!important; }
@@ -226,36 +280,46 @@
 </head>
 <body>
   <main>
+    <div class="dw365-global-controls" id="dw365-global-controls">
+      <details class="dw365-settings-menu" id="dw365-settings-menu">
+        <summary aria-label="Open display and reading settings" title="Display and reading settings">
+          <span class="dw365-menu-bars" aria-hidden="true"><i></i><i></i><i></i></span>
+        </summary>
+        <section class="dw365-settings-popover" aria-label="Display and reading settings">
+          <h2>Display &amp; Reading Settings</h2>
+          <p class="small">These preferences apply throughout Daily Word 365 and are saved on this device.</p>
+          <label for="dw-app-text-size">App-wide text size <output id="dw-app-text-size-value">100%</output></label>
+          <input id="dw-app-text-size" type="range" min="85" max="130" step="5" value="100">
+          <label for="dw-font-size">Scripture text size <output id="dw-font-size-value">100%</output></label>
+          <input id="dw-font-size" type="range" min="84" max="155" step="1" value="104">
+          <label for="dw-font-type">Scripture font</label>
+          <select id="dw-font-type"><option value="sans">Sans</option><option value="serif">Serif</option><option value="editorial">Editorial</option><option value="humanist">Humanist</option><option value="mono">Monospace</option></select>
+          <label for="dw-theme">App theme</label>
+          <select id="dw-theme"><option value="white">Warm White</option><option value="black">Midnight Black</option><option value="gray">Slate Gray</option><option value="sapphire">Sapphire</option><option value="olive">Olive</option><option value="rosewood">Rosewood</option></select>
+          <button type="button" class="dw365-about-open" id="dw365-about-open">About Daily Word 365</button>
+          <div id="dw-settings-status" class="status" role="status" aria-live="polite">Settings are saved automatically.</div>
+        </section>
+      </details>
+      <button type="button" id="dw-wake-lock-toggle" class="dw365-wake-toggle" aria-pressed="false" title="Keep screen awake" aria-label="Keep screen awake">
+        <span aria-hidden="true">◯</span><small>Screen</small>
+      </button>
+    </div>
     <div class="mark" aria-hidden="true">✝</div>
     <h1>Daily Word 365</h1>
-    <p class="sub">Hybrid edition · Native Android foundation</p>
+    <p class="sub">© Abiodun Soretire</p>
 
 
     <section class="app-screen is-active" id="screen-home" data-screen="home">
       <section class="panel">
         <h2>Welcome to Daily Word 365</h2>
         <p>Continue today's Bible reading, focused Deep Study and weekly memory verse.</p>
+        <div class="programme-item"><strong>Full Bible Reader</strong><button class="programme-open" type="button" data-go-screen="bible">Open Bible</button></div>
         <div class="programme-item"><strong>Today's reading</strong><button class="programme-open" type="button" data-go-screen="plan">Open plan</button></div>
         <div class="programme-item"><strong>Today's Deep Study</strong><button class="programme-open" type="button" data-go-screen="deep-study">Open study</button></div>
         <div class="programme-item"><strong>Weekly Memory Verse</strong><button class="programme-open" type="button" data-go-screen="memory">Open verse</button></div>
-        <div class="programme-item"><strong>Full Bible Reader</strong><button class="programme-open" type="button" data-go-screen="bible">Open Bible</button></div>
         <div id="home-daily-summary" class="status" aria-live="polite">Your daily programme is ready.</div>
       </section>
-      <details class="panel" id="display-settings-panel">
-        <summary><strong>Display &amp; Reading Settings</strong></summary>
-        <p class="small">These preferences apply throughout Daily Word 365 and are saved on this device.</p>
-        <label for="dw-font-size">Scripture text size <output id="dw-font-size-value">100%</output></label>
-        <input id="dw-font-size" type="range" min="84" max="155" step="1" value="104">
-        <label for="dw-font-type">Scripture font</label>
-        <select id="dw-font-type"><option value="sans">Sans</option><option value="serif">Serif</option><option value="editorial">Editorial</option><option value="humanist">Humanist</option><option value="mono">Monospace</option></select>
-        <label for="dw-scripture-layout">Bible text layout</label>
-        <select id="dw-scripture-layout"><option value="verse">Verse by verse</option><option value="paragraph">Paragraph</option></select>
-        <p class="small">Your layout preference is saved now and will be applied by the rebuilt reader using each translation’s paragraph data.</p>
-        <label for="dw-theme">App theme</label>
-        <select id="dw-theme"><option value="white">Warm White</option><option value="black">Midnight Black</option><option value="gray">Slate Gray</option><option value="sapphire">Sapphire</option><option value="olive">Olive</option><option value="rosewood">Rosewood</option></select>
-        <label class="programme-complete" for="dw-screen-awake"><input id="dw-screen-awake" type="checkbox"> Keep screen awake while studying</label>
-        <div id="dw-settings-status" class="status" role="status" aria-live="polite">Settings are saved automatically.</div>
-      </details>
+
     </section>
     
 <section class="app-screen" id="screen-bible" data-screen="bible">
@@ -529,6 +593,30 @@
             <div id="strong-dialog-body" class="strong-dialog-body" aria-live="polite"></div>
           </div>
         </div>
+    <div id="dw365-about-modal" class="dw365-about-modal" hidden aria-hidden="true">
+      <section class="dw365-about-card" role="dialog" aria-modal="true" aria-labelledby="dw365-about-title">
+        <header><h2 id="dw365-about-title">About Daily Word 365</h2><button type="button" id="dw365-about-close" aria-label="Close About">✕</button></header>
+        <div class="dw365-about-body">
+          <section class="dw365-about-intro">
+            <h3>Daily Word 365 — Bible Study &amp; Ministry Companion</h3>
+            <p>Developed by <strong>Abiodun Soretire</strong> for <strong>Biodun Soretire Ministries (BSM)</strong> and <strong>Stature of Fullness of Christ (SFC) Fellowship</strong> to support daily Scripture reading, meditation, memorisation and sound biblical study.</p>
+          </section>
+          <section><h3>About the app</h3><p>Daily Word 365 is a free, non-commercial Bible study application. It brings Bible reading, study and ministry resources together in one place, with no advertisements, subscriptions or paid features.</p></section>
+          <section><h3>What you can do</h3><ul>
+            <li><strong>Full Bible Reader:</strong> read Scripture, move between books and chapters, compare available translations, search and use reader tools.</li>
+            <li><strong>Daily Reading Plan:</strong> follow a structured Old and New Testament reading programme.</li>
+            <li><strong>Memory Verse:</strong> review and memorise a selected Scripture each week.</li>
+            <li><strong>Deep Study:</strong> study a chapter with dictionaries, encyclopaedia entries, Strong’s references and commentaries where available.</li>
+            <li><strong>Ministry Study Tools:</strong> access supporting Bible study and ministry resources.</li>
+            <li><strong>Offline Assets:</strong> use supported Bible texts and resources downloaded to the device.</li>
+          </ul></section>
+          <section><h3>Scripture texts and permissions</h3><p>Daily Word 365 includes public-domain and separately licensed Bible translations. Copyright notices and usage conditions belong to their respective rights holders. API-supplied translations are accessed under the applicable API.Bible permissions. Please respect the notices displayed with each translation and resource.</p></section>
+          <section><h3>Copyright &amp; ministry notice</h3><p>© 2026 <strong>Abiodun Soretire</strong>. Daily Word 365 is prepared for Biodun Soretire Ministries (BSM) and Stature of Fullness of Christ (SFC) Fellowship.</p></section>
+          <p class="dw365-about-thanks">Thank you for using Daily Word 365.</p>
+        </div>
+        <footer><button type="button" id="dw365-about-done">Close</button></footer>
+      </section>
+    </div>
 </main>
   <nav class="bottom-navigation" id="bottom-navigation" aria-label="Main sections">
     <button type="button" data-screen-target="home" aria-current="page"><span>⌂</span><small>Home</small></button>
