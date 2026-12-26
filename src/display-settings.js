@@ -17,10 +17,12 @@
     humanist:"'Trebuchet MS', 'Gill Sans', 'Segoe UI', sans-serif",
     mono:"'JetBrains Mono', 'Courier New', Courier, monospace"
   };
+  const appFonts = {sans:"system-ui, 'Segoe UI', sans-serif",roboto:"Roboto, Arial, sans-serif",serif:"Georgia, 'Times New Roman', serif",humanist:"'Trebuchet MS', 'Segoe UI', sans-serif",mono:"'Courier New', Courier, monospace"};
   const get = (key, fallback) => { try { return localStorage.getItem(key) ?? fallback; } catch { return fallback; } };
   let size = Math.min(1.55, Math.max(.84, Number(get("dw_fontSize","1.04")) || 1.04));
   let appTextScale = Math.min(1.30, Math.max(.85, Number(get("dw_appTextScale","1")) || 1));
   let font = fonts[get("dw_fontType","sans")] ? get("dw_fontType","sans") : "sans";
+  let appFont = appFonts[get("dw_appFontType","sans")] ? get("dw_appFontType","sans") : "sans";
   let theme = themes[get("dw_theme","white")] ? get("dw_theme","white") : "white";
   let layout = get("dw_scriptureLayout","verse") === "paragraph" ? "paragraph" : "verse";
   let keepAwake = get("dw_wakeLock","false") === "true";
@@ -30,6 +32,8 @@
   function apply() {
     // The root rem scale keeps interface typography consistent across every section.
     root.style.fontSize = (16 * appTextScale) + "px";
+    root.style.setProperty("--dw365-app-font", appFonts[appFont]);
+    root.style.fontFamily = appFonts[appFont];
     root.style.setProperty("--dw-app-text-scale", String(appTextScale));
     root.style.setProperty("--dw-scripture-size", (size * 16) + "px");
     root.style.setProperty("--dw-scripture-font", fonts[font]);
@@ -52,7 +56,8 @@
     const sizeInput=$("dw-font-size"), sizeLabel=$("dw-font-size-value");
     if(sizeInput) sizeInput.value=String(Math.round(size*100));
     if(sizeLabel) sizeLabel.textContent=Math.round(size/1.04*100)+"%";
-    const fontSelect=$("dw-font-type"), themeSelect=$("dw-theme"), layoutSelect=$("dw-scripture-layout");
+    const appFontSelect=$("dw-app-font-type"), fontSelect=$("dw-font-type"), themeSelect=$("dw-theme"), layoutSelect=$("dw-scripture-layout");
+    if(appFontSelect) appFontSelect.value=appFont;
     if(fontSelect) fontSelect.value=font;
     if(themeSelect) themeSelect.value=theme;
     if(layoutSelect) layoutSelect.value=layout;
@@ -101,6 +106,7 @@
     await setNativeKeepScreenOn(false);
   }
 
+  $("dw-app-font-type")?.addEventListener("change",event=>{appFont=appFonts[event.target.value]?event.target.value:"sans";localStorage.setItem("dw_appFontType",appFont);apply();});
   $("dw-font-size")?.addEventListener("input",event=>{size=Math.min(1.55,Math.max(.84,Number(event.target.value)/100));localStorage.setItem("dw_fontSize",String(size));apply();});
   $("dw-font-type")?.addEventListener("change",event=>{font=fonts[event.target.value]?event.target.value:"sans";localStorage.setItem("dw_fontType",font);apply();});
   $("dw-theme")?.addEventListener("change",event=>{theme=themes[event.target.value]?event.target.value:"white";localStorage.setItem("dw_theme",theme);apply();});
