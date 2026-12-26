@@ -1,5 +1,5 @@
 import { BOOKS, getReaderVerseCount } from "./data/programme-365.mjs";
-import { getGospelPlaylist, isGospelPlaylistAvailable } from "./data/gospel-playlists.mjs";
+import { getGospelPlaylist, isGospelPlaylistAvailable, getGospelChapterIndex } from "./data/gospel-playlists.mjs";
 import { renderChapter } from "./data/bible-reader-renderer.mjs";
 import { clampPassage, makeVerseOptions } from "./independent-bible-reader-core.mjs";
 import {
@@ -153,8 +153,29 @@ if (screen && !screen.dataset.independentReaderMounted) {
   };
   const persist=()=>{try{localStorage.setItem("dw365-independent-reader-passage",JSON.stringify({translation:state.translation,book:state.book,chapter:state.chapter,verse:state.verse,layout:state.layout}));}catch{}};
   const setStatus=message=>{status.textContent=message;};
-  let activeGospelPlaylist=null;
+  let activeGospelPlaylist=null,gospelYoutubePlayer=null,gospelPlayerOpen=false,lastGospelPlayerBook=null,lastGospelPlayerChapter=null;
+  let youtubeIframeApiPromise=null;
+  function loadYouTubeIframeApi(){
+    if(window.YT?.Player)return Promise.resolve(window.YT);
+    if(youtubeIframeApiPromise)return youtubeIframeApiPromise;
+    youtubeIframeApiPromise=new Promise((resolve,reject)=>{
+      const previousReady=window.onYouTubeIframeAPIReady;
+      window.onYouTubeIframeAPIReady=()=>{
+        try{if(typeof previousReady==="function")previousReady();}
+        finally{resolve(window.YT);}
+      };
+      const script=el("script",{src:"https://www.youtube.com/iframe_api"});
+      script.onerror=()=>{youtubeIframeApiPromise=null;reject(new Error("YouTube player could not be loaded. Check your internet connection."));};
+      document.head.append(script);
+    });
+    return youtubeIframeApiPromise;
+  }
   function closeGospelPlayer(){
+    if(gospelYoutubePlayer){try{gospelYoutubePlayer.destroy();}catch{}}
+    gospelYoutubePlayer=null;
+    gospelPlayerOpen=false;
+    lastGospelPlayerBook=null;
+    lastGospelPlayerChapter=null;
     gospelPlayer.replaceChildren();
     gospelPlayer.hidden=true;
     gospelClose.hidden=true;
@@ -162,28 +183,56 @@ if (screen && !screen.dataset.independentReaderMounted) {
   }
   function syncGospelPlaylist(){
     const playlist=getGospelPlaylist(state.book);
-    closeGospelPlayer();
+    const available=Boolean(playlist&&isGospelPlaylistAvailable(state.book,state.translation));
+    if(!available){
+      closeGospelPlayer();
+      activeGospelPlaylist=null;
+      gospelPanel.hidden=true;
+      return;
+    }
+    const changedBook=activeGospelPlaylist?.playlistId!==playlist.playlistId;
     activeGospelPlaylist=playlist;
-    gospelPanel.hidden=!isGospelPlaylistAvailable(state.book,state.translation);
-    if(!playlist || !isGospelPlaylistAvailable(state.book,state.translation))return;
+    gospelPanel.hidden=false;
     gospelTitle.textContent="Gbọ́ Bíbélì ní Èdè Yorùbá · "+playlist.book;
-    gospelDescription.textContent="OYCB is selected. Listen to this Gospel chapter by chapter in Yoruba. Audio streams from YouTube and requires an internet connection; the OYCB Bible text is available offline.";
+    gospelDescription.textContent="OYCB · "+playlist.book+" "+state.chapter+". Play the matching Yoruba chapter recording. Audio streams from YouTube and requires internet; OYCB Scripture text remains available offline.";
     gospelExternal.href=playlist.youtubeUrl;
+    if(gospelYoutubePlayer&&(changedBook||lastGospelPlayerChapter!==state.chapter)){
+      gospelYoutubePlayer.loadPlaylist({list:playlist.playlistId,listType:"playlist",index:getGospelChapterIndex(state.chapter)});
+      lastGospelPlayerBook=state.book;
+      lastGospelPlayerChapter=state.chapter;
+    }
   }
-  gospelOpen.addEventListener("click",()=>{
-    if(!activeGospelPlaylist)return;
-    const frame=el("iframe",{
-      src:activeGospelPlaylist.embedUrl,
-      title:activeGospelPlaylist.book+" Yoruba Bible audio playlist on YouTube",
-      loading:"lazy",
-      allow:"accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share",
-      referrerpolicy:"strict-origin-when-cross-origin",
-      allowfullscreen:""
-    });
-    gospelPlayer.replaceChildren(frame);
+  gospelOpen.addEventListener("click",async()=>{
+    if(!activeGospelPlaylist||gospelPlayerOpen)return;
+    gospelPlayerOpen=true;
     gospelPlayer.hidden=false;
     gospelOpen.hidden=true;
     gospelClose.hidden=false;
+    const target=el("div",{className:"independent-reader-gospel-youtube-target"});
+    gospelPlayer.replaceChildren(target);
+    try{
+      const YT=await loadYouTubeIframeApi();
+      if(!target.isConnected||!activeGospelPlaylist)return;
+      gospelYoutubePlayer=new YT.Player(target,{
+        width:"100%",
+        height:"220",
+        playerVars:{listType:"playlist",list:activeGospelPlaylist.playlistId,playsinline:1,rel:0},
+        events:{
+          onReady:event=>{
+            if(!target.isConnected||!activeGospelPlaylist)return;
+            const current=getGospelPlaylist(state.book);
+            if(!current||!isGospelPlaylistAvailable(state.book,state.translation))return;
+            event.target.loadPlaylist({list:current.playlistId,listType:"playlist",index:getGospelChapterIndex(state.chapter)});
+            lastGospelPlayerBook=state.book;
+            lastGospelPlayerChapter=state.chapter;
+          },
+          onError:()=>{setStatus("YouTube could not play this chapter. Check that the playlist is available.");}
+        }
+      });
+    }catch(error){
+      closeGospelPlayer();
+      setStatus(error?.message||"YouTube audio could not be opened.");
+    }
   });
   gospelClose.addEventListener("click",closeGospelPlayer);
   async function updateBookOptions(){
@@ -268,10 +317,10 @@ if (screen && !screen.dataset.independentReaderMounted) {
     const row=state.availableBooks.find(item=>bookIdOf(item)===bookId)||bookRow();
     if(!row){setStatus("This translation has no available books in the current installation.");return;}
     state.book=bookIdOf(row);
-    syncGospelPlaylist();
     state.chapters=chaptersForBook(row);
     if(!state.chapters.length){setStatus("No chapters are available for this book.");return;}
     state.chapter=state.chapters.includes(Number(chapterNo))?Number(chapterNo):state.chapters[0];
+    syncGospelPlaylist();
     state.verse=Math.max(1,Number(verseNo)||1);
     const provisionalVerseCount=verseCountFor(state.book,state.chapter);
     chapter.replaceChildren(...state.chapters.map(number=>new Option(String(number),String(number))));
