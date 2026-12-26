@@ -351,7 +351,6 @@ import { BOOKS, getReaderVerseCount } from "./data/programme-365.mjs";
     try {
       await audioPlugin.start({
         queue: activeVerses.filter(row => row.verse).map(row => ({
-          verse: row.verse,
           text: row.text,
           label: activeContext.book + " " + activeContext.chapter + ":" + row.verse,
           book: activeContext.book,
@@ -419,7 +418,7 @@ import { BOOKS, getReaderVerseCount } from "./data/programme-365.mjs";
       // Prefer the native service's explicit queue position to parsing its
       // notification label, which may lag behind the verse being spoken.
       const label = String(state.label || "");
-      const match = label.match(/(?:Reading\\s+)?(.+?)\\s+(\\d+):(\\d+)$/);
+      const match = label.match(/(?:Reading\s+)?(.+?)\s+(\d+):(\d+)$/);
       const verseNumber = Number(state.verse) || (match ? Number(match[3]) : 0);
       const stateBook = String(state.book || "");
       const stateChapter = Number(state.chapter) || 0;
