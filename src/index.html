@@ -339,6 +339,52 @@
     @media(max-width:380px){.dw365-global-controls .dw365-wake-toggle{min-width:66px;padding:5px 7px;font-size:.72rem}}
 </style>
 
+
+  <style id="dw365-standard-ui-typography">
+    /* Consistent, readable interface text. Scripture content keeps its independent reader-size controls. */
+    :root{--dw365-ui-copy-size:.9rem}
+    .app-screen p:not(.programme-memory-text),
+    .app-screen .small,
+    .app-screen .status,
+    .app-screen .programme-theme,
+    .dw365-settings-popover .small,
+    .dw365-settings-popover .status,
+    .dw365-about-body p,
+    .dw365-about-body li,
+    .resource-licence-details p{
+      font-size:var(--dw365-ui-copy-size)!important;
+      line-height:1.6;
+    }
+    .reader-toolbar label,
+    .dw365-sticky-nav label,
+    .dw365-sticky-commentary label,
+    .reader-actions label,
+    .ministry-cascade label,
+    .reader-wheel-row label,
+    .dw365-settings-popover label{
+      font-size:var(--dw365-ui-copy-size)!important;
+    }
+    .reader-toolbar select,
+    .reader-toolbar button,
+    .dw365-sticky-nav select,
+    .dw365-sticky-nav .dw365-select-trigger,
+    .dw365-sticky-commentary select,
+    .dw365-sticky-audio button,
+    .reader-sticky-tools select,
+    .reader-sticky-tools button,
+    .ministry-sticky-tools select,
+    .ministry-sticky-tools button,
+    .dw365-sticky-stack .reader-toolbar select,
+    .dw365-sticky-stack .reader-toolbar button,
+    .dw365-select-trigger,
+    .dw365-wake-toggle{
+      font-size:var(--dw365-ui-copy-size)!important;
+    }
+    /* Seven destinations share a narrow bottom bar, so retain a compact but legible label size. */
+    #bottom-navigation button>small{font-size:.7rem!important}
+    @media(max-width:370px){#bottom-navigation button>small{font-size:.66rem!important}}
+  </style>
+
 </head>
 <body>
   <main>
