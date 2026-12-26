@@ -439,6 +439,9 @@ import { BOOKS, getReaderVerseCount } from "./data/programme-365.mjs";
     if (navBook) {
       if (!navBook.options.length) BOOKS.forEach(row => { const option=document.createElement("option"); option.value=row[1]; option.textContent=row[1]; navBook.append(option); });
       navBook.value = bookName;
+      // The enhanced select keeps its own visible label; refresh it whenever
+      // the active book is restored, including Return to Today's Study.
+      window.DW365Selects?.refresh(navBook);
     }
     if (navChapter) {
       navChapter.replaceChildren();
@@ -535,9 +538,9 @@ import { BOOKS, getReaderVerseCount } from "./data/programme-365.mjs";
       host.replaceChildren(fragment);
       status.textContent = `${context.book} ${context.chapter} · ${reader.getSelectedTranslationName?.() || activeRenderedTranslation}` +
         (isbeAvailable ? ` · ${linkedVerseCount} ISBE links` : " · ISBE not yet saved; prepare resources while online");
-      // Keep every Deep Study opening anchored at the reader heading, not at
-      // the first verse/section or the last navigator position.
-      requestAnimationFrame(() => panel.scrollIntoView({ behavior: "auto", block: "start" }));
+      // The panel was positioned once when opened. Do not scroll it again
+      // after asynchronous verse rendering: the second scroll caused a visible
+      // downward jump after the opening sectional heading.
     } catch (error) {
       if (token !== requestToken) return;
       status.textContent = error?.message || "The Deep Study chapter could not be loaded.";
