@@ -14,6 +14,9 @@ test("playlist helper provides privacy-enhanced embed and direct YouTube links",
   const playlist = getGospelPlaylist("MRK");
   assert.equal(playlist.youtubeUrl, "https://www.youtube.com/playlist?list=PLEKoT8obyuCLYCt23nTDsbDmRo-3DB0Gg");
   assert.equal(playlist.embedUrl, "https://www.youtube-nocookie.com/embed/videoseries?list=PLEKoT8obyuCLYCt23nTDsbDmRo-3DB0Gg");
+  assert.equal(playlist.language, "yo");
+  assert.equal(playlist.companionTranslation, "OYCB");
+  assert.equal(playlist.resourceType, "audio");
 });
 
 test("non-Gospel books do not expose a Gospel playlist", () => {
