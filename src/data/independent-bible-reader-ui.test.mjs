@@ -30,10 +30,13 @@ test("Bible search restores all established categories and highlights matches", 
     assert.ok(reader.includes(category), "Missing search category: " + category);
   }
   assert.match(reader, /appendMatch/);
+  assert.match(reader, /getTranslationOptions, getReaderBookOptions, getChapterNumbers, getChapterVerses/);
   assert.match(reader, /searchDetails\.open=true;openPassage/);
   assert.match(reader, /Close search/);
   assert.match(reader, /searchClose\.addEventListener/);
   assert.match(readerCss, /independent-reader-search-results mark/);
+  assert.match(readerCss, /independent-reader-search-controls select\{grid-column:1\/-1;width:100%/);
+  assert.match(reader, /getChapterNumbers\(state\.translation,target\[3\],target\[2\]\)/);
   assert.match(reader, /revelation:new Set\(\["REV"\]\)/);
   assert.match(reader, /prophets:new Set\(\["ISA","JER","EZK"/);
 });
@@ -92,7 +95,7 @@ test("audio-follow highlighting has distinct high-contrast colours for every dar
   assert.match(readerCss, /\.independent-verse\.is-speaking\{[^}]*var\(--dw-reader-speaking-text/);
   assert.match(readerCss, /\.independent-verse\.is-speaking\{[^}]*var\(--dw-reader-speaking-border/);
   for (const theme of ["black","gray","sapphire","olive","rosewood"]) {
-    assert.match(readerCss, new RegExp('html\\\\[data-dw-theme="' + theme + '"\\\\]\\\\{[^}]*--dw-reader-speaking-bg:[^}]*--dw-reader-speaking-text:[^}]*--dw-reader-speaking-border:'));
+    assert.match(readerCss, new RegExp('html\\[data-dw-theme="' + theme + '"\\{[^}]*--dw-reader-speaking-bg:[^}]*--dw-reader-speaking-text:[^}]*--dw-reader-speaking-border:'));
   }
 });
 
@@ -103,7 +106,9 @@ test("continuous Bible audio replenishes the native queue until the end of the b
   assert.match(reader, /session\.service\.refillFailed\(\)/);
   assert.match(reader, /refillEnabled:mode==="continuous"/);
   assert.match(reader, /nextChapterIndex:state\.chapters\.indexOf\(lastQueuedChapter\)\+1/);
-  assert.match(reader, /audioQueueSession\+\+;activeAudioQueue=null/);
+  assert.match(reader, /function invalidateReaderAudio\(\)/);
+  assert.match(reader, /audioQueueSession\+\+/);
+  assert.match(reader, /activeAudioQueue=null/);
 });
 
 const displaySettings = await readFile(new URL("../display-settings.js", import.meta.url), "utf8");
@@ -164,4 +169,22 @@ test("long translation names cannot expand the independent Reader beyond the pho
   assert.match(readerCss, /\.independent-reader-nav select\s*\{[^}]*max-width:100%/s);
   assert.match(readerCss, /\.independent-reader-nav select\s*\{[^}]*text-overflow:ellipsis/s);
   assert.match(readerCss, /\.independent-reader-nav label\s*\{[^}]*min-width:0/s);
+});
+
+test("Active Reader removes the legacy reader and decorative heading subtitle", () => {
+  assert.doesNotMatch(html, /id="bible-reader"/);
+  assert.doesNotMatch(html, /src="\.\/bible-reader\.js"|src="\.\/rebuilt-bible-reader-ui\.js"/);
+  assert.doesNotMatch(reader, /original Reader preserved as fallback|NEW READER/);
+  assert.match(reader, /heading\.append\(el\("h2",\{\},"Bible Reader"\)\)/);
+});
+test("Active Reader sticky navigation includes opened audio and has an opaque background", () => {
+  assert.match(reader, /sticky\.append\(nav,audioDetails\)/);
+  assert.match(reader, /panel\.append\(heading,sticky,controls/);
+  assert.match(readerCss, /\.independent-reader-sticky\{[\s\S]*?background:var\(--dw-reader-sticky-bg,#fff\)/);
+  assert.match(readerCss, /\.independent-reader-controls\{[\s\S]*?grid-template-columns:minmax\(0,1\.45fr\) repeat\(2,minmax\(0,1fr\)\)/);
+});
+test("Compare results provide a close control", () => {
+  assert.match(reader, /Close comparison/);
+  assert.match(reader, /compareClose\.addEventListener\("click"/);
+  assert.match(reader, /showCompareHeading/);
 });
