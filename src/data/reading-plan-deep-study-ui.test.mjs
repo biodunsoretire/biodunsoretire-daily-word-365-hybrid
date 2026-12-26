@@ -52,5 +52,5 @@ test("Scripture size and font controls override app typography in all scripture 
   assert.match(displaySettings, /--dw-scripture-size/);
   assert.match(displaySettings, /--dw-scripture-font/);
   assert.match(displaySettings, /\.independent-reader-verses, #ministry-scripture-body/);
-  assert.match(html, /\.programme-memory-text \{ font-size:var\(--dw-scripture-size\)!important/);
+  assert.match(html, /#bible-verses,\.deep-study-verses,\.programme-memory-text,\.ministry-commentary-body\s*\{\s*font-size:var\(--dw-scripture-size\)!important/);
 });
