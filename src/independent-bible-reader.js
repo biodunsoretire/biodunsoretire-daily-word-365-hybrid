@@ -43,26 +43,6 @@ if (screen && !screen.dataset.independentReaderMounted) {
   const previous=el("button",{type:"button",className:"secondary"},"Previous chapter");
   const next=el("button",{type:"button",className:"secondary"},"Next chapter");
   controls.append(layoutLabel,previous,next);
-  const preferences=el("details",{className:"independent-reader-preferences"});
-  preferences.append(el("summary",{},"Display settings"));
-  const preferenceGrid=el("div",{className:"independent-reader-preference-grid"});
-  const globalSize=document.getElementById("dw-font-size"),globalFont=document.getElementById("dw-font-type"),globalTheme=document.getElementById("dw-theme"),globalAwake=document.getElementById("dw-screen-awake");
-  const preferenceField=(labelText,id,control)=>{const wrap=el("label",{},labelText);control.id=id;wrap.append(control);return wrap;};
-  const sizeInput=el("input",{type:"range",min:"84",max:"155",step:"1","aria-label":"Scripture text size"});
-  const fontSelect=el("select",{"aria-label":"Font type"}),themeSelect=el("select",{"aria-label":"App theme"}),awakeInput=el("input",{type:"checkbox"});
-  const copyOptions=(source,target)=>{if(source)[...source.options].forEach(option=>target.add(new Option(option.textContent,option.value)));};
-  copyOptions(globalFont,fontSelect);copyOptions(globalTheme,themeSelect);
-  preferenceGrid.append(preferenceField("Text size","independent-reader-font-size",sizeInput),preferenceField("Font type","independent-reader-font-type",fontSelect),preferenceField("App theme","independent-reader-theme",themeSelect),preferenceField("Keep screen awake","independent-reader-screen-awake",awakeInput));
-  preferences.append(preferenceGrid);
-  const syncPreferences=()=>{if(globalSize)sizeInput.value=globalSize.value;if(globalFont)fontSelect.value=globalFont.value;if(globalTheme)themeSelect.value=globalTheme.value;if(globalAwake)awakeInput.checked=globalAwake.checked;};
-  const forward=(source,target,eventName)=>{if(source){source.value=target.value;source.dispatchEvent(new Event(eventName,{bubbles:true}));}};
-  sizeInput.addEventListener("input",()=>forward(globalSize,sizeInput,"input"));
-  fontSelect.addEventListener("change",()=>forward(globalFont,fontSelect,"change"));
-  themeSelect.addEventListener("change",()=>forward(globalTheme,themeSelect,"change"));
-  awakeInput.addEventListener("change",()=>{if(globalAwake){globalAwake.checked=awakeInput.checked;globalAwake.dispatchEvent(new Event("change",{bubbles:true}));}});
-  [globalSize,globalFont,globalTheme,globalAwake].filter(Boolean).forEach(control=>control.addEventListener("input",syncPreferences));
-  [globalFont,globalTheme,globalAwake].filter(Boolean).forEach(control=>control.addEventListener("change",syncPreferences));
-  syncPreferences();
   const audio=el("div",{className:"independent-reader-audio"});
   const readVerse=el("button",{type:"button"},"Read verse"), readChapter=el("button",{type:"button",className:"secondary"},"Read chapter"), readContinuous=el("button",{type:"button",className:"secondary"},"Continuous"), pause=el("button",{type:"button",className:"secondary"},"Pause"), stop=el("button",{type:"button",className:"secondary"},"Stop");
   audio.append(readVerse,readChapter,readContinuous,pause,stop);
@@ -139,7 +119,7 @@ if (screen && !screen.dataset.independentReaderMounted) {
   const strongClose=el("button",{type:"button",className:"secondary"},"Close");
   const strongBody=el("div",{className:"independent-strong-body"},"Select a Strong's number to look up its Hebrew or Greek entry.");
   strongHead.append(strongTitle,strongClose);strongCard.append(strongHead,strongBody);strongDialog.append(strongCard);strongDialog.hidden=true;
-  panel.append(heading,sticky,controls,preferences,verseActions,searchDetails,status,verses,strongDialog);
+  panel.append(heading,sticky,controls,verseActions,searchDetails,status,verses,strongDialog);
 
   const bookIdOf=row=>row?.[3]||row?.id||"";
   const bookNameOf=row=>row?.[1]||row?.name||bookIdOf(row);
@@ -607,6 +587,35 @@ if (screen && !screen.dataset.independentReaderMounted) {
   if(typeof ttsService?.addListener==="function"){
     Promise.resolve(ttsService.addListener("state",event=>{void followAudioPlayback(event);})).catch(()=>{});
   }
+  const resolveCanonicalBook=bookName=>{
+    const normalized=String(bookName||"").trim().toLocaleLowerCase();
+    return BOOKS.find(row=>String(row[1]||"").toLocaleLowerCase()===normalized||String(row[3]||"").toLocaleLowerCase()===normalized)||null;
+  };
+  window.DailyWordHybridReader={
+    async getChapterVerses(bookName,chapterNo){
+      const row=resolveCanonicalBook(bookName);
+      if(!row)throw new Error("Bible book not found: "+bookName);
+      return getChapterVerses("KJV",row[3],Number(chapterNo)||1);
+    },
+    async getVerseText(bookName,chapterNo,verseNo){
+      const rows=await this.getChapterVerses(bookName,chapterNo);
+      const targetVerse=Number(verseNo)||1;
+      const row=rows.find(item=>Number(item.verse)<=targetVerse&&Number(item.verseEnd||item.verse)>=targetVerse);
+      if(!row)throw new Error("The requested verse is not available in the offline KJV.");
+      return row.text;
+    },
+    async openReference(bookName,chapterNo,verseNo=1){
+      const row=resolveCanonicalBook(bookName);
+      if(!row)throw new Error("Bible book not found: "+bookName);
+      if(!state.availableBooks.some(item=>bookIdOf(item)===row[3])){
+        state.translation="KJV";
+        translation.value="KJV";
+        await updateBookOptions();
+      }
+      await openPassage(row[3],Number(chapterNo)||1,Number(verseNo)||1);
+      panel.scrollIntoView({behavior:"smooth",block:"start"});
+    }
+  };
   layout.value=state.layout;
   translation.value=state.translation;
   updateBookOptions().then(()=>openPassage()).catch(error=>setStatus("Could not prepare the selected translation: "+(error?.message||"unknown error")));
