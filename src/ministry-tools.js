@@ -10,6 +10,12 @@ const dictionarySource=$("ministry-dictionary-source"),dictionaryQuery=$("minist
 const scriptureModal=$("ministry-scripture-modal"),scriptureTitle=$("ministry-scripture-title"),scriptureBody=$("ministry-scripture-body");
 const audioPlugin=window.Capacitor?.Plugins?.DailyWordTts||null;
 let commentarySections=[], commentaryLoadToken=0, commentaryAudioPaused=false, activeCommentary=null;
+function openMinistrySelect(select){
+ if(!select||select.disabled)return;
+ if(window.DW365Selects?.open(select))return;
+ try{if(typeof select.showPicker==="function")select.showPicker();else select.focus();}
+ catch{select.focus();}
+}
 function fill(select,rows,value,label){
  if(!select)return;
  select.replaceChildren();
