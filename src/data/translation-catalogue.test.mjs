@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { TRANSLATIONS, API_BIBLE_IDS, getTranslation, isClearedForOfflineDistribution } from "./translation-catalogue.mjs";
 
 test("PWA translation catalogue is represented without dropping editions", () => {
-  const expected=["KJV","KJVLITE","NLT","AMP","MSG","BSB","WEY","LXX","IBO","LSG","OST","BLI","HAU","HEB","GRK","LAT","LXXEXT","OYCB"];
+  const expected=["KJV","KJVLITE","NLT","AMP","MSG","BSB","WEY","LXX","OYCB","IBO","LSG","OST","BLI","HAU","HEB","GRK","LAT","LXXEXT"];
   assert.deepEqual(TRANSLATIONS.map(item=>item.id),expected);
 });
 
