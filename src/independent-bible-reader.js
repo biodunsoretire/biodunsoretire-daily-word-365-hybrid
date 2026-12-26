@@ -1,8 +1,8 @@
-import { BOOKS } from "./data/programme-365.mjs";
+import { BOOKS, getReaderVerseCount } from "./data/programme-365.mjs";
 import { renderChapter } from "./data/bible-reader-renderer.mjs";
 import { clampPassage, makeVerseOptions } from "./independent-bible-reader-core.mjs";
 import {
-  getTranslationOptions, getReaderBookOptions, getChapterNumbers, getChapterVerses,
+  getTranslationOptions, getReaderBookOptions, getChapterVerses,
   getTranslationNotice, getTranslationAudioPolicy
 } from "./translation-service.mjs";
 
@@ -132,7 +132,17 @@ if (screen && !screen.dataset.independentReaderMounted) {
   strongHead.append(strongTitle,strongClose);strongCard.append(strongHead,strongBody);strongDialog.append(strongCard);strongDialog.hidden=true;
   panel.append(heading,nav,controls,preferences,verseActions,searchDetails,audioDetails,status,verses,strongDialog);
 
-  const bookRow=()=>state.availableBooks.find(row=>row[3]===state.book)||state.availableBooks[0]||null;
+  const bookIdOf=row=>row?.[3]||row?.id||"";
+  const bookNameOf=row=>row?.[1]||row?.name||bookIdOf(row);
+  const bookRow=()=>state.availableBooks.find(row=>bookIdOf(row)===state.book)||state.availableBooks[0]||null;
+  const chaptersForBook=row=>Array.isArray(row?.chapters)?row.chapters.map(Number):Array.from({length:Math.max(1,Number(row?.[2])||1)},(_,index)=>index+1);
+  const verseCountFor=(bookId,chapterNo)=>getReaderVerseCount(bookId,chapterNo);
+  const populateVerseOptions=count=>{
+    const total=Math.max(1,Number(count)||1);
+    verse.replaceChildren(...makeVerseOptions(total).map(number=>new Option(String(number),String(number))));
+    state.verse=Math.min(Math.max(1,Number(state.verse)||1),total);
+    verse.value=String(state.verse);
+  };
   const persist=()=>{try{localStorage.setItem("dw365-independent-reader-passage",JSON.stringify({translation:state.translation,book:state.book,chapter:state.chapter,verse:state.verse,layout:state.layout}));}catch{}};
   const setStatus=message=>{status.textContent=message;};
   async function updateBookOptions(){
@@ -140,18 +150,18 @@ if (screen && !screen.dataset.independentReaderMounted) {
     const rows=await getReaderBookOptions(requestedTranslation,BOOKS);
     if(requestedTranslation!==state.translation)return false;
     state.availableBooks=rows;
-    book.replaceChildren(...state.availableBooks.map(row=>new Option(row[1],row[3])));
-    if(!state.availableBooks.some(row=>row[3]===state.book))state.book=state.availableBooks[0]?.[3]||"GEN";
+    book.replaceChildren(...state.availableBooks.map(row=>new Option(bookNameOf(row),bookIdOf(row))));
+    if(!state.availableBooks.some(row=>bookIdOf(row)===state.book))state.book=bookIdOf(state.availableBooks[0])||"GEN";
     book.value=state.book;
     return true;
   }
   function updateSelectors(count=1){
     const row=bookRow();
+    state.chapters=chaptersForBook(row);
     chapter.replaceChildren(...state.chapters.map(number=>new Option(String(number),String(number))));
     chapter.value=String(state.chapter);
-    verse.replaceChildren(...makeVerseOptions(count).map(number=>new Option(String(number),String(number))));
-    verse.value=String(state.verse);
-    book.value=row?.[3]||"";
+    populateVerseOptions(count);
+    book.value=bookIdOf(row);
   }
   let strongWorker=null,strongRequest=0;
   const strongPending=new Map();
@@ -210,19 +220,22 @@ if (screen && !screen.dataset.independentReaderMounted) {
     if(tail.textContent)parent.append(tail);
   }
   async function openPassage(bookId=state.book,chapterNo=state.chapter,verseNo=state.verse){
-    const row=state.availableBooks.find(item=>item[3]===bookId)||bookRow();
+    const row=state.availableBooks.find(item=>bookIdOf(item)===bookId)||bookRow();
     if(!row){setStatus("This translation has no available books in the current installation.");return;}
-    state.book=row[3];
+    state.book=bookIdOf(row);
+    state.chapters=chaptersForBook(row);
+    if(!state.chapters.length){setStatus("No chapters are available for this book.");return;}
+    state.chapter=state.chapters.includes(Number(chapterNo))?Number(chapterNo):state.chapters[0];
+    state.verse=Math.max(1,Number(verseNo)||1);
+    const provisionalVerseCount=verseCountFor(state.book,state.chapter);
+    chapter.replaceChildren(...state.chapters.map(number=>new Option(String(number),String(number))));
+    chapter.value=String(state.chapter);
+    populateVerseOptions(provisionalVerseCount);
+    book.value=state.book;
     const token=++state.request;
-    setStatus("Loading "+row[1]+" in "+state.translation+"…");
+    setStatus("Loading "+bookNameOf(row)+" "+state.chapter+" in "+state.translation+"…");
     try{
-      state.chapters=await getChapterNumbers(state.translation,row[3],row[2]);
-      if(!state.chapters.length)throw new Error("No chapters are available for this book in the selected edition.");
-      state.chapter=state.chapters.includes(Number(chapterNo))?Number(chapterNo):state.chapters[0];
-      chapter.replaceChildren(...state.chapters.map(number=>new Option(String(number),String(number))));
-      chapter.value=String(state.chapter);
-      book.value=state.book;
-      const loaded=await getChapterVerses(state.translation,row[3],state.chapter);
+      const loaded=await getChapterVerses(state.translation,state.book,state.chapter);
       if(token!==state.request)return;
       state.rows=loaded.filter(item=>Number(item.verse)>0);
       const count=Math.max(1,...state.rows.map(item=>Number(item.verseEnd||item.verse)||0));
@@ -536,15 +549,8 @@ if (screen && !screen.dataset.independentReaderMounted) {
       if(await updateBookOptions())await openPassage(target.book,target.chapter,target.verse);
     }catch(error){setStatus("Could not load the selected translation's book list: "+(error?.message||"unknown error"));}
   });
-  book.addEventListener("change",async()=>{
-    const selectedBook=book.value;
-    await openPassage(selectedBook,1,1);
-    if(book.value!==selectedBook||!chapter.options.length)return;
-    if(window.DW365Selects?.open(chapter))return;
-    try{if(typeof chapter.showPicker==="function")chapter.showPicker();else chapter.focus();}
-    catch{chapter.focus();}
-  });
-  chapter.addEventListener("change",()=>openPassage(state.book,chapter.value,1));
+  book.addEventListener("change",()=>{void openPassage(book.value,1,1);});
+  chapter.addEventListener("change",()=>{void openPassage(state.book,Number(chapter.value),1);});
   verse.addEventListener("change",()=>selectVerse(Number(verse.value)));
   layout.addEventListener("change",()=>{state.layout=layout.value;openPassage(state.book,state.chapter,state.verse);});
   previous.addEventListener("click",()=>{const index=state.chapters.indexOf(state.chapter);openPassage(state.book,state.chapters[Math.max(0,index-1)]||state.chapter,1);});
