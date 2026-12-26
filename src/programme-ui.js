@@ -302,6 +302,17 @@ $("plan-day-complete").addEventListener("change", event => {
 $("plan-reader-back").addEventListener("click", restorePlanDashboard);
 $("plan-reader-prev").addEventListener("click", () => openPlanChapter(activePlanIndex - 1));
 $("plan-reader-next").addEventListener("click", () => openPlanChapter(activePlanIndex + 1));
+$("plan-reader-verses").addEventListener("dw365:chapter-swipe",event=>{
+ const delta=Number(event.detail?.delta)||0;
+ if(!delta||!activePlanReference)return;
+ const bookIndex=BOOKS.findIndex(row=>row[1]===activePlanReference.name);
+ if(bookIndex<0)return;
+ let nextBook=BOOKS[bookIndex],nextChapter=Number(activePlanReference.c)+delta;
+ if(nextChapter<1){if(bookIndex===0)return;nextBook=BOOKS[bookIndex-1];nextChapter=Number(nextBook[2]);}
+ else if(nextChapter>Number(nextBook[2])){if(bookIndex>=BOOKS.length-1)return;nextBook=BOOKS[bookIndex+1];nextChapter=1;}
+ const sourceIndex=getDailyReading(planDay).findIndex(item=>item.name===nextBook[1]&&Number(item.c)===nextChapter);
+ void openPlanReference(nextBook[1],nextChapter,1,sourceIndex);
+});
 $("plan-reader-play-once").addEventListener("click", () => playPlanReaderAudio(false));
 $("plan-reader-play-repeat").addEventListener("click", () => playPlanReaderAudio(true));
 $("plan-reader-pause").addEventListener("click", togglePlanReaderPause);

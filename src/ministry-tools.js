@@ -98,6 +98,21 @@ bookSelect.addEventListener("change",()=>{populateChapters();setTimeout(()=>open
 chapterSelect.addEventListener("change",()=>{populateSections();setTimeout(()=>openMinistrySelect(sectionSelect),120);});
 sourceSelect.addEventListener("change",()=>{populateChapters();setTimeout(()=>openMinistrySelect(bookSelect),80);});
 sectionSelect.addEventListener("change",showCommentary);
+commentaryHost.addEventListener("dw365:chapter-swipe",event=>{
+ const delta=Number(event.detail?.delta)||0;
+ if(!delta)return;
+ const bookIndex=BOOKS.findIndex(row=>row[1]===bookSelect.value);
+ if(bookIndex<0)return;
+ let nextBook=BOOKS[bookIndex],nextChapter=(Number(chapterSelect.value)||1)+delta;
+ if(nextChapter<1){if(bookIndex===0)return;nextBook=BOOKS[bookIndex-1];nextChapter=Number(nextBook[2]);}
+ else if(nextChapter>Number(nextBook[2])){if(bookIndex>=BOOKS.length-1)return;nextBook=BOOKS[bookIndex+1];nextChapter=1;}
+ bookSelect.value=nextBook[1];
+ fill(chapterSelect,Array.from({length:Number(nextBook[2])},(_,i)=>i+1),n=>n,n=>"Chapter "+n);
+ chapterSelect.value=String(nextChapter);
+ window.DW365Selects?.refresh(bookSelect);
+ window.DW365Selects?.refresh(chapterSelect);
+ populateSections();
+});
 
 function commentaryLabel(section){
  const source=sourceSelect.value==="matthew-henry"?"Matthew Henry":"John Gill";
@@ -156,7 +171,16 @@ if(audioPlugin?.addListener)audioPlugin.addListener("state",state=>{
  $("ministry-commentary-pause").textContent=commentaryAudioPaused?"Resume":"Pause";
  commentaryHost.querySelectorAll(".ministry-commentary-active").forEach(node=>node.classList.remove("is-speaking"));
  const active=commentaryHost.querySelector(".ministry-commentary-active");
- if(active&&state.label&&state.status!=="Finished reading"&&state.status!=="Stopped"){active.classList.add("is-speaking");active.scrollIntoView({behavior:"smooth",block:"nearest"});}
+ if(state.label&&state.status!=="Finished reading"&&state.status!=="Stopped"){
+  const sectionLabel=String(state.label).replace(/\s+· continuation \d+$/,"");
+  const spokenSection=commentarySections.find(item=>commentaryLabel(item)===sectionLabel);
+  if(spokenSection&&spokenSection!==activeCommentary){
+   sectionSelect.value=String(spokenSection.id);
+   showCommentary();
+  }
+  const speaking=commentaryHost.querySelector(".ministry-commentary-active");
+  if(speaking){speaking.classList.add("is-speaking");speaking.scrollIntoView({behavior:"smooth",block:"nearest"});}
+ }
  if(state.status)commentaryStatus.textContent=state.status;
  if(state.status==="Finished reading"||state.status==="Stopped"){commentaryAudioPaused=false;active?.classList.remove("is-speaking");}
 });

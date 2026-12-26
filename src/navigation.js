@@ -53,14 +53,25 @@
   function finish(point, origin) {
     if (!origin) return;
     const dx = point.x - origin.x, dy = point.y - origin.y;
+    const readerText = origin.target?.closest(
+      "#bible-verses, #independent-bible-reader .independent-reader-verses, #plan-reader-verses, #deep-study-reader-verses, #ministry-commentary-results"
+    );
     const onBibleText = !!origin.target?.closest("#bible-verses");
-    // Keep chapter swipes distinct from section navigation. A section change
-    // requires a deliberate longer horizontal gesture, reducing accidental
-    // exits from the Bible Reader while scrolling or handling its controls.
-    if (Math.abs(dx) < (onBibleText ? 65 : 110) || Math.abs(dx) < Math.abs(dy) * 1.45) return;
-    if (onBibleText && Math.abs(dx) < 145) return;
+    // Keep the original section-swipe thresholds: 145px in the Bible text
+    // and 110px elsewhere. Reader-only gestures use the shorter band below.
+    if (Math.abs(dx) < (readerText ? 65 : 110) || Math.abs(dx) < Math.abs(dy) * 1.45) return;
     const now = Date.now();
-    if (now - lastSwipeAt < 450) return; // avoid handling the same touch twice
+    if (now - lastSwipeAt < 450) return;
+    const chapterSwipeLimit = onBibleText ? 125 : 100;
+    if (readerText && Math.abs(dx) <= chapterSwipeLimit) {
+      lastSwipeAt = now;
+      readerText.dispatchEvent(new CustomEvent("dw365:chapter-swipe", {
+        bubbles:true, detail:{delta:dx < 0 ? 1 : -1}
+      }));
+      return;
+    }
+    if (readerText && !onBibleText && Math.abs(dx) < 110) return;
+    if (onBibleText && Math.abs(dx) < 145) return;
     const index = order.indexOf(active), next = index + (dx < 0 ? 1 : -1);
     if (next >= 0 && next < order.length) {
       lastSwipeAt = now;
