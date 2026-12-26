@@ -7,6 +7,8 @@ const readerCss = await readFile(new URL("../independent-bible-reader.css", impo
 const html = await readFile(new URL("../index.html", import.meta.url), "utf8");
 const translationService = await readFile(new URL("../translation-service.mjs", import.meta.url), "utf8");
 const displaySettings = await readFile(new URL("../display-settings.js", import.meta.url), "utf8");
+const memoryVerse = await readFile(new URL("../memory-verse.js", import.meta.url), "utf8");
+const programmeUi = await readFile(new URL("../programme-ui.js", import.meta.url), "utf8");
 
 test("independent Reader lets users choose the number and identity of comparison editions", () => {
   assert.match(reader, /Number of translations/);
@@ -192,9 +194,17 @@ test("Compare results provide a close control", () => {
 
 test("Active Reader supplies the shared offline Bible API required by Memory Verse and Deep Study", () => {
   assert.match(reader, /window\.DailyWordHybridReader=\{/);
-  assert.match(reader, /async getChapterVerses\(bookName,chapterNo\)/);
-  assert.match(reader, /async getVerseText\(bookName,chapterNo,verseNo\)/);
-  assert.match(reader, /async openReference\(bookName,chapterNo,verseNo=1\)/);
+  assert.match(reader, /async getChapterVerses\(bookName,chapterNo,translationId=state\.translation\)/);
+  assert.match(reader, /async getVerseText\(bookName,chapterNo,verseNo,translationId=state\.translation\)/);
+  assert.match(reader, /async openReference\(bookName,chapterNo,verseNo=1,translationId=null\)/);
+});
+test("Memory Verse is fixed to KJV Lite and opens its exact verse in the Bible Reader", () => {
+  assert.match(programmeUi, /getVerseText\(target\.book, target\.chap, target\.verse, "KJVLITE"\)/);
+  assert.match(programmeUi, /openReference\(target\.book, target\.chap, target\.verse, "KJVLITE"\)/);
+  assert.match(programmeUi, /\(KJV Lite\)/);
+  assert.doesNotMatch(memoryVerse, /API_TRANSLATIONS|compareTranslations|memory-compare-toggle/);
+  assert.doesNotMatch(memoryVerse, /\(KJV\)/);
+  assert.doesNotMatch(html, /memory-compare-toggle|memory-compare-box/);
 });
 test("Deep Study no longer depends on the retired legacy Bible Reader element", async () => {
   const deepStudy = await readFile(new URL("../deep-study-reader.js", import.meta.url), "utf8");
