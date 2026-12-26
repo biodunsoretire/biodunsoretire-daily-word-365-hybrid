@@ -211,6 +211,7 @@ test("Memory Verse is fixed to KJV Lite, retains comparison, and uses readable b
   assert.doesNotMatch(memoryVerse, /\(KJV\)\\n\$\{plainText\}/);
 });
 test("Opening a Memory Verse updates the visible Book dropdown as well as the selected chapter and verse", () => {
+  assert.match(reader, /book\\.value=bookIdOf\\(row\\);\\s*window\\.DW365Selects\\?\\.refresh\\(book\\)/);
   assert.match(reader, /panel\.scrollIntoView\(\{behavior:"auto",block:"start"\}\);[\s\S]*?verses\.querySelector\("#independent-verse-"\+state\.verse\)\?\.scrollIntoView\(\{behavior:"smooth",block:"center"\}\)/);
 });
 test("Chapter audio introduces every chapter before its first verse in both Bible readers", async () => {
