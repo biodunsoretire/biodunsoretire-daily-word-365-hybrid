@@ -569,7 +569,7 @@ import { BOOKS } from "./data/programme-365.mjs";
     resetDeepVerseOptions();
     status.textContent="Choose a chapter to continue the Deep Study passage.";
     updateReturnToDailyVisibility();
-    openDeepSelect(navChapter);
+    setTimeout(() => { window.DW365Selects?.refresh(navChapter); openDeepSelect(navChapter); }, 100);
   });
   navChapter?.addEventListener("change", () => {
     if (!activeContext || !Number(navChapter.value)) return;
