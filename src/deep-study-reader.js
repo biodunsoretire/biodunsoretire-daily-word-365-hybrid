@@ -439,17 +439,20 @@ import { BOOKS, getReaderVerseCount } from "./data/programme-365.mjs";
     if (navBook) {
       if (!navBook.options.length) BOOKS.forEach(row => { const option=document.createElement("option"); option.value=row[1]; option.textContent=row[1]; navBook.append(option); });
       navBook.value = bookName;
+      // The enhanced select keeps its own visible label; refresh it whenever
+      // the active book is restored, including Return to Today's Study.
+      window.DW365Selects?.refresh(navBook);
     }
     if (navChapter) {
       navChapter.replaceChildren();
-      const placeholder=document.createElement("option"); placeholder.value=""; placeholder.textContent="Choose chapter…"; navChapter.append(placeholder);
+      const placeholder=document.createElement("option"); placeholder.value=""; placeholder.textContent=""; navChapter.append(placeholder);
       for (let n=1;n<=Number(bookRow[2]||0);n++) { const option=document.createElement("option"); option.value=String(n); option.textContent=String(n); navChapter.append(option); }
       navChapter.value = Number(chapterNumber)>0 ? String(chapterNumber) : "";
       navChapter.disabled = navChapter.options.length <= 1;
     }
     if (navVerse) {
       navVerse.replaceChildren();
-      const placeholder=document.createElement("option"); placeholder.value=""; placeholder.textContent="Choose verse…"; navVerse.append(placeholder);
+      const placeholder=document.createElement("option"); placeholder.value=""; placeholder.textContent=""; navVerse.append(placeholder);
       const count = Number(chapterNumber)>0 ? getReaderVerseCount(bookRow[3], chapterNumber) : 0;
       for (let n=1;n<=count;n++) { const option=document.createElement("option"); option.value=String(n); option.textContent=String(n); navVerse.append(option); }
       navVerse.value = Number(verseNumber)>0 && Number(verseNumber)<=count ? String(verseNumber) : "";
@@ -488,6 +491,16 @@ import { BOOKS, getReaderVerseCount } from "./data/programme-365.mjs";
     status.textContent = "Loading the offline study chapter…";
     host.replaceChildren();
     panel.scrollIntoView({ behavior: "auto", block: "start" });
+    // Retain a guarded animation-frame recovery for layouts that leave the
+    // panel entirely outside the viewport; do not repeat the normal opening
+    // scroll after asynchronous verse rendering.
+    requestAnimationFrame(() => {
+      if (panel.hidden) return;
+      const bounds = panel.getBoundingClientRect();
+      if (bounds.bottom < 0 || bounds.top > window.innerHeight) {
+        panel.scrollIntoView({ behavior: "auto", block: "start" });
+      }
+    });
     try {
       const verses = await reader.getChapterVerses(context.book, context.chapter);
       if (token !== requestToken) return;
@@ -495,7 +508,7 @@ import { BOOKS, getReaderVerseCount } from "./data/programme-365.mjs";
       populateDeepNavigator(context.book, context.chapter, context.verse);
       if (navVerse) {
         navVerse.replaceChildren();
-        const placeholder=document.createElement("option"); placeholder.value=""; placeholder.textContent="Choose verse…"; navVerse.append(placeholder);
+        const placeholder=document.createElement("option"); placeholder.value=""; placeholder.textContent=""; navVerse.append(placeholder);
         verses.filter(row=>row.verse).forEach(row=>{const option=document.createElement("option");option.value=String(row.verse);option.textContent=String(row.verse);navVerse.append(option);});
         navVerse.value=context.verse?String(context.verse):"";
         navVerse.disabled=navVerse.options.length<=1;
@@ -535,9 +548,9 @@ import { BOOKS, getReaderVerseCount } from "./data/programme-365.mjs";
       host.replaceChildren(fragment);
       status.textContent = `${context.book} ${context.chapter} · ${reader.getSelectedTranslationName?.() || activeRenderedTranslation}` +
         (isbeAvailable ? ` · ${linkedVerseCount} ISBE links` : " · ISBE not yet saved; prepare resources while online");
-      // Keep every Deep Study opening anchored at the reader heading, not at
-      // the first verse/section or the last navigator position.
-      requestAnimationFrame(() => panel.scrollIntoView({ behavior: "auto", block: "start" }));
+      // The panel was positioned once when opened. Do not scroll it again
+      // after asynchronous verse rendering: the second scroll caused a visible
+      // downward jump after the opening sectional heading.
     } catch (error) {
       if (token !== requestToken) return;
       status.textContent = error?.message || "The Deep Study chapter could not be loaded.";
@@ -561,8 +574,10 @@ import { BOOKS, getReaderVerseCount } from "./data/programme-365.mjs";
   function updateReturnToDailyVisibility() {
     if (!returnToDaily) return;
     const hasDailyTarget = Boolean(dailyStudyContext?.book && Number(dailyStudyContext?.chapter));
-    const isDailyChapter = hasDailyTarget && activeContext?.book === dailyStudyContext.book && Number(activeContext?.chapter) === Number(dailyStudyContext.chapter);
-    returnToDaily.hidden = !hasDailyTarget || isDailyChapter;
+    const isDailyPassage = hasDailyTarget && activeContext?.book === dailyStudyContext.book &&
+      Number(activeContext?.chapter) === Number(dailyStudyContext.chapter) &&
+      Number(activeContext?.verse || 1) === Number(dailyStudyContext?.verse || 1);
+    returnToDaily.hidden = !hasDailyTarget || isDailyPassage;
   }
   function openDeepSelect(select) {
     if (!select || select.disabled) return;
@@ -574,7 +589,7 @@ import { BOOKS, getReaderVerseCount } from "./data/programme-365.mjs";
     if (!navVerse) return;
     navVerse.replaceChildren();
     const placeholder=document.createElement("option");
-    placeholder.value=""; placeholder.textContent="Choose verse…";
+    placeholder.value=""; placeholder.textContent="";
     navVerse.append(placeholder); navVerse.disabled=true;
   }
   function populateDeepBookChapters(bookName) {
@@ -582,7 +597,7 @@ import { BOOKS, getReaderVerseCount } from "./data/programme-365.mjs";
     const bookRow=BOOKS.find(row=>row[1]===bookName);
     navChapter.replaceChildren();
     const placeholder=document.createElement("option");
-    placeholder.value=""; placeholder.textContent="Choose chapter…";
+    placeholder.value=""; placeholder.textContent="";
     navChapter.append(placeholder);
     for(let n=1;n<=(bookRow?.[2]||0);n++){
       const option=document.createElement("option");
@@ -608,7 +623,7 @@ import { BOOKS, getReaderVerseCount } from "./data/programme-365.mjs";
     open({...activeContext,chapter:Number(navChapter.value),verse:0});
     setTimeout(()=>openDeepSelect(navVerse),120);
   });
-  navVerse?.addEventListener("change", () => { const number=Number(navVerse.value); if(!number)return; host.querySelectorAll(".deep-study-verse.is-anchor").forEach(node=>node.classList.remove("is-anchor")); const row=host.querySelector("#deep-study-verse-"+number); if(row){row.scrollIntoView({behavior:"smooth",block:"center"});row.classList.add("is-anchor");if(activeContext)activeContext.verse=number;} });
+  navVerse?.addEventListener("change", () => { const number=Number(navVerse.value); if(!number)return; host.querySelectorAll(".deep-study-verse.is-anchor").forEach(node=>node.classList.remove("is-anchor")); const row=host.querySelector("#deep-study-verse-"+number); if(row){row.scrollIntoView({behavior:"smooth",block:"center"});row.classList.add("is-anchor");if(activeContext)activeContext.verse=number;updateReturnToDailyVisibility();} });
   host.addEventListener("dw365:chapter-swipe",event=>{
     const delta=Number(event.detail?.delta)||0;
     if(!delta||!activeContext)return;
