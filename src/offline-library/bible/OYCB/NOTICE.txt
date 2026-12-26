@@ -1,0 +1,24 @@
+OPEN YORUBA CONTEMPORARY BIBLE (OYCB) — SCRIPTURE DATA NOTICE
+
+Original work: Open Yoruba Contemporary Bible (2017)
+Copyright: © 2009, 2017 Biblica, Inc.
+Original source: eBible.org Yoruba Bible (ID: yor), https://ebible.org/bible/details.php?id=yor
+Original work availability: https://www.biblica.com/ and https://open.bible/
+Source format: USFM
+Daily Word 365 distribution format: per-book compressed chapter JSON (.json.gz)
+Conversion: USFM Scripture data was structurally converted to chapter JSON for offline reader integration. No intentional changes to the Yoruba Scripture wording are made by this conversion.
+Licence: Creative Commons Attribution-ShareAlike 4.0 International (CC BY-SA 4.0)
+Licence text: https://creativecommons.org/licenses/by-sa/4.0/
+
+Copyright-page notice for this converted edition:
+
+Open Yoruba Contemporary Bible (OYCB)
+Copyright © 2009, 2017 by Biblica, Inc.
+
+The original work by Biblica, Inc. is available for free at www.biblica.com and open.bible.
+
+Changes made: the source USFM data was converted into compressed per-book chapter JSON to support Daily Word 365 offline reading. No intentional changes were made to the Yoruba Scripture wording. This is a format conversion; the Scripture data and redistributed adaptations are made available under CC BY-SA 4.0.
+
+This Scripture data and the format-converted collection are made available under CC BY-SA 4.0. Any redistributed adaptations of this Scripture data must be made available under the same licence. Daily Word 365 is an independent application; Biblica does not endorse this application or its use.
+
+The translation is labelled “Open Yoruba Contemporary Bible (OYCB)” in Daily Word 365. The registered Biblica trademark is not used as an app/product mark.
