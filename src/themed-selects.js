@@ -49,8 +49,13 @@
 
   function enhance(select) {
     if (enhanced.has(select) || select.multiple || Number(select.size) > 1 || select.closest(".dw365-select-enhanced")) return;
+    const computed = getComputedStyle(select);
     const wrapper = document.createElement("span");
     wrapper.className = "dw365-select-enhanced";
+    wrapper.style.flex = computed.flex;
+    wrapper.style.width = computed.width;
+    wrapper.style.minWidth = computed.minWidth;
+    wrapper.style.maxWidth = computed.maxWidth;
     const trigger = document.createElement("button");
     trigger.type = "button";
     trigger.className = "dw365-select-trigger";
@@ -72,10 +77,6 @@
     function sync() {
       const selected = select.selectedOptions?.[0];
       trigger.textContent = selected ? (selected.label || selected.textContent) : "Select…";
-      const arrow = document.createElement("span");
-      arrow.setAttribute("aria-hidden", "true");
-      arrow.textContent = "▾";
-      trigger.append(arrow);
       trigger.disabled = select.disabled;
       trigger.setAttribute("aria-label", select.getAttribute("aria-label") || select.labels?.[0]?.textContent?.trim() || "Choose an option");
       menu.querySelectorAll('[role="option"]').forEach((item, i) => item.setAttribute("aria-selected", String(i === select.selectedIndex)));
