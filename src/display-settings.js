@@ -33,6 +33,7 @@
     // The root rem scale keeps interface typography consistent across every section.
     root.style.fontSize = (16 * appTextScale) + "px";
     root.style.setProperty("--dw365-app-font", appFonts[appFont]);
+    root.style.setProperty("--dw365-ui-copy-size", (13 * appTextScale) + "px");
     root.style.fontFamily = appFonts[appFont];
     root.style.setProperty("--dw-app-text-scale", String(appTextScale));
     root.style.setProperty("--dw-scripture-size", (size * 16) + "px");
