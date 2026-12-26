@@ -600,10 +600,12 @@ import { BOOKS, getReaderVerseCount } from "./data/programme-365.mjs";
     status.textContent="Choose a chapter to continue the Deep Study passage.";
     updateReturnToDailyVisibility();
     window.DW365Selects?.refresh(navChapter);
+    setTimeout(()=>openDeepSelect(navChapter),80);
   });
   navChapter?.addEventListener("change", () => {
     if (!activeContext || !Number(navChapter.value)) return;
     open({...activeContext,chapter:Number(navChapter.value),verse:0});
+    setTimeout(()=>openDeepSelect(navVerse),120);
   });
   navVerse?.addEventListener("change", () => { const number=Number(navVerse.value); if(!number)return; host.querySelectorAll(".deep-study-verse.is-anchor").forEach(node=>node.classList.remove("is-anchor")); const row=host.querySelector("#deep-study-verse-"+number); if(row){row.scrollIntoView({behavior:"smooth",block:"center"});row.classList.add("is-anchor");if(activeContext)activeContext.verse=number;} });
   window.DailyWordHybridDeepStudy = { open, close: restoreProgramme };
