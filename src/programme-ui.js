@@ -251,9 +251,14 @@ async function renderMemory() {
   $("memory-week-prev").disabled = memoryWeek === 1;
   $("memory-week-next").disabled = memoryWeek === 53;
   $("memory-source").textContent = `From Sunday Deep Study · Day ${target.sundayDay}`;
-  $("memory-reference").textContent = `${target.book} ${target.chap}:${target.verse} (KJV)`;
+  $("memory-reference").textContent = `${target.book} ${target.chap}:${target.verse} (KJV Lite)`;
   $("memory-verse-text").textContent = "Loading the weekly memory verse…";
-  $("memory-open").onclick = () => openReference(target.book, target.chap, target.verse);
+  $("memory-open").onclick = () => {
+    window.DailyWordHybridNavigation?.show("bible");
+    const activeReader = window.DailyWordHybridReader;
+    if (!activeReader?.openReference) { status("The Bible Reader is still preparing. Please try again in a moment."); return; }
+    activeReader.openReference(target.book, target.chap, target.verse, "KJVLITE").catch(error => status(error?.message || "The memory verse could not be opened in Bible Reader."));
+  };
   try {
     let reader = window.DailyWordHybridReader;
     for (let attempt = 0; (!reader || typeof reader.getVerseText !== "function") && attempt < 30; attempt += 1) {
@@ -261,12 +266,12 @@ async function renderMemory() {
       reader = window.DailyWordHybridReader;
     }
     if (!reader || typeof reader.getVerseText !== "function") throw new Error("The offline Bible Reader is not ready yet.");
-    const verse = await reader.getVerseText(target.book, target.chap, target.verse);
+    const verse = await reader.getVerseText(target.book, target.chap, target.verse, "KJVLITE");
     if (token !== memoryRequestToken || requestedWeek !== memoryWeek) return;
     $("memory-verse-text").textContent = verse;
     activeMemoryText = verse;
     window.dispatchEvent(new CustomEvent("dw365:memory-verse-updated", { detail: {
-      book: target.book, chapter: target.chap, verse: target.verse, week: requestedWeek, text: verse
+      book: target.book, chapter: target.chap, verse: target.verse, week: requestedWeek, translation: "KJVLITE", text: verse
     }}));
     renderHomeSummary();
   } catch (error) {
