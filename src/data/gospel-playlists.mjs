@@ -12,6 +12,9 @@ export function getGospelPlaylist(bookId) {
   if (!item) return null;
   return {
     ...item,
+    language: "yo",
+    companionTranslation: "OYCB",
+    resourceType: "audio",
     youtubeUrl: "https://www.youtube.com/playlist?list=" + item.playlistId,
     embedUrl: "https://www.youtube-nocookie.com/embed/videoseries?list=" + item.playlistId
   };
