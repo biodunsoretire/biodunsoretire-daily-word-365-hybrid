@@ -74,6 +74,15 @@ test("independent Reader follows native background audio and highlights the spok
   assert.match(readerCss, /\.independent-verse\.is-speaking/);
 });
 
+test("audio-follow highlighting has distinct high-contrast colours for every dark theme", () => {
+  assert.match(readerCss, /\.independent-verse\.is-speaking\{[^}]*var\(--dw-reader-speaking-bg/);
+  assert.match(readerCss, /\.independent-verse\.is-speaking\{[^}]*var\(--dw-reader-speaking-text/);
+  assert.match(readerCss, /\.independent-verse\.is-speaking\{[^}]*var\(--dw-reader-speaking-border/);
+  for (const theme of ["black","gray","sapphire","olive","rosewood"]) {
+    assert.match(readerCss, new RegExp('html\\\\[data-dw-theme="' + theme + '"\\\\]\\\\{[^}]*--dw-reader-speaking-bg:[^}]*--dw-reader-speaking-text:[^}]*--dw-reader-speaking-border:'));
+  }
+});
+
 test("continuous Bible audio replenishes the native queue until the end of the book", () => {
   assert.match(reader, /async function refillContinuousQueue\(\)/);
   assert.match(reader, /detail\.needMore&&activeAudioQueue/);
