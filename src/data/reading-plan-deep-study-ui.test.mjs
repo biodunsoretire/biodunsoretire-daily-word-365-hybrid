@@ -41,7 +41,7 @@ test("Deep Study always returns the viewport to its reader heading after opening
 
 
 test("Scripture size and font controls override app typography in all scripture reader windows", async () => {
-  const displaySettings = await readFile(new URL("../display-settings.js", root), "utf8");
+  const displaySettings = await readFile(new URL("display-settings.js", root), "utf8");
   assert.match(html, /#bible-reader #bible-verses/);
   assert.match(html, /\.independent-reader-verses/);
   assert.match(html, /#plan-reader-verses \.deep-study-verse/);
