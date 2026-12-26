@@ -8,8 +8,8 @@ const byId=new Map(registry.editions.map(item=>[item.id,item]));
 
 test("provenance register contains every active reader edition exactly once",()=>{
   assert.equal(registry.schemaVersion,1);
-  assert.equal(registry.editions.length,17)
-  assert.equal(byId.size,17);
+  assert.equal(registry.editions.length,18)
+  assert.equal(byId.size,18);
   assert.deepEqual([...byId.keys()].sort(),TRANSLATIONS.map(item=>item.id).sort());
   for(const item of registry.editions){
     assert.ok(item.name&&item.language&&item.coverage&&item.source&&item.sourceUrl&&item.licence&&item.licenceUrl&&item.rightsStatus&&item.delivery&&item.attribution&&item.changes,item.id+" is missing provenance fields");
@@ -17,8 +17,13 @@ test("provenance register contains every active reader edition exactly once",()=
   }
 });
 
-test("restricted Yoruba editions are absent from the active register",()=>{
- assert.equal(byId.has("YOR"),false);assert.equal(byId.has("OYCB"),false);assert.equal(registry.editions.some(item=>item.language.toLowerCase()==="yoruba"),false);
+test("restricted legacy Yoruba edition remains absent while licensed OYCB is active",()=>{
+ assert.equal(byId.has("YOR"),false);
+ assert.equal(byId.has("OYCB"),true);
+ assert.equal(byId.get("OYCB").rightsStatus,"cleared-with-conditions");
+ assert.equal(byId.get("OYCB").delivery,"offline");
+ assert.match(byId.get("OYCB").licence,/CC BY-SA 4.0/);
+ assert.equal(byId.get("OYCB").language,"Yoruba");
 });
 
 test("API.Bible translations remain restricted rather than cleared for offline redistribution",()=>{
