@@ -102,11 +102,14 @@ test("independent Reader Scripture typography follows the shared Scripture size 
   assert.match(readerCss, /\.independent-reader-verses\{[^}]*font-size:var\(--dw-scripture-size/);
 });
 
-test("saved and selected Reader highlights use accessible theme-specific dark colours", () => {
+test("saved and selected Reader highlights use readable high-contrast dark-theme colours", () => {
   assert.match(readerCss, /\.independent-verse\.is-highlighted\{[^}]*var\(--dw-reader-highlight-bg/);
+  assert.match(readerCss, /\.independent-verse\.is-highlighted\{[^}]*var\(--dw-reader-highlight-text/);
   assert.match(readerCss, /\.independent-verse\.is-selected\{[^}]*var\(--dw-reader-selection-bg/);
+  assert.match(readerCss, /\.independent-verse\.is-selected\{[^}]*var\(--dw-reader-selection-text/);
+  assert.doesNotMatch(readerCss, /\\\\n/);
   for (const theme of ["black","gray","sapphire","olive","rosewood"]) {
-    assert.match(readerCss, new RegExp('html\\[data-dw-theme="' + theme + '"\\]\\{[^}]*--dw-reader-highlight-bg:[^}]*--dw-reader-selection-bg:', "s"));
+    assert.match(readerCss, new RegExp('html\\[data-dw-theme="' + theme + '"\\]\\{[^}]*--dw-reader-highlight-bg:[^}]*--dw-reader-highlight-text:[^}]*--dw-reader-selection-bg:[^}]*--dw-reader-selection-text:', "s"));
   }
 });
 
