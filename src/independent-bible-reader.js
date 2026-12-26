@@ -568,7 +568,7 @@ if (screen && !screen.dataset.independentReaderMounted) {
       while(session.nextChapterIndex<session.chapters.length&&loadedChapters<3){
         const chapterNo=session.chapters[session.nextChapterIndex++];
         const rows=await getChapterVerses(session.translation,session.bookId,chapterNo);
-        batch.push(...rows.map(row=>({book:session.bookName,chapter:chapterNo,verse:Number(row.verse),text:row.text,label:session.bookName+" "+chapterNo+":"+row.verse})));
+        batch.push(...rows.map(row=>({book:session.bookName,chapter:chapterNo,verse:Number(row.verse),text:Number(row.verse)===1?"Now reading chapter "+chapterNo+". "+row.text:row.text,label:session.bookName+" "+chapterNo+":"+row.verse})));
         loadedChapters++;
       }
       if(session.id!==audioQueueSession)return;
@@ -636,7 +636,7 @@ if (screen && !screen.dataset.independentReaderMounted) {
         chapters.push({chapter:nextChapter,rows});
       }
     }
-    const queue=chapters.flatMap(item=>item.rows.map(verseRow=>({book:row[1],chapter:item.chapter,verse:Number(verseRow.verse),text:verseRow.text,label:row[1]+" "+item.chapter+":"+verseRow.verse})));
+    const queue=chapters.flatMap(item=>item.rows.map(verseRow=>({book:row[1],chapter:item.chapter,verse:Number(verseRow.verse),text:mode!=="verse"&&Number(verseRow.verse)===1?"Now reading chapter "+item.chapter+". "+verseRow.text:verseRow.text,label:row[1]+" "+item.chapter+":"+verseRow.verse})));
     const selected=mode==="verse"?queue.filter(item=>item.chapter===state.chapter&&item.verse===state.verse):queue;
     if(sessionId!==audioQueueSession)return;
     if(!selected.length){setStatus("No readable verses are available for audio in this passage.");return;}
@@ -739,7 +739,9 @@ if (screen && !screen.dataset.independentReaderMounted) {
       }
       await openPassage(row[3],Number(chapterNo)||1,Number(verseNo)||1);
       if(previousTranslation!==state.translation)window.dispatchEvent(new CustomEvent("dw365:translation-changed",{detail:{translation:state.translation}}));
-      panel.scrollIntoView({behavior:"smooth",block:"start"});
+      // Scroll the reader into view first, then bring the requested verse past the sticky navigation.
+      panel.scrollIntoView({behavior:"auto",block:"start"});
+      verses.querySelector("#independent-verse-"+state.verse)?.scrollIntoView({behavior:"smooth",block:"center"});
     }
   };
   layout.value=state.layout;
