@@ -65,6 +65,19 @@ test("Bible search has progressive result loading with no fixed total result cei
   assert.doesNotMatch(reader, /limit=150/);
 });
 
+test("independent Reader preserves fast cascading Book → Chapter → Verse dropdown opening", () => {
+  assert.match(reader, /function openPicker\(select\)/);
+  assert.match(reader, /book\.addEventListener\("change",\(\)=>\{void openPassage\(book\.value,1,1\);setTimeout\(\(\)=>openPicker\(chapter\),80\);\}\)/);
+  assert.match(reader, /chapter\.addEventListener\("change",\(\)=>\{void openPassage\(state\.book,Number\(chapter\.value\),1\);setTimeout\(\(\)=>openPicker\(verse\),100\);\}\)/);
+});
+
+test("manual verse navigation invalidates audio while audio-follow verse updates do not", () => {
+  assert.match(reader, /function selectVerse\(number,fromAudio=false\)\{\s*if\(!fromAudio\)invalidateReaderAudio\(\);/);
+  assert.match(reader, /selectVerse\(spokenVerse,true\)/);
+  assert.match(reader, /const sessionId=audioQueueSession;try\{if\(state\.audioPaused\)/);
+  assert.match(reader, /if\(sessionId!==audioQueueSession\)return;pause\.textContent=/);
+});
+
 test("independent Reader follows native background audio and highlights the spoken verse", () => {
   assert.match(reader, /function followAudioPlayback\(detail\)/);
   assert.match(reader, /context!==\"reader-independent\"/);
