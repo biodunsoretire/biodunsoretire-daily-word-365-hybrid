@@ -88,9 +88,9 @@ function populateChapters(){
 fill(bookSelect,BOOKS,row=>row[1],row=>row[1]);
 window.DW365Selects?.refresh(bookSelect);
 populateChapters();
-bookSelect.addEventListener("change",()=>populateChapters());
-chapterSelect.addEventListener("change",()=>populateSections());
-sourceSelect.addEventListener("change",()=>populateSections());
+bookSelect.addEventListener("change",()=>{populateChapters();setTimeout(()=>openMinistrySelect(chapterSelect),80);});
+chapterSelect.addEventListener("change",()=>{populateSections();setTimeout(()=>openMinistrySelect(sectionSelect),120);});
+sourceSelect.addEventListener("change",()=>{populateChapters();setTimeout(()=>openMinistrySelect(bookSelect),80);});
 sectionSelect.addEventListener("change",showCommentary);
 
 function commentaryLabel(section){
