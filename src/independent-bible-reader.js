@@ -1,5 +1,5 @@
 import { BOOKS, getReaderVerseCount } from "./data/programme-365.mjs";
-import { getGospelPlaylist } from "./data/gospel-playlists.mjs";
+import { getGospelPlaylist, isGospelPlaylistAvailable } from "./data/gospel-playlists.mjs";
 import { renderChapter } from "./data/bible-reader-renderer.mjs";
 import { clampPassage, makeVerseOptions } from "./independent-bible-reader-core.mjs";
 import {
@@ -164,8 +164,8 @@ if (screen && !screen.dataset.independentReaderMounted) {
     const playlist=getGospelPlaylist(state.book);
     closeGospelPlayer();
     activeGospelPlaylist=playlist;
-    gospelPanel.hidden=!(playlist && state.translation===playlist.companionTranslation);
-    if(!playlist || state.translation!==playlist.companionTranslation)return;
+    gospelPanel.hidden=!isGospelPlaylistAvailable(state.book,state.translation);
+    if(!playlist || !isGospelPlaylistAvailable(state.book,state.translation))return;
     gospelTitle.textContent="Gbọ́ Bíbélì ní Èdè Yorùbá · "+playlist.book;
     gospelDescription.textContent="OYCB is selected. Listen to this Gospel chapter by chapter in Yoruba. Audio streams from YouTube and requires an internet connection; the OYCB Bible text is available offline.";
     gospelExternal.href=playlist.youtubeUrl;
