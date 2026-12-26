@@ -123,8 +123,8 @@ test("app-wide text size scales interface typography consistently across section
 });
 
 test("independent Reader Scripture typography follows the shared Scripture size and font controls", () => {
-  assert.match(reader, /const globalSize=document\.getElementById\("dw-font-size"\)/);
-  assert.match(reader, /sizeInput\.addEventListener\("input",\(\)=>forward\(globalSize,sizeInput,"input"\)\)/);
+  assert.doesNotMatch(reader, /Display settings|independent-reader-preferences/);
+  assert.match(readerCss, /font-size:var\(--dw-scripture-size/);
   assert.match(readerCss, /\.independent-reader-verses\{[^}]*font-family:var\(--dw-scripture-font/);
   assert.match(readerCss, /\.independent-reader-verses\{[^}]*font-size:var\(--dw-scripture-size/);
 });
@@ -187,4 +187,28 @@ test("Compare results provide a close control", () => {
   assert.match(reader, /Close comparison/);
   assert.match(reader, /compareClose\.addEventListener\("click"/);
   assert.match(reader, /showCompareHeading/);
+});
+
+test("Active Reader supplies the shared offline Bible API required by Memory Verse and Deep Study", () => {
+  assert.match(reader, /window\.DailyWordHybridReader=\{/);
+  assert.match(reader, /async getChapterVerses\(bookName,chapterNo\)/);
+  assert.match(reader, /async getVerseText\(bookName,chapterNo,verseNo\)/);
+  assert.match(reader, /async openReference\(bookName,chapterNo,verseNo=1\)/);
+});
+test("Deep Study no longer depends on the retired legacy Bible Reader element", async () => {
+  const deepStudy = await readFile(new URL("../deep-study-reader.js", import.meta.url), "utf8");
+  assert.doesNotMatch(deepStudy, /standardReader|bible-reader/);
+  assert.match(deepStudy, /window\.DailyWordHybridReader/);
+});
+test("Active Reader controls fit narrow screens and preserve the two-row audio and chapter layout", () => {
+  assert.match(readerCss, /grid-template-columns:repeat\(3,minmax\(0,1fr\)\)/);
+  assert.match(readerCss, /independent-reader-controls>label\{grid-column:1\/-1/);
+  assert.match(readerCss, /white-space:normal!important;overflow-wrap:anywhere!important/);
+  assert.match(readerCss, /independent-reader-nav label:not\(:first-child\) \.dw365-select-trigger\{font-size:\.82rem/);
+});
+test("global settings and wake controls float at opposite top corners without a background strip", () => {
+  assert.match(html, /position:fixed!important;top:calc\(env\(safe-area-inset-top,0px\) \+ 5px\)!important;left:8px!important;right:8px!important/);
+  assert.match(html, /justify-content:space-between!important/);
+  assert.match(html, /background:transparent!important;border:0!important/);
+  assert.match(html, /rgba\(255,255,255,\.4\)/);
 });

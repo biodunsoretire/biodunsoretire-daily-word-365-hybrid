@@ -7,7 +7,6 @@ import { BOOKS, getReaderVerseCount } from "./data/programme-365.mjs";
   const $ = id => document.getElementById(id);
   const panel = $("deep-study-reader");
   const programme = $("deep-study-programme");
-  const standardReader = $("bible-reader");
   const title = $("deep-study-reader-title");
   const theme = $("deep-study-reader-theme");
   const status = $("deep-study-reader-status");
@@ -30,7 +29,7 @@ import { BOOKS, getReaderVerseCount } from "./data/programme-365.mjs";
   const playRepeat = $("deep-study-play-repeat");
   const pauseAudio = $("deep-study-pause-audio");
   const stopAudio = $("deep-study-stop-audio");
-  if (!panel || !programme || !standardReader || !title || !theme || !status || !host || !back || !prepare || !modal || !modalTitle || !modalBody || !modalClose || !playOnce || !playRepeat || !pauseAudio || !stopAudio) return;
+  if (!panel || !programme || !title || !theme || !status || !host || !back || !prepare || !modal || !modalTitle || !modalBody || !modalClose || !playOnce || !playRepeat || !pauseAudio || !stopAudio) return;
 
   let activeContext = null;
   let dailyStudyContext = null;
@@ -423,7 +422,6 @@ import { BOOKS, getReaderVerseCount } from "./data/programme-365.mjs";
     requestToken += 1;
     panel.hidden = true;
     programme.hidden = false;
-    standardReader.hidden = false;
     if (activeContext?.day) {
       const dayLabel = $("study-day-label");
       if (dayLabel) dayLabel.textContent = `Day ${activeContext.day} of 365`;
@@ -478,7 +476,6 @@ import { BOOKS, getReaderVerseCount } from "./data/programme-365.mjs";
     }
     updateReturnToDailyVisibility();
     programme.hidden = true;
-    standardReader.hidden = true;
     window.DailyWordHybridNavigation?.show("deep-study");
     panel.hidden = false;
     title.textContent = `${context.book} ${context.chapter}`;
