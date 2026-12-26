@@ -59,7 +59,7 @@ async function populateSections(openPicker=false){
   commentarySections=sections;
   fill(sectionSelect,sections,item=>item.id,item=>item.label);
   sectionSelect.disabled=sections.length===0;
-  if(sections.length){sectionSelect.value=String(sections[0].id);showCommentary();if(openPicker)openCommentarySelect(sectionSelect);}
+  if(sections.length){sectionSelect.value=String(sections[0].id);showCommentary();}
   else commentaryStatus.textContent="No commentary entries are available for this chapter.";
  }catch(error){
   if(token!==commentaryLoadToken)return;
@@ -82,9 +82,9 @@ function populateChapters(openPicker=false){
 }
 fill(bookSelect,BOOKS,row=>row[1],row=>row[1]);
 populateChapters(false);
-bookSelect.addEventListener("change",()=>populateChapters(true));
-chapterSelect.addEventListener("change",()=>populateSections(true));
-sourceSelect.addEventListener("change",()=>populateSections(true));
+bookSelect.addEventListener("change",()=>populateChapters(false));
+chapterSelect.addEventListener("change",()=>populateSections(false));
+sourceSelect.addEventListener("change",()=>populateSections(false));
 sectionSelect.addEventListener("change",showCommentary);
 
 function commentaryLabel(section){
