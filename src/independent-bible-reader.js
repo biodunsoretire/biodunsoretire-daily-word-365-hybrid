@@ -605,6 +605,7 @@ if (screen && !screen.dataset.independentReaderMounted) {
     getSelectedTranslation(){return state.translation;},
     getSelectedTranslationName(){return options.find(item=>item.id===state.translation)?.name||state.translation;},
     getTranslationAudioPolicy(){return getTranslationAudioPolicy(state.translation);},
+    lookupStrongEntry(code){return lookupStrong(code);},
     async getChapterVerses(bookName,chapterNo){
       const row=resolveCanonicalBook(bookName);
       if(!row)throw new Error("Bible book not found: "+bookName);
