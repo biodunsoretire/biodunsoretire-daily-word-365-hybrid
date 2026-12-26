@@ -132,7 +132,9 @@ if (screen && !screen.dataset.independentReaderMounted) {
   const strongClose=el("button",{type:"button",className:"secondary"},"Close");
   const strongBody=el("div",{className:"independent-strong-body"},"Select a Strong's number to look up its Hebrew or Greek entry.");
   strongHead.append(strongTitle,strongClose);strongCard.append(strongHead,strongBody);strongDialog.append(strongCard);strongDialog.hidden=true;
-  panel.append(heading,sticky,gospelPanel,controls,verseActions,searchDetails,status,verses,strongDialog);
+  const gospelStyle=el("style");
+  gospelStyle.textContent=".independent-reader-gospel-panel{margin:12px 0;padding:14px;border:1px solid color-mix(in srgb,currentColor 22%,transparent);border-radius:14px;background:var(--dw365-surface,#f7f3e8);color:inherit}.independent-reader-gospel-heading{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.independent-reader-gospel-heading strong{flex:1 1 180px}.independent-reader-gospel-heading button{width:auto;min-height:38px;margin:0;padding:7px 12px}.independent-reader-gospel-panel p{margin:8px 0;font-size:.88rem}.independent-reader-gospel-player{margin-top:10px}.independent-reader-gospel-player[hidden]{display:none}.independent-reader-gospel-player iframe{display:block;width:100%;aspect-ratio:16/9;min-height:190px;border:0;border-radius:12px;background:#000}.independent-reader-gospel-panel a{display:inline-block;margin-top:9px;color:inherit;text-decoration:underline;text-underline-offset:3px;font-size:.88rem}";
+  panel.append(gospelStyle,heading,sticky,gospelPanel,controls,verseActions,searchDetails,status,verses,strongDialog);
 
   const bookIdOf=row=>row?.[3]||row?.id||"";
   const bookNameOf=row=>row?.[1]||row?.name||bookIdOf(row);
@@ -263,6 +265,7 @@ if (screen && !screen.dataset.independentReaderMounted) {
     const row=state.availableBooks.find(item=>bookIdOf(item)===bookId)||bookRow();
     if(!row){setStatus("This translation has no available books in the current installation.");return;}
     state.book=bookIdOf(row);
+    syncGospelPlaylist();
     state.chapters=chaptersForBook(row);
     if(!state.chapters.length){setStatus("No chapters are available for this book.");return;}
     state.chapter=state.chapters.includes(Number(chapterNo))?Number(chapterNo):state.chapters[0];
