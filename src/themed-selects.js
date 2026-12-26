@@ -13,9 +13,9 @@
   function palette(){const theme=document.body?.dataset.dwTheme||document.documentElement.dataset.dwTheme||"white";return palettes[theme]||palettes.white;}
   function styleTheme(state){
     const c=palette();
-    Object.assign(state.trigger.style,{backgroundColor:c.trigger,color:c.text,borderColor:c.border,colorScheme:c===palettes.white?"light":"dark"});
-    Object.assign(state.menu.style,{backgroundColor:c.menu,color:c.text,borderColor:c.border});
-    state.menu.querySelectorAll('[role="option"]').forEach(item=>{item.style.color=c.text;item.style.backgroundColor=item.getAttribute("aria-selected")==="true"?c.active:"transparent";});
+    state.trigger.style.setProperty("background-color",c.trigger,"important");state.trigger.style.setProperty("color",c.text,"important");state.trigger.style.setProperty("border-color",c.border,"important");state.trigger.style.colorScheme=c===palettes.white?"light":"dark";
+    state.menu.style.setProperty("background-color",c.menu,"important");state.menu.style.setProperty("color",c.text,"important");state.menu.style.setProperty("border-color",c.border,"important");
+    state.menu.querySelectorAll('[role="option"]').forEach(item=>{item.style.setProperty("color",c.text,"important");item.style.setProperty("background-color",item.getAttribute("aria-selected")==="true"?c.active:"transparent","important");});
     state.menu.querySelectorAll(".dw365-select-group").forEach(item=>{item.style.color=c.text;});
   }
   function closeOpenMenu(returnFocus=false){
