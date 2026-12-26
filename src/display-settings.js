@@ -47,7 +47,7 @@
     document.body.style.setProperty("--dw-app-text-scale", String(appTextScale));
     document.body.classList.toggle("dw365-paragraph-layout", layout === "paragraph");
     document.body.classList.toggle("dw365-verse-layout", layout === "verse");
-    document.querySelectorAll("#bible-verses, .deep-study-verses, .plan-chapter-reader .deep-study-verses, .programme-memory-text, .ministry-commentary-body").forEach(el => {
+    document.querySelectorAll("#bible-verses, .deep-study-verses, .plan-chapter-reader .deep-study-verses, .independent-reader-verses, #ministry-scripture-body, .programme-memory-text, .ministry-commentary-body").forEach(el => {
       el.classList.toggle("dw365-paragraph-layout", layout === "paragraph");
       el.classList.toggle("dw365-verse-layout", layout === "verse");
     });
