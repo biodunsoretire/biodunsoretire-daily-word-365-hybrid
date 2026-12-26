@@ -204,12 +204,13 @@ if (screen && !screen.dataset.independentReaderMounted) {
       if(before.textContent)parent.append(before);
       const raw=String(match[1]||match[2]||"").toUpperCase();
       const code=/^[HG]/.test(raw)?raw:prefix+raw;
-      const link=el("button",{type:"button",className:"independent-strong-link","aria-label":"Open Strong's entry "+code},code);
+      const link=el("button",{type:"button",className:"strong-link","aria-label":"Open Strong's entry "+code},code);
       link.addEventListener("click",event=>{event.stopPropagation();openStrongEntry(code);});
       parent.append(link);last=pattern.lastIndex;
     }
     const tail=el("span",{},plainText(source.slice(last)));
     if(tail.textContent)parent.append(tail);
+    return row.footnotes || [];
   }
   async function openPassage(bookId=state.book,chapterNo=state.chapter,verseNo=state.verse,fromAudio=false){
     if(!fromAudio)invalidateReaderAudio();
@@ -248,7 +249,8 @@ if (screen && !screen.dataset.independentReaderMounted) {
         const node=el(state.layout==="paragraph"?"span":"p",{className:"independent-verse",id:"independent-verse-"+item.verse});
         node.append(el("sup",{className:"independent-verse-number"},item.verseLabel||String(item.verse)));
         node.append(document.createTextNode(" "));
-        if(state.translation==="KJV")appendKjvStrongText(node,item);else node.append(document.createTextNode(item.text));
+        const notes=state.translation==="KJV"?appendKjvStrongText(node,item):(node.append(document.createTextNode(item.text)),[]);
+        notes.forEach(note=>{const footnote=el("div",{className:"bible-footnote"});footnote.append(el("strong",{},"† Footnote"),el("br"),document.createTextNode(String(note)));node.append(footnote);});
         if(Number(item.verse)===state.verse)node.classList.add("is-selected");
         if(savedHighlights.has(highlightKey(state.translation,state.book,state.chapter,Number(item.verse))))node.classList.add("is-highlighted");
         return node;
