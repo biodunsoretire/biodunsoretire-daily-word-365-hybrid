@@ -1,9 +1,9 @@
-memory import(() => {
+(() => {
   "use strict";
   const $ = id => document.getElementById(id);
   const verseNode = $("memory-verse-text");
   if (!verseNode) return;
-remove API translation definitions  let target = null, plainText = "", hidden = false, cueVisible = true;
+  let target = null, plainText = "", hidden = false, cueVisible = true;
   let blankAnswers = [], orderWords = [], orderPool = [], orderSelected = [], audioPaused = false;
   const audio = window.Capacitor?.Plugins?.DailyWordTts || null;
   const normalize = value => String(value || "").normalize("NFKC").toLocaleLowerCase().replace(/[^\p{L}\p{N}]+/gu, "");
@@ -77,7 +77,7 @@ remove API translation definitions  let target = null, plainText = "", hidden = 
     orderPool=orderWords.map((word,index)=>({word,index}));
     for(let i=orderPool.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[orderPool[i],orderPool[j]]=[orderPool[j],orderPool[i]];}
     renderBlanks();renderCue();renderOrder();
-remove comparison reset  }
+  }
 
   function checkBlanks() {
     const inputs=[...$("memory-blanks").querySelectorAll("input")];
@@ -139,8 +139,8 @@ remove comparison reset  }
   $("memory-toggle-visibility").addEventListener("click",()=>{
     hidden=!hidden;verseNode.classList.toggle("memory-verse-text-hidden",hidden);
     $("memory-toggle-visibility").textContent=hidden?"Show verse":"Hide verse";
-remove comparison visibility  });
-remove comparison listener  $("memory-share").addEventListener("click",shareVerse);
+  });
+  $("memory-share").addEventListener("click",shareVerse);
   $("memory-play-once").addEventListener("click",()=>startAudio(false));
   $("memory-play-repeat").addEventListener("click",()=>startAudio(true));
   $("memory-audio-pause").addEventListener("click",pauseAudio);
