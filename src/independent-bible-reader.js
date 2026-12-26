@@ -575,8 +575,14 @@ if (screen && !screen.dataset.independentReaderMounted) {
       if(await updateBookOptions())await openPassage(target.book,target.chapter,target.verse);
     }catch(error){setStatus("Could not load the selected translation's book list: "+(error?.message||"unknown error"));}
   });
-  book.addEventListener("change",()=>{void openPassage(book.value,1,1);});
-  chapter.addEventListener("change",()=>{void openPassage(state.book,Number(chapter.value),1);});
+  function openPicker(select){
+    if(!select||select.disabled)return;
+    if(window.DW365Selects?.open(select))return;
+    try{if(typeof select.showPicker==="function")select.showPicker();else select.focus();}
+    catch{select.focus();}
+  }
+  book.addEventListener("change",()=>{void openPassage(book.value,1,1);setTimeout(()=>openPicker(chapter),80);});
+  chapter.addEventListener("change",()=>{void openPassage(state.book,Number(chapter.value),1);setTimeout(()=>openPicker(verse),100);});
   verse.addEventListener("change",()=>selectVerse(Number(verse.value)));
   layout.addEventListener("change",()=>{state.layout=layout.value;openPassage(state.book,state.chapter,state.verse);});
   previous.addEventListener("click",()=>{const index=state.chapters.indexOf(state.chapter);openPassage(state.book,state.chapters[Math.max(0,index-1)]||state.chapter,1);});
