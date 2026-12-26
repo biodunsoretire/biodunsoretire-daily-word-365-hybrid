@@ -62,6 +62,7 @@ if (screen && !screen.dataset.independentReaderMounted) {
   gospelClose.hidden=true;
   const gospelExternal=el("a",{target:"_blank",rel:"noopener noreferrer"},"Open in YouTube");
   const gospelPlayer=el("div",{className:"independent-reader-gospel-player"});
+  gospelPlayer.hidden=true;
   gospelHeading.append(gospelTitle,gospelOpen,gospelClose);
   gospelPanel.append(gospelHeading,gospelDescription,gospelPlayer,gospelExternal);
   const status=el("p",{className:"status",role:"status","aria-live":"polite"},"Preparing the Bible Reader…");
