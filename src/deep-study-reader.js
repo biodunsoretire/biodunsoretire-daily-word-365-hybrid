@@ -502,7 +502,7 @@ import { BOOKS, getReaderVerseCount } from "./data/programme-365.mjs";
     let source = String(row.rawText || row.text || "");
     const extracted = row.footnotesReviewed ? { scripture: source, notes: Array.isArray(row.footnotes) ? row.footnotes : [] } : extractKJVFootnotes(source);
     source = extracted.scripture;
-    const pattern = /<S\\b[^>]*>\\s*([HG]?\\d+)\\s*<\\/S>|\\[\\[STRONG:([HG]\\d+)\\]\\]/gi;
+    const pattern = /<S\b[^>]*>\s*([HG]?\d+)\s*<\/S>|\[\[STRONG:([HG]\d+)\]\]/gi;
     const bookRow = BOOKS.find(item => item[1] === context.book); const prefix = Number(bookRow?.[0]) <= 39 ? "H" : "G";
     let match, cursor = 0;
     const appendPlain = value => { const holder = document.createElement("div"); holder.innerHTML = String(value || ""); parent.append(document.createTextNode(holder.textContent || holder.innerText || "")); };
