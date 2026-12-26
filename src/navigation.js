@@ -56,21 +56,21 @@
     const readerText = origin.target?.closest(
       "#bible-verses, #independent-bible-reader .independent-reader-verses, #plan-reader-verses, #deep-study-reader-verses, #ministry-commentary-results"
     );
-    // A short, deliberate horizontal gesture inside reader text changes chapter.
-    // A longer gesture still changes app sections, preserving the existing
-    // section-to-section swipe while preventing it from stealing chapter swipes.
+    const onBibleText = !!origin.target?.closest("#bible-verses");
+    // Keep the original section-swipe thresholds: 145px in the Bible text
+    // and 110px elsewhere. Reader-only gestures use the shorter band below.
     if (Math.abs(dx) < (readerText ? 65 : 110) || Math.abs(dx) < Math.abs(dy) * 1.45) return;
     const now = Date.now();
-    if (now - lastSwipeAt < 450) return; // avoid handling pointer + touch duplicate events
-    if (readerText && Math.abs(dx) < 145) {
+    if (now - lastSwipeAt < 450) return;
+    const chapterSwipeLimit = onBibleText ? 125 : 100;
+    if (readerText && Math.abs(dx) <= chapterSwipeLimit) {
       lastSwipeAt = now;
       readerText.dispatchEvent(new CustomEvent("dw365:chapter-swipe", {
-        bubbles: true,
-        detail: { delta: dx < 0 ? 1 : -1 }
+        bubbles:true, detail:{delta:dx < 0 ? 1 : -1}
       }));
       return;
     }
-    if (readerText && Math.abs(dx) < 145) return;
+    if (onBibleText && Math.abs(dx) < 145) return;
     const index = order.indexOf(active), next = index + (dx < 0 ? 1 : -1);
     if (next >= 0 && next < order.length) {
       lastSwipeAt = now;
