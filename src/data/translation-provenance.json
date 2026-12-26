@@ -87,6 +87,20 @@
       "changes": "No bundled full text or full-book offline redistribution. User-confirmed TTS permission: one chapter at a time; no continuous multi-chapter TTS."
     },
     {
+      "id": "OYCB",
+      "name": "Open Yoruba Contemporary Bible (2017)",
+      "language": "Yoruba",
+      "coverage": "Complete 66-book Bible; 1,189 chapters in the transferred offline pack.",
+      "source": "eBible.org Yoruba Bible (ID: yor) / Biblica",
+      "sourceUrl": "https://ebible.org/bible/details.php?id=yor",
+      "licence": "Creative Commons Attribution-ShareAlike 4.0 International (CC BY-SA 4.0)",
+      "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "rightsStatus": "cleared-with-conditions",
+      "delivery": "offline",
+      "attribution": "Open Yoruba Contemporary Bible; copyright © 2009, 2017 Biblica, Inc. Original work available for free at www.biblica.com and open.bible.",
+      "changes": "Transferred from the existing Daily Word 365 PWA USFM-derived chapter packs into the hybrid repository as compressed per-book JSON. Scripture wording and Yoruba diacritics are retained; the data conversion is identified in the accompanying NOTICE.txt. Redistribution and adaptations are subject to CC BY-SA 4.0. Biblica does not endorse Daily Word 365."
+    },
+    {
       "id": "WEY",
       "name": "Weymouth New Testament in Modern Speech",
       "language": "English",
