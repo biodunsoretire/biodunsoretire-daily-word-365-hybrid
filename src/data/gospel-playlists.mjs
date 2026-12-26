@@ -23,3 +23,8 @@ export function getGospelPlaylist(bookId) {
 export function getGospelPlaylistBookIds() {
   return Object.keys(GOSPEL_PLAYLISTS);
 }
+
+export function isGospelPlaylistAvailable(bookId, translationId) {
+  const playlist = getGospelPlaylist(bookId);
+  return Boolean(playlist && translationId === playlist.companionTranslation);
+}
