@@ -2,6 +2,12 @@ name: Hybrid Android Debug Build
 
 on:
   workflow_dispatch:
+    inputs:
+      release_tag:
+        description: "Optional version tag to publish this signed APK as a permanent GitHub Release (for example v2.1.0)"
+        required: false
+        type: string
+        default: ""
   push:
     paths:
       - 'package.json'
@@ -12,7 +18,7 @@ on:
       - '.github/workflows/android-debug.yml'
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build-debug:
@@ -117,3 +123,20 @@ jobs:
           path: ${{ runner.temp }}/Daily-Word-365-Hybrid.apk
           if-no-files-found: error
           retention-days: 30
+
+      - name: Publish signed APK as a permanent GitHub Release
+        if: ${{ inputs.release_tag != '' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ inputs.release_tag }}
+        run: |
+          set -euo pipefail
+          if [[ ! "$RELEASE_TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::Release tag must use the format vMAJOR.MINOR.PATCH (for example v2.1.0)."
+            exit 1
+          fi
+          gh release create "$RELEASE_TAG" "$RUNNER_TEMP/Daily-Word-365-Hybrid.apk#Daily-Word-365-Hybrid.apk" \
+            --repo "$GITHUB_REPOSITORY" \
+            --target "$GITHUB_SHA" \
+            --title "Daily Word 365 Android $RELEASE_TAG" \
+            --notes "Signed Android APK for Daily Word 365 Hybrid. Install over an existing copy signed with the same app signing key."
