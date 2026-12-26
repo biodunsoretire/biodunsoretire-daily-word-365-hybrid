@@ -365,58 +365,7 @@
     </section>
     
 <section class="app-screen" id="screen-bible" data-screen="bible">
-      <section class="panel" id="bible-reader">
-        <h2>Bible Reader</h2>
-        <p class="small">Offline reading · King James Version · all 66 books</p>
-        <div class="dw365-sticky-stack" id="reader-sticky-stack" aria-label="Bible navigation and audio"><div class="dw365-sticky-nav"><div class="reader-toolbar">
-          <label for="bible-book">1. Choose book
-            <select id="bible-book" aria-label="Bible book"></select>
-          </label>
-          <label for="bible-chapter">2. Choose chapter
-            <select id="bible-chapter" aria-label="Bible chapter"></select>
-          </label>
-          <label for="bible-verse">3. Choose verse
-            <select id="bible-verse" aria-label="Bible verse" disabled></select>
-          </label>
-        </div></div><div class="dw365-sticky-audio"><div class="reader-actions" aria-label="Bible audio controls">
-          <button id="reader-audio-verse" type="button">Read verse</button>
-          <button id="reader-audio-chapter" class="secondary" type="button">Read chapter</button>
-          <button id="reader-audio-continuous" class="secondary" type="button">Continuous</button>
-          <button id="reader-audio-pause" class="secondary" type="button">Pause</button>
-          <button id="reader-audio-stop" class="secondary" type="button">Stop</button>
-        </div></div></div>
-        <div class="reader-quick-navigation">
-  <label for="reader-reference-input">Type a Bible reference</label>
-  <div class="programme-heading"><input id="reader-reference-input" type="text" placeholder="e.g. John 3:16 or Psalm 23"><button id="reader-reference-go" type="button">Go</button><button id="reader-reference-voice" class="secondary" type="button" aria-label="Voice type a Bible reference">🎙</button></div>
-  <p id="reader-reference-status" class="small">You can type a book, chapter and verse, or use voice input where supported.</p>
-  <details class="reader-wheel-details"><summary>Wheel navigation</summary><div class="reader-wheel-row"><label>Book<select id="reader-wheel-book" size="3" aria-label="Wheel book selector"></select></label><label>Chapter<select id="reader-wheel-chapter" size="3" aria-label="Wheel chapter selector"></select></label><label>Verse<select id="reader-wheel-verse" size="3" aria-label="Wheel verse selector"></select></label></div><button id="reader-wheel-open" class="secondary" type="button">Open selected passage</button></details>
-</div>        <div class="reader-edition">
-          <label for="bible-edition">Translation</label>
-          <select id="bible-edition" aria-label="Bible text edition">
-            <option value="lite">KJV Lite · without Strong's numbers</option>
-            <option value="strongs">KJV with Strong's numbers</option>
-          </select>
-        </div>
-
-        <div class="reader-actions">
-          <label for="reader-range-start">From verse <input id="reader-range-start" type="number" min="1" value="1" inputmode="numeric"></label>
-          <label for="reader-range-end">To verse <input id="reader-range-end" type="number" min="1" value="1" inputmode="numeric"></label>
-          <button id="reader-copy-verse" class="secondary" type="button">Copy verse</button>
-          <button id="reader-highlight-verse" class="secondary" type="button">Highlight range</button><button id="reader-remove-highlight" class="secondary" type="button">Remove highlight</button>
-          <button id="reader-compare-verse" class="secondary" type="button">Compare verse</button>
-        </div>
-        <div class="reader-search">
-          <label for="reader-search-scope">Search the Bible</label>
-          <select id="reader-search-scope" aria-label="Search scope"><option value="chapter">Current chapter</option><option value="book">Current book</option><option value="bible">Entire Bible</option><option value="pentateuch">Pentateuch</option><option value="prophets">Prophets</option><option value="writings">Writings</option><option value="gospels-acts">Gospels &amp; Acts</option><option value="pauline">Pauline Epistles</option><option value="general">General Epistles</option><option value="revelation">Revelation</option><option value="old-testament">Old Testament</option><option value="new-testament">New Testament</option></select>
-          <div class="programme-heading"><input id="reader-search-input" type="search" placeholder="Find a word or phrase"><button id="reader-search-button" class="secondary" type="button">Search</button></div>
-          <div class="programme-heading reader-results-heading"><strong>Search results</strong><button id="reader-search-close" class="secondary" type="button">Close results</button></div><div id="reader-search-results" class="reader-search-results" aria-live="polite"></div>
-        </div>
-                <div id="reader-compare-box" class="programme-memory-text" hidden aria-live="polite"></div>
-        <div id="reader-audio-status" class="status" role="status" aria-live="polite">Bible audio is ready.</div>
-        <div id="bible-reader-status" class="status reader-status" role="status" aria-live="polite">Preparing the offline Bible reader…</div>
-        <div id="bible-verses" aria-live="polite"></div>
-      </section>
-
+      
 
     </section>
     
@@ -673,8 +622,6 @@
   <script src="./navigation.js" defer></script>
   <script src="./themed-selects.js" defer></script>
   <script type="module" src="./memory-verse.js"></script>
-  <script src="./bible-reader.js" defer></script>
-  <script src="./rebuilt-bible-reader-ui.js" defer></script>
   <script type="module" src="./deep-study-reader.js"></script>
 <script type="module" src="./programme-ui.js"></script>
   <script type="module" src="./independent-bible-reader.js"></script>

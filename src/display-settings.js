@@ -28,7 +28,9 @@
   let nativeWakeEnabled = false;
 
   function apply() {
+    // The root rem scale keeps interface typography consistent across every section.
     root.style.fontSize = (16 * appTextScale) + "px";
+    root.style.setProperty("--dw-app-text-scale", String(appTextScale));
     root.style.setProperty("--dw-scripture-size", (size * 16) + "px");
     root.style.setProperty("--dw-scripture-font", fonts[font]);
     root.dataset.dwTheme = theme;
@@ -37,6 +39,7 @@
     root.style.setProperty("--dw-page-background", color);
     root.style.setProperty("--dw-page-gradient", background);
     document.body.dataset.dwTheme = theme;
+    document.body.style.setProperty("--dw-app-text-scale", String(appTextScale));
     document.body.classList.toggle("dw365-paragraph-layout", layout === "paragraph");
     document.body.classList.toggle("dw365-verse-layout", layout === "verse");
     document.querySelectorAll("#bible-verses, .deep-study-verses, .plan-chapter-reader .deep-study-verses, .programme-memory-text, .ministry-commentary-body").forEach(el => {

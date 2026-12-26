@@ -54,12 +54,6 @@ export function renderChapter(host, rows, renderVerse, layout = "verse", options
       heading.className = "bible-section-heading";
       heading.textContent = block.text;
       fragment.append(heading);
-      if (block.source) {
-        const source = document.createElement("small");
-        source.className = "bible-heading-source";
-        source.textContent = block.source;
-        fragment.append(source);
-      }
       continue;
     }
     const container = document.createElement(layout === "paragraph" ? "p" : "div");
