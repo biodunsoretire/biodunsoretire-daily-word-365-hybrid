@@ -224,11 +224,11 @@ test("all section sticky controls begin below the shared Settings/Wake Lock boun
 
 test("toolbar labels and instruction/guide copy share a readable standard size without changing Scripture sizing", () => {
   assert.match(html, /id="dw365-standard-ui-typography"/);
-  assert.match(html, /--dw365-ui-copy-size:\.9rem/);
+  assert.match(html, /--dw365-ui-copy-size:13px/);
   assert.match(html, /\.app-screen \.small,[\s\S]*?font-size:var\(--dw365-ui-copy-size\)!important/);
   assert.match(html, /\.reader-toolbar label,[\s\S]*?\.dw365-settings-popover label[\s\S]*?font-size:var\(--dw365-ui-copy-size\)!important/);
   assert.match(html, /\.dw365-sticky-nav \.dw365-select-trigger/);
-  assert.match(html, /#bottom-navigation button>small\{font-size:\.7rem!important\}/);
+  assert.match(html, /#bottom-navigation button>small\{font-size:13px!important\}/);
   assert.match(html, /#bible-verses,\.deep-study-verses,\.programme-memory-text,\.ministry-commentary-body \{ font-size:var\(--dw-scripture-size\)!important/);
   assert.match(readerCss, /font-size:var\(--dw-scripture-size/);
 });
