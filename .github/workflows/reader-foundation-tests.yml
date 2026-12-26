@@ -1,0 +1,48 @@
+name: Reader foundation tests
+
+on:
+  pull_request:
+    paths:
+      - "src/data/**"
+      - "scripts/prepare-crowther-review.py"
+      - "src/independent-bible-reader.js"
+      - "src/independent-bible-reader.css"
+      - "src/display-settings.js"
+      - "src/index.html"
+      - "package.json"
+      - ".github/workflows/reader-foundation-tests.yml"
+  push:
+    branches:
+      - "feature/rebuilt-bible-reader"
+    paths:
+      - "src/data/**"
+      - "src/independent-bible-reader.js"
+      - "src/independent-bible-reader.css"
+      - "src/display-settings.js"
+      - "src/index.html"
+      - "package.json"
+      - ".github/workflows/reader-foundation-tests.yml"
+
+jobs:
+  reader-foundation:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check out the PWA translation source
+        uses: actions/checkout@v4
+        with:
+          repository: biodunsoretire/bible-study-app
+          path: pwa-source
+      - name: Generate canonical BSB paragraph boundary map
+        run: node scripts/generate-bsb-paragraph-map.mjs ./pwa-source/offline-library
+      - name: Verify generated map is present and non-empty
+        run: node -e "const m=require('./src/data/generated/bsb-paragraph-map.json'); if(m.referenceEdition!=='BSB'||!Object.keys(m.books).length) process.exit(1); console.log('BSB map books:',Object.keys(m.books).length)"
+      - name: Verify Crowther source review script syntax
+        run: python -m py_compile scripts/prepare-crowther-review.py
+      - name: Run reader and translation tests
+        run: npm test
+      - name: Audit paragraph markers in every PWA offline translation pack
+        run: node scripts/audit-pwa-paragraphs.mjs ./pwa-source/offline-library

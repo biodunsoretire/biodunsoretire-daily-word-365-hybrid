@@ -1,0 +1,25 @@
+chapter,pdf_page,printed_folio,column,vertical_region,verification,notes
+1,266,261,left,lower,visual,Book opening and ORI 1 begin in lower-left column.
+2,267,262,left,lower,visual,ORI 2 begins in lower-left column.
+3,268,263,right,middle,visual,ORI 3 begins in right column; page header identifies chapter 3.
+4,269,264,right,lower,visual,ORI 4 begins in lower-right column.
+5,270,265,left,lower,visual,ORI 5 begins in lower-left column.
+6,271,266,left,middle,visual,ORI 6 begins in left column.
+7,271,266,right,lower,visual,ORI 7 begins in lower-right column on same page as chapter 6.
+8,272,267,right,lower,visual,ORI 8 begins in lower-right column.
+9,273,268,right,upper,visual,ORI 9 begins in upper-right column.
+10,274,269,left,upper,visual,ORI 10 begins in upper-left column.
+11,274,269,right,lower,visual,ORI 11 begins in lower-right column on same page as chapter 10.
+12,275,270,right,middle,visual,ORI 12 begins in right column.
+13,276,271,right,lower,visual,ORI 13 begins in lower-right column.
+14,278,273,left,middle,visual,ORI 14 begins in left column; PDF p277 is continuation.
+15,279,274,left,lower,visual,ORI 15 begins in lower-left column.
+16,280,275,right,upper,visual,ORI 16 begins in upper-right column.
+17,281,276,left,lower,visual,ORI 17 begins in lower-left column.
+18,282,277,left,lower,visual,ORI 18 begins in lower-left column.
+19,283,278,right,middle,visual,ORI 19 begins in right column.
+20,285,280,left,middle,visual,ORI 20 begins in left column; PDF p284 is continuation.
+21,286,281,left,middle,visual,ORI 21 begins in left column.
+22,287,282,left,middle,visual,ORI 22 begins in left column.
+23,288,283,left,lower,visual,ORI 23 begins in lower-left column.
+24,289,284,right,lower,visual,ORI 24 begins in lower-right column.

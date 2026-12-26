@@ -1,0 +1,10 @@
+chapter,pdf_page,printed_folio,column,vertical_region,verification,note
+1,700,695,left,lower, below book title,visual,"ORI 1 heading checked in rendered page image"
+2,701,696,left,lower,visual,"ORI 2 heading checked in rendered page image"
+3,701,696,right,lower,visual,"ORI 3 heading checked in rendered page image"
+4,702,697,left,lower,visual,"ORI 4 heading checked in rendered page image"
+5,702,697,right,lower,visual,"ORI 5 heading checked in rendered page image"
+6,703,698,right,upper,visual,"ORI 6 heading checked in rendered page image"
+7,704,699,left,upper,visual,"ORI 7 heading checked in rendered page image"
+8,704,699,right,upper,visual,"ORI 8 heading checked in rendered page image"
+9,705,700,left,upper,visual,"ORI 9 heading checked in rendered page image"

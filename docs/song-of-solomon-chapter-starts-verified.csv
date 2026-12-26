@@ -1,0 +1,9 @@
+chapter,pdf_page,printed_folio,column,vertical_region,verification,notes
+1,536,531,left,lower,visual,ORI 1 begins beneath the ORIN SOLOMONI title in the lower-left column.
+2,536,531,right,lower,visual,ORI 2 begins in the lower-right column on the same page.
+3,537,532,left,lower,visual,ORI 3 begins in the lower-left column.
+4,537,532,right,upper,visual,ORI 4 begins in the upper-right column.
+5,537,532,right,lower,visual,ORI 5 begins in the lower-right column.
+6,538,533,left,lower,visual,ORI 6 begins in the lower-left column.
+7,538,533,right,lower,visual,ORI 7 begins in the lower-right column.
+8,539,534,left,middle,visual,ORI 8 begins in the left column below the upper continuation text.

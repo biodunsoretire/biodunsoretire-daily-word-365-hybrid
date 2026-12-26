@@ -1,0 +1,5 @@
+chapter,pdf_page,printed_folio,column,vertical_region,verification,notes
+1,234,229,left,lower,visual,Book opening RUTU and ORI 1; begins in lower-left column.
+2,235,230,left,lower,visual,ORI 2 begins in lower-left column after chapter 1 continues.
+3,236,231,left,lower,visual,ORI 3 begins in lower-left column.
+4,236,231,right,lower,visual,ORI 4 begins in lower-right column on the same page as chapter 3.

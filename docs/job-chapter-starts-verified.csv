@@ -1,0 +1,43 @@
+chapter,pdf_page,printed_folio,column,vertical_region,verification,notes
+1,429,,left,upper,visual,ORI 1 begins beneath the JOBU title in the upper-left column.
+2,430,425,left,upper,visual,ORI 2 begins near the top of the left column.
+3,430,425,left,lower,visual,ORI 3 begins in the lower-left column.
+4,431,426,left,middle,visual,ORI 4 begins in the left column below the continuation of chapter 3.
+5,431,426,right,upper,visual,ORI 5 begins near the top of the right column.
+6,432,427,left,middle,visual,ORI 6 begins in the left column.
+7,432,427,right,lower,visual,ORI 7 begins in the lower-right column.
+8,433,428,left,lower,visual,ORI 8 begins in the lower-left column.
+9,433,428,right,lower,visual,ORI 9 begins in the lower-right column.
+10,434,429,left,lower,visual,ORI 10 begins in the lower-left column.
+11,434,429,right,lower,visual,ORI 11 begins in the lower-right column.
+12,435,430,left,lower,visual,ORI 12 begins in the lower-left column.
+13,435,430,right,lower,visual,ORI 13 begins in the lower-right column.
+14,436,431,right,upper,visual,ORI 14 begins near the top of the right column.
+15,437,432,left,upper,visual,ORI 15 begins near the top of the left column.
+16,437,432,right,middle,visual,ORI 16 begins in the right column.
+17,438,433,left,middle,visual,ORI 17 begins in the left column.
+18,438,433,right,upper,visual,ORI 18 begins near the top of the right column.
+19,438,433,right,lower,visual,ORI 19 begins in the lower-right column.
+20,439,434,right,middle,visual,ORI 20 begins in the right column.
+21,440,435,left,lower,visual,ORI 21 begins in the lower-left column.
+22,440,435,right,lower,visual,ORI 22 begins in the lower-right column.
+23,441,436,right,upper,visual,ORI 23 begins near the top of the right column.
+24,441,436,right,lower,visual,ORI 24 begins in the lower-right column.
+25,442,437,right,upper,visual,ORI 25 begins near the top of the right column.
+26,442,437,right,middle,visual,ORI 26 begins in the right column.
+27,442,437,right,lower,visual,ORI 27 begins in the lower-right column.
+28,443,438,left,lower,visual,ORI 28 begins in the lower-left column.
+29,444,439,left,upper,visual,ORI 29 begins near the top of the left column.
+30,444,439,right,upper,visual,ORI 30 begins near the top of the right column.
+31,445,440,left,middle,visual,ORI 31 begins in the left column.
+32,446,441,left,lower,visual,ORI 32 begins in the lower-left column.
+33,446,441,right,upper,visual,ORI 33 begins near the top of the right column.
+34,447,442,left,lower,visual,ORI 34 begins in the lower-left column.
+35,448,443,left,upper,visual,ORI 35 begins near the top of the left column.
+36,448,443,left,lower,visual,ORI 36 begins in the lower-left column.
+37,449,444,left,middle,visual,ORI 37 begins in the left column.
+38,449,444,right,middle,visual,ORI 38 begins in the right column.
+39,450,445,right,upper,visual,ORI 39 begins near the top of the right column.
+40,451,446,left,upper,visual,ORI 40 begins near the top of the left column.
+41,451,446,right,upper,visual,ORI 41 begins near the top of the right column.
+42,452,447,left,lower,visual,ORI 42 begins in the lower-left column.

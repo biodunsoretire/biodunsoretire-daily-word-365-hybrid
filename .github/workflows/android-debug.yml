@@ -8,6 +8,7 @@ on:
       - 'capacitor.config.ts'
       - 'src/**'
       - 'scripts/**'
+      - 'native-tts/**'
       - '.github/workflows/android-debug.yml'
 
 permissions:
@@ -19,6 +20,12 @@ jobs:
     steps:
       - name: Check out hybrid project
         uses: actions/checkout@v4
+
+      - name: Check out the PWA translation source for canonical paragraph metadata
+        uses: actions/checkout@v4
+        with:
+          repository: biodunsoretire/bible-study-app
+          path: pwa-source
 
       - name: Set up Node.js 24
         uses: actions/setup-node@v4
@@ -39,11 +46,35 @@ jobs:
       - name: Install project dependencies
         run: npm install --no-audit --no-fund
 
+      - name: Generate BSB paragraph reference map from the audited PWA pack
+        run: node scripts/generate-bsb-paragraph-map.mjs ./pwa-source/offline-library
+
+      - name: Validate the 365-day programme and reader foundations
+        run: npm test
+
+      - name: Check programme and reader JavaScript syntax
+        run: node --check scripts/generate-resource-notices.mjs && node --check src/resource-licences.js && node --check src/translation-service.mjs && node --check src/display-settings.js && node --check src/independent-bible-reader.js && node --check scripts/copy-audited-translation-packs.mjs && node --check src/navigation.js && node --check src/memory-verse.js && node --check src/programme-ui.js && node --check src/bible-reader.js && node --check src/rebuilt-bible-reader-ui.js && node --check src/deep-study-reader.js && node --check src/deep-study-resources.js && node --check src/deep-study-commentary.js && node --check src/ministry-tools.js && node --check src/strongs-lexicon-worker.js && node --check scripts/install-native-tts.mjs && node --check src/data/deep-study-resources.test.mjs && node --check src/data/deep-study-commentary.test.mjs
+
       - name: Build web assets
         run: npm run build
 
+      - name: Import and validate audited PWA translation packs
+        run: node scripts/copy-audited-translation-packs.mjs ./pwa-source/offline-library ./www/offline-library/bible
+
+      - name: Generate per-edition resource manifest, checksums and licence notices
+        run: node scripts/generate-resource-notices.mjs ./www/offline-library/bible ./www/offline-library
+
+      - name: Verify generated resource manifest and notices
+        run: test -s www/offline-library/resource-manifest.json && test -s www/offline-library/RESOURCE-NOTICES.md && node -e "const m=require('./www/offline-library/resource-manifest.json'); if(m.editions.length!==17) throw Error('Expected 17 edition records'); if(!m.resources.length) throw Error('No packaged Bible resources found'); console.log(m.resources.length+' resource files indexed across '+m.editions.length+' editions')"
+
       - name: Generate the independent Android project
         run: npx cap add android
+
+      - name: Install the independent background TTS service
+        run: node scripts/install-native-tts.mjs
+
+      - name: Verify native home-screen widget packaging
+        run: grep -q "DailyWordWidgetProvider" android/app/src/main/AndroidManifest.xml && test -s android/app/src/main/res/xml/dw365_daily_widget_info.xml && test -s android/app/src/main/res/layout/dw365_daily_widget.xml
 
       - name: Synchronise Capacitor plugins and assets
         run: npx cap sync android

@@ -1,0 +1,25 @@
+chapter,pdf_page,printed_folio,column,vertical_region,verification,notes
+1,190,185,left,lower,visual,Opening after the book title and IWE JOSUA.
+2,191,186,left,lower,visual,ORI 2 heading.
+3,192,187,left,lower,visual,ORI 3 heading.
+4,192,187,right,lower,visual,ORI 4 heading.
+5,193,188,left,middle,visual,ORI 5 heading.
+6,194,189,left,lower,visual,Chapter 6 opening.
+7,195,190,left,lower,visual,ORI 7 heading.
+8,196,191,left,lower,visual,ORI 8 heading.
+9,197,192,right,lower,visual,ORI 9 heading.
+10,198,193,left,lower,visual,Chapter 10 opening.
+11,199,194,right,lower,visual,ORI 11 heading.
+12,200,195,left,lower,visual,ORI 12 heading.
+13,201,196,left,lower,visual,Chapter 13 opening.
+14,202,197,left,lower,visual,ORI 14 heading.
+15,203,198,left,lower,visual,Chapter 15 opening.
+16,204,199,left,lower,visual,ORI 16 heading.
+17,204,199,right,middle,visual,ORI 17 heading.
+18,205,200,left,lower,visual,Chapter 18 opening.
+19,206,201,left,lower,visual,ORI 19 heading.
+20,207,202,left,lower,visual,ORI 20 heading.
+21,207,202,right,lower,visual,ORI 21 heading.
+22,209,204,left,upper,visual,ORI 22 heading; page 208 is continuation.
+23,210,205,right,upper,visual,ORI 23 heading.
+24,211,206,left,lower,visual,ORI 24 heading.

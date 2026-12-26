@@ -1,0 +1,579 @@
+import { getWebsterEntry, getISBEArticle, findISBEEntities, prepareWebsterOffline, prepareISBEOffline } from "./deep-study-resources.js";
+import { getCommentaryChapter } from "./deep-study-commentary.js";
+import { BOOKS } from "./data/programme-365.mjs";
+
+(() => {
+  "use strict";
+  const $ = id => document.getElementById(id);
+  const panel = $("deep-study-reader");
+  const programme = $("deep-study-programme");
+  const standardReader = $("bible-reader");
+  const title = $("deep-study-reader-title");
+  const theme = $("deep-study-reader-theme");
+  const status = $("deep-study-reader-status");
+  const host = $("deep-study-reader-verses");
+  const back = $("deep-study-reader-back");
+  const prepare = $("deep-study-prepare-resources");
+  const modal = $("deep-study-reference-modal");
+  const modalTitle = $("deep-study-reference-title");
+  const modalBody = $("deep-study-reference-body");
+  const modalClose = $("deep-study-reference-close");
+  const scriptureModal = $("deep-study-scripture-modal");
+  const scriptureTitle = $("deep-study-scripture-title");
+  const scriptureBody = $("deep-study-scripture-body");
+  const scriptureClose = $("deep-study-scripture-close");
+  const navBook = $("deep-study-nav-book");
+  const navChapter = $("deep-study-nav-chapter");
+  const navVerse = $("deep-study-nav-verse");
+  const returnToDaily = $("deep-study-return-daily");
+  const playOnce = $("deep-study-play-once");
+  const playRepeat = $("deep-study-play-repeat");
+  const pauseAudio = $("deep-study-pause-audio");
+  const stopAudio = $("deep-study-stop-audio");
+  if (!panel || !programme || !standardReader || !title || !theme || !status || !host || !back || !prepare || !modal || !modalTitle || !modalBody || !modalClose || !playOnce || !playRepeat || !pauseAudio || !stopAudio) return;
+
+  let activeContext = null;
+  let dailyStudyContext = null;
+  let activeVerses = [];
+  let requestToken = 0;
+  let audioPaused = false;
+  let audioActive = false;
+  const audioPlugin = window.Capacitor?.Plugins?.DailyWordTts || null;
+  const escapeHtml = value => String(value ?? "").replace(/[&<>"']/g, char => ({
+    "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;"
+  })[char]);
+
+  function openReferenceModal(kind, key) {
+    modal.hidden = false;
+    modalTitle.textContent = kind === "webster" ? "Webster's 1828 Dictionary: " + key : "ISBE (1915): " + key;
+    modalBody.textContent = "Loading reference entry…";
+    const load = kind === "webster" ? getWebsterEntry(key) : getISBEArticle(key);
+    load.then(entry => {
+      if (!entry) {
+        modalBody.textContent = kind === "webster"
+          ? "No Webster 1828 headword was found for “" + key + "”."
+          : "The ISBE headword is indexed, but its article was not found.";
+        return;
+      }
+      if (kind === "webster") {
+        const holder = document.createElement("div");
+        holder.innerHTML = entry;
+        modalBody.textContent = holder.textContent || holder.innerText || "No definition text is available.";
+        const source = document.createElement("p");
+        source.className = "deep-study-source-note";
+        source.textContent = "Noah Webster, An American Dictionary of the English Language (1828). Public-domain text; source data distributed under CC BY-SA 4.0.";
+        modalBody.append(source);
+      } else {
+        modalBody.textContent = entry.text || "No article text is available.";
+        const source = document.createElement("p");
+        source.className = "deep-study-source-note";
+        source.textContent = "International Standard Bible Encyclopaedia (1915), edited by James Orr.";
+        modalBody.append(source);
+      }
+    }).catch(error => {
+      modalBody.textContent = (kind === "webster" ? "Webster 1828" : "ISBE 1915") +
+        " could not be loaded. Use “Prepare offline resources” while connected, then try again. (" +
+        (error?.message || "Resource unavailable") + ")";
+    });
+  }
+
+  function appendCommentaryReferenceLinks(container, text, contextBook, contextChapter, includeRelative) {
+    const names = BOOKS.map(row => row[1]).sort((a, b) => b.length - a.length);
+    const aliases = [];
+    names.forEach(name => {
+      aliases.push(name);
+      const short = name.replace(/^(\d)\s+/, "$1 ").split(" ").map((part, index) =>
+        index === 0 && /^\d$/.test(part) ? part : part.slice(0, 3)
+      ).join(" ");
+      if (short.toLowerCase() !== name.toLowerCase()) aliases.push(short);
+    });
+    const escapeRegex = value => value.replace(/[.*+?^$()|[\]\\]/g, character => "\\" + character);
+    const bookPattern = aliases.sort((a, b) => b.length - a.length).map(escapeRegex).join("|");
+    const full = new RegExp("\\b(" + bookPattern + ")\\.?\\s+(\\d{1,3}):(\\d{1,3})(?:\\s*[-–—]\\s*(?:(\\d{1,3}):)?(\\d{1,3}))?", "gi");
+    const candidates = [];
+    let match;
+    while ((match = full.exec(text))) {
+      const found = BOOKS.find(row => row[1].toLowerCase() === match[1].toLowerCase()) ||
+        BOOKS.find(row => row[1].toLowerCase().replace(/\s/g, "").startsWith(match[1].toLowerCase().replace(/[.\s]/g, "")));
+      if (!found) continue;
+      candidates.push({ start:match.index, end:match.index + match[0].length, label:match[0], book:found[1], chapter:Number(match[2]), verse:Number(match[3]), endVerse:Number(match[5] || match[3]) });
+    }
+    if (includeRelative) {
+      const relative = /\b(?:vv?|verses?|ver\.?)\s*\.?\s*(\d{1,3})(?:\s*(?:;?\s*through\s+|[-–—]\s*(?:through\s+)?)(?:vv?|verses?|ver\.?)?\s*\.?\s*(\d{1,3}))?\b/gi;
+      while ((match = relative.exec(text))) {
+        candidates.push({ start:match.index, end:match.index + match[0].length, label:match[0], book:contextBook, chapter:Number(contextChapter), verse:Number(match[1]), endVerse:Number(match[2] || match[1]) });
+      }
+    }
+    candidates.sort((a, b) => a.start - b.start);
+    let cursor = 0;
+    for (const item of candidates) {
+      if (item.start < cursor) continue;
+      container.append(document.createTextNode(text.slice(cursor, item.start)));
+      const link = document.createElement("button");
+      link.type = "button";
+      link.className = "deep-study-reference-link";
+      link.textContent = item.label;
+      link.title = "Open " + item.book + " " + item.chapter + ":" + item.verse;
+      link.addEventListener("click", async event => {
+        event.stopPropagation();
+        try {
+          const endVerse = Math.max(item.verse, item.endVerse || item.verse);
+          const rows = [];
+          for (let verse = item.verse; verse <= endVerse; verse++) {
+            try { rows.push({ verse, text:await window.DailyWordHybridReader.getVerseText(item.book, item.chapter, verse) }); }
+            catch { break; }
+          }
+          scriptureModal.hidden = false;
+          scriptureTitle.textContent = "Scripture reference · " + item.book + " " + item.chapter + ":" + item.verse + (endVerse > item.verse ? "–" + endVerse : "");
+          scriptureBody.replaceChildren();
+          rows.forEach(row => {
+            const passage = document.createElement("p");
+            passage.style.whiteSpace = "pre-wrap";
+            passage.style.lineHeight = "1.85";
+            if (row.verse === item.verse) passage.classList.add("scripture-verse-focus");
+            const number = document.createElement("strong");
+            number.textContent = row.verse + " ";
+            passage.append(number, document.createTextNode(row.text));
+            scriptureBody.append(passage);
+          });
+          scriptureBody.querySelector(".scripture-verse-focus")?.scrollIntoView({behavior:"auto",block:"center"});
+          if (!rows.length) throw new Error("The referenced passage is not available offline.");
+        } catch (error) {
+          scriptureModal.hidden = false;
+          scriptureTitle.textContent = "Scripture reference · " + item.book + " " + item.chapter + ":" + item.verse;
+          scriptureBody.textContent = error?.message || "The referenced verse is not available offline.";
+        }
+      });
+      container.append(link);
+      cursor = item.end;
+    }
+    container.append(document.createTextNode(text.slice(cursor)));
+  }
+
+  async function openCommentary(book, chapter, verseNumber, source) {
+    const bookPattern = aliases.sort((a, b) => b.length - a.length).map(escapeRegex).join("|");
+    const full = new RegExp("\\\\b(" + bookPattern + ")\\\\.?\\\\s+(\\\\d{1,3}):(\\\\d{1,3})(?:\\\\s*[-–—]\\\\s*(?:(\\\\d{1,3}):)?(\\\\d{1,3}))?", "gi");
+    const candidates = [];
+    let match;
+    while ((match = full.exec(text))) {
+      const found = BOOKS.find(row => row[1].toLowerCase() === match[1].toLowerCase()) ||
+        BOOKS.find(row => row[1].toLowerCase().replace(/\\s/g, "").startsWith(match[1].toLowerCase().replace(/[.\\s]/g, "")));
+      if (!found) continue;
+      candidates.push({ start:match.index, end:match.index + match[0].length, label:match[0], book:found[1], chapter:Number(match[2]), verse:Number(match[3]) });
+    }
+    if (includeRelative) {
+      const relative = /\\b(?:vv?|verses?|ver\\.?)\\s*\\.?\\s*(\\d{1,3})(?:\\s*(?:;?\\s*through\\s+|[-–—]\\s*(?:through\\s+)?)(?:vv?|verses?|ver\\.?)?\\s*\\.?\\s*(\\d{1,3}))?\\b/gi;
+      while ((match = relative.exec(text))) {
+        candidates.push({ start:match.index, end:match.index + match[0].length, label:match[0], book:contextBook, chapter:Number(contextChapter), verse:Number(match[1]) });
+      }
+    }
+    candidates.sort((a, b) => a.start - b.start);
+    let cursor = 0;
+    for (const item of candidates) {
+      if (item.start < cursor) continue;
+      container.append(document.createTextNode(text.slice(cursor, item.start)));
+      const link = document.createElement("button");
+      link.type = "button";
+      link.className = "deep-study-reference-link";
+      link.textContent = item.label;
+      link.title = "Open " + item.book + " " + item.chapter + ":" + item.verse;
+      link.addEventListener("click", async event => {
+        event.stopPropagation();
+        try {
+          const verseText = await window.DailyWordHybridReader.getVerseText(item.book, item.chapter, item.verse);
+          modalTitle.textContent = "Scripture reference · " + item.book + " " + item.chapter + ":" + item.verse;
+          modalBody.textContent = "";
+          const passage = document.createElement("p");
+          passage.textContent = verseText;
+          passage.style.whiteSpace = "pre-wrap";
+          passage.style.lineHeight = "1.75";
+          modalBody.append(passage);
+        } catch (error) {
+          modalTitle.textContent = "Scripture reference · " + item.book + " " + item.chapter + ":" + item.verse;
+          modalBody.textContent = error?.message || "The referenced verse is not available offline.";
+        }
+      });
+      container.append(link);
+      cursor = item.end;
+    }
+    container.append(document.createTextNode(text.slice(cursor)));
+  }
+
+  async function openCommentary(book, chapter, verseNumber, source) {
+    const isHenry = source === "matthew-henry";
+    const sourceName = isHenry ? "Matthew Henry" : "John Gill";
+    modal.hidden = false;
+    modalTitle.textContent = sourceName + " · " + book + " " + chapter + ":" + verseNumber;
+    modalBody.textContent = "Loading " + sourceName + " commentary…";
+    try {
+      const sections = await getCommentaryChapter(book, chapter, source);
+      const section = isHenry
+        ? sections.find(item => item.startVerse != null && Number(item.startVerse) <= Number(verseNumber) && Number(item.endVerse || item.startVerse) >= Number(verseNumber))
+        : sections.find(item => Number(item.startVerse) === Number(verseNumber));
+      if (!section) {
+        modalBody.textContent = isHenry
+          ? "No Matthew Henry paragraph is indexed for this verse."
+          : "No separate John Gill entry is listed for this verse.";
+        return;
+      }
+      modalBody.textContent = "";
+      const heading = document.createElement("strong");
+      heading.textContent = section.label || book + " " + chapter + ":" + verseNumber;
+      heading.style.display = "block";
+      heading.style.marginBottom = "12px";
+      const content = document.createElement("div");
+      content.style.whiteSpace = "normal";
+      content.style.lineHeight = "1.75";
+      const commentaryText = section.text || "No commentary text is available.";
+      if (isHenry) {
+        appendCommentaryReferenceLinks(content, commentaryText, book, chapter, true);
+      } else {
+        const paragraphs = commentaryText.split(/(\\r?\\n+)/);
+        paragraphs.forEach(part => {
+          if (/^\\r?\\n+$/.test(part)) { content.append(document.createTextNode(part)); return; }
+          const boundary = part.match(/(?:…|\\.{3,}|[;:.?])/);
+          if (!boundary || boundary.index === undefined || !part.slice(0, boundary.index + boundary[0].length).trim()) {
+            appendCommentaryReferenceLinks(content, part, book, chapter, false);
+            return;
+          }
+          const end = boundary.index + boundary[0].length;
+          const emphasis = document.createElement("strong");
+          const italic = document.createElement("em");
+          appendCommentaryReferenceLinks(italic, part.slice(0, end), book, chapter, false);
+          emphasis.append(italic);
+          content.append(emphasis);
+          appendCommentaryReferenceLinks(content, part.slice(end), book, chapter, false);
+        });
+      }
+      modalBody.append(heading, content);
+      const note = document.createElement("p");
+      note.className = "deep-study-source-note";
+      note.textContent = sourceName + " commentary. Commentary data is cached on this device after it is opened.";
+      modalBody.append(note);
+    } catch (error) {
+      modalBody.textContent = sourceName + " could not be loaded. Connect to the internet and try again. (" + (error?.message || "Load failed") + ")";
+    }
+  }
+
+  function addCommentaryButtons(verseNode, book, chapter, verseNumber) {
+    const links = document.createElement("span");
+    links.className = "deep-study-commentary-links";
+    for (const [source, label] of [["john-gill","Gill"],["matthew-henry","Henry"]]) {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "deep-study-commentary-link";
+      button.textContent = label;
+      button.setAttribute("aria-label", label + " commentary for " + book + " " + chapter + ":" + verseNumber);
+      button.addEventListener("click", event => {
+        event.stopPropagation();
+        openCommentary(book, chapter, verseNumber, source);
+      });
+      links.append(button);
+    }
+    verseNode.append(links);
+  }
+
+  function appendWebsterWords(parent, text) {
+    const pattern = /[A-Za-z][A-Za-z'-]*/g;
+    let cursor = 0, match;
+    while ((match = pattern.exec(text))) {
+      if (match.index > cursor) parent.append(document.createTextNode(text.slice(cursor, match.index)));
+      const word = match[0];
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "deep-study-webster-link";
+      button.textContent = word;
+      button.title = "Open Webster 1828: " + word;
+      button.addEventListener("click", event => {
+        event.stopPropagation();
+        openReferenceModal("webster", word.toLowerCase());
+      });
+      parent.append(button);
+      cursor = match.index + word.length;
+    }
+    if (cursor < text.length) parent.append(document.createTextNode(text.slice(cursor)));
+  }
+
+  function appendLinkedVerseText(parent, text, entities) {
+    let cursor = 0;
+    for (const entity of entities) {
+      if (entity.start < cursor) continue;
+      appendWebsterWords(parent, text.slice(cursor, entity.start));
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "deep-study-isbe-link";
+      button.textContent = entity.text;
+      button.title = "Open ISBE: " + entity.key;
+      button.addEventListener("click", event => {
+        event.stopPropagation();
+        openReferenceModal("isbe", entity.key);
+      });
+      parent.append(button);
+      cursor = entity.end;
+    }
+    appendWebsterWords(parent, text.slice(cursor));
+  }
+
+  async function prepareOfflineResources() {
+    prepare.disabled = true;
+    try {
+      status.textContent = "Preparing Webster 1828 dictionary (14 data segments)…";
+      const count = await prepareWebsterOffline((done, total) => {
+        status.textContent = "Saving Webster 1828 dictionary: " + done + " of " + total + " segments…";
+      });
+      status.textContent = "Webster saved (" + count.toLocaleString() + " headwords). Preparing the complete ISBE…";
+      const articles = await prepareISBEOffline();
+      status.textContent = "Offline study references ready: Webster (" + count.toLocaleString() + " headwords) and ISBE (" + articles.toLocaleString() + " articles).";
+      prepare.textContent = "References saved offline";
+    } catch (error) {
+      status.textContent = "Reference preparation stopped: " + (error?.message || "download failed") + ". You can retry while connected.";
+      prepare.disabled = false;
+    }
+  }
+
+  async function startDeepStudyAudio(repeat) {
+    if (!audioPlugin) {
+      status.textContent = "Background Bible audio is not available in this build yet.";
+      return;
+    }
+    if (!activeContext || !activeVerses.length) {
+      status.textContent = "Open a Deep Study chapter before starting audio.";
+      return;
+    }
+    try {
+      await audioPlugin.start({
+        queue: activeVerses.filter(row => row.verse).map(row => ({
+          verse: row.verse,
+          text: row.text,
+          label: activeContext.book + " " + activeContext.chapter + ":" + row.verse
+        })),
+        rate: 1.0,
+        voice: "",
+        language: "en-US",
+        repeat: !!repeat,
+        title: "Daily Word 365 · Deep Study",
+        context: "deep-study",
+        refillEnabled: false
+      });
+      audioActive = true;
+      audioPaused = false;
+      pauseAudio.textContent = "Pause";
+      status.textContent = repeat ? "Deep Study audio started · Repeat mode" : "Deep Study audio started";
+    } catch (error) {
+      status.textContent = "Could not start background audio: " + (error?.message || "native service unavailable");
+    }
+  }
+
+  async function toggleDeepStudyAudioPause() {
+    if (!audioPlugin) return;
+    try {
+      if (audioPaused) {
+        await audioPlugin.resume();
+        audioActive = true;
+        audioPaused = false;
+        pauseAudio.textContent = "Pause";
+      } else {
+        await audioPlugin.pause();
+        audioPaused = true;
+        pauseAudio.textContent = "Resume";
+      }
+    } catch (error) {
+      status.textContent = "Audio control failed: " + (error?.message || "please try again");
+    }
+  }
+
+  async function stopDeepStudyAudio() {
+    if (!audioPlugin) return;
+    try {
+      await audioPlugin.stop();
+      audioActive = false;
+      audioPaused = false;
+      pauseAudio.textContent = "Pause";
+      host.querySelectorAll(".deep-study-verse.is-speaking").forEach(node => node.classList.remove("is-speaking"));
+    } catch (error) {
+      status.textContent = "Could not stop audio: " + (error?.message || "please try again");
+    }
+  }
+
+  function handleAudioState(state) {
+    if (!state) return;
+    if (state.context && state.context !== "deep-study") return;
+    audioActive = !!state.active;
+    audioPaused = !!state.paused;
+    pauseAudio.textContent = audioPaused ? "Resume" : "Pause";
+    const label = String(state.label || state.status || "");
+    const match = label.match(/(?:Reading\s+)?(.+?)\s+(\d+):(\d+)$/);
+    host.querySelectorAll(".deep-study-verse.is-speaking").forEach(node => node.classList.remove("is-speaking"));
+    if (match) {
+      const verseNumber = Number(match[3]);
+      const current = $("deep-study-verse-" + verseNumber);
+      if (current) {
+        current.classList.add("is-speaking");
+        if (navVerse) navVerse.value = String(verseNumber);
+        current.scrollIntoView({ behavior:"smooth", block:"center" });
+      }
+    }
+    if (state.status === "Finished reading" || state.status === "Stopped") {
+      audioActive = false; audioPaused = false; pauseAudio.textContent = "Pause";
+      host.querySelectorAll(".deep-study-verse.is-speaking").forEach(node => node.classList.remove("is-speaking"));
+    }
+    if (state.status) status.textContent = state.status;
+  }
+  function restoreProgramme() {
+    requestToken += 1;
+    panel.hidden = true;
+    programme.hidden = false;
+    standardReader.hidden = false;
+    if (activeContext?.day) {
+      const dayLabel = $("study-day-label");
+      if (dayLabel) dayLabel.textContent = `Day ${activeContext.day} of 365`;
+    }
+    window.DailyWordHybridNavigation?.show("deep-study");
+    programme.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
+  async function open(context) {
+    const reader = window.DailyWordHybridReader;
+    if (!reader || typeof reader.getChapterVerses !== "function") {
+      throw new Error("The shared offline Bible engine is not ready yet.");
+    }
+    const token = ++requestToken;
+    if (navBook && !navBook.options.length) BOOKS.forEach(row => { const option=document.createElement("option"); option.value=row[1]; option.textContent=row[1]; navBook.append(option); });
+    if (audioPlugin && audioActive) { try { await audioPlugin.stop(); } catch {} }
+    audioActive = false;
+    activeVerses = [];
+    // The one-shot flag must never travel with the navigator's active context.
+    // Otherwise changing book/chapter and spreading activeContext would replace
+    // the original daily destination with the user's temporary location.
+    const { setDailyStudyTarget, ...navigationContext } = context;
+    activeContext = { ...navigationContext };
+    if (setDailyStudyTarget && navigationContext.openAtSectionHeading && navigationContext.day) {
+      dailyStudyContext = { ...navigationContext, verse: 1, openAtSectionHeading: true };
+    }
+    updateReturnToDailyVisibility();
+    if (navChapter) navChapter.disabled = true;
+    if (navVerse) navVerse.disabled = true;
+    programme.hidden = true;
+    standardReader.hidden = true;
+    window.DailyWordHybridNavigation?.show("deep-study");
+    panel.hidden = false;
+    title.textContent = `${context.book} ${context.chapter}`;
+    theme.textContent = [context.pillar, context.day ? `Deep Study · Day ${context.day}` : ""].filter(Boolean).join(" · ");
+    status.textContent = "Loading the offline study chapter…";
+    host.replaceChildren();
+    panel.scrollIntoView({ behavior: "smooth", block: "start" });
+    try {
+      const verses = await reader.getChapterVerses(context.book, context.chapter);
+      if (token !== requestToken) return;
+      activeVerses = verses;
+      if (navBook) navBook.value = context.book;
+      if (navChapter) { navChapter.replaceChildren(); const bookRow=BOOKS.find(row=>row[1]===context.book); for(let n=1;n<=(bookRow?.[2]||1);n++){const option=document.createElement("option");option.value=String(n);option.textContent=String(n);navChapter.append(option);} navChapter.value=String(context.chapter); navChapter.disabled=false; }
+      if (navVerse) { navVerse.replaceChildren(); const placeholder=document.createElement("option");placeholder.value="";placeholder.textContent="Choose verse…";navVerse.append(placeholder); verses.filter(row=>row.verse).forEach(row=>{const option=document.createElement("option");option.value=String(row.verse);option.textContent=String(row.verse);navVerse.append(option);}); navVerse.value=context.verse?String(context.verse):""; navVerse.disabled=navVerse.options.length<=1; if(context.openVersePicker) openDeepSelect(navVerse); }
+      const fragment = document.createDocumentFragment();
+      let isbeAvailable = true;
+      let linkedVerseCount = 0;
+      const linkedRows = await Promise.all(verses.map(async row => {
+        if (!row.verse) return [];
+        try { return await findISBEEntities(row.text); }
+        catch { isbeAvailable = false; return []; }
+      }));
+      if (token !== requestToken) return;
+      verses.forEach((row, rowIndex) => {
+        if (row.sectionHeading) {
+          const heading = document.createElement("h3");
+          heading.className = "verse-heading";
+          heading.textContent = row.sectionHeading;
+          fragment.append(heading);
+        }
+        if (!row.verse) return;
+        const verse = document.createElement("p");
+        verse.className = "deep-study-verse";
+        verse.id = `deep-study-verse-${row.verse}`;
+        if (Number(row.verse) === Number(context.verse)) verse.classList.add("is-anchor");
+        const number = document.createElement("sup");
+        number.className = "deep-study-verse-number";
+        number.textContent = row.verse;
+        const textHost = document.createElement("span");
+        appendLinkedVerseText(textHost, row.text, linkedRows[rowIndex] || []);
+        linkedVerseCount += textHost.querySelectorAll(".deep-study-isbe-link").length;
+        verse.append(number, textHost);
+        addCommentaryButtons(verse, context.book, context.chapter, row.verse);
+        fragment.append(verse);
+      });
+      host.replaceChildren(fragment);
+      status.textContent = `${context.book} ${context.chapter} · KJV` +
+        (isbeAvailable ? ` · ${linkedVerseCount} ISBE links` : " · ISBE not yet saved; prepare resources while online");
+      const initialTarget = context.openAtSectionHeading
+        ? (host.querySelector(".verse-heading") || host.querySelector(".deep-study-verse"))
+        : $("deep-study-verse-" + Number(context.verse));
+      if (initialTarget) requestAnimationFrame(() => initialTarget.scrollIntoView({ behavior: "auto", block: context.openAtSectionHeading ? "start" : "center" }));
+    } catch (error) {
+      if (token !== requestToken) return;
+      status.textContent = error?.message || "The Deep Study chapter could not be loaded.";
+    }
+  }
+
+  back.addEventListener("click", restoreProgramme);
+  returnToDaily?.addEventListener("click", () => {
+    if (dailyStudyContext) open({ ...dailyStudyContext, verse: 1, openAtSectionHeading: true });
+  });
+  prepare.addEventListener("click", prepareOfflineResources);
+  playOnce.addEventListener("click", () => startDeepStudyAudio(false));
+  playRepeat.addEventListener("click", () => startDeepStudyAudio(true));
+  pauseAudio.addEventListener("click", toggleDeepStudyAudioPause);
+  stopAudio.addEventListener("click", stopDeepStudyAudio);
+  if (audioPlugin?.addListener) audioPlugin.addListener("state", handleAudioState);
+  modalClose.addEventListener("click", () => { modal.hidden = true; });
+  modal.addEventListener("click", event => { if (event.target === modal) modal.hidden = true; });
+  scriptureClose?.addEventListener("click", () => { scriptureModal.hidden = true; });
+  scriptureModal?.addEventListener("click", event => { if (event.target === scriptureModal) scriptureModal.hidden = true; });
+  function updateReturnToDailyVisibility() {
+    if (!returnToDaily) return;
+    const hasDailyTarget = Boolean(dailyStudyContext?.book && Number(dailyStudyContext?.chapter));
+    const isDailyChapter = hasDailyTarget && activeContext?.book === dailyStudyContext.book && Number(activeContext?.chapter) === Number(dailyStudyContext.chapter);
+    returnToDaily.hidden = !hasDailyTarget || isDailyChapter;
+  }
+  function openDeepSelect(select) {
+    if (!select || select.disabled) return;
+    try { if (typeof select.showPicker === "function") select.showPicker(); else select.focus(); }
+    catch { select.focus(); }
+  }
+  function resetDeepVerseOptions() {
+    if (!navVerse) return;
+    navVerse.replaceChildren();
+    const placeholder=document.createElement("option");
+    placeholder.value=""; placeholder.textContent="Choose verse…";
+    navVerse.append(placeholder); navVerse.disabled=true;
+  }
+  function populateDeepBookChapters(bookName) {
+    if (!navChapter) return;
+    const bookRow=BOOKS.find(row=>row[1]===bookName);
+    navChapter.replaceChildren();
+    const placeholder=document.createElement("option");
+    placeholder.value=""; placeholder.textContent="Choose chapter…";
+    navChapter.append(placeholder);
+    for(let n=1;n<=(bookRow?.[2]||0);n++){
+      const option=document.createElement("option");
+      option.value=String(n); option.textContent=String(n);
+      navChapter.append(option);
+    }
+    navChapter.value=""; navChapter.disabled=navChapter.options.length<=1;
+  }
+  navBook?.addEventListener("change", () => {
+    if (!activeContext) return;
+    requestToken++;
+    if (audioPlugin && audioActive) { audioPlugin.stop().catch(() => {}); audioActive=false; }
+    activeContext={...activeContext,book:navBook.value,chapter:0,verse:0};
+    populateDeepBookChapters(navBook.value);
+    resetDeepVerseOptions();
+    status.textContent="Choose a chapter to continue the Deep Study passage.";
+    updateReturnToDailyVisibility();
+    openDeepSelect(navChapter);
+  });
+  navChapter?.addEventListener("change", () => {
+    if (!activeContext || !Number(navChapter.value)) return;
+    open({...activeContext,chapter:Number(navChapter.value),verse:0,openVersePicker:true});
+  });
+  navVerse?.addEventListener("change", () => { const number=Number(navVerse.value); if(!number)return; host.querySelectorAll(".deep-study-verse.is-anchor").forEach(node=>node.classList.remove("is-anchor")); const row=host.querySelector("#deep-study-verse-"+number); if(row){row.scrollIntoView({behavior:"smooth",block:"center"});row.classList.add("is-anchor");if(activeContext)activeContext.verse=number;} });
+  window.DailyWordHybridDeepStudy = { open, close: restoreProgramme };
+})();

@@ -1,0 +1,11 @@
+chapter,pdf_page,printed_folio,column,vertical_region,verification,notes
+1,422,417,left,lower,visual,ORI 1 begins below the ESTERI title in the lower-left column.
+2,423,418,left,middle,visual,ORI 2 begins in the left column after the continuation of chapter 1.
+3,424,419,left,middle,visual,ORI 3 begins in the left column after the continuation of chapter 2.
+4,424,419,right,middle,visual,ORI 4 begins in the right column below the continuation of chapter 3.
+5,425,420,left,lower,visual,ORI 5 begins in the lower-left column after the continuation of chapter 4.
+6,425,420,right,lower,visual,ORI 6 begins in the lower-right column.
+7,426,421,right,upper,visual,ORI 7 begins near the top of the right column.
+8,426,421,right,lower,visual,ORI 8 begins in the lower-right column after the continuation of chapter 7.
+9,427,422,right,middle,visual,ORI 9 begins in the right column below the continuation of chapter 8.
+10,428,423,right,lower,visual,ORI 10 begins in the lower-right column.

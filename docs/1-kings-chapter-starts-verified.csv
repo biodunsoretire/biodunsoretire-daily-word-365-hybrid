@@ -1,0 +1,23 @@
+chapter,pdf_page,printed_folio,column,vertical_region,verification,notes
+1,290,285,left,lower,visual,Book opening IWE KINI AWON OBA and ORI 1.
+2,292,287,left,lower,visual,ORI 2 begins in lower-left column.
+3,293,288,right,lower,visual,ORI 3 begins in lower-right column.
+4,294,289,right,lower,visual,ORI 4 begins in lower-right column.
+5,295,290,right,lower,visual,ORI 5 begins in lower-right column.
+6,296,291,left,lower,visual,ORI 6 begins in lower-left column.
+7,297,292,left,lower,visual,ORI 7 begins in lower-left column.
+8,298,293,right,lower,visual,ORI 8 begins in lower-right column.
+9,301,296,left,lower,visual,ORI 9 begins in lower-left column; PDF pp299-300 are continuation.
+10,302,297,left,lower,visual,ORI 10 begins in lower-left column.
+11,303,298,left,lower,visual,ORI 11 begins in lower-left column.
+12,304,299,right,lower,visual,ORI 12 begins in lower-right column.
+13,305,300,right,lower,visual,ORI 13 begins in lower-right column; PDF p306 continues chapter 13.
+14,307,302,left,upper,visual,ORI 14 begins in upper-left area; PDF p306 is continuation.
+15,308,303,left,lower,visual,ORI 15 begins in lower-left column.
+16,309,304,left,lower,visual,ORI 16 begins in lower-left column.
+17,310,305,left,lower,visual,ORI 17 begins in lower-left column.
+18,310,305,right,lower,visual,ORI 18 begins in lower-right column on same page as chapter 17.
+19,312,307,right,middle,visual,ORI 19 begins in right column.
+20,313,308,left,lower,visual,ORI 20 begins in lower-left column.
+21,314,309,right,lower,visual,ORI 21 begins in lower-right column.
+22,315,310,right,lower,visual,ORI 22 begins in lower-right column.

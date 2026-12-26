@@ -1,0 +1,32 @@
+chapter,pdf_page,printed_folio,column,vertical_region,verification,notes
+1,510,505,left,middle,visual,ORI 1 begins beneath the IWE OWE title in the left column.
+2,510,505,right,lower,visual,ORI 2 begins near the foot of the right column.
+3,511,506,left,lower,visual,ORI 3 begins in the lower-left column.
+4,512,507,left,upper,visual,ORI 4 begins in the upper-left column.
+5,512,507,right,middle,visual,ORI 5 begins in the right column below the middle.
+6,513,508,left,middle,visual,ORI 6 begins in the left column.
+7,513,508,right,lower,visual,ORI 7 begins in the lower-right column.
+8,514,509,left,lower,visual,ORI 8 begins in the lower-left column.
+9,515,510,left,middle,visual,ORI 9 begins in the left column.
+10,515,510,right,upper,visual,ORI 10 begins in the upper-right column.
+11,516,511,left,middle,visual,ORI 11 begins in the left column.
+12,516,511,right,lower,visual,ORI 12 begins in the lower-right column.
+13,517,512,left,lower,visual,ORI 13 begins in the lower-left column.
+14,518,513,left,upper,visual,ORI 14 begins near the top of the left column.
+15,518,513,right,lower,visual,ORI 15 begins in the lower-right column.
+16,519,514,left,lower,visual,ORI 16 begins in the lower-left column.
+17,520,515,left,middle,visual,ORI 17 begins in the left column.
+18,520,515,right,middle,visual,ORI 18 begins in the right column.
+19,521,516,left,middle,visual,ORI 19 begins in the left column.
+20,521,516,right,lower,visual,ORI 20 begins in the lower-right column.
+21,522,517,left,lower,visual,ORI 21 begins in the lower-left column.
+22,523,518,left,upper,visual,ORI 22 begins near the top of the left column.
+23,523,518,right,upper,visual,ORI 23 begins near the top of the right column.
+24,524,519,left,lower,visual,ORI 24 begins in the lower-left column.
+25,525,520,left,middle,visual,ORI 25 begins in the left column.
+26,525,520,right,middle,visual,ORI 26 begins in the right column.
+27,526,521,left,lower,visual,ORI 27 begins in the lower-left column.
+28,526,521,right,lower,visual,ORI 28 begins in the lower-right column.
+29,527,522,right,upper,visual,ORI 29 begins near the top of the right column.
+30,528,523,left,upper,visual,ORI 30 begins in the upper-left column.
+31,528,523,right,lower,visual,ORI 31 begins in the lower-right column.

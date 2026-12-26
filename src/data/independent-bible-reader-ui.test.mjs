@@ -1,0 +1,119 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+
+const reader = await readFile(new URL("../independent-bible-reader.js", import.meta.url), "utf8");
+const readerCss = await readFile(new URL("../independent-bible-reader.css", import.meta.url), "utf8");
+const html = await readFile(new URL("../index.html", import.meta.url), "utf8");
+const translationService = await readFile(new URL("../translation-service.mjs", import.meta.url), "utf8");
+
+test("independent Reader lets users choose the number and identity of comparison editions", () => {
+  assert.match(reader, /Number of translations/);
+  assert.match(reader, /compareCount/);
+  assert.match(reader, /rebuildCompareSelectors/);
+  assert.match(reader, /new Set\(selected\)\.size!==selected\.length/);
+  assert.match(reader, /for\(let offset=0;offset<selected\.length;offset\+=4\)/);
+  assert.match(reader, /Translation \"\+\(index\+1\)/);
+  assert.ok(reader.indexOf("verseActions.append(rangeGrid,actionButtons,compareSelectors,compareResults)")>reader.indexOf("const compareSelectors="));
+
+});
+
+test("copy range respects verse and paragraph reading layouts", () => {
+  assert.match(reader, /state\.layout==="paragraph"/);
+  assert.match(reader, /bible-text-paragraph/);
+  assert.match(reader, /parts\.join\("\\n"\)/);
+  assert.doesNotMatch(reader, /parts\.join\("\\\\n"\)/);
+});
+
+test("Bible search restores all established categories and highlights matches", () => {
+  for (const category of ["Old Testament","New Testament","Pentateuch","Prophets","Writings","Gospel & Acts","Pauline Epistles","General Epistles","Revelation"]) {
+    assert.ok(reader.includes(category), "Missing search category: " + category);
+  }
+  assert.match(reader, /appendMatch/);
+  assert.match(reader, /searchDetails\.open=true;openPassage/);
+  assert.match(reader, /Close search/);
+  assert.match(reader, /searchClose\.addEventListener/);
+  assert.match(readerCss, /independent-reader-search-results mark/);
+  assert.match(reader, /revelation:new Set\(\["REV"\]\)/);
+  assert.match(reader, /prophets:new Set\(\["ISA","JER","EZK"/);
+});
+
+test("fixed bottom navigation remains available across all app screens", () => {
+  assert.match(html, /id="dw365-fixed-bottom-navigation"/);
+  assert.match(html, /position:fixed;left:0;right:0;bottom:0/);
+  assert.match(html, /data-screen-target="deep-study"/);
+});
+
+test("restricted Yoruba sources and HelloAO resolver are absent from the rebuilt Reader", () => {
+  assert.doesNotMatch(translationService, /helloao\.org|HelloAO|resolveHelloAoYor|fetchHelloAoChapter/);
+  assert.doesNotMatch(translationService, /translationId==="YOR"/);
+});
+
+test("NLT and MSG are restricted to one-chapter audio while AMP remains blocked", () => {
+  assert.match(reader, /NLT and MSG audio is permitted one chapter at a time/);
+  assert.match(translationService, /\["NLT","MSG"\].*allowed:true/);
+  assert.match(translationService, /translationId==="AMP".*allowed:false/);
+});
+
+
+test("Bible search has progressive result loading with no fixed total result ceiling", () => {
+  assert.match(reader, /const searchMore=el\("button"/);
+  assert.match(reader, /Load more results/);
+  assert.match(reader, /batchSize=150/);
+  assert.match(reader, /scanSearchBatch/);
+  assert.match(reader, /searchMore\.addEventListener\("click"/);
+  assert.doesNotMatch(reader, /limit=150/);
+});
+
+test("independent Reader follows native background audio and highlights the spoken verse", () => {
+  assert.match(reader, /function followAudioPlayback\(detail\)/);
+  assert.match(reader, /context!==\"reader-independent\"/);
+  assert.match(reader, /ttsService\.addListener\(\"state\"/);
+  assert.match(reader, /activeVerse\.classList\.add\(\"is-speaking\"\)/);
+  assert.match(reader, /spokenChapter!==state\.chapter/);
+  assert.match(readerCss, /\.independent-verse\.is-speaking/);
+});
+
+test("continuous Bible audio replenishes the native queue until the end of the book", () => {
+  assert.match(reader, /async function refillContinuousQueue\(\)/);
+  assert.match(reader, /detail\.needMore&&activeAudioQueue/);
+  assert.match(reader, /session\.service\.append\(\{queue:batch\}\)/);
+  assert.match(reader, /session\.service\.refillFailed\(\)/);
+  assert.match(reader, /refillEnabled:mode==="continuous"/);
+  assert.match(reader, /nextChapterIndex:state\.chapters\.indexOf\(lastQueuedChapter\)\+1/);
+  assert.match(reader, /audioQueueSession\+\+;activeAudioQueue=null/);
+});
+
+const displaySettings = await readFile(new URL("../display-settings.js", import.meta.url), "utf8");
+const nativeTtsPlugin = await readFile(new URL("../../native-tts/DailyWordTtsPlugin.java", import.meta.url), "utf8");
+
+test("screen-awake preference uses browser Wake Lock with native Android fallback", () => {
+  assert.match(displaySettings, /navigator\.wakeLock\?\.request/);
+  assert.match(displaySettings, /Plugins\?\.DailyWordTts/);
+  assert.match(displaySettings, /plugin\?\.setKeepScreenOn/);
+  assert.match(displaySettings, /setNativeKeepScreenOn\(true\)/);
+  assert.match(displaySettings, /setNativeKeepScreenOn\(false\)/);
+  assert.match(displaySettings, /visibilitychange/);
+  assert.match(displaySettings, /localStorage\.setItem\("dw_wakeLock"/);
+});
+
+test("native TTS Capacitor plugin controls the Android window keep-screen-on flag", () => {
+  assert.match(nativeTtsPlugin, /@PluginMethod\s+public void setKeepScreenOn\(PluginCall call\)/);
+  assert.match(nativeTtsPlugin, /WindowManager\.LayoutParams\.FLAG_KEEP_SCREEN_ON/);
+  assert.match(nativeTtsPlugin, /window\.addFlags\(/);
+  assert.match(nativeTtsPlugin, /window\.clearFlags\(/);
+  assert.match(nativeTtsPlugin, /call\.resolve\(result\)/);
+});
+
+test("changing translation preserves the current book, chapter and verse", () => {
+  assert.match(reader, /const target=\{book:state\.book,chapter:state\.chapter,verse:state\.verse\}/);
+  assert.match(reader, /openPassage\(target\.book,target\.chapter,target\.verse\)/);
+  assert.doesNotMatch(reader, /state\.chapter=1;state\.verse=1;\s*openPassage\(state\.book,1,1\)/);
+});
+
+test("long translation names cannot expand the independent Reader beyond the phone viewport", () => {
+  assert.match(readerCss, /#independent-bible-reader\s*\{\s*overflow-x:clip/);
+  assert.match(readerCss, /\.independent-reader-nav select\s*\{[^}]*max-width:100%/s);
+  assert.match(readerCss, /\.independent-reader-nav select\s*\{[^}]*text-overflow:ellipsis/s);
+  assert.match(readerCss, /\.independent-reader-nav label\s*\{[^}]*min-width:0/s);
+});
