@@ -61,19 +61,19 @@
   }
   function openState(state){
     const {select,trigger,menu,wrapper}=state;
-    if(select.disabled||!wrapper.isConnected)return;
-    if(openMenu?.trigger===trigger){closeOpenMenu();return;}
+    if(select.disabled||!wrapper.isConnected)return false;
+    if(openMenu?.trigger===trigger){closeOpenMenu();return false;}
     closeOpenMenu();rebuild(state);
     const rect=trigger.getBoundingClientRect(),below=window.innerHeight-rect.bottom,above=rect.top;
     menu.classList.toggle("dw365-select-up",below<Math.min(260,menu.scrollHeight||260)&&above>below);
     menu.hidden=false;trigger.setAttribute("aria-expanded","true");wrapper.classList.add("is-open");openMenu=state;
-    const menuRect=menu.getBoundingClientRect();
     menu.style.position="fixed";menu.style.left=rect.left+"px";menu.style.width=rect.width+"px";menu.style.right="auto";
     menu.style.top=menu.classList.contains("dw365-select-up")?"auto":(rect.bottom+5)+"px";
     menu.style.bottom=menu.classList.contains("dw365-select-up")?(window.innerHeight-rect.top+5)+"px":"auto";
     if(menu.parentElement!==document.body)document.body.append(menu);
     const selected=menu.querySelector('[aria-selected="true"]:not(:disabled)');
     (selected||menu.querySelector('[role="option"]:not(:disabled)'))?.focus({preventScroll:true});
+    return true;
   }
   function enhance(select){
     if(enhanced.has(select)||select.multiple||Number(select.size)>1||select.closest(".dw365-select-enhanced"))return;
@@ -99,7 +99,7 @@
   }
   function scan(root=document){root.querySelectorAll?.("select").forEach(enhance);}
   window.DW365Selects={
-    open(select){if(select&&!enhanced.has(select))enhance(select);const state=enhanced.get(select);if(!state)return false;openState(state);return true;},
+    open(select){if(select&&!enhanced.has(select))enhance(select);const state=enhanced.get(select);if(!state)return false;return openState(state);},
     close(select){const state=enhanced.get(select);if(state&&openMenu===state)closeOpenMenu();},
     refresh(select){const state=enhanced.get(select);if(state)rebuild(state);}
   };
