@@ -55,9 +55,9 @@ if (screen && !screen.dataset.independentReaderMounted) {
   const gospelPanel=el("section",{className:"independent-reader-gospel-panel"});
   gospelPanel.hidden=true;
   const gospelHeading=el("div",{className:"independent-reader-gospel-heading"});
-  const gospelTitle=el("strong",{},"Gospel video playlist");
-  const gospelDescription=el("p",{},"Watch or listen to the chapters in this book's YouTube playlist.");
-  const gospelOpen=el("button",{type:"button"},"Open playlist");
+  const gospelTitle=el("strong",{},"Gbọ́ Bíbélì ní Èdè Yorùbá");
+  const gospelDescription=el("p",{},"Yoruba chapter-by-chapter Gospel audio on YouTube. The Bible text remains in your selected translation; the OYCB text is available offline.");
+  const gospelOpen=el("button",{type:"button"},"Play Yoruba audio");
   const gospelClose=el("button",{type:"button",className:"secondary"},"Close player");
   gospelClose.hidden=true;
   const gospelExternal=el("a",{target:"_blank",rel:"noopener noreferrer"},"Open in YouTube");
@@ -162,17 +162,17 @@ if (screen && !screen.dataset.independentReaderMounted) {
     const playlist=getGospelPlaylist(state.book);
     closeGospelPlayer();
     activeGospelPlaylist=playlist;
-    gospelPanel.hidden=!playlist;
-    if(!playlist)return;
-    gospelTitle.textContent=playlist.book+" · Gospel video playlist";
-    gospelDescription.textContent="Chapter-by-chapter video reading. Playback is provided by YouTube and requires an internet connection.";
+    gospelPanel.hidden=!(playlist && state.translation===playlist.companionTranslation);
+    if(!playlist || state.translation!==playlist.companionTranslation)return;
+    gospelTitle.textContent="Gbọ́ Bíbélì ní Èdè Yorùbá · "+playlist.book;
+    gospelDescription.textContent="OYCB is selected. Listen to this Gospel chapter by chapter in Yoruba. Audio streams from YouTube and requires an internet connection; the OYCB Bible text is available offline.";
     gospelExternal.href=playlist.youtubeUrl;
   }
   gospelOpen.addEventListener("click",()=>{
     if(!activeGospelPlaylist)return;
     const frame=el("iframe",{
       src:activeGospelPlaylist.embedUrl,
-      title:activeGospelPlaylist.book+" Gospel chapter-by-chapter YouTube playlist",
+      title:activeGospelPlaylist.book+" Yoruba Bible audio playlist on YouTube",
       loading:"lazy",
       allow:"accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share",
       referrerpolicy:"strict-origin-when-cross-origin",
@@ -609,6 +609,7 @@ if (screen && !screen.dataset.independentReaderMounted) {
     const target={book:state.book,chapter:state.chapter,verse:state.verse};
     invalidateReaderAudio();
     state.translation=translation.value;
+    syncGospelPlaylist();
     rebuildCompareSelectors();
     const firstCompare=compareSelectors.querySelector("select");
     if(firstCompare)firstCompare.value=state.translation;
