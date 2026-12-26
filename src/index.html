@@ -242,6 +242,17 @@
     body[data-dw-theme="black"] .deep-study-reader-tools,body[data-dw-theme="gray"] .deep-study-reader-tools,body[data-dw-theme="sapphire"] .deep-study-reader-tools,body[data-dw-theme="olive"] .deep-study-reader-tools,body[data-dw-theme="rosewood"] .deep-study-reader-tools{background:#172235!important;color:#e6edf7!important}
     body[data-dw-theme="black"] .programme-item button,body[data-dw-theme="gray"] .programme-item button,body[data-dw-theme="sapphire"] .programme-item button,body[data-dw-theme="olive"] .programme-item button,body[data-dw-theme="rosewood"] .programme-item button{background:#26354c!important;color:#f4f6fa!important}
 
+  
+    /* One shared boundary below the floating global controls for every sticky section toolbar. */
+    :root{--dw365-sticky-top:calc(env(safe-area-inset-top,0px) + 51px)}
+    .dw365-global-controls{height:40px!important;min-height:40px!important;align-items:stretch!important;overflow:visible!important}
+    .dw365-global-controls::before{content:"";position:absolute;inset:0;height:40px;z-index:0;pointer-events:none;border:1px solid rgba(120,130,145,.4);border-radius:10px;background:rgba(255,255,255,.4);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+    .dw365-global-controls .dw365-settings-menu,.dw365-global-controls .dw365-wake-toggle{position:relative!important;z-index:1!important;height:40px!important;min-height:40px!important;align-self:stretch!important}
+    .dw365-global-controls .dw365-settings-menu>summary{height:40px!important;min-height:40px!important;box-sizing:border-box!important}
+    .dw365-global-controls .dw365-wake-toggle{box-sizing:border-box!important}
+    body[data-dw-theme="black"] .dw365-global-controls::before,body[data-dw-theme="gray"] .dw365-global-controls::before,body[data-dw-theme="sapphire"] .dw365-global-controls::before,body[data-dw-theme="olive"] .dw365-global-controls::before,body[data-dw-theme="rosewood"] .dw365-global-controls::before{background:rgba(23,30,45,.4);border-color:rgba(210,220,235,.4)}
+    .independent-reader-nav,#independent-bible-reader .independent-reader-sticky,.dw365-sticky-stack,#plan-sticky-stack,#deep-study-sticky-stack,#ministry-sticky-stack,.deep-study-audio-controls:not(.dw365-sticky-stack .deep-study-audio-controls),.reader-toolbar:not(.dw365-sticky-stack .reader-toolbar){top:var(--dw365-sticky-top)!important}
+
   </style>
   <style id="dw365-display-settings-css">
     :root { --dw-scripture-size:1.04rem; --dw-scripture-font:Inter,'Segoe UI',system-ui,sans-serif; }

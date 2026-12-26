@@ -212,3 +212,12 @@ test("global settings and wake controls float at opposite top corners without a 
   assert.match(html, /background:transparent!important;border:0!important/);
   assert.match(html, /rgba\(255,255,255,\.4\)/);
 });
+
+test("all section sticky controls begin below the shared Settings/Wake Lock boundary", () => {
+  assert.match(html, /--dw365-sticky-top:calc\(env\(safe-area-inset-top,0px\) \+ 51px\)/);
+  assert.match(html, /\.dw365-global-controls::before\{[^}]*height:40px[^}]*background:rgba\(255,255,255,\.4\)/);
+  assert.match(html, /\.dw365-global-controls \.dw365-settings-menu>summary\{height:40px!important/);
+  assert.match(html, /\.dw365-global-controls \.dw365-wake-toggle\{box-sizing:border-box!important/);
+  assert.match(html, /\.independent-reader-nav,#independent-bible-reader \.independent-reader-sticky,\.dw365-sticky-stack,#plan-sticky-stack,#deep-study-sticky-stack,#ministry-sticky-stack,[\s\S]*?top:var\(--dw365-sticky-top\)!important/);
+  assert.match(html, /body\[data-dw-theme="black"\] \.dw365-global-controls::before[\s\S]*?background:rgba\(23,30,45,\.4\)/);
+});
