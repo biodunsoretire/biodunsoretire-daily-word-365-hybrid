@@ -28,8 +28,8 @@
   let nativeWakeEnabled = false;
 
   function apply() {
-    root.style.setProperty("--dw-scripture-size", size + "rem");
-    document.body.style.setProperty("--dw-app-text-scale", String(appTextScale));
+    root.style.fontSize = (16 * appTextScale) + "px";
+    root.style.setProperty("--dw-scripture-size", (size * 16) + "px");
     root.style.setProperty("--dw-scripture-font", fonts[font]);
     root.dataset.dwTheme = theme;
     root.dataset.dwScriptureLayout = layout;
