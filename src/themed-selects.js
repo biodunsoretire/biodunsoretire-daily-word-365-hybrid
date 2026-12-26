@@ -45,7 +45,8 @@
       item.textContent=option.label||option.textContent;
       item.disabled=option.disabled||(option.parentElement?.disabled??false);
       item.setAttribute("aria-selected",String(index===select.selectedIndex));
-      item.addEventListener("click",()=>{
+      item.addEventListener("click",event=>{
+        event.stopPropagation();
         const changed=select.selectedIndex!==index;
         closeOpenMenu(true);
         if(changed){select.selectedIndex=index;select.dispatchEvent(new Event("input",{bubbles:true}));select.dispatchEvent(new Event("change",{bubbles:true}));}
