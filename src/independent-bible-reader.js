@@ -536,7 +536,14 @@ if (screen && !screen.dataset.independentReaderMounted) {
       if(await updateBookOptions())await openPassage(target.book,target.chapter,target.verse);
     }catch(error){setStatus("Could not load the selected translation's book list: "+(error?.message||"unknown error"));}
   });
-  book.addEventListener("change",()=>openPassage(book.value,1,1));
+  book.addEventListener("change",async()=>{
+    const selectedBook=book.value;
+    await openPassage(selectedBook,1,1);
+    if(book.value!==selectedBook||!chapter.options.length)return;
+    if(window.DW365Selects?.open(chapter))return;
+    try{if(typeof chapter.showPicker==="function")chapter.showPicker();else chapter.focus();}
+    catch{chapter.focus();}
+  });
   chapter.addEventListener("change",()=>openPassage(state.book,chapter.value,1));
   verse.addEventListener("change",()=>selectVerse(Number(verse.value)));
   layout.addEventListener("change",()=>{state.layout=layout.value;openPassage(state.book,state.chapter,state.verse);});
