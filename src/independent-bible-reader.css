@@ -47,9 +47,14 @@ html[data-dw-theme="black"] .independent-reader-search-results mark,html[data-dw
 #independent-bible-reader #dw365-search-more{width:100%;margin:9px 0 0;min-height:40px}
 #independent-bible-reader #dw365-search-more[hidden]{display:none}
 
-.independent-verse.is-speaking{background:#dff5e5;outline:2px solid #45945d;box-shadow:inset 4px 0 #32834a;scroll-margin:38vh}
-.independent-verse.is-speaking.is-selected{outline:3px solid #32834a}
-html[data-dw-theme="black"] .independent-verse.is-speaking,html[data-dw-theme="gray"] .independent-verse.is-speaking,html[data-dw-theme="sapphire"] .independent-verse.is-speaking,html[data-dw-theme="olive"] .independent-verse.is-speaking,html[data-dw-theme="rosewood"] .independent-verse.is-speaking{background:#244632;outline-color:#76c58b;box-shadow:inset 4px 0 #76c58b}
+.independent-verse.is-speaking{background:var(--dw-reader-speaking-bg,#dff5e5);color:var(--dw-reader-speaking-text,#153522);outline:2px solid var(--dw-reader-speaking-border,#45945d);box-shadow:inset 4px 0 var(--dw-reader-speaking-border,#32834a);scroll-margin:38vh}
+.independent-verse.is-speaking.is-selected{outline:3px solid var(--dw-reader-speaking-border,#32834a);outline-offset:1px}
+/* Audio-follow highlighting is intentionally distinct from saved highlights and manual selection. */
+html[data-dw-theme="black"]{--dw-reader-speaking-bg:#b8f3d0;--dw-reader-speaking-text:#10251a;--dw-reader-speaking-border:#23804b}
+html[data-dw-theme="gray"]{--dw-reader-speaking-bg:#ddd6fe;--dw-reader-speaking-text:#241a3d;--dw-reader-speaking-border:#7255b7}
+html[data-dw-theme="sapphire"]{--dw-reader-speaking-bg:#aeeeff;--dw-reader-speaking-text:#082b3a;--dw-reader-speaking-border:#087a9a}
+html[data-dw-theme="olive"]{--dw-reader-speaking-bg:#e2f3a6;--dw-reader-speaking-text:#202b0d;--dw-reader-speaking-border:#627d20}
+html[data-dw-theme="rosewood"]{--dw-reader-speaking-bg:#ffd0df;--dw-reader-speaking-text:#351321;--dw-reader-speaking-border:#a23d65}
 
 /* Keep long translation names and native select controls inside narrow phone viewports. */
 #independent-bible-reader,
