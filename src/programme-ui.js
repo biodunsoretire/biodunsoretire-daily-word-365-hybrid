@@ -312,12 +312,14 @@ $("plan-sticky-book").addEventListener("change",()=>{
  activePlanReference=null;activePlanVerses=[];
  populatePlanChapters(book);
  window.DW365Selects?.refresh($("plan-sticky-chapter"));
+ setTimeout(()=>openPlanSelect($("plan-sticky-chapter")),80);
 });
 $("plan-sticky-chapter").addEventListener("change",()=>{
  const chapter=Number($("plan-sticky-chapter").value),book=$("plan-sticky-book").value;
  if(!chapter)return;
  const sourceIndex=getDailyReading(planDay).findIndex(item=>item.name===book&&Number(item.c)===chapter);
  openPlanReference(book,chapter,0,sourceIndex);
+ setTimeout(()=>openPlanSelect($("plan-sticky-verse")),120);
 });
 $("plan-sticky-verse").addEventListener("change",()=>{const value=$("plan-sticky-verse").value;if(value)selectPlanVerse(value);});
 if(planAudioPlugin?.addListener)planAudioPlugin.addListener("state",state=>{
