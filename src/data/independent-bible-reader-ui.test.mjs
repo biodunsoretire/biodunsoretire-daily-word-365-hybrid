@@ -209,6 +209,16 @@ test("Memory Verse is fixed to KJV Lite and opens its exact verse in the Bible R
   assert.match(html, /memory-compare-box/);
   assert.doesNotMatch(memoryVerse, /\(KJV\)\\n\$\{plainText\}/);
 });
+test("Opening a Memory Verse scrolls to the selected verse after bringing the reader into view", () => {
+  assert.match(reader, /panel\\.scrollIntoView\\(\\{behavior:"auto",block:"start"\\}\\);[\\s\\S]*?verses\\.querySelector\\("#independent-verse-"\\+state\\.verse\\)\\?\\.scrollIntoView\\(\\{behavior:"smooth",block:"center"\\}\\)/);
+});
+test("Chapter audio introduces every chapter before its first verse in both Bible readers", async () => {
+  assert.match(reader, /mode!=="verse"&&Number\\(verseRow\\.verse\\)===1\\?"Now reading chapter "+item\\.chapter/);
+  assert.match(reader, /Number\\(row\\.verse\\)===1\\?"Now reading chapter "+chapterNo/);
+  const deepStudy = await readFile(new URL("../deep-study-reader.js", import.meta.url), "utf8");
+  assert.match(deepStudy, /Number\\(row\\.verse\\) === 1 \\? "Now reading chapter " \\+ activeContext\\.chapter/);
+});
+
 test("Deep Study no longer depends on the retired legacy Bible Reader element", async () => {
   const deepStudy = await readFile(new URL("../deep-study-reader.js", import.meta.url), "utf8");
   assert.doesNotMatch(deepStudy, /standardReader|bible-reader/);
