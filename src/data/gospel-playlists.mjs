@@ -1,0 +1,22 @@
+// Chapter-by-chapter YouTube playlists supplied for the four Gospel books.
+// Playlist playback remains hosted by YouTube; no video/audio is downloaded or bundled.
+const GOSPEL_PLAYLISTS = Object.freeze({
+  MAT: Object.freeze({ book: "Matthew", playlistId: "PLEKoT8obyuCKWpHQhiMgcSfTag_9kIvCd" }),
+  MRK: Object.freeze({ book: "Mark", playlistId: "PLEKoT8obyuCLYCt23nTDsbDmRo-3DB0Gg" }),
+  LUK: Object.freeze({ book: "Luke", playlistId: "PLfhAqVsMC79U" }),
+  JHN: Object.freeze({ book: "John", playlistId: "PLEKoT8obyuCKXu5pdwIKifZqNopySdX8S" })
+});
+
+export function getGospelPlaylist(bookId) {
+  const item = GOSPEL_PLAYLISTS[String(bookId || "").trim().toUpperCase()];
+  if (!item) return null;
+  return {
+    ...item,
+    youtubeUrl: "https://www.youtube.com/playlist?list=" + item.playlistId,
+    embedUrl: "https://www.youtube-nocookie.com/embed/videoseries?list=" + item.playlistId
+  };
+}
+
+export function getGospelPlaylistBookIds() {
+  return Object.keys(GOSPEL_PLAYLISTS);
+}
