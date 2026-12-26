@@ -87,6 +87,29 @@ test("continuous Bible audio replenishes the native queue until the end of the b
 const displaySettings = await readFile(new URL("../display-settings.js", import.meta.url), "utf8");
 const nativeTtsPlugin = await readFile(new URL("../../native-tts/DailyWordTtsPlugin.java", import.meta.url), "utf8");
 
+test("app-wide text size scales interface typography consistently across sections", () => {
+  assert.match(displaySettings, /root\.style\.fontSize\s*=\s*\(16\s*\*\s*appTextScale\)/);
+  assert.match(displaySettings, /root\.style\.setProperty\("\\-\\-dw-app-text-scale",\s*String\(appTextScale\)\)/);
+  assert.match(displaySettings, /document\.body\.style\.setProperty\("\\-\\-dw-app-text-scale",\s*String\(appTextScale\)\)/);
+  assert.match(displaySettings, /localStorage\.setItem\("dw_appTextScale"/);
+  assert.match(html, /id="dw-app-text-size"/);
+});
+
+test("independent Reader Scripture typography follows the shared Scripture size and font controls", () => {
+  assert.match(reader, /const globalSize=document\.getElementById\("dw-font-size"\)/);
+  assert.match(reader, /sizeInput\.addEventListener\("input",\(\)=>forward\(globalSize,sizeInput,"input"\)\)/);
+  assert.match(readerCss, /\.independent-reader-verses\{[^}]*font-family:var\(--dw-scripture-font/);
+  assert.match(readerCss, /\.independent-reader-verses\{[^}]*font-size:var\(--dw-scripture-size/);
+});
+
+test("saved and selected Reader highlights use accessible theme-specific dark colours", () => {
+  assert.match(readerCss, /\.independent-verse\.is-highlighted\{[^}]*var\(--dw-reader-highlight-bg/);
+  assert.match(readerCss, /\.independent-verse\.is-selected\{[^}]*var\(--dw-reader-selection-bg/);
+  for (const theme of ["black","gray","sapphire","olive","rosewood"]) {
+    assert.match(readerCss, new RegExp('html\\[data-dw-theme="' + theme + '"\\]\\{[^}]*--dw-reader-highlight-bg:[^}]*--dw-reader-selection-bg:', "s"));
+  }
+});
+
 test("screen-awake preference uses browser Wake Lock with native Android fallback", () => {
   assert.match(displaySettings, /navigator\.wakeLock\?\.request/);
   assert.match(displaySettings, /Plugins\?\.DailyWordTts/);
