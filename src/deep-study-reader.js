@@ -491,6 +491,16 @@ import { BOOKS, getReaderVerseCount } from "./data/programme-365.mjs";
     status.textContent = "Loading the offline study chapter…";
     host.replaceChildren();
     panel.scrollIntoView({ behavior: "auto", block: "start" });
+    // Retain a guarded animation-frame recovery for layouts that leave the
+    // panel entirely outside the viewport; do not repeat the normal opening
+    // scroll after asynchronous verse rendering.
+    requestAnimationFrame(() => {
+      if (panel.hidden) return;
+      const bounds = panel.getBoundingClientRect();
+      if (bounds.bottom < 0 || bounds.top > window.innerHeight) {
+        panel.scrollIntoView({ behavior: "auto", block: "start" });
+      }
+    });
     try {
       const verses = await reader.getChapterVerses(context.book, context.chapter);
       if (token !== requestToken) return;
