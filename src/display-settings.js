@@ -35,7 +35,7 @@
   function applyReaderScriptureTypography(scope = document) {
     const sizeValue = (size * 16) + "px";
     const fontValue = fonts[font];
-    const hostSelector = "#bible-reader #bible-verses, #bible-verses, #independent-bible-reader .independent-reader-verses, #ministry-scripture-body";
+    const hostSelector = "#bible-reader #bible-verses, #bible-verses, #independent-bible-reader .independent-reader-verses, #ministry-scripture-body, #ministry-commentary-results .ministry-commentary-text";
     const textSelector = "p, .bible-text-paragraph, .bible-verse-block, .verse-row, .independent-verse";
     const hosts = [];
     if (scope.matches?.(hostSelector)) hosts.push(scope);
