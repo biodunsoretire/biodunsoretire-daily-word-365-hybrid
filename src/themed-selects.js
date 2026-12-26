@@ -21,7 +21,10 @@
   function closeOpenMenu(returnFocus=false){
     if(!openMenu)return;
     const state=openMenu;
-    state.menu.hidden=true;state.trigger.setAttribute("aria-expanded","false");state.wrapper.classList.remove("is-open");openMenu=null;
+    state.menu.hidden=true;state.trigger.setAttribute("aria-expanded","false");state.wrapper.classList.remove("is-open");
+    state.menu.style.position="";state.menu.style.left="";state.menu.style.width="";state.menu.style.right="";state.menu.style.top="";state.menu.style.bottom="";
+    if(state.menu.parentElement!==state.wrapper)state.wrapper.append(state.menu);
+    openMenu=null;
     if(returnFocus)state.trigger.focus({preventScroll:true});
   }
   function sync(state){
@@ -64,14 +67,19 @@
     const rect=trigger.getBoundingClientRect(),below=window.innerHeight-rect.bottom,above=rect.top;
     menu.classList.toggle("dw365-select-up",below<Math.min(260,menu.scrollHeight||260)&&above>below);
     menu.hidden=false;trigger.setAttribute("aria-expanded","true");wrapper.classList.add("is-open");openMenu=state;
+    const menuRect=menu.getBoundingClientRect();
+    menu.style.position="fixed";menu.style.left=rect.left+"px";menu.style.width=rect.width+"px";menu.style.right="auto";
+    menu.style.top=menu.classList.contains("dw365-select-up")?"auto":(rect.bottom+5)+"px";
+    menu.style.bottom=menu.classList.contains("dw365-select-up")?(window.innerHeight-rect.top+5)+"px":"auto";
+    if(menu.parentElement!==document.body)document.body.append(menu);
     const selected=menu.querySelector('[aria-selected="true"]:not(:disabled)');
     (selected||menu.querySelector('[role="option"]:not(:disabled)'))?.focus({preventScroll:true});
   }
   function enhance(select){
     if(enhanced.has(select)||select.multiple||Number(select.size)>1||select.closest(".dw365-select-enhanced"))return;
     const computed=getComputedStyle(select),wrapper=document.createElement("span");
-    wrapper.className="dw365-select-enhanced";wrapper.style.flex=computed.flex;wrapper.style.width=computed.width;wrapper.style.minWidth=computed.minWidth;wrapper.style.maxWidth=computed.maxWidth;
-    const trigger=document.createElement("button");trigger.type="button";trigger.className="dw365-select-trigger";trigger.setAttribute("aria-haspopup","listbox");trigger.setAttribute("aria-expanded","false");
+    wrapper.className="dw365-select-enhanced";wrapper.style.display="flex";wrapper.style.flex=computed.flex;wrapper.style.width=select.parentElement?.tagName==="LABEL"?"100%":"auto";wrapper.style.minWidth="0";wrapper.style.maxWidth="100%";wrapper.style.boxSizing="border-box";
+    const trigger=document.createElement("button");trigger.type="button";trigger.className="dw365-select-trigger";trigger.style.width="100%";trigger.style.height="38px";trigger.style.minHeight="38px";trigger.style.maxHeight="38px";trigger.style.flex="1 1 auto";trigger.style.boxSizing="border-box";trigger.setAttribute("aria-haspopup","listbox");trigger.setAttribute("aria-expanded","false");
     const menu=document.createElement("div");menu.className="dw365-select-menu";menu.id=select.id?select.id+"-menu":"dw365-select-menu-"+Math.random().toString(36).slice(2);menu.setAttribute("role","listbox");menu.hidden=true;trigger.setAttribute("aria-controls",menu.id);
     const parent=select.parentNode;parent.insertBefore(wrapper,select);wrapper.append(trigger,menu,select);select.classList.add("dw365-select-native");
     const state={select,wrapper,trigger,menu,observer:null};
@@ -91,11 +99,11 @@
   }
   function scan(root=document){root.querySelectorAll?.("select").forEach(enhance);}
   window.DW365Selects={
-    open(select){const state=enhanced.get(select);if(!state){if(select&&!select.disabled){try{if(typeof select.showPicker==="function")select.showPicker();else select.focus();}catch{select.focus();}}return false;}openState(state);return true;},
+    open(select){if(select&&!enhanced.has(select))enhance(select);const state=enhanced.get(select);if(!state)return false;openState(state);return true;},
     close(select){const state=enhanced.get(select);if(state&&openMenu===state)closeOpenMenu();},
     refresh(select){const state=enhanced.get(select);if(state)rebuild(state);}
   };
-  document.addEventListener("click",event=>{if(openMenu&&!openMenu.wrapper.contains(event.target))closeOpenMenu();});
+  document.addEventListener("click",event=>{if(openMenu&&!openMenu.wrapper.contains(event.target)&&!openMenu.menu.contains(event.target))closeOpenMenu();});
   document.addEventListener("keydown",event=>{if(event.key==="Escape")closeOpenMenu();});
   document.addEventListener("DOMContentLoaded",()=>{
     scan();
