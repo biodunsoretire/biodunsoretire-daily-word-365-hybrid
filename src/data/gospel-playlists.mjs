@@ -25,9 +25,10 @@ export function getGospelPlaylistBookIds() {
 }
 
 // YouTube's IFrame Player API uses a zero-based playlist index.
-// The supplied lists are chapter-ordered: Bible chapter 1 maps to item index 0.
+// Every supplied Gospel playlist starts with an overview video at index 0;
+// Bible chapter N therefore maps to playlist index N.
 export function getGospelChapterIndex(chapterNo) {
-  return Math.max(0, Math.floor(Number(chapterNo) || 1) - 1);
+  return Math.max(1, Math.floor(Number(chapterNo) || 1));
 }
 
 export function isGospelPlaylistAvailable(bookId, translationId) {
