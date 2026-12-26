@@ -136,10 +136,7 @@ jobs:
           RELEASE_TAG: ${{ inputs.release_tag || 'v2.1.1' }}
         run: |
           set -euo pipefail
-          if [[ ! "$RELEASE_TAG" =~ ^v[0-9]+[.][0-9]+[.][0-9]+$ ]]; then
-            echo "::error::Release tag must use vMAJOR.MINOR.PATCH."
-            exit 1
-          fi
+          node -e 'if (!/^v\\d+\\.\\d+\\.\\d+$/.test(process.env.RELEASE_TAG)) { console.error("Release tag must use vMAJOR.MINOR.PATCH."); process.exit(1); }'
           gh release create "$RELEASE_TAG" "$RUNNER_TEMP/Daily-Word-365-Hybrid.apk#Daily-Word-365-Hybrid.apk" \\
             --repo "$GITHUB_REPOSITORY" \\
             --target "$GITHUB_SHA" \\
