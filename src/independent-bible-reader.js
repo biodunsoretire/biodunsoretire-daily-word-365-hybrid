@@ -1,4 +1,5 @@
 import { BOOKS, getReaderVerseCount } from "./data/programme-365.mjs";
+import { getGospelPlaylist } from "./data/gospel-playlists.mjs";
 import { renderChapter } from "./data/bible-reader-renderer.mjs";
 import { clampPassage, makeVerseOptions } from "./independent-bible-reader-core.mjs";
 import {
@@ -51,6 +52,18 @@ if (screen && !screen.dataset.independentReaderMounted) {
   audioDetails.append(audio);
   const sticky=el("div",{className:"independent-reader-sticky","aria-label":"Sticky Bible navigation and audio"});
   sticky.append(nav,audioDetails);
+  const gospelPanel=el("section",{className:"independent-reader-gospel-panel"});
+  gospelPanel.hidden=true;
+  const gospelHeading=el("div",{className:"independent-reader-gospel-heading"});
+  const gospelTitle=el("strong",{},"Gospel video playlist");
+  const gospelDescription=el("p",{},"Watch or listen to the chapters in this book's YouTube playlist.");
+  const gospelOpen=el("button",{type:"button"},"Open playlist");
+  const gospelClose=el("button",{type:"button",className:"secondary"},"Close player");
+  gospelClose.hidden=true;
+  const gospelExternal=el("a",{target:"_blank",rel:"noopener noreferrer"},"Open in YouTube");
+  const gospelPlayer=el("div",{className:"independent-reader-gospel-player"});
+  gospelHeading.append(gospelTitle,gospelOpen,gospelClose);
+  gospelPanel.append(gospelHeading,gospelDescription,gospelPlayer,gospelExternal);
   const status=el("p",{className:"status",role:"status","aria-live":"polite"},"Preparing the Bible Reader…");
   const verses=el("div",{className:"independent-reader-verses","aria-live":"polite"});
   const verseActions=el("details",{className:"independent-reader-category"});
@@ -119,7 +132,7 @@ if (screen && !screen.dataset.independentReaderMounted) {
   const strongClose=el("button",{type:"button",className:"secondary"},"Close");
   const strongBody=el("div",{className:"independent-strong-body"},"Select a Strong's number to look up its Hebrew or Greek entry.");
   strongHead.append(strongTitle,strongClose);strongCard.append(strongHead,strongBody);strongDialog.append(strongCard);strongDialog.hidden=true;
-  panel.append(heading,sticky,controls,verseActions,searchDetails,status,verses,strongDialog);
+  panel.append(heading,sticky,gospelPanel,controls,verseActions,searchDetails,status,verses,strongDialog);
 
   const bookIdOf=row=>row?.[3]||row?.id||"";
   const bookNameOf=row=>row?.[1]||row?.name||bookIdOf(row);
@@ -135,6 +148,39 @@ if (screen && !screen.dataset.independentReaderMounted) {
   };
   const persist=()=>{try{localStorage.setItem("dw365-independent-reader-passage",JSON.stringify({translation:state.translation,book:state.book,chapter:state.chapter,verse:state.verse,layout:state.layout}));}catch{}};
   const setStatus=message=>{status.textContent=message;};
+  let activeGospelPlaylist=null;
+  function closeGospelPlayer(){
+    gospelPlayer.replaceChildren();
+    gospelPlayer.hidden=true;
+    gospelClose.hidden=true;
+    gospelOpen.hidden=false;
+  }
+  function syncGospelPlaylist(){
+    const playlist=getGospelPlaylist(state.book);
+    closeGospelPlayer();
+    activeGospelPlaylist=playlist;
+    gospelPanel.hidden=!playlist;
+    if(!playlist)return;
+    gospelTitle.textContent=playlist.book+" · Gospel video playlist";
+    gospelDescription.textContent="Chapter-by-chapter video reading. Playback is provided by YouTube and requires an internet connection.";
+    gospelExternal.href=playlist.youtubeUrl;
+  }
+  gospelOpen.addEventListener("click",()=>{
+    if(!activeGospelPlaylist)return;
+    const frame=el("iframe",{
+      src:activeGospelPlaylist.embedUrl,
+      title:activeGospelPlaylist.book+" Gospel chapter-by-chapter YouTube playlist",
+      loading:"lazy",
+      allow:"accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share",
+      referrerpolicy:"strict-origin-when-cross-origin",
+      allowfullscreen:""
+    });
+    gospelPlayer.replaceChildren(frame);
+    gospelPlayer.hidden=false;
+    gospelOpen.hidden=true;
+    gospelClose.hidden=false;
+  });
+  gospelClose.addEventListener("click",closeGospelPlayer);
   async function updateBookOptions(){
     const requestedTranslation=state.translation;
     const rows=await getReaderBookOptions(requestedTranslation,BOOKS);
@@ -574,7 +620,7 @@ if (screen && !screen.dataset.independentReaderMounted) {
     try{if(typeof select.showPicker==="function")select.showPicker();else select.focus();}
     catch{select.focus();}
   }
-  book.addEventListener("change",()=>{void openPassage(book.value,1,1);setTimeout(()=>openPicker(chapter),80);});
+  book.addEventListener("change",()=>{syncGospelPlaylist();void openPassage(book.value,1,1);setTimeout(()=>openPicker(chapter),80);});
   chapter.addEventListener("change",()=>{void openPassage(state.book,Number(chapter.value),1);setTimeout(()=>openPicker(verse),100);});
   verse.addEventListener("change",()=>selectVerse(Number(verse.value)));
   layout.addEventListener("change",()=>{state.layout=layout.value;openPassage(state.book,state.chapter,state.verse);});
@@ -637,5 +683,6 @@ if (screen && !screen.dataset.independentReaderMounted) {
   };
   layout.value=state.layout;
   translation.value=state.translation;
-  updateBookOptions().then(()=>openPassage()).catch(error=>setStatus("Could not prepare the selected translation: "+(error?.message||"unknown error")));
+  syncGospelPlaylist();
+  updateBookOptions().then(()=>{syncGospelPlaylist();return openPassage();}).catch(error=>setStatus("Could not prepare the selected translation: "+(error?.message||"unknown error")));
 }
