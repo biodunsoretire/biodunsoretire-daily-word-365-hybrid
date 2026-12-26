@@ -89,8 +89,8 @@ const nativeTtsPlugin = await readFile(new URL("../../native-tts/DailyWordTtsPlu
 
 test("app-wide text size scales interface typography consistently across sections", () => {
   assert.match(displaySettings, /root\.style\.fontSize\s*=\s*\(16\s*\*\s*appTextScale\)/);
-  assert.match(displaySettings, /root\.style\.setProperty\("\\-\\-dw-app-text-scale",\s*String\(appTextScale\)\)/);
-  assert.match(displaySettings, /document\.body\.style\.setProperty\("\\-\\-dw-app-text-scale",\s*String\(appTextScale\)\)/);
+  assert.match(displaySettings, /root\.style\.setProperty\("--dw-app-text-scale",\s*String\(appTextScale\)\)/);
+  assert.match(displaySettings, /document\.body\.style\.setProperty\("--dw-app-text-scale",\s*String\(appTextScale\)\)/);
   assert.match(displaySettings, /localStorage\.setItem\("dw_appTextScale"/);
   assert.match(html, /id="dw-app-text-size"/);
 });
