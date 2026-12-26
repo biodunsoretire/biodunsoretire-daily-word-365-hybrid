@@ -476,12 +476,12 @@ import { BOOKS, getReaderVerseCount } from "./data/programme-365.mjs";
     let decoded = String(value || "");
     for (let i = 0; i < 3; i++) { const box = document.createElement("textarea"); box.innerHTML = decoded; const next = box.value; if (next === decoded) break; decoded = next; }
     const holder = document.createElement("div"); holder.innerHTML = decoded;
-    return (holder.textContent || holder.innerText || decoded).replace(/\\s+/g, " ").replace(/\\s+([,.;:!?])/g, "$1").trim();
+    return (holder.textContent || holder.innerText || decoded).replace(/\s+/g, " ").replace(/\s+([,.;:!?])/g, "$1").trim();
   }
   function extractKJVFootnotes(value) {
     let source = String(value || ""); const notes = [];
-    source = source.replace(/<(?:RF|FI|FR|FO)\\b[^>]*>([\\s\\S]*?)<\\/(?:RF|FI|FR|FO)>/gi, (_, note) => { const clean = cleanKJVFootnoteText(note); if (clean) notes.push(clean); return " "; });
-    source = source.replace(/([.!?])\\s+([^.!?]*?:\\s*(?:Heb\\.|Or\\b|Chald\\.|Gr\\.)[\\s\\S]*)$/i, (_, punctuation, marginal) => { const clean = cleanKJVFootnoteText(marginal); if (clean) notes.push(clean); return punctuation; });
+    source = source.replace(/<(?:RF|FI|FR|FO)\b[^>]*>([\s\S]*?)<\/(?:RF|FI|FR|FO)>/gi, (_, note) => { const clean = cleanKJVFootnoteText(note); if (clean) notes.push(clean); return " "; });
+    source = source.replace(/([.!?])\s+([^.!?]*?:\s*(?:Heb\.|Or\b|Chald\.|Gr\.)[\s\S]*)$/i, (_, punctuation, marginal) => { const clean = cleanKJVFootnoteText(marginal); if (clean) notes.push(clean); return punctuation; });
     return { scripture: source, notes };
   }
   async function openDeepStrongEntry(code) {
