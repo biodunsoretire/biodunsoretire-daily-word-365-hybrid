@@ -35,7 +35,9 @@ test("Deep Study heading retains the daily study reference while navigators move
 
 test("Deep Study always returns the viewport to its reader heading after opening", () => {
   assert.match(deepStudy, /panel\.scrollIntoView\(\{ behavior: "auto", block: "start" \}\)/);
-  assert.match(deepStudy, /requestAnimationFrame\(\(\) => \{/);\n  assert.match(deepStudy, /bounds\.bottom < 0 \|\| bounds\.top > window\.innerHeight/);\n  assert.match(deepStudy, /panel\.scrollIntoView\(\{ behavior: "auto", block: "start" \}\)/);
+  assert.match(deepStudy, /requestAnimationFrame\(\(\) => \{/);
+  assert.match(deepStudy, /bounds\.bottom < 0 \|\| bounds\.top > window\.innerHeight/);
+  assert.match(deepStudy, /panel\.scrollIntoView\(\{ behavior: "auto", block: "start" \}\)/);
   assert.doesNotMatch(deepStudy, /const initialTarget = context\.openAtSectionHeading/);
 });
 
