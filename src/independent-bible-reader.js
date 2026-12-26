@@ -563,6 +563,7 @@ if (screen && !screen.dataset.independentReaderMounted) {
     setStatus("Loading available books for "+state.translation+"…");
     try{
       if(await updateBookOptions())await openPassage(target.book,target.chapter,target.verse);
+      window.dispatchEvent(new CustomEvent("dw365:translation-changed",{detail:{translation:state.translation}}));
     }catch(error){setStatus("Could not load the selected translation's book list: "+(error?.message||"unknown error"));}
   });
   function openPicker(select){
@@ -601,27 +602,33 @@ if (screen && !screen.dataset.independentReaderMounted) {
     return BOOKS.find(row=>String(row[1]||"").toLocaleLowerCase()===normalized||String(row[3]||"").toLocaleLowerCase()===normalized)||null;
   };
   window.DailyWordHybridReader={
+    getSelectedTranslation(){return state.translation;},
+    getSelectedTranslationName(){return options.find(item=>item.id===state.translation)?.name||state.translation;},
+    getTranslationAudioPolicy(){return getTranslationAudioPolicy(state.translation);},
     async getChapterVerses(bookName,chapterNo){
       const row=resolveCanonicalBook(bookName);
       if(!row)throw new Error("Bible book not found: "+bookName);
-      return getChapterVerses("KJV",row[3],Number(chapterNo)||1);
+      const translationId=state.translation;
+      return getChapterVerses(translationId,row[3],Number(chapterNo)||1);
     },
     async getVerseText(bookName,chapterNo,verseNo){
       const rows=await this.getChapterVerses(bookName,chapterNo);
       const targetVerse=Number(verseNo)||1;
       const row=rows.find(item=>Number(item.verse)<=targetVerse&&Number(item.verseEnd||item.verse)>=targetVerse);
-      if(!row)throw new Error("The requested verse is not available in the offline KJV.");
+      if(!row)throw new Error("The requested verse is not available in the selected translation.");
       return row.text;
     },
     async openReference(bookName,chapterNo,verseNo=1){
       const row=resolveCanonicalBook(bookName);
       if(!row)throw new Error("Bible book not found: "+bookName);
+      const previousTranslation=state.translation;
       if(!state.availableBooks.some(item=>bookIdOf(item)===row[3])){
         state.translation="KJV";
         translation.value="KJV";
         await updateBookOptions();
       }
       await openPassage(row[3],Number(chapterNo)||1,Number(verseNo)||1);
+      if(previousTranslation!==state.translation)window.dispatchEvent(new CustomEvent("dw365:translation-changed",{detail:{translation:state.translation}}));
       panel.scrollIntoView({behavior:"smooth",block:"start"});
     }
   };

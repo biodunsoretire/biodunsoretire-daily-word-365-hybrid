@@ -32,6 +32,7 @@ import { BOOKS, getReaderVerseCount } from "./data/programme-365.mjs";
   if (!panel || !programme || !title || !theme || !status || !host || !back || !prepare || !modal || !modalTitle || !modalBody || !modalClose || !playOnce || !playRepeat || !pauseAudio || !stopAudio) return;
 
   let activeContext = null;
+  let activeRenderedTranslation = null;
   let dailyStudyContext = null;
   let activeVerses = [];
   let requestToken = 0;
@@ -339,6 +340,8 @@ import { BOOKS, getReaderVerseCount } from "./data/programme-365.mjs";
       status.textContent = "Open a Deep Study chapter before starting audio.";
       return;
     }
+    const policy=window.DailyWordHybridReader?.getTranslationAudioPolicy?.();
+    if(policy&&!policy.allowed){status.textContent=policy.reason;return;}
     try {
       await audioPlugin.start({
         queue: activeVerses.filter(row => row.verse).map(row => ({
@@ -462,6 +465,7 @@ import { BOOKS, getReaderVerseCount } from "./data/programme-365.mjs";
       throw new Error("The shared offline Bible engine is not ready yet.");
     }
     const token = ++requestToken;
+    activeRenderedTranslation = reader.getSelectedTranslation?.() || "KJV";
     activeVerses = [];
     // The one-shot flag must never travel with the navigator's active context.
     // Otherwise changing book/chapter and spreading activeContext would replace
@@ -529,7 +533,7 @@ import { BOOKS, getReaderVerseCount } from "./data/programme-365.mjs";
         fragment.append(verse);
       });
       host.replaceChildren(fragment);
-      status.textContent = `${context.book} ${context.chapter} · KJV` +
+      status.textContent = `${context.book} ${context.chapter} · ${reader.getSelectedTranslationName?.() || activeRenderedTranslation}` +
         (isbeAvailable ? ` · ${linkedVerseCount} ISBE links` : " · ISBE not yet saved; prepare resources while online");
       // Keep every Deep Study opening anchored at the reader heading, not at
       // the first verse/section or the last navigator position.
@@ -614,6 +618,14 @@ import { BOOKS, getReaderVerseCount } from "./data/programme-365.mjs";
     if(nextChapter<1){if(bookIndex===0)return;nextBook=BOOKS[bookIndex-1];nextChapter=Number(nextBook[2]);}
     else if(nextChapter>Number(nextBook[2])){if(bookIndex>=BOOKS.length-1)return;nextBook=BOOKS[bookIndex+1];nextChapter=1;}
     void open({...activeContext,book:nextBook[1],chapter:nextChapter,verse:1});
+  });
+  window.addEventListener("dw365:translation-changed",()=>{
+    if(activeContext&&!panel.hidden&&activeRenderedTranslation!==window.DailyWordHybridReader?.getSelectedTranslation?.())
+      void open({...activeContext});
+  });
+  window.addEventListener("dw365:screen-shown",event=>{
+    if(event.detail?.screen==="deep-study"&&activeContext&&!panel.hidden&&activeRenderedTranslation!==window.DailyWordHybridReader?.getSelectedTranslation?.())
+      void open({...activeContext});
   });
   window.DailyWordHybridDeepStudy = { open, close: restoreProgramme };
 })();

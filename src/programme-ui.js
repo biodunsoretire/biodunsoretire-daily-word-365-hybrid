@@ -20,6 +20,7 @@ let activeMemoryText = "";
 let activePlanIndex = 0;
 let activePlanVerses = [];
 let activePlanReference = null;
+let activePlanTranslation = null;
 let planReaderRequestToken = 0;
 let planAudioPaused = false;
 const planAudioPlugin = window.Capacitor?.Plugins?.DailyWordTts || null;
@@ -148,7 +149,9 @@ async function openPlanReference(bookName,chapterNumber,verseNumber=0,sourceInde
  window.DW365Selects?.refresh(verseSelect);
  if(planAudioPlugin){try{await planAudioPlugin.stop();}catch{}}
  try{
-  const verses=await window.DailyWordHybridReader.getChapterVerses(bookRow[1],chapter);
+  const reader=window.DailyWordHybridReader;
+  activePlanTranslation=reader.getSelectedTranslation?.()||"KJV";
+  const verses=await reader.getChapterVerses(bookRow[1],chapter);
   if(token!==planReaderRequestToken)return;
   activePlanVerses=verses.filter(row=>row.verse);
   const fragment=document.createDocumentFragment();
@@ -165,7 +168,7 @@ async function openPlanReference(bookName,chapterNumber,verseNumber=0,sourceInde
   else $("plan-sticky-verse").value="";
   verseSelect.disabled=!activePlanVerses.length;
   window.DW365Selects?.refresh(verseSelect);
-  status.textContent=bookRow[1]+" "+chapter+" · KJV";
+  status.textContent=bookRow[1]+" "+chapter+" · "+(reader.getSelectedTranslationName?.()||activePlanTranslation);
  }catch(error){
   if(token!==planReaderRequestToken)return;
   status.textContent=error?.message||"The reading-plan chapter could not be loaded.";
@@ -181,6 +184,8 @@ async function playPlanReaderAudio(repeat) {
   const status = $("plan-reader-status");
   if (!planAudioPlugin) { status.textContent = "Background Bible audio is unavailable in this build."; return; }
   if (!activePlanVerses.length) { status.textContent = "Open a reading-plan chapter first."; return; }
+  const policy=window.DailyWordHybridReader?.getTranslationAudioPolicy?.();
+  if(policy&&!policy.allowed){status.textContent=policy.reason;return;}
   const reading = activePlanReference;
   try {
     await planAudioPlugin.start({
@@ -300,6 +305,14 @@ $("plan-day-complete").addEventListener("change", event => {
 
 
 $("plan-reader-back").addEventListener("click", restorePlanDashboard);
+window.addEventListener("dw365:translation-changed",()=>{
+ if(activePlanReference&&!$("plan-chapter-reader").hidden&&activePlanTranslation!==window.DailyWordHybridReader?.getSelectedTranslation?.())
+  void openPlanReference(activePlanReference.name,activePlanReference.c,Number($("plan-sticky-verse")?.value)||0,activePlanIndex);
+});
+window.addEventListener("dw365:screen-shown",event=>{
+ if(event.detail?.screen==="plan"&&activePlanReference&&!$("plan-chapter-reader").hidden&&activePlanTranslation!==window.DailyWordHybridReader?.getSelectedTranslation?.())
+  void openPlanReference(activePlanReference.name,activePlanReference.c,Number($("plan-sticky-verse")?.value)||0,activePlanIndex);
+});
 $("plan-reader-prev").addEventListener("click", () => openPlanChapter(activePlanIndex - 1));
 $("plan-reader-next").addEventListener("click", () => openPlanChapter(activePlanIndex + 1));
 $("plan-reader-verses").addEventListener("dw365:chapter-swipe",event=>{
