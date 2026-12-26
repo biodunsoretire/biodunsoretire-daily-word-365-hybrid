@@ -89,6 +89,7 @@ function populatePlanChapters(bookName){
  const placeholder=document.createElement("option");placeholder.value="";placeholder.textContent="Choose chapter…";chapter.append(placeholder);
  [...new Set(allowed)].forEach(number=>{const option=document.createElement("option");option.value=String(number);option.textContent="Chapter "+number;chapter.append(option);});
  chapter.disabled=allowed.length===0;chapter.value="";
+ window.DW365Selects?.refresh(chapter);window.DW365Selects?.refresh(verse);
  verse.replaceChildren();
  const versePlaceholder=document.createElement("option");versePlaceholder.value="";versePlaceholder.textContent="Choose verse…";verse.append(versePlaceholder);verse.disabled=true;
 }
@@ -100,6 +101,7 @@ function syncPlanSticky(){
  book.replaceChildren();
  allowedBooks.forEach(item=>{const option=document.createElement("option");option.value=item.name;option.textContent=item.name;book.append(option);});
  book.value=currentBook;
+ window.DW365Selects?.refresh(book);
  populatePlanChapters(currentBook);
  const currentChapter=Number(activePlanReference?.c)||0;
  if(currentChapter&&[...chapter.options].some(option=>Number(option.value)===currentChapter))chapter.value=String(currentChapter);
