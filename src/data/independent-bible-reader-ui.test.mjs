@@ -95,7 +95,7 @@ test("audio-follow highlighting has distinct high-contrast colours for every dar
   assert.match(readerCss, /\.independent-verse\.is-speaking\{[^}]*var\(--dw-reader-speaking-text/);
   assert.match(readerCss, /\.independent-verse\.is-speaking\{[^}]*var\(--dw-reader-speaking-border/);
   for (const theme of ["black","gray","sapphire","olive","rosewood"]) {
-    assert.match(readerCss, new RegExp('html\\[data-dw-theme="' + theme + '"\\{[^}]*--dw-reader-speaking-bg:[^}]*--dw-reader-speaking-text:[^}]*--dw-reader-speaking-border:'));
+    assert.match(readerCss, new RegExp('html\\[data-dw-theme="' + theme + '"\\]\\{[^}]*--dw-reader-speaking-bg:[^}]*--dw-reader-speaking-text:[^}]*--dw-reader-speaking-border:'));
   }
 });
 
