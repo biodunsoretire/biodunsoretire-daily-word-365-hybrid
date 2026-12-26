@@ -69,6 +69,7 @@ async function populateSections(openPicker=false){
 }
 function openCommentarySelect(select){
  if(!select||select.disabled)return;
+ if(window.DW365Selects?.open(select))return;
  try{if(typeof select.showPicker==="function")select.showPicker();else select.focus();}
  catch{select.focus();}
 }
