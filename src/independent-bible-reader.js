@@ -195,7 +195,8 @@ if (screen && !screen.dataset.independentReaderMounted) {
     gospelPanel.hidden=false;
     gospelTitle.textContent="Gbọ́ Bíbélì ní Èdè Yorùbá · "+playlist.book;
     gospelDescription.textContent="OYCB · "+playlist.book+" "+state.chapter+". Play the matching Yoruba chapter recording. Audio streams from YouTube and requires internet; OYCB Scripture text remains available offline.";
-    gospelExternal.href=playlist.youtubeUrl;
+    gospelOpen.textContent="Play "+playlist.book+" "+state.chapter+" audio";
+    gospelExternal.href=playlist.youtubeUrl+"&index="+state.chapter;
     if(gospelYoutubePlayer&&(changedBook||lastGospelPlayerChapter!==state.chapter)){
       gospelYoutubePlayer.loadPlaylist({list:playlist.playlistId,listType:"playlist",index:getGospelChapterIndex(state.chapter)});
       lastGospelPlayerBook=state.book;
