@@ -198,7 +198,7 @@ test("Active Reader supplies the shared offline Bible API required by Memory Ver
   assert.match(reader, /async getVerseText\(bookName,chapterNo,verseNo,translationId=state\.translation\)/);
   assert.match(reader, /async openReference\(bookName,chapterNo,verseNo=1,translationId=null\)/);
 });
-test("Memory Verse is fixed to KJV Lite and opens its exact verse in the Bible Reader", () => {
+test("Memory Verse is fixed to KJV Lite, retains comparison, and uses readable bold typography", () => {
   assert.match(programmeUi, /getVerseText\(target\.book, target\.chap, target\.verse, "KJVLITE"\)/);
   assert.match(programmeUi, /openReference\(target\.book, target\.chap, target\.verse, "KJVLITE"\)/);
   assert.match(programmeUi, /\(KJV Lite\)/);
@@ -207,16 +207,17 @@ test("Memory Verse is fixed to KJV Lite and opens its exact verse in the Bible R
   assert.match(memoryVerse, /memory-compare-toggle/);
   assert.match(html, /memory-compare-toggle/);
   assert.match(html, /memory-compare-box/);
+  assert.match(html, /#memory-verse-text \\{ font-family:system-ui[\\s\\S]*?font-weight:750/);
   assert.doesNotMatch(memoryVerse, /\(KJV\)\\n\$\{plainText\}/);
 });
-test("Opening a Memory Verse scrolls to the selected verse after bringing the reader into view", () => {
+test("Opening a Memory Verse updates the visible Book dropdown as well as the selected chapter and verse", () => {
   assert.match(reader, /panel\.scrollIntoView\(\{behavior:"auto",block:"start"\}\);[\s\S]*?verses\.querySelector\("#independent-verse-"\+state\.verse\)\?\.scrollIntoView\(\{behavior:"smooth",block:"center"\}\)/);
 });
 test("Chapter audio introduces every chapter before its first verse in both Bible readers", async () => {
-  assert.match(reader, /mode!=="verse"&&Number\(verseRow\.verse\)===1\?"Now reading chapter "\+item\.chapter/);
-  assert.match(reader, /Number\(row\.verse\)===1\?"Now reading chapter "\+chapterNo/);
+  assert.match(reader, /mode!=="verse"&&Number\(verseRow\.verse\)===1\?"Now reading "\+bookNameOf\(row\)\+", Chapter "\+item\.chapter/);
+  assert.match(reader, /Number\(row\.verse\)===1\?"Now reading "\+session\.bookName\+", Chapter "\+chapterNo/);
   const deepStudy = await readFile(new URL("../deep-study-reader.js", import.meta.url), "utf8");
-  assert.match(deepStudy, /Number\(row\.verse\) === 1 \? "Now reading chapter " \+ activeContext\.chapter/);
+  assert.match(deepStudy, /Number\(row\.verse\) === 1 \? "Now reading " \+ activeContext\.book \+ ", Chapter " \+ activeContext\.chapter/);
 });
 
 test("Deep Study no longer depends on the retired legacy Bible Reader element", async () => {

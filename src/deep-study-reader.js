@@ -351,7 +351,7 @@ import { BOOKS, getReaderVerseCount } from "./data/programme-365.mjs";
     try {
       await audioPlugin.start({
         queue: activeVerses.filter(row => row.verse).map(row => ({
-          text: Number(row.verse) === 1 ? "Now reading chapter " + activeContext.chapter + ". " + row.text : row.text,
+          text: Number(row.verse) === 1 ? "Now reading " + activeContext.book + ", Chapter " + activeContext.chapter + ". " + row.text : row.text,
           label: activeContext.book + " " + activeContext.chapter + ":" + row.verse,
           book: activeContext.book,
           chapter: Number(activeContext.chapter),

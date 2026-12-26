@@ -255,6 +255,7 @@ if (screen && !screen.dataset.independentReaderMounted) {
     window.DW365Selects?.refresh(chapter);
     populateVerseOptions(count);
     book.value=bookIdOf(row);
+    window.DW365Selects?.refresh(book);
   }
   let strongWorker=null,strongRequest=0;
   const strongPending=new Map();
@@ -568,7 +569,7 @@ if (screen && !screen.dataset.independentReaderMounted) {
       while(session.nextChapterIndex<session.chapters.length&&loadedChapters<3){
         const chapterNo=session.chapters[session.nextChapterIndex++];
         const rows=await getChapterVerses(session.translation,session.bookId,chapterNo);
-        batch.push(...rows.map(row=>({book:session.bookName,chapter:chapterNo,verse:Number(row.verse),text:Number(row.verse)===1?"Now reading chapter "+chapterNo+". "+row.text:row.text,label:session.bookName+" "+chapterNo+":"+row.verse})));
+        batch.push(...rows.map(row=>({book:session.bookName,chapter:chapterNo,verse:Number(row.verse),text:Number(row.verse)===1?"Now reading "+session.bookName+", Chapter "+chapterNo+". "+row.text:row.text,label:session.bookName+" "+chapterNo+":"+row.verse})));
         loadedChapters++;
       }
       if(session.id!==audioQueueSession)return;
@@ -636,7 +637,7 @@ if (screen && !screen.dataset.independentReaderMounted) {
         chapters.push({chapter:nextChapter,rows});
       }
     }
-    const queue=chapters.flatMap(item=>item.rows.map(verseRow=>({book:row[1],chapter:item.chapter,verse:Number(verseRow.verse),text:mode!=="verse"&&Number(verseRow.verse)===1?"Now reading chapter "+item.chapter+". "+verseRow.text:verseRow.text,label:row[1]+" "+item.chapter+":"+verseRow.verse})));
+    const queue=chapters.flatMap(item=>item.rows.map(verseRow=>({book:row[1],chapter:item.chapter,verse:Number(verseRow.verse),text:mode!=="verse"&&Number(verseRow.verse)===1?"Now reading "+bookNameOf(row)+", Chapter "+item.chapter+". "+verseRow.text:verseRow.text,label:row[1]+" "+item.chapter+":"+verseRow.verse})));
     const selected=mode==="verse"?queue.filter(item=>item.chapter===state.chapter&&item.verse===state.verse):queue;
     if(sessionId!==audioQueueSession)return;
     if(!selected.length){setStatus("No readable verses are available for audio in this passage.");return;}
