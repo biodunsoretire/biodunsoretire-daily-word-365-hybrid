@@ -2,20 +2,18 @@ import { BOOKS, getReaderVerseCount } from "./data/programme-365.mjs";
 import { renderChapter } from "./data/bible-reader-renderer.mjs";
 import { clampPassage, makeVerseOptions } from "./independent-bible-reader-core.mjs";
 import {
-  getTranslationOptions, getReaderBookOptions, getChapterVerses,
+  getTranslationOptions, getReaderBookOptions, getChapterNumbers, getChapterVerses,
   getTranslationNotice, getTranslationAudioPolicy
 } from "./translation-service.mjs";
 
 const screen = document.getElementById("screen-bible");
 if (screen && !screen.dataset.independentReaderMounted) {
   screen.dataset.independentReaderMounted = "true";
-  const legacy = document.getElementById("bible-reader");
   const panel = document.createElement("section");
   panel.id = "independent-bible-reader";
   panel.className = "panel independent-reader";
-  panel.setAttribute("aria-label","Independent Bible Reader");
-  screen.insertBefore(panel, legacy || screen.firstChild);
-  if (legacy) { legacy.hidden = true; legacy.setAttribute("aria-hidden","true"); }
+  panel.setAttribute("aria-label","Bible Reader");
+  screen.append(panel);
 
   const saved = (() => { try { return JSON.parse(localStorage.getItem("dw365-independent-reader-passage") || "{}"); } catch { return {}; } })();
   const options = getTranslationOptions();
@@ -24,7 +22,7 @@ if (screen && !screen.dataset.independentReaderMounted) {
   const el = (tag,attrs={},text="") => { const node=document.createElement(tag); Object.entries(attrs).forEach(([key,value])=>{if(key==="className")node.className=value;else node.setAttribute(key,value);}); if(text)node.textContent=text; return node; };
   const plainText = value => { const node=document.createElement("div");node.innerHTML=String(value||"");return node.textContent||node.innerText||""; };
   const heading = el("header",{className:"independent-reader-heading"});
-  heading.append(el("p",{className:"independent-reader-kicker"},"DAILY WORD 365 · NEW READER"),el("h2",{},"Bible Reader"),el("p",{className:"small"},"Independent reader engine · original Reader preserved as fallback."));
+  heading.append(el("h2",{},"Bible Reader"));
   const nav = el("div",{className:"independent-reader-nav"});
   const translationLabel=el("label",{},"Translation"),translation=el("select",{"aria-label":"Bible translation"});
   options.forEach(item=>{
@@ -34,9 +32,9 @@ if (screen && !screen.dataset.independentReaderMounted) {
     translation.add(option);
   });
   translation.value=state.translation;
-  const bookLabel=el("label",{},"Book"), book=el("select",{"aria-label":"Book"});
-  const chapterLabel=el("label",{},"Chapter"), chapter=el("select",{"aria-label":"Chapter"});
-  const verseLabel=el("label",{},"Verse"), verse=el("select",{"aria-label":"Verse"});
+  const bookLabel=el("label"), book=el("select",{"aria-label":"Book"});
+  const chapterLabel=el("label"), chapter=el("select",{"aria-label":"Chapter"});
+  const verseLabel=el("label"), verse=el("select",{"aria-label":"Verse"});
   translationLabel.append(translation);bookLabel.append(book);chapterLabel.append(chapter);verseLabel.append(verse);
   nav.append(translationLabel,bookLabel,chapterLabel,verseLabel);
   const controls=el("div",{className:"independent-reader-controls"});
@@ -68,10 +66,12 @@ if (screen && !screen.dataset.independentReaderMounted) {
   const audio=el("div",{className:"independent-reader-audio"});
   const readVerse=el("button",{type:"button"},"Read verse"), readChapter=el("button",{type:"button",className:"secondary"},"Read chapter"), readContinuous=el("button",{type:"button",className:"secondary"},"Continuous"), pause=el("button",{type:"button",className:"secondary"},"Pause"), stop=el("button",{type:"button",className:"secondary"},"Stop");
   audio.append(readVerse,readChapter,readContinuous,pause,stop);
-  const audioDetails=el("details",{className:"independent-reader-category"});
+  const audioDetails=el("details",{className:"independent-reader-category independent-reader-audio-details"});
   audioDetails.append(el("summary",{},"Audio controls"));
   audioDetails.append(audio);
-  const status=el("p",{className:"status",role:"status","aria-live":"polite"},"Preparing the independent Reader…");
+  const sticky=el("div",{className:"independent-reader-sticky","aria-label":"Sticky Bible navigation and audio"});
+  sticky.append(nav,audioDetails);
+  const status=el("p",{className:"status",role:"status","aria-live":"polite"},"Preparing the Bible Reader…");
   const verses=el("div",{className:"independent-reader-verses","aria-live":"polite"});
   const verseActions=el("details",{className:"independent-reader-category"});
   verseActions.append(el("summary",{},"Verse actions · copy, highlight and compare"));
@@ -108,6 +108,15 @@ if (screen && !screen.dataset.independentReaderMounted) {
   rebuildCompareSelectors();
   actionButtons.append(copyRange,highlightRange,compareVerse,compareCountLabel);
   const compareResults=el("div",{className:"independent-reader-compare", "aria-live":"polite"});
+  compareResults.hidden=true;
+  const compareClose=el("button",{type:"button",className:"secondary"},"Close comparison");
+  compareClose.addEventListener("click",()=>{compareResults.hidden=true;compareResults.replaceChildren();});
+  const showCompareHeading=title=>{
+    compareResults.hidden=false;
+    const head=el("div",{className:"independent-reader-compare-head"});
+    head.append(el("strong",{},title),compareClose);
+    compareResults.replaceChildren(head);
+  };
   verseActions.append(rangeGrid,actionButtons,compareSelectors,compareResults);
 
   const searchDetails=el("details",{className:"independent-reader-category"});
@@ -130,7 +139,7 @@ if (screen && !screen.dataset.independentReaderMounted) {
   const strongClose=el("button",{type:"button",className:"secondary"},"Close");
   const strongBody=el("div",{className:"independent-strong-body"},"Select a Strong's number to look up its Hebrew or Greek entry.");
   strongHead.append(strongTitle,strongClose);strongCard.append(strongHead,strongBody);strongDialog.append(strongCard);strongDialog.hidden=true;
-  panel.append(heading,nav,controls,preferences,verseActions,searchDetails,audioDetails,status,verses,strongDialog);
+  panel.append(heading,sticky,controls,preferences,verseActions,searchDetails,status,verses,strongDialog);
 
   const bookIdOf=row=>row?.[3]||row?.id||"";
   const bookNameOf=row=>row?.[1]||row?.name||bookIdOf(row);
@@ -341,7 +350,7 @@ if (screen && !screen.dataset.independentReaderMounted) {
   compareVerse.addEventListener("click",async()=>{
     const selected=[...compareSelectors.querySelectorAll("select")].map(select=>select.value);
     if(selected.length<2||new Set(selected).size!==selected.length){setStatus("Choose a different translation in each comparison row.");return;}
-    compareResults.textContent="Loading "+selected.length+" translation comparison…";
+    showCompareHeading("Loading "+selected.length+" translation comparison…");
     try{
       // Load selected editions in small batches. Large selections can otherwise
       // overwhelm the WebView/network stack and leave the comparison action unresponsive.
@@ -359,9 +368,9 @@ if (screen && !screen.dataset.independentReaderMounted) {
         }));
         editions.push(...loaded);
       }
-      compareResults.replaceChildren(el("strong",{},bookRow()?.[1]+" "+state.chapter+":"+state.verse+" · "+editions.length+" translations"));
+      showCompareHeading(bookRow()?.[1]+" "+state.chapter+":"+state.verse+" · "+editions.length+" translations");
       editions.forEach(item=>{const p=el("p");p.append(el("strong",{},item.name+": "),document.createTextNode(item.text));compareResults.append(p);});
-    }catch(error){compareResults.textContent="Comparison could not be loaded: "+(error?.message||"unknown error");}
+    }catch(error){showCompareHeading("Comparison could not be loaded: "+(error?.message||"unknown error"));}
   });
   let searchRequest=0,activeSearch=null;
   const appendMatch=(parent,value,term)=>{
