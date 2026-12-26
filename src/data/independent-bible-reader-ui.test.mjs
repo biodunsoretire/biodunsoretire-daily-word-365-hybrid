@@ -207,7 +207,7 @@ test("Memory Verse is fixed to KJV Lite, retains comparison, and uses readable b
   assert.match(memoryVerse, /memory-compare-toggle/);
   assert.match(html, /memory-compare-toggle/);
   assert.match(html, /memory-compare-box/);
-  assert.match(html, /#memory-verse-text \\{ font-family:system-ui[\\s\\S]*?font-weight:750/);
+  assert.match(html, /#memory-verse-text\\s*\\{\\s*font-family:system-ui[\\s\\S]*?font-weight:750/);
   assert.doesNotMatch(memoryVerse, /\(KJV\)\\n\$\{plainText\}/);
 });
 test("Opening a Memory Verse updates the visible Book dropdown as well as the selected chapter and verse", () => {
