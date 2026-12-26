@@ -49,6 +49,9 @@ jobs:
       - name: Generate BSB paragraph reference map from the audited PWA pack
         run: node scripts/generate-bsb-paragraph-map.mjs ./pwa-source/offline-library
 
+      - name: Generate documented Matthew Henry paragraph navigation from the PWA offline pack
+        run: node scripts/generate-henry-paragraph-map.mjs ./pwa-source/offline-library
+
       - name: Validate the 365-day programme and reader foundations
         run: npm test
 
