@@ -1,6 +1,6 @@
 import { getWebsterEntry, getISBEArticle, findISBEEntities, prepareWebsterOffline, prepareISBEOffline } from "./deep-study-resources.js";
 import { getCommentaryChapter } from "./deep-study-commentary.js";
-import { BOOKS } from "./data/programme-365.mjs";
+import { BOOKS, getReaderVerseCount } from "./data/programme-365.mjs";
 
 (() => {
   "use strict";
@@ -432,27 +432,51 @@ import { BOOKS } from "./data/programme-365.mjs";
     programme.scrollIntoView({ behavior: "smooth", block: "start" });
   }
 
+  function populateDeepNavigator(bookName, chapterNumber, verseNumber = 0) {
+    const bookRow = BOOKS.find(row => row[1] === bookName);
+    if (!bookRow) return;
+    if (navBook) {
+      if (!navBook.options.length) BOOKS.forEach(row => { const option=document.createElement("option"); option.value=row[1]; option.textContent=row[1]; navBook.append(option); });
+      navBook.value = bookName;
+    }
+    if (navChapter) {
+      navChapter.replaceChildren();
+      const placeholder=document.createElement("option"); placeholder.value=""; placeholder.textContent="Choose chapter…"; navChapter.append(placeholder);
+      for (let n=1;n<=Number(bookRow[2]||0);n++) { const option=document.createElement("option"); option.value=String(n); option.textContent=String(n); navChapter.append(option); }
+      navChapter.value = Number(chapterNumber)>0 ? String(chapterNumber) : "";
+      navChapter.disabled = navChapter.options.length <= 1;
+    }
+    if (navVerse) {
+      navVerse.replaceChildren();
+      const placeholder=document.createElement("option"); placeholder.value=""; placeholder.textContent="Choose verse…"; navVerse.append(placeholder);
+      const count = Number(chapterNumber)>0 ? getReaderVerseCount(bookRow[3], chapterNumber) : 0;
+      for (let n=1;n<=count;n++) { const option=document.createElement("option"); option.value=String(n); option.textContent=String(n); navVerse.append(option); }
+      navVerse.value = Number(verseNumber)>0 && Number(verseNumber)<=count ? String(verseNumber) : "";
+      navVerse.disabled = count < 1;
+    }
+    window.DW365Selects?.refresh(navChapter);
+    window.DW365Selects?.refresh(navVerse);
+  }
+
   async function open(context) {
     const reader = window.DailyWordHybridReader;
     if (!reader || typeof reader.getChapterVerses !== "function") {
       throw new Error("The shared offline Bible engine is not ready yet.");
     }
     const token = ++requestToken;
-    if (navBook && !navBook.options.length) BOOKS.forEach(row => { const option=document.createElement("option"); option.value=row[1]; option.textContent=row[1]; navBook.append(option); });
-    if (audioPlugin && audioActive) { try { await audioPlugin.stop(); } catch {} }
-    audioActive = false;
     activeVerses = [];
     // The one-shot flag must never travel with the navigator's active context.
     // Otherwise changing book/chapter and spreading activeContext would replace
     // the original daily destination with the user's temporary location.
     const { setDailyStudyTarget, ...navigationContext } = context;
     activeContext = { ...navigationContext };
+    populateDeepNavigator(navigationContext.book, navigationContext.chapter, navigationContext.verse);
+    if (audioPlugin && audioActive) { try { await audioPlugin.stop(); } catch {} }
+    audioActive = false;
     if (setDailyStudyTarget && navigationContext.openAtSectionHeading && navigationContext.day) {
       dailyStudyContext = { ...navigationContext, verse: 1, openAtSectionHeading: true };
     }
     updateReturnToDailyVisibility();
-    if (navChapter) navChapter.disabled = true;
-    if (navVerse) navVerse.disabled = true;
     programme.hidden = true;
     standardReader.hidden = true;
     window.DailyWordHybridNavigation?.show("deep-study");
@@ -466,9 +490,15 @@ import { BOOKS } from "./data/programme-365.mjs";
       const verses = await reader.getChapterVerses(context.book, context.chapter);
       if (token !== requestToken) return;
       activeVerses = verses;
-      if (navBook) navBook.value = context.book;
-      if (navChapter) { navChapter.replaceChildren(); const bookRow=BOOKS.find(row=>row[1]===context.book); for(let n=1;n<=(bookRow?.[2]||1);n++){const option=document.createElement("option");option.value=String(n);option.textContent=String(n);navChapter.append(option);} navChapter.value=String(context.chapter); navChapter.disabled=false; }
-      if (navVerse) { navVerse.replaceChildren(); const placeholder=document.createElement("option");placeholder.value="";placeholder.textContent="Choose verse…";navVerse.append(placeholder); verses.filter(row=>row.verse).forEach(row=>{const option=document.createElement("option");option.value=String(row.verse);option.textContent=String(row.verse);navVerse.append(option);}); navVerse.value=context.verse?String(context.verse):""; navVerse.disabled=navVerse.options.length<=1; if(context.openVersePicker) openDeepSelect(navVerse); }
+      populateDeepNavigator(context.book, context.chapter, context.verse);
+      if (navVerse) {
+        navVerse.replaceChildren();
+        const placeholder=document.createElement("option"); placeholder.value=""; placeholder.textContent="Choose verse…"; navVerse.append(placeholder);
+        verses.filter(row=>row.verse).forEach(row=>{const option=document.createElement("option");option.value=String(row.verse);option.textContent=String(row.verse);navVerse.append(option);});
+        navVerse.value=context.verse?String(context.verse):"";
+        navVerse.disabled=navVerse.options.length<=1;
+        window.DW365Selects?.refresh(navVerse);
+      }
       const fragment = document.createDocumentFragment();
       let isbeAvailable = true;
       let linkedVerseCount = 0;
@@ -569,11 +599,11 @@ import { BOOKS } from "./data/programme-365.mjs";
     resetDeepVerseOptions();
     status.textContent="Choose a chapter to continue the Deep Study passage.";
     updateReturnToDailyVisibility();
-    setTimeout(() => { window.DW365Selects?.refresh(navChapter); openDeepSelect(navChapter); }, 100);
+    window.DW365Selects?.refresh(navChapter);
   });
   navChapter?.addEventListener("change", () => {
     if (!activeContext || !Number(navChapter.value)) return;
-    open({...activeContext,chapter:Number(navChapter.value),verse:0,openVersePicker:true});
+    open({...activeContext,chapter:Number(navChapter.value),verse:0});
   });
   navVerse?.addEventListener("change", () => { const number=Number(navVerse.value); if(!number)return; host.querySelectorAll(".deep-study-verse.is-anchor").forEach(node=>node.classList.remove("is-anchor")); const row=host.querySelector("#deep-study-verse-"+number); if(row){row.scrollIntoView({behavior:"smooth",block:"center"});row.classList.add("is-anchor");if(activeContext)activeContext.verse=number;} });
   window.DailyWordHybridDeepStudy = { open, close: restoreProgramme };
