@@ -35,16 +35,21 @@
   function applyReaderScriptureTypography(scope = document) {
     const sizeValue = (size * 16) + "px";
     const fontValue = fonts[font];
-    const hosts = scope.querySelectorAll
-      ? scope.querySelectorAll("#bible-reader #bible-verses, #bible-verses, #independent-bible-reader .independent-reader-verses, #ministry-scripture-body")
-      : [];
+    const hostSelector = "#bible-reader #bible-verses, #bible-verses, #independent-bible-reader .independent-reader-verses, #ministry-scripture-body";
+    const textSelector = "p, .bible-text-paragraph, .bible-verse-block, .verse-row, .independent-verse";
+    const hosts = [];
+    if (scope.matches?.(hostSelector)) hosts.push(scope);
+    if (scope.querySelectorAll) hosts.push(...scope.querySelectorAll(hostSelector));
+    const textNodes = [];
+    if (scope.matches?.(textSelector) && scope.closest?.(hostSelector)) textNodes.push(scope);
     hosts.forEach(host => {
       host.style.setProperty("font-size", sizeValue, "important");
       host.style.setProperty("font-family", fontValue, "important");
-      host.querySelectorAll("p, .bible-text-paragraph, .bible-verse-block, .verse-row, .independent-verse").forEach(node => {
-        node.style.setProperty("font-size", sizeValue, "important");
-        node.style.setProperty("font-family", fontValue, "important");
-      });
+      textNodes.push(...host.querySelectorAll(textSelector));
+    });
+    textNodes.forEach(node => {
+      node.style.setProperty("font-size", sizeValue, "important");
+      node.style.setProperty("font-family", fontValue, "important");
     });
   }
 
