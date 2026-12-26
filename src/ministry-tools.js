@@ -59,6 +59,7 @@ async function populateSections(){
   ? (HENRY_PARAGRAPH_MAP.books?.[bookId]?.[String(chapter)]||[])
   : Array.from({length:getReaderVerseCount(bookId,chapter)},(_,index)=>({id:String(index+1),label:"Verse "+(index+1)}));
  fill(sectionSelect,immediateOptions,item=>item.id,item=>item.label);
+ window.DW365Selects?.refresh(sectionSelect);
  sectionSelect.disabled=immediateOptions.length===0;
  if(immediateOptions.length)sectionSelect.value=String(immediateOptions[0].id);
  commentaryStatus.textContent="Loading "+(isHenry?"Matthew Henry paragraph text":"John Gill verse commentary")+" for "+book[1]+" "+chapter+"…";
@@ -80,11 +81,13 @@ async function populateSections(){
 function populateChapters(){
  const book=selectedBook();
  fill(chapterSelect,Array.from({length:book[2]},(_,i)=>i+1),n=>n,n=>"Chapter "+n);
+ window.DW365Selects?.refresh(chapterSelect);
  chapterSelect.disabled=false;
  populateSections();
 }
 fill(bookSelect,BOOKS,row=>row[1],row=>row[1]);
-populateChapters(false);
+window.DW365Selects?.refresh(bookSelect);
+populateChapters();
 bookSelect.addEventListener("change",()=>populateChapters());
 chapterSelect.addEventListener("change",()=>populateSections());
 sourceSelect.addEventListener("change",()=>populateSections());
