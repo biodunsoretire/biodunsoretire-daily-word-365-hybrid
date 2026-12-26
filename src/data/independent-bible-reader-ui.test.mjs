@@ -6,6 +6,7 @@ const reader = await readFile(new URL("../independent-bible-reader.js", import.m
 const readerCss = await readFile(new URL("../independent-bible-reader.css", import.meta.url), "utf8");
 const html = await readFile(new URL("../index.html", import.meta.url), "utf8");
 const translationService = await readFile(new URL("../translation-service.mjs", import.meta.url), "utf8");
+const displaySettings = await readFile(new URL("../display-settings.js", import.meta.url), "utf8");
 
 test("independent Reader lets users choose the number and identity of comparison editions", () => {
   assert.match(reader, /Number of translations/);
@@ -111,7 +112,7 @@ test("continuous Bible audio replenishes the native queue until the end of the b
   assert.match(reader, /activeAudioQueue=null/);
 });
 
-const displaySettings = await readFile(new URL("../display-settings.js", import.meta.url), "utf8");
+
 const nativeTtsPlugin = await readFile(new URL("../../native-tts/DailyWordTtsPlugin.java", import.meta.url), "utf8");
 
 test("app-wide text size scales interface typography consistently across sections", () => {
@@ -220,4 +221,28 @@ test("all section sticky controls begin below the shared Settings/Wake Lock boun
   assert.match(html, /\.dw365-global-controls \.dw365-wake-toggle\{box-sizing:border-box!important/);
   assert.match(html, /\.independent-reader-nav,#independent-bible-reader \.independent-reader-sticky,\.dw365-sticky-stack,#plan-sticky-stack,#deep-study-sticky-stack,#ministry-sticky-stack,[\s\S]*?top:var\(--dw365-sticky-top\)!important/);
   assert.match(html, /body\[data-dw-theme="black"\] \.dw365-global-controls::before[\s\S]*?background:rgba\(23,30,45,\.4\)/);
+});
+
+test("toolbar labels and instruction/guide copy share a readable standard size without changing Scripture sizing", () => {
+  assert.match(html, /id="dw365-standard-ui-typography"/);
+  assert.match(html, /--dw365-ui-copy-size:13px/);
+  assert.match(html, /\.app-screen \.small,[\s\S]*?font-size:var\(--dw365-ui-copy-size\)!important/);
+  assert.match(html, /\.reader-toolbar label,[\s\S]*?\.dw365-settings-popover label[\s\S]*?font-size:var\(--dw365-ui-copy-size\)!important/);
+  assert.match(html, /\.dw365-sticky-nav \.dw365-select-trigger/);
+  assert.match(html, /#bottom-navigation button>small\{font-size:13px!important\}/);
+  assert.match(html, /#bible-verses,\.deep-study-verses,\.programme-memory-text,\.ministry-commentary-body \{ font-size:var\(--dw-scripture-size\)!important/);
+  assert.match(readerCss, /font-size:var\(--dw-scripture-size/);
+});
+
+
+test("general app font is selectable, persisted, and independent of Scripture font", () => {
+  assert.match(html, /id="dw-app-font-type"/);
+  assert.match(html, /General app font/);
+  assert.match(html, /--dw365-app-font:system-ui/);
+  assert.match(displaySettings, /const appFonts = \{sans:/);
+  assert.match(displaySettings, /get\("dw_appFontType","sans"\)/);
+  assert.match(displaySettings, /localStorage\.setItem\("dw_appFontType",appFont\)/);
+  assert.match(displaySettings, /root\.style\.setProperty\("--dw365-app-font", appFonts\[appFont\]\)/);
+  assert.match(displaySettings, /root\.style\.setProperty\("--dw-scripture-font", fonts\[font\]\)/);
+  assert.match(html, /--dw365-ui-copy-size:13px/);
 });
