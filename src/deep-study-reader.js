@@ -25,6 +25,12 @@ import { BOOKS, getReaderVerseCount } from "./data/programme-365.mjs";
   const navChapter = $("deep-study-nav-chapter");
   const navVerse = $("deep-study-nav-verse");
   const returnToDaily = $("deep-study-return-daily");
+  const journalOpen = $("deep-study-journal-open");
+  const journalModal = $("deep-study-journal-modal");
+  const journalClose = $("deep-study-journal-close");
+  const journalText = $("deep-study-journal-text");
+  const journalReference = $("deep-study-journal-reference");
+  const journalStatus = $("deep-study-journal-status");
   const playOnce = $("deep-study-play-once");
   const playRepeat = $("deep-study-play-repeat");
   const pauseAudio = $("deep-study-pause-audio");
@@ -345,9 +351,11 @@ import { BOOKS, getReaderVerseCount } from "./data/programme-365.mjs";
     try {
       await audioPlugin.start({
         queue: activeVerses.filter(row => row.verse).map(row => ({
-          verse: row.verse,
           text: row.text,
-          label: activeContext.book + " " + activeContext.chapter + ":" + row.verse
+          label: activeContext.book + " " + activeContext.chapter + ":" + row.verse,
+          book: activeContext.book,
+          chapter: Number(activeContext.chapter),
+          verse: Number(row.verse)
         })),
         rate: 1.0,
         voice: "",
@@ -398,26 +406,35 @@ import { BOOKS, getReaderVerseCount } from "./data/programme-365.mjs";
   }
 
   function handleAudioState(state) {
-    if (!state) return;
-    if (state.context && state.context !== "deep-study") return;
+    if (!state || (state.context && state.context !== "deep-study")) return;
     audioActive = !!state.active;
     audioPaused = !!state.paused;
     pauseAudio.textContent = audioPaused ? "Resume" : "Pause";
-    const label = String(state.label || state.status || "");
-    const match = label.match(/(?:Reading\s+)?(.+?)\s+(\d+):(\d+)$/);
+    const terminal = state.status === "Finished reading" || state.status === "Stopped";
     host.querySelectorAll(".deep-study-verse.is-speaking").forEach(node => node.classList.remove("is-speaking"));
-    if (match) {
-      const verseNumber = Number(match[3]);
-      const current = $("deep-study-verse-" + verseNumber);
-      if (current) {
-        current.classList.add("is-speaking");
-        if (navVerse) navVerse.value = String(verseNumber);
-        current.scrollIntoView({ behavior:"smooth", block:"center" });
-      }
-    }
-    if (state.status === "Finished reading" || state.status === "Stopped") {
+    if (terminal) {
       audioActive = false; audioPaused = false; pauseAudio.textContent = "Pause";
-      host.querySelectorAll(".deep-study-verse.is-speaking").forEach(node => node.classList.remove("is-speaking"));
+    } else {
+      // Prefer the native service's explicit queue position to parsing its
+      // notification label, which may lag behind the verse being spoken.
+      const label = String(state.label || state.status || "");
+      const match = label.match(/(?:Reading\s+)?(.+?)\s+(\d+):(\d+)$/);
+      const verseNumber = Number(state.verse ?? state.currentVerse ?? state.verseNumber) || (match ? Number(match[3]) : 0);
+      const stateBook = String(state.book || state.currentBook || (match ? match[1] : ""));
+      const stateChapter = Number(state.chapter ?? state.currentChapter) || (match ? Number(match[2]) : 0);
+      const belongsToOpenPassage = (!stateBook || stateBook.trim() === String(activeContext?.book || "").trim()) &&
+        (!stateChapter || stateChapter === Number(activeContext?.chapter));
+      if (verseNumber > 0 && belongsToOpenPassage) {
+        const current = host.querySelector("#deep-study-verse-" + verseNumber);
+        if (current) {
+          current.classList.add("is-speaking");
+          if (navVerse) {
+            navVerse.value = String(verseNumber);
+            window.DW365Selects?.refresh(navVerse);
+          }
+          current.scrollIntoView({ behavior:"smooth", block:"center" });
+        }
+      }
     }
     if (state.status) status.textContent = state.status;
   }
@@ -462,6 +479,39 @@ import { BOOKS, getReaderVerseCount } from "./data/programme-365.mjs";
     window.DW365Selects?.refresh(navVerse);
   }
 
+  function cleanKJVFootnoteText(value) {
+    let decoded = String(value || "");
+    for (let i = 0; i < 3; i++) { const box = document.createElement("textarea"); box.innerHTML = decoded; const next = box.value; if (next === decoded) break; decoded = next; }
+    const holder = document.createElement("div"); holder.innerHTML = decoded;
+    return (holder.textContent || holder.innerText || decoded).replace(/\s+/g, " ").replace(/\s+([,.;:!?])/g, "$1").trim();
+  }
+  function extractKJVFootnotes(value) {
+    let source = String(value || ""); const notes = [];
+    source = source.replace(/<(?:RF|FI|FR|FO)\b[^>]*>([\s\S]*?)<\/(?:RF|FI|FR|FO)>/gi, (_, note) => { const clean = cleanKJVFootnoteText(note); if (clean) notes.push(clean); return " "; });
+    source = source.replace(/([.!?])\s+([^.!?]*?:\s*(?:Heb\.|Or\b|Chald\.|Gr\.)[\s\S]*)$/i, (_, punctuation, marginal) => { const clean = cleanKJVFootnoteText(marginal); if (clean) notes.push(clean); return punctuation; });
+    return { scripture: source, notes };
+  }
+  function appendKJVStudyVerse(parent, row, context) {
+    const source = String(row.rawText || row.text || "");
+    const extracted = row.footnotesReviewed ? { scripture: source, notes: Array.isArray(row.footnotes) ? row.footnotes : [] } : extractKJVFootnotes(source);
+    const pattern = /<S\b[^>]*>\s*([HG]?\d+)\s*<\/S>|\[\[STRONG:([HG]\d+)\]\]/gi;
+    const bookRow = BOOKS.find(item => item[1] === context.book);
+    const prefix = Number(bookRow?.[0]) <= 39 ? "H" : "G";
+    let match, cursor = 0;
+    const appendPlain = value => { const holder = document.createElement("div"); holder.innerHTML = String(value || ""); parent.append(document.createTextNode(holder.textContent || holder.innerText || "")); };
+    while ((match = pattern.exec(extracted.scripture))) {
+      appendPlain(extracted.scripture.slice(cursor, match.index));
+      const raw = String(match[1] || match[2] || "").toUpperCase();
+      const code = /^[HG]/.test(raw) ? raw : prefix + raw;
+      const link = document.createElement("button"); link.type = "button"; link.className = "strong-link"; link.textContent = code;
+      link.setAttribute("aria-label", "Open Strong's entry " + code);
+      link.addEventListener("click", event => { event.stopPropagation(); window.DailyWordHybridReader?.openStrongEntry?.(code); });
+      parent.append(link); cursor = pattern.lastIndex;
+    }
+    appendPlain(extracted.scripture.slice(cursor));
+    return extracted.notes || [];
+  }
+
   async function open(context) {
     const reader = window.DailyWordHybridReader;
     if (!reader || typeof reader.getChapterVerses !== "function") {
@@ -474,6 +524,7 @@ import { BOOKS, getReaderVerseCount } from "./data/programme-365.mjs";
     // Otherwise changing book/chapter and spreading activeContext would replace
     // the original daily destination with the user's temporary location.
     const { setDailyStudyTarget, ...navigationContext } = context;
+    navigationContext.verse = Math.max(1, Number(navigationContext.verse) || 1);
     activeContext = { ...navigationContext };
     populateDeepNavigator(navigationContext.book, navigationContext.chapter, navigationContext.verse);
     if (audioPlugin && audioActive) { try { await audioPlugin.stop(); } catch {} }
@@ -510,7 +561,7 @@ import { BOOKS, getReaderVerseCount } from "./data/programme-365.mjs";
         navVerse.replaceChildren();
         const placeholder=document.createElement("option"); placeholder.value=""; placeholder.textContent=""; navVerse.append(placeholder);
         verses.filter(row=>row.verse).forEach(row=>{const option=document.createElement("option");option.value=String(row.verse);option.textContent=String(row.verse);navVerse.append(option);});
-        navVerse.value=context.verse?String(context.verse):"";
+        navVerse.value=String(activeContext.verse);
         navVerse.disabled=navVerse.options.length<=1;
         window.DW365Selects?.refresh(navVerse);
       }
@@ -534,18 +585,41 @@ import { BOOKS, getReaderVerseCount } from "./data/programme-365.mjs";
         const verse = document.createElement("p");
         verse.className = "deep-study-verse";
         verse.id = `deep-study-verse-${row.verse}`;
-        if (Number(row.verse) === Number(context.verse)) verse.classList.add("is-anchor");
+        if (Number(row.verse) === Number(activeContext.verse)) verse.classList.add("is-anchor");
         const number = document.createElement("sup");
         number.className = "deep-study-verse-number";
         number.textContent = row.verse;
         const textHost = document.createElement("span");
-        appendLinkedVerseText(textHost, row.text, linkedRows[rowIndex] || []);
+        const kjvFootnotes = activeRenderedTranslation === "KJV" ? appendKJVStudyVerse(textHost, row, context) : (appendLinkedVerseText(textHost, row.text, linkedRows[rowIndex] || []), []);
         linkedVerseCount += textHost.querySelectorAll(".deep-study-isbe-link").length;
         verse.append(number, textHost);
+        kjvFootnotes.forEach(note => { const footnote = document.createElement("div"); footnote.className = "bible-footnote"; const label = document.createElement("strong"); label.textContent = "† Footnote"; footnote.append(label, document.createElement("br"), document.createTextNode(String(note))); verse.append(footnote); });
         addCommentaryButtons(verse, context.book, context.chapter, row.verse);
+        const bookRow = BOOKS.find(item => item[1] === context.book);
+        const highlightKey = [activeRenderedTranslation, bookRow?.[3] || context.book, context.chapter, row.verse].join(":");
+        let savedHighlights = [];
+        try {
+          const stored = JSON.parse(localStorage.getItem("dw365-independent-reader-highlights") || "[]");
+          if (Array.isArray(stored)) savedHighlights = stored.map(String);
+        } catch {}
+        if (savedHighlights.includes(highlightKey)) verse.classList.add("is-highlighted");
+        verse.addEventListener("click", event => {
+          if (event.target.closest("button,a")) return;
+          let keys = [];
+          try {
+            const stored = JSON.parse(localStorage.getItem("dw365-independent-reader-highlights") || "[]");
+            if (Array.isArray(stored)) keys = stored.map(String);
+          } catch {}
+          const exists = keys.includes(highlightKey);
+          keys = exists ? keys.filter(key => key !== highlightKey) : [...keys, highlightKey];
+          try { localStorage.setItem("dw365-independent-reader-highlights", JSON.stringify(keys)); } catch {}
+          verse.classList.toggle("is-highlighted", !exists);
+        });
         fragment.append(verse);
       });
       host.replaceChildren(fragment);
+      // Reapply the selected verse after each render, including the initial passage render.
+      focusDeepStudyVerse(activeContext?.verse || 1, "auto");
       status.textContent = `${context.book} ${context.chapter} · ${reader.getSelectedTranslationName?.() || activeRenderedTranslation}` +
         (isbeAvailable ? ` · ${linkedVerseCount} ISBE links` : " · ISBE not yet saved; prepare resources while online");
       // The panel was positioned once when opened. Do not scroll it again
@@ -558,6 +632,27 @@ import { BOOKS, getReaderVerseCount } from "./data/programme-365.mjs";
   }
 
   back.addEventListener("click", restoreProgramme);
+  function currentJournalDay() { return Number(dailyStudyContext?.day || activeContext?.day || 0); }
+  function openStudyJournal() {
+    if (!journalModal || !journalText) return;
+    const day = currentJournalDay();
+    if (!day) { status.textContent = "Study notes are available when a daily study passage is open."; return; }
+    const context = dailyStudyContext || activeContext;
+    journalReference.textContent = "Day " + day + " · " + context.book + " " + context.chapter;
+    try { journalText.value = localStorage.getItem("dw_note_" + day) || ""; } catch { journalText.value = ""; }
+    journalModal.hidden = false;
+    journalText.focus();
+  }
+  function saveStudyJournal() {
+    const day = currentJournalDay();
+    if (!day || !journalText) return;
+    try { localStorage.setItem("dw_note_" + day, journalText.value); if (journalStatus) journalStatus.textContent = "✓ Saved on this device"; }
+    catch { if (journalStatus) journalStatus.textContent = "Could not save notes on this device."; }
+  }
+  journalOpen?.addEventListener("click", openStudyJournal);
+  journalClose?.addEventListener("click", () => { saveStudyJournal(); journalModal.hidden = true; });
+  journalModal?.addEventListener("click", event => { if (event.target === journalModal) { saveStudyJournal(); journalModal.hidden = true; } });
+  journalText?.addEventListener("input", saveStudyJournal);
   returnToDaily?.addEventListener("click", () => {
     if (dailyStudyContext) open({ ...dailyStudyContext, verse: 1, openAtSectionHeading: true });
   });
@@ -623,7 +718,23 @@ import { BOOKS, getReaderVerseCount } from "./data/programme-365.mjs";
     open({...activeContext,chapter:Number(navChapter.value),verse:0});
     setTimeout(()=>openDeepSelect(navVerse),120);
   });
-  navVerse?.addEventListener("change", () => { const number=Number(navVerse.value); if(!number)return; host.querySelectorAll(".deep-study-verse.is-anchor").forEach(node=>node.classList.remove("is-anchor")); const row=host.querySelector("#deep-study-verse-"+number); if(row){row.scrollIntoView({behavior:"smooth",block:"center"});row.classList.add("is-anchor");if(activeContext)activeContext.verse=number;updateReturnToDailyVisibility();} });
+  function focusDeepStudyVerse(number, behavior = "smooth") {
+    const target = Number(number);
+    if (!Number.isInteger(target) || target < 1) return false;
+    const row = host.querySelector("#deep-study-verse-" + target);
+    if (!row) return false;
+    host.querySelectorAll(".deep-study-verse.is-anchor").forEach(node => node.classList.remove("is-anchor"));
+    row.classList.add("is-anchor");
+    if (activeContext) activeContext.verse = target;
+    row.scrollIntoView({ behavior, block:"center" });
+    updateReturnToDailyVisibility();
+    return true;
+  }
+  navVerse?.addEventListener("change", () => {
+    const number = Number(navVerse.value);
+    if (!number || !focusDeepStudyVerse(number)) return;
+    window.DW365Selects?.refresh(navVerse);
+  });
   host.addEventListener("dw365:chapter-swipe",event=>{
     const delta=Number(event.detail?.delta)||0;
     if(!delta||!activeContext)return;

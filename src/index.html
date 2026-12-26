@@ -85,7 +85,7 @@
     .deep-study-verse.is-speaking { background:#e6f3e8; outline:2px solid #5d9a68; }
     .deep-study-verse.is-speaking,.plan-chapter-reader .deep-study-verse.is-speaking { background:#fff0b8 !important; outline:3px solid #d39a24; box-shadow:0 0 0 4px rgba(211,154,36,.18); border-radius:9px; }
     #bible-verses .verse-row.tts-speaking { background:#fff0b8 !important; outline:3px solid #d39a24; box-shadow:0 0 0 4px rgba(211,154,36,.18); border-radius:9px; scroll-margin:35vh; }
-    .deep-study-verse.is-anchor { background:#fff3cf; outline:1px solid #e7c46a; }
+    .deep-study-verse.is-anchor { background:var(--dw-reader-highlight-bg,#fff0bd)!important; color:var(--dw-reader-highlight-text,#241b08)!important; outline:2px solid var(--dw-reader-highlight-border,#c28d24)!important; box-shadow:inset 4px 0 var(--dw-reader-highlight-border,#c28d24); border-radius:9px; }
     .deep-study-verse.is-anchor.is-speaking { background:#e6f3e8; outline:2px solid #5d9a68; }
 
     .reader-actions { display:flex; flex-wrap:wrap; gap:7px; margin:10px 0; }
@@ -138,6 +138,7 @@
     .verse-row { margin: 0 0 8px; }
     #bible-verses .bible-text-paragraph .verse-row { display:inline; margin:0; padding:0; }
     #bible-verses .bible-text-paragraph .bible-footnote { display:inline; margin:0 .25em; padding:0 .25em; border-left:1px solid #d5a63b; font-size:.78em; }
+    #independent-bible-reader .bible-text-paragraph .bible-footnote { display:inline; margin:0 .25em; padding:0 .25em; border-left:1px solid #d5a63b; font-size:.78em; }
     .verse-number { display: inline-block; min-width: 1.6em; color: #8a681d; font-size: .75em; font-weight: 800; vertical-align: super; }
     .verse-heading { margin: 18px 0 7px; color: #102858; font-weight: 750; }
     .reader-status { margin-top: 12px; }
@@ -252,6 +253,20 @@
     .dw365-global-controls .dw365-wake-toggle{box-sizing:border-box!important}
     body[data-dw-theme="black"] .dw365-global-controls::before,body[data-dw-theme="gray"] .dw365-global-controls::before,body[data-dw-theme="sapphire"] .dw365-global-controls::before,body[data-dw-theme="olive"] .dw365-global-controls::before,body[data-dw-theme="rosewood"] .dw365-global-controls::before{background:rgba(23,30,45,.4);border-color:rgba(210,220,235,.4)}
     .independent-reader-nav,#independent-bible-reader .independent-reader-sticky,.dw365-sticky-stack,#plan-sticky-stack,#deep-study-sticky-stack,#ministry-sticky-stack,.deep-study-audio-controls:not(.dw365-sticky-stack .deep-study-audio-controls),.reader-toolbar:not(.dw365-sticky-stack .reader-toolbar){top:var(--dw365-sticky-top)!important}
+
+  /* Deep Study refinements: saved verse highlights and a safe-area-aware notes dock. */
+    .deep-study-verse.is-highlighted{background:var(--dw-reader-highlight-bg,#fff0bd)!important;color:var(--dw-reader-highlight-text,#241b08)!important;border:2px solid var(--dw-reader-highlight-border,#c28d24)!important;box-shadow:0 2px 8px rgba(20,35,60,.12)!important;border-radius:10px!important;}
+    .deep-study-verse.is-anchor{background:var(--dw-reader-highlight-bg,#fff0bd)!important;color:var(--dw-reader-highlight-text,#241b08)!important;border:2px solid var(--dw-reader-highlight-border,#c28d24)!important;outline:0!important;box-shadow:0 2px 8px rgba(20,35,60,.12)!important;border-radius:10px!important;}
+    .deep-study-verse.is-speaking{background:var(--dw-reader-speaking-bg,#dff5e5)!important;color:var(--dw-reader-speaking-text,#153522)!important;border:2px solid var(--dw-reader-speaking-border,#45945d)!important;outline:0!important;box-shadow:0 2px 8px rgba(20,35,60,.12)!important;border-radius:10px!important;}
+    .deep-study-verse.is-speaking.is-highlighted{outline-width:3px;}
+    #deep-study-reader{padding-bottom:84px;}
+    .deep-study-journal-sticky{position:fixed;left:0;right:0;bottom:calc(66px + env(safe-area-inset-bottom,0px));z-index:1090;width:min(100%,860px);box-sizing:border-box;margin:0 auto;padding:9px 12px;background:rgba(250,248,245,.97);border:1px solid #d8d0bf;border-bottom:0;border-radius:12px 12px 0 0;box-shadow:0 -7px 14px -8px #14213b88;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);}
+    .deep-study-journal-sticky button{width:100%;min-height:44px;margin:0;background:#102858;color:#fff;border-radius:10px;font-weight:700;}
+    .deep-study-journal-card textarea{display:block;width:100%;min-height:220px;resize:vertical;padding:12px;border:1px solid #c9d0dc;border-radius:10px;background:#fff;color:#172033;font:inherit;line-height:1.65;}
+    body[data-dw-theme="black"] .deep-study-journal-sticky,body[data-dw-theme="gray"] .deep-study-journal-sticky,body[data-dw-theme="sapphire"] .deep-study-journal-sticky,body[data-dw-theme="olive"] .deep-study-journal-sticky,body[data-dw-theme="rosewood"] .deep-study-journal-sticky{background:rgba(17,26,42,.96);border-color:#48566d;}
+    body[data-dw-theme="black"] .deep-study-journal-card textarea,body[data-dw-theme="gray"] .deep-study-journal-card textarea,body[data-dw-theme="sapphire"] .deep-study-journal-card textarea,body[data-dw-theme="olive"] .deep-study-journal-card textarea,body[data-dw-theme="rosewood"] .deep-study-journal-card textarea{background:#172238;color:#f1f4fa;border-color:#56647b;}
+    .mark{margin-top:44px;}
+
 
   </style>
   <style id="dw365-display-settings-css">
@@ -647,6 +662,16 @@ body[data-dw-theme="rosewood"] #ministry-commentary-results .ministry-commentary
       <button id="deep-study-prepare-resources" class="secondary" type="button">Prepare offline references</button>
       <div id="deep-study-reader-status" class="status" role="status" aria-live="polite">Loading the study passage…</div>
       <div id="deep-study-reader-verses" class="deep-study-verses" aria-live="polite"></div>
+      <div class="deep-study-journal-sticky"><button id="deep-study-journal-open" type="button">✎ Open study notes journal</button></div>
+      <div id="deep-study-journal-modal" class="deep-study-reference-modal" role="dialog" aria-modal="true" aria-labelledby="deep-study-journal-title" hidden>
+        <div class="deep-study-reference-card deep-study-journal-card">
+          <div class="deep-study-reference-head"><strong id="deep-study-journal-title">My Observation, Doctrine &amp; Prayer Notes</strong><button id="deep-study-journal-close" type="button">Close</button></div>
+          <div class="deep-study-reference-body"><p id="deep-study-journal-reference" class="small"></p>
+            <textarea id="deep-study-journal-text" rows="10" aria-label="Study notes" placeholder="1. Revelation about God and ministry&#10;2. Personal application / Observation:&#10;3. Prayer points &amp; Action steps:"></textarea>
+            <p id="deep-study-journal-status" class="small" role="status" aria-live="polite">Notes save automatically on this device.</p>
+          </div>
+        </div>
+      </div>
       <div id="deep-study-reference-modal" class="deep-study-reference-modal" role="dialog" aria-modal="true" aria-labelledby="deep-study-reference-title" hidden>
         <div class="deep-study-reference-card">
           <div class="deep-study-reference-head">

@@ -66,6 +66,18 @@ async function loadPack(translationId,bookId) {
   pending.set("pack:"+key,task);
   return task;
 }
+function cleanKjvFootnoteText(value) {
+  let decoded=String(value||"");
+  for(let i=0;i<3;i++){const textarea=document.createElement("textarea");textarea.innerHTML=decoded;const next=textarea.value;if(next===decoded)break;decoded=next;}
+  const holder=document.createElement("div");holder.innerHTML=decoded;
+  return (holder.textContent||holder.innerText||decoded).replace(/\s+/g," ").replace(/\s+([,.;:!?])/g,"$1").trim();
+}
+function extractKjvFootnotes(value) {
+  let source=String(value||"");const notes=[];
+  source=source.replace(/<(?:RF|FI|FR|FO)\b[^>]*>([\s\S]*?)<\/(?:RF|FI|FR|FO)>/gi,(_,note)=>{const clean=cleanKjvFootnoteText(note);if(clean)notes.push(clean);return " ";});
+  source=source.replace(/([.!?])\s+([^.!?]*?:\s*(?:Heb\.|Or\b|Chald\.|Gr\.)[\s\S]*)$/i,(_,punctuation,marginal)=>{const clean=cleanKjvFootnoteText(marginal);if(clean)notes.push(clean);return punctuation;});
+  return {scripture:source,notes};
+}
 function cleanKjvLite(text,footnotesReviewed=false) {
   let value=String(text||"");
   if(!footnotesReviewed){
@@ -222,7 +234,7 @@ export async function getChapterVerses(translationId,bookId,chapter) {
     text:(translationId==="KJVLITE"||translationId==="KJV")?cleanKjvLite(row.text,row.footnotesReviewed===true):plainText(row.text),
     rawText:translationId==="KJV"?String(row.text||""):undefined,
     footnotesReviewed:row.footnotesReviewed===true,
-    footnotes:Array.isArray(row.footnotes)?row.footnotes:[],
+    footnotes:translationId==="KJV"?(row.footnotesReviewed===true?(Array.isArray(row.footnotes)?row.footnotes:[]):extractKjvFootnotes(row.text).notes):(Array.isArray(row.footnotes)?row.footnotes:[]),
     sectionHeading:String(row.sectionHeading||""),
     headingSource:String(row.headingSource||""),
     paragraphStart:row.paragraphStart===true,
