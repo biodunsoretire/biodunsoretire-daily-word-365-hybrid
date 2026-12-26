@@ -273,7 +273,8 @@ if (screen && !screen.dataset.independentReaderMounted) {
       persist();
     }catch(error){if(token===state.request){verses.replaceChildren();setStatus("Reader could not open this passage: "+(error?.message||"unknown error"));}}
   }
-  function selectVerse(number){
+  function selectVerse(number,fromAudio=false){
+    if(!fromAudio)invalidateReaderAudio();
     const matching=state.rows.find(item=>number>=Number(item.verse)&&number<=Number(item.verseEnd||item.verse));
     state.verse=matching?Number(matching.verse):Math.max(1,Number(number)||1);
     verse.value=String(number);
@@ -510,7 +511,7 @@ if (screen && !screen.dataset.independentReaderMounted) {
     if(spokenChapter!==state.chapter)await openPassage(state.book,spokenChapter,spokenVerse||1,true);
     if(playbackSession!==audioQueueSession||!state.audioActive||state.translation!==activeAudioTranslation||state.book!==spokenBook[3]||state.chapter!==spokenChapter)return;
     if(spokenVerse<1)return;
-    selectVerse(spokenVerse);
+    selectVerse(spokenVerse,true);
     clearSpeakingVerse();
     const activeVerse=verses.querySelector("#independent-verse-"+spokenVerse);
     if(activeVerse){
@@ -590,7 +591,7 @@ if (screen && !screen.dataset.independentReaderMounted) {
   readVerse.addEventListener("click",()=>startAudio("verse"));
   readChapter.addEventListener("click",()=>startAudio("chapter"));
   readContinuous.addEventListener("click",()=>startAudio("continuous"));
-  pause.addEventListener("click",async()=>{const service=window.Capacitor?.Plugins?.DailyWordTts;if(!service)return;try{if(state.audioPaused){await service.resume();pause.textContent="Pause";}else{await service.pause();pause.textContent="Resume";}state.audioPaused=!state.audioPaused;}catch(error){setStatus("Audio control failed: "+(error?.message||"unknown error"));}});
+  pause.addEventListener("click",async()=>{const service=window.Capacitor?.Plugins?.DailyWordTts;if(!service||!state.audioActive)return;const sessionId=audioQueueSession;try{if(state.audioPaused){await service.resume();if(sessionId!==audioQueueSession)return;pause.textContent="Pause";}else{await service.pause();if(sessionId!==audioQueueSession)return;pause.textContent="Resume";}state.audioPaused=!state.audioPaused;}catch(error){if(sessionId===audioQueueSession)setStatus("Audio control failed: "+(error?.message||"unknown error"));}});
   stop.addEventListener("click",async()=>{invalidateReaderAudio();setStatus("Bible audio stopped.");});
   window.addEventListener("dw365:screen-shown",event=>{if(event.detail?.screen==="bible"&&!state.rows.length)openPassage();});
   const ttsService=window.Capacitor?.Plugins?.DailyWordTts;
