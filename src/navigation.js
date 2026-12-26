@@ -53,25 +53,26 @@
   function finish(point, origin) {
     if (!origin) return;
     const dx = point.x - origin.x, dy = point.y - origin.y;
-    const readerText = origin.target?.closest(
+    const target = origin.target?.nodeType === 1 ? origin.target : origin.target?.parentElement;
+    const readerText = target?.closest(
       "#bible-verses, #independent-bible-reader .independent-reader-verses, #plan-reader-verses, #deep-study-reader-verses, #ministry-commentary-results"
     );
-    const onBibleText = !!origin.target?.closest("#bible-verses");
-    // Keep the original section-swipe thresholds: 145px in the Bible text
-    // and 110px elsewhere. Reader-only gestures use the shorter band below.
-    if (Math.abs(dx) < (readerText ? 65 : 110) || Math.abs(dx) < Math.abs(dy) * 1.45) return;
-    const now = Date.now();
-    if (now - lastSwipeAt < 450) return;
-    const chapterSwipeLimit = onBibleText ? 125 : 100;
-    if (readerText && Math.abs(dx) <= chapterSwipeLimit) {
+    // A gesture that begins in reader text belongs to that reader, regardless
+    // of swipe length. Never let it fall through and change app sections.
+    if (readerText) {
+      if (Math.abs(dx) < 45 || Math.abs(dx) < Math.abs(dy) * 1.25) return;
+      const now = Date.now();
+      if (now - lastSwipeAt < 450) return;
       lastSwipeAt = now;
       readerText.dispatchEvent(new CustomEvent("dw365:chapter-swipe", {
         bubbles:true, detail:{delta:dx < 0 ? 1 : -1}
       }));
       return;
     }
-    if (readerText && !onBibleText && Math.abs(dx) < 110) return;
-    if (onBibleText && Math.abs(dx) < 145) return;
+    // Preserve section-to-section swiping outside reader text areas.
+    if (Math.abs(dx) < 110 || Math.abs(dx) < Math.abs(dy) * 1.45) return;
+    const now = Date.now();
+    if (now - lastSwipeAt < 450) return;
     const index = order.indexOf(active), next = index + (dx < 0 ? 1 : -1);
     if (next >= 0 && next < order.length) {
       lastSwipeAt = now;
