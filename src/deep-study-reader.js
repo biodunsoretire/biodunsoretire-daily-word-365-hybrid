@@ -543,6 +543,26 @@ import { BOOKS, getReaderVerseCount } from "./data/programme-365.mjs";
         linkedVerseCount += textHost.querySelectorAll(".deep-study-isbe-link").length;
         verse.append(number, textHost);
         addCommentaryButtons(verse, context.book, context.chapter, row.verse);
+        const bookRow = BOOKS.find(item => item[1] === context.book);
+        const highlightKey = [activeRenderedTranslation, bookRow?.[3] || context.book, context.chapter, row.verse].join(":");
+        let savedHighlights = [];
+        try {
+          const stored = JSON.parse(localStorage.getItem("dw365-independent-reader-highlights") || "[]");
+          if (Array.isArray(stored)) savedHighlights = stored.map(String);
+        } catch {}
+        if (savedHighlights.includes(highlightKey)) verse.classList.add("is-highlighted");
+        verse.addEventListener("click", event => {
+          if (event.target.closest("button,a")) return;
+          let keys = [];
+          try {
+            const stored = JSON.parse(localStorage.getItem("dw365-independent-reader-highlights") || "[]");
+            if (Array.isArray(stored)) keys = stored.map(String);
+          } catch {}
+          const exists = keys.includes(highlightKey);
+          keys = exists ? keys.filter(key => key !== highlightKey) : [...keys, highlightKey];
+          try { localStorage.setItem("dw365-independent-reader-highlights", JSON.stringify(keys)); } catch {}
+          verse.classList.toggle("is-highlighted", !exists);
+        });
         fragment.append(verse);
       });
       host.replaceChildren(fragment);
