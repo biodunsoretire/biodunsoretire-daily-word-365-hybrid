@@ -19,6 +19,7 @@
   };
   const get = (key, fallback) => { try { return localStorage.getItem(key) ?? fallback; } catch { return fallback; } };
   let size = Math.min(1.55, Math.max(.84, Number(get("dw_fontSize","1.04")) || 1.04));
+  let appTextScale = Math.min(1.30, Math.max(.85, Number(get("dw_appTextScale","1")) || 1));
   let font = fonts[get("dw_fontType","sans")] ? get("dw_fontType","sans") : "sans";
   let theme = themes[get("dw_theme","white")] ? get("dw_theme","white") : "white";
   let layout = get("dw_scriptureLayout","verse") === "paragraph" ? "paragraph" : "verse";
@@ -28,6 +29,7 @@
 
   function apply() {
     root.style.setProperty("--dw-scripture-size", size + "rem");
+    document.body.style.setProperty("--dw-app-text-scale", String(appTextScale));
     root.style.setProperty("--dw-scripture-font", fonts[font]);
     root.dataset.dwTheme = theme;
     root.dataset.dwScriptureLayout = layout;
@@ -41,6 +43,9 @@
       el.classList.toggle("dw365-paragraph-layout", layout === "paragraph");
       el.classList.toggle("dw365-verse-layout", layout === "verse");
     });
+    const appSizeInput=$("dw-app-text-size"), appSizeLabel=$("dw-app-text-size-value");
+    if(appSizeInput) appSizeInput.value=String(Math.round(appTextScale*100));
+    if(appSizeLabel) appSizeLabel.textContent=Math.round(appTextScale*100)+"%";
     const sizeInput=$("dw-font-size"), sizeLabel=$("dw-font-size-value");
     if(sizeInput) sizeInput.value=String(Math.round(size*100));
     if(sizeLabel) sizeLabel.textContent=Math.round(size/1.04*100)+"%";
@@ -48,7 +53,7 @@
     if(fontSelect) fontSelect.value=font;
     if(themeSelect) themeSelect.value=theme;
     if(layoutSelect) layoutSelect.value=layout;
-    const wake=$("dw-screen-awake"); if(wake) wake.checked=keepAwake;
+    const wake=$("dw-wake-lock-toggle"); if(wake){wake.setAttribute("aria-pressed",String(keepAwake));wake.innerHTML=keepAwake?'<span aria-hidden="true">◉</span><small>Awake</small>':'<span aria-hidden="true">◯</span><small>Screen</small>';wake.title=keepAwake?"Screen awake is enabled":"Keep screen awake";}
     const meta=document.querySelector('meta[name="theme-color"]'); if(meta) meta.content=color;
   }
 
@@ -97,11 +102,18 @@
   $("dw-font-type")?.addEventListener("change",event=>{font=fonts[event.target.value]?event.target.value:"sans";localStorage.setItem("dw_fontType",font);apply();});
   $("dw-theme")?.addEventListener("change",event=>{theme=themes[event.target.value]?event.target.value:"white";localStorage.setItem("dw_theme",theme);apply();});
   $("dw-scripture-layout")?.addEventListener("change",event=>{layout=event.target.value==="paragraph"?"paragraph":"verse";localStorage.setItem("dw_scriptureLayout",layout);apply();window.dispatchEvent(new CustomEvent("dw365:scripture-layout-change",{detail:{layout}}));});
-  $("dw-screen-awake")?.addEventListener("change",async event=>{
-    keepAwake=!!event.target.checked;localStorage.setItem("dw_wakeLock",String(keepAwake));
+  $("dw-app-text-size")?.addEventListener("input",event=>{appTextScale=Math.min(1.30,Math.max(.85,Number(event.target.value)/100));localStorage.setItem("dw_appTextScale",String(appTextScale));apply();});
+  $("dw-wake-lock-toggle")?.addEventListener("click",async()=>{
+    keepAwake=!keepAwake;localStorage.setItem("dw_wakeLock",String(keepAwake));
     if(keepAwake) await acquireWakeLock(false);
     else {await releaseWakeLock();if($("dw-settings-status"))$("dw-settings-status").textContent="The screen may now sleep according to Android settings.";}
+    apply();
   });
+  $("dw365-about-open")?.addEventListener("click",()=>{const modal=$("dw365-about-modal");if(modal){modal.hidden=false;modal.setAttribute("aria-hidden","false");$("dw365-settings-menu")?.removeAttribute("open");}});
+  function closeAbout(){const modal=$("dw365-about-modal");if(modal){modal.hidden=true;modal.setAttribute("aria-hidden","true");}}
+  $("dw365-about-close")?.addEventListener("click",closeAbout);
+  $("dw365-about-done")?.addEventListener("click",closeAbout);
+  $("dw365-about-modal")?.addEventListener("click",event=>{if(event.target.id==="dw365-about-modal")closeAbout();});
   document.addEventListener("visibilitychange",()=>{
     if(document.visibilityState==="visible"&&keepAwake) acquireWakeLock(true);
     else if(document.visibilityState!=="visible"&&nativeWakeEnabled) setNativeKeepScreenOn(false);
