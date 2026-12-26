@@ -577,6 +577,15 @@ if (screen && !screen.dataset.independentReaderMounted) {
   layout.addEventListener("change",()=>{state.layout=layout.value;openPassage(state.book,state.chapter,state.verse);});
   previous.addEventListener("click",()=>{const index=state.chapters.indexOf(state.chapter);openPassage(state.book,state.chapters[Math.max(0,index-1)]||state.chapter,1);});
   next.addEventListener("click",()=>{const index=state.chapters.indexOf(state.chapter);openPassage(state.book,state.chapters[Math.min(state.chapters.length-1,index+1)]||state.chapter,1);});
+  verses.addEventListener("dw365:chapter-swipe",event=>{
+    const delta=Number(event.detail?.delta)||0;
+    if(!delta)return;
+    const rows=state.availableBooks,bookIndex=rows.findIndex(row=>bookIdOf(row)===state.book);
+    let nextBook=rows[bookIndex],nextChapter=state.chapter+delta;
+    if(nextChapter<1){if(bookIndex<=0)return;nextBook=rows[bookIndex-1];nextChapter=chaptersForBook(nextBook).at(-1);}
+    else if(nextChapter>chaptersForBook(nextBook||bookRow()).at(-1)){if(bookIndex<0||bookIndex>=rows.length-1)return;nextBook=rows[bookIndex+1];nextChapter=chaptersForBook(nextBook)[0];}
+    if(nextBook)void openPassage(bookIdOf(nextBook),nextChapter,1);
+  });
   readVerse.addEventListener("click",()=>startAudio("verse"));
   readChapter.addEventListener("click",()=>startAudio("chapter"));
   readContinuous.addEventListener("click",()=>startAudio("continuous"));

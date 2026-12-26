@@ -605,5 +605,15 @@ import { BOOKS, getReaderVerseCount } from "./data/programme-365.mjs";
     setTimeout(()=>openDeepSelect(navVerse),120);
   });
   navVerse?.addEventListener("change", () => { const number=Number(navVerse.value); if(!number)return; host.querySelectorAll(".deep-study-verse.is-anchor").forEach(node=>node.classList.remove("is-anchor")); const row=host.querySelector("#deep-study-verse-"+number); if(row){row.scrollIntoView({behavior:"smooth",block:"center"});row.classList.add("is-anchor");if(activeContext)activeContext.verse=number;} });
+  host.addEventListener("dw365:chapter-swipe",event=>{
+    const delta=Number(event.detail?.delta)||0;
+    if(!delta||!activeContext)return;
+    const bookIndex=BOOKS.findIndex(row=>row[1]===activeContext.book);
+    if(bookIndex<0)return;
+    let nextBook=BOOKS[bookIndex],nextChapter=Number(activeContext.chapter)+delta;
+    if(nextChapter<1){if(bookIndex===0)return;nextBook=BOOKS[bookIndex-1];nextChapter=Number(nextBook[2]);}
+    else if(nextChapter>Number(nextBook[2])){if(bookIndex>=BOOKS.length-1)return;nextBook=BOOKS[bookIndex+1];nextChapter=1;}
+    void open({...activeContext,book:nextBook[1],chapter:nextChapter,verse:1});
+  });
   window.DailyWordHybridDeepStudy = { open, close: restoreProgramme };
 })();
