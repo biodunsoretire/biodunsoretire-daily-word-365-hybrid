@@ -647,6 +647,16 @@ body[data-dw-theme="rosewood"] #ministry-commentary-results .ministry-commentary
       <button id="deep-study-prepare-resources" class="secondary" type="button">Prepare offline references</button>
       <div id="deep-study-reader-status" class="status" role="status" aria-live="polite">Loading the study passage…</div>
       <div id="deep-study-reader-verses" class="deep-study-verses" aria-live="polite"></div>
+      <div class="deep-study-journal-sticky"><button id="deep-study-journal-open" type="button">✎ Open study notes journal</button></div>
+      <div id="deep-study-journal-modal" class="deep-study-reference-modal" role="dialog" aria-modal="true" aria-labelledby="deep-study-journal-title" hidden>
+        <div class="deep-study-reference-card deep-study-journal-card">
+          <div class="deep-study-reference-head"><strong id="deep-study-journal-title">My Observation, Doctrine &amp; Prayer Notes</strong><button id="deep-study-journal-close" type="button">Close</button></div>
+          <div class="deep-study-reference-body"><p id="deep-study-journal-reference" class="small"></p>
+            <textarea id="deep-study-journal-text" rows="10" aria-label="Study notes" placeholder="1. Revelation about God and ministry&#10;2. Personal application / Observation:&#10;3. Prayer points &amp; Action steps:"></textarea>
+            <p id="deep-study-journal-status" class="small" role="status" aria-live="polite">Notes save automatically on this device.</p>
+          </div>
+        </div>
+      </div>
       <div id="deep-study-reference-modal" class="deep-study-reference-modal" role="dialog" aria-modal="true" aria-labelledby="deep-study-reference-title" hidden>
         <div class="deep-study-reference-card">
           <div class="deep-study-reference-head">
@@ -833,3 +843,14 @@ body[data-dw-theme="rosewood"] #ministry-commentary-results .ministry-commentary
   </script>
 </body>
 </html>
+
+    /* Deep Study refinements: saved verse highlights and a safe-area-aware notes dock. */
+    .deep-study-verse.is-highlighted{background:var(--dw-reader-highlight-bg,#fff0bd)!important;color:var(--dw-reader-highlight-text,#241b08)!important;box-shadow:inset 4px 0 var(--dw-reader-highlight-border,#c28d24);border-radius:8px;}
+    .deep-study-verse.is-speaking{background:var(--dw-reader-speaking-bg,#dff5e5)!important;color:var(--dw-reader-speaking-text,#153522)!important;outline:3px solid var(--dw-reader-speaking-border,#45945d);box-shadow:inset 4px 0 var(--dw-reader-speaking-border,#45945d);border-radius:9px;}
+    .deep-study-verse.is-speaking.is-highlighted{outline-width:3px;}
+    .deep-study-journal-sticky{position:sticky;bottom:env(safe-area-inset-bottom,0px);z-index:90;margin:16px -4px 0;padding:9px 8px calc(9px + env(safe-area-inset-bottom,0px));background:rgba(250,248,245,.96);border-top:1px solid #d8d0bf;box-shadow:0 -7px 14px -11px #14213b88;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);}
+    .deep-study-journal-sticky button{width:100%;min-height:44px;margin:0;background:#102858;color:#fff;border-radius:10px;font-weight:700;}
+    .deep-study-journal-card textarea{display:block;width:100%;min-height:220px;resize:vertical;padding:12px;border:1px solid #c9d0dc;border-radius:10px;background:#fff;color:#172033;font:inherit;line-height:1.65;}
+    body[data-dw-theme="black"] .deep-study-journal-sticky,body[data-dw-theme="gray"] .deep-study-journal-sticky,body[data-dw-theme="sapphire"] .deep-study-journal-sticky,body[data-dw-theme="olive"] .deep-study-journal-sticky,body[data-dw-theme="rosewood"] .deep-study-journal-sticky{background:rgba(17,26,42,.96);border-color:#48566d;}
+    body[data-dw-theme="black"] .deep-study-journal-card textarea,body[data-dw-theme="gray"] .deep-study-journal-card textarea,body[data-dw-theme="sapphire"] .deep-study-journal-card textarea,body[data-dw-theme="olive"] .deep-study-journal-card textarea,body[data-dw-theme="rosewood"] .deep-study-journal-card textarea{background:#172238;color:#f1f4fa;border-color:#56647b;}
+    .mark{margin-top:44px;}
