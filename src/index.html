@@ -178,7 +178,7 @@
     .dw365-settings-menu>summary::-webkit-details-marker{display:none}
     .dw365-menu-bars{display:grid;gap:4px;width:20px}
     .dw365-menu-bars i{display:block;width:20px;height:2px;border-radius:2px;background:currentColor}
-    .dw365-settings-popover{position:absolute;right:0;top:47px;width:min(calc(100vw - 36px),360px);max-height:min(78dvh,680px);overflow-y:auto;padding:17px;border:1px solid #d8dce4;border-radius:16px;background:#fff;color:#172033;box-shadow:0 16px 42px #07152f35}
+    .dw365-settings-popover{position:fixed;right:max(12px,env(safe-area-inset-right,0px));top:calc(env(safe-area-inset-top,0px) + 58px);width:min(calc(100vw - 24px),360px);max-height:min(78dvh,680px);overflow-y:auto;overscroll-behavior:contain;padding:17px;border:1px solid #d8dce4;border-radius:16px;background:#fff;color:#172033;box-shadow:0 16px 42px #07152f35}
     .dw365-settings-popover h2{margin:0 0 7px;font-size:1.05rem}
     .dw365-settings-popover label{display:block;margin:13px 0 6px;font-weight:650}
     .dw365-settings-popover input[type=range]{width:100%;min-height:32px}
@@ -228,6 +228,12 @@
     body[data-dw-theme="black"] .app-screen button,body[data-dw-theme="gray"] .app-screen button,body[data-dw-theme="sapphire"] .app-screen button,body[data-dw-theme="olive"] .app-screen button,body[data-dw-theme="rosewood"] .app-screen button{border-color:#46536b}
     body[data-dw-theme="black"] .reader-toolbar button,body[data-dw-theme="gray"] .reader-toolbar button,body[data-dw-theme="sapphire"] .reader-toolbar button,body[data-dw-theme="olive"] .reader-toolbar button,body[data-dw-theme="rosewood"] .reader-toolbar button,body[data-dw-theme="black"] .dw365-sticky-stack button,body[data-dw-theme="gray"] .dw365-sticky-stack button,body[data-dw-theme="sapphire"] .dw365-sticky-stack button,body[data-dw-theme="olive"] .dw365-sticky-stack button,body[data-dw-theme="rosewood"] .dw365-sticky-stack button,body[data-dw-theme="black"] .ministry-results button,body[data-dw-theme="gray"] .ministry-results button,body[data-dw-theme="sapphire"] .ministry-results button,body[data-dw-theme="olive"] .ministry-results button,body[data-dw-theme="rosewood"] .ministry-results button{background:#26354c!important;color:#f4f6fa!important;border-color:#46536b!important}
     body[data-dw-theme="black"] select option,body[data-dw-theme="gray"] select option,body[data-dw-theme="sapphire"] select option,body[data-dw-theme="olive"] select option,body[data-dw-theme="rosewood"] select option{background:#171e2d;color:#f4f6fa}
+     /* Native select popups inherit their colour scheme from the control, not just the page. */
+     body[data-dw-theme="black"] select,body[data-dw-theme="gray"] select,body[data-dw-theme="sapphire"] select,body[data-dw-theme="olive"] select,body[data-dw-theme="rosewood"] select{color-scheme:dark!important;background-color:#171e2d!important;color:#f4f6fa!important;}
+     body[data-dw-theme="black"] select option,body[data-dw-theme="gray"] select option,body[data-dw-theme="sapphire"] select option,body[data-dw-theme="olive"] select option,body[data-dw-theme="rosewood"] select option,body[data-dw-theme="black"] select optgroup,body[data-dw-theme="gray"] select optgroup,body[data-dw-theme="sapphire"] select optgroup,body[data-dw-theme="olive"] select optgroup,body[data-dw-theme="rosewood"] select optgroup{background-color:#171e2d!important;color:#f4f6fa!important;}
+     body[data-dw-theme="white"] select{color-scheme:light!important;background-color:#fff;color:#172033;}
+     body[data-dw-theme="white"] select option,body[data-dw-theme="white"] select optgroup{background-color:#fff!important;color:#172033!important;}
+     .bottom-navigation button small{display:block;line-height:1.1;text-align:center;align-self:center;}
     body[data-dw-theme="black"] .deep-study-reader-tools,body[data-dw-theme="gray"] .deep-study-reader-tools,body[data-dw-theme="sapphire"] .deep-study-reader-tools,body[data-dw-theme="olive"] .deep-study-reader-tools,body[data-dw-theme="rosewood"] .deep-study-reader-tools{background:#172235!important;color:#e6edf7!important}
     body[data-dw-theme="black"] .programme-item button,body[data-dw-theme="gray"] .programme-item button,body[data-dw-theme="sapphire"] .programme-item button,body[data-dw-theme="olive"] .programme-item button,body[data-dw-theme="rosewood"] .programme-item button{background:#26354c!important;color:#f4f6fa!important}
 
@@ -264,7 +270,7 @@
       backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
     }
     .bottom-navigation button {
-      display:grid;place-items:center;align-content:center;gap:3px;
+      display:flex;flex-direction:column;align-items:center;justify-content:center;align-self:stretch;gap:3px;
       min-width:0;min-height:52px;margin:0;padding:4px 1px;
       border:0;border-radius:10px;background:transparent;color:#536078;
       line-height:1.1;
