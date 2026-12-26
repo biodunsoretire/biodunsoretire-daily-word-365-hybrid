@@ -421,6 +421,22 @@ body[data-dw-theme="rosewood"] #ministry-commentary-results .ministry-commentary
 #deep-study-return-daily[hidden]{display:none!important}
 </style>
 
+  <style id="dw365-settings-nav-readability">
+    /* Keep the settings panel translucent while maintaining readable controls. */
+    .dw365-settings-popover{background:rgba(250,248,245,.60)!important;backdrop-filter:blur(18px) saturate(145%);-webkit-backdrop-filter:blur(18px) saturate(145%);}
+    body[data-dw-theme="black"] .dw365-settings-popover,
+    body[data-dw-theme="gray"] .dw365-settings-popover,
+    body[data-dw-theme="sapphire"] .dw365-settings-popover,
+    body[data-dw-theme="olive"] .dw365-settings-popover,
+    body[data-dw-theme="rosewood"] .dw365-settings-popover{background:rgba(17,26,42,.60)!important;}
+    .dw365-settings-popover-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 8px;}
+    .dw365-settings-popover-head h2{margin:0;min-width:0;}
+    .dw365-settings-popover .dw365-settings-close{display:grid;place-items:center;flex:0 0 36px;width:36px;min-width:36px;height:36px;min-height:36px;margin:0;padding:0;border:1px solid rgba(120,130,145,.45);border-radius:9px;background:rgba(120,130,145,.16);color:inherit;font:400 1.55rem/1 system-ui,sans-serif;cursor:pointer;}
+    .dw365-settings-popover .dw365-settings-close:focus-visible{outline:2px solid currentColor;outline-offset:2px;}
+    #bottom-navigation button>small{width:100%!important;max-width:100%!important;padding:0 1px!important;font-size:clamp(.46rem,1.65vw,.57rem)!important;line-height:1.08!important;white-space:normal!important;overflow-wrap:anywhere!important;word-break:normal!important;text-align:center!important;}
+    #bottom-navigation button[data-screen-target="deep-study"]>small{max-width:44px!important;}
+    @media(max-width:360px){#bottom-navigation button>small{font-size:.46rem!important;} }
+  </style>
 </head>
 <body>
   <main>
@@ -430,7 +446,10 @@ body[data-dw-theme="rosewood"] #ministry-commentary-results .ministry-commentary
           <span class="dw365-menu-bars" aria-hidden="true"><i></i><i></i><i></i></span>
         </summary>
         <section class="dw365-settings-popover" aria-label="Display and reading settings">
-          <h2>Display &amp; Reading Settings</h2>
+          <header class="dw365-settings-popover-head">
+            <h2>Display &amp; Reading Settings</h2>
+            <button type="button" id="dw365-settings-close" class="dw365-settings-close" aria-label="Close settings" title="Close settings">×</button>
+          </header>
           <p class="small">These preferences apply throughout Daily Word 365 and are saved on this device.</p>
           <label for="dw-app-font-type">General app font</label>
           <select id="dw-app-font-type"><option value="sans">Sans (System)</option><option value="roboto">Roboto</option><option value="serif">Serif</option><option value="humanist">Humanist</option><option value="mono">Monospace</option></select>
