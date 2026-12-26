@@ -137,8 +137,8 @@ jobs:
         run: |
           set -euo pipefail
           node -e 'const p = process.env.RELEASE_TAG.split("."); if (p.length !== 3 || p[0] !== "v2" || p.some((x, i) => i > 0 && (!Number.isInteger(Number(x)) || Number(x) < 0))) { console.error("Release tag must use vMAJOR.MINOR.PATCH."); process.exit(1); }'
-          gh release create "$RELEASE_TAG" "$RUNNER_TEMP/Daily-Word-365-Hybrid.apk#Daily-Word-365-Hybrid.apk" \\
-            --repo "$GITHUB_REPOSITORY" \\
-            --target "$GITHUB_SHA" \\
-            --title "Daily Word 365 Android $RELEASE_TAG" \\
+          gh release create "$RELEASE_TAG" "$RUNNER_TEMP/Daily-Word-365-Hybrid.apk#Daily-Word-365-Hybrid.apk" \
+            --repo "$GITHUB_REPOSITORY" \
+            --target "$GITHUB_SHA" \
+            --title "Daily Word 365 Android $RELEASE_TAG" \
             --notes "Signed Android APK built from the device-validated Build #606 source (commit 38082955fa10541de8b6e1319c391ecfbc768630).";
