@@ -15,6 +15,8 @@ const sample = {
 test("Matthew Henry entries map the whole paragraph range", () => {
   const sections = parseCommentaryChapter(sample, "matthew-henry", "GEN", 1);
   assert.equal(sections[0].id, "INTRO");
+  assert.equal(sections[1].label, "Paragraph 1 (Starting at v. 2; through v. 6)");
+  assert.equal(sections[2].label, "Paragraph 2 (Starting at v. 7)");
   assert.equal(sections[1].startVerse, 2);
   assert.equal(sections[1].endVerse, 6);
   assert.equal(sections[2].startVerse, 7);

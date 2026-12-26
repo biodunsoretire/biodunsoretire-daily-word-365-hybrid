@@ -1,4 +1,4 @@
-import { BOOKS, DEEP_STUDY_365, getDailyReading, getWeeklyMemoryTarget } from "./data/programme-365.mjs";
+import { BOOKS, DEEP_STUDY_365, getDailyReading, getWeeklyMemoryTarget, getReaderVerseCount } from "./data/programme-365.mjs";
 
 const $ = (id) => document.getElementById(id);
 const KEYS = {
@@ -73,6 +73,7 @@ function openDeepStudyReference(book, chapter, verse, day) {
 
 function openPlanSelect(select){
  if(!select||select.disabled)return;
+ if(window.DW365Selects?.open(select))return;
  try{if(typeof select.showPicker==="function")select.showPicker();else select.focus();}
  catch{select.focus();}
 }
@@ -88,6 +89,7 @@ function populatePlanChapters(bookName){
  const placeholder=document.createElement("option");placeholder.value="";placeholder.textContent="Choose chapter…";chapter.append(placeholder);
  [...new Set(allowed)].forEach(number=>{const option=document.createElement("option");option.value=String(number);option.textContent="Chapter "+number;chapter.append(option);});
  chapter.disabled=allowed.length===0;chapter.value="";
+ window.DW365Selects?.refresh(chapter);window.DW365Selects?.refresh(verse);
  verse.replaceChildren();
  const versePlaceholder=document.createElement("option");versePlaceholder.value="";versePlaceholder.textContent="Choose verse…";verse.append(versePlaceholder);verse.disabled=true;
 }
@@ -99,6 +101,7 @@ function syncPlanSticky(){
  book.replaceChildren();
  allowedBooks.forEach(item=>{const option=document.createElement("option");option.value=item.name;option.textContent=item.name;book.append(option);});
  book.value=currentBook;
+ window.DW365Selects?.refresh(book);
  populatePlanChapters(currentBook);
  const currentChapter=Number(activePlanReference?.c)||0;
  if(currentChapter&&[...chapter.options].some(option=>Number(option.value)===currentChapter))chapter.value=String(currentChapter);
@@ -120,8 +123,7 @@ async function openPlanChapter(index) {
  const reading=readings[index];
  return openPlanReference(reading.name,reading.c,0,index);
 }
-async function openPlanReference(bookName,chapterNumber,verseNumber=0,sourceIndex=-1,openVersePicker=false){
- if(planAudioPlugin){try{await planAudioPlugin.stop();}catch{}}
+async function openPlanReference(bookName,chapterNumber,verseNumber=0,sourceIndex=-1){
  planAudioPaused=false;
  $("plan-reader-pause").textContent="Pause";
  const bookRow=BOOKS.find(row=>row[1]===bookName);
@@ -140,8 +142,14 @@ async function openPlanReference(bookName,chapterNumber,verseNumber=0,sourceInde
  $("plan-reader-prev").disabled=activePlanIndex<1;
  $("plan-reader-next").disabled=activePlanIndex<0||activePlanIndex>=getDailyReading(planDay).length-1;
  syncPlanSticky();
- $("plan-sticky-verse").replaceChildren();
- const placeholder=document.createElement("option");placeholder.value="";placeholder.textContent="Verse";$("plan-sticky-verse").append(placeholder);
+ const verseSelect=$("plan-sticky-verse");
+ verseSelect.replaceChildren();
+ const placeholder=document.createElement("option");placeholder.value="";placeholder.textContent="Choose verse…";verseSelect.append(placeholder);
+ const provisionalCount=getReaderVerseCount(bookRow[3],chapter);
+ for(let number=1;number<=provisionalCount;number++){const option=document.createElement("option");option.value=String(number);option.textContent=String(number);verseSelect.append(option);}
+ verseSelect.disabled=provisionalCount<1;
+ window.DW365Selects?.refresh(verseSelect);
+ if(planAudioPlugin){try{await planAudioPlugin.stop();}catch{}}
  try{
   const verses=await window.DailyWordHybridReader.getChapterVerses(bookRow[1],chapter);
   if(token!==planReaderRequestToken)return;
@@ -158,7 +166,7 @@ async function openPlanReference(bookName,chapterNumber,verseNumber=0,sourceInde
   if(target>0&&activePlanVerses.some(row=>Number(row.verse)===target))selectPlanVerse(target);
   else $("plan-sticky-verse").value="";
   $("plan-sticky-verse").disabled=false;
-  if(openVersePicker)openPlanSelect($("plan-sticky-verse"));
+  window.DW365Selects?.refresh($("plan-sticky-verse"));
   status.textContent=bookRow[1]+" "+chapter+" · KJV";
  }catch(error){
   if(token!==planReaderRequestToken)return;
@@ -303,13 +311,15 @@ $("plan-sticky-book").addEventListener("change",()=>{
  const book=$("plan-sticky-book").value;
  activePlanReference=null;activePlanVerses=[];
  populatePlanChapters(book);
- openPlanSelect($("plan-sticky-chapter"));
+ window.DW365Selects?.refresh($("plan-sticky-chapter"));
+ setTimeout(()=>openPlanSelect($("plan-sticky-chapter")),80);
 });
 $("plan-sticky-chapter").addEventListener("change",()=>{
  const chapter=Number($("plan-sticky-chapter").value),book=$("plan-sticky-book").value;
  if(!chapter)return;
  const sourceIndex=getDailyReading(planDay).findIndex(item=>item.name===book&&Number(item.c)===chapter);
- openPlanReference(book,chapter,0,sourceIndex,true);
+ openPlanReference(book,chapter,0,sourceIndex);
+ setTimeout(()=>openPlanSelect($("plan-sticky-verse")),120);
 });
 $("plan-sticky-verse").addEventListener("change",()=>{const value=$("plan-sticky-verse").value;if(value)selectPlanVerse(value);});
 if(planAudioPlugin?.addListener)planAudioPlugin.addListener("state",state=>{

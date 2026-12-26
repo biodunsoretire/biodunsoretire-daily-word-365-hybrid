@@ -60,13 +60,14 @@ export function parseCommentaryChapter(data, slug, usfm, chapter) {
     .filter(item => item?.type === "verse" && Number.isFinite(Number(item.number)))
     .map(item => ({ verse:Number(item.number), text:extractText(item.content) }))
     .filter(item => item.text);
+  let paragraphNumber = 1;
   entries.forEach((entry, index) => {
     const next = entries[index + 1]?.verse;
     const endVerse = isHenry && Number.isFinite(next) ? Math.max(entry.verse, next - 1) : entry.verse;
     sections.push({
       id:"V" + entry.verse + "_" + index,
       label:isHenry
-        ? "Paragraph starting at verse " + entry.verse + (endVerse > entry.verse ? "; through verse " + endVerse : "")
+        ? "Paragraph " + paragraphNumber++ + " (Starting at v. " + entry.verse + (endVerse > entry.verse ? "; through v. " + endVerse : "") + ")"
         : "Verse " + entry.verse + " (" + usfm + " " + chapter + ":" + entry.verse + ")",
       text:entry.text,
       startVerse:entry.verse,
