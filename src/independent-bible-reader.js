@@ -712,24 +712,27 @@ if (screen && !screen.dataset.independentReaderMounted) {
     getSelectedTranslationName(){return options.find(item=>item.id===state.translation)?.name||state.translation;},
     getTranslationAudioPolicy(){return getTranslationAudioPolicy(state.translation);},
     openStrongEntry(code){return openStrongEntry(code);},
-    async getChapterVerses(bookName,chapterNo){
+    async getChapterVerses(bookName,chapterNo,translationId=state.translation){
       const row=resolveCanonicalBook(bookName);
       if(!row)throw new Error("Bible book not found: "+bookName);
-      const translationId=state.translation;
       return getChapterVerses(translationId,row[3],Number(chapterNo)||1);
     },
-    async getVerseText(bookName,chapterNo,verseNo){
-      const rows=await this.getChapterVerses(bookName,chapterNo);
+    async getVerseText(bookName,chapterNo,verseNo,translationId=state.translation){
+      const rows=await this.getChapterVerses(bookName,chapterNo,translationId);
       const targetVerse=Number(verseNo)||1;
       const row=rows.find(item=>Number(item.verse)<=targetVerse&&Number(item.verseEnd||item.verse)>=targetVerse);
       if(!row)throw new Error("The requested verse is not available in the selected translation.");
       return row.text;
     },
-    async openReference(bookName,chapterNo,verseNo=1){
+    async openReference(bookName,chapterNo,verseNo=1,translationId=null){
       const row=resolveCanonicalBook(bookName);
       if(!row)throw new Error("Bible book not found: "+bookName);
       const previousTranslation=state.translation;
-      if(!state.availableBooks.some(item=>bookIdOf(item)===row[3])){
+      if(translationId&&translationId!==state.translation){
+        state.translation=translationId;
+        translation.value=translationId;
+        await updateBookOptions();
+      }else if(!state.availableBooks.some(item=>bookIdOf(item)===row[3])){
         state.translation="KJV";
         translation.value="KJV";
         await updateBookOptions();
