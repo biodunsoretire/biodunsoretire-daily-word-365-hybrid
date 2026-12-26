@@ -33,10 +33,10 @@ test("Yoruba Gospel audio is offered only with OYCB selected", () => {
   assert.equal(isGospelPlaylistAvailable("GEN", "OYCB"), false);
 });
 
-test("Bible chapter numbers map to matching zero-based YouTube playlist items", () => {
-  assert.equal(getGospelChapterIndex(1), 0);
-  assert.equal(getGospelChapterIndex(2), 1);
-  assert.equal(getGospelChapterIndex(5), 4);
-  assert.equal(getGospelChapterIndex(28), 27);
-  assert.equal(getGospelChapterIndex(0), 0);
+test("Bible chapter numbers skip the first overview video in each playlist", () => {
+  assert.equal(getGospelChapterIndex(1), 1);
+  assert.equal(getGospelChapterIndex(2), 2);
+  assert.equal(getGospelChapterIndex(5), 5);
+  assert.equal(getGospelChapterIndex(28), 28);
+  assert.equal(getGospelChapterIndex(0), 1);
 });
