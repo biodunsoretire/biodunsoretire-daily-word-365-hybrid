@@ -417,12 +417,12 @@ import { BOOKS, getReaderVerseCount } from "./data/programme-365.mjs";
     } else {
       // Prefer the native service's explicit queue position to parsing its
       // notification label, which may lag behind the verse being spoken.
-      const label = String(state.label || "");
+      const label = String(state.label || state.status || "");
       const match = label.match(/(?:Reading\s+)?(.+?)\s+(\d+):(\d+)$/);
-      const verseNumber = Number(state.verse) || (match ? Number(match[3]) : 0);
-      const stateBook = String(state.book || "");
-      const stateChapter = Number(state.chapter) || 0;
-      const belongsToOpenPassage = (!stateBook || stateBook === activeContext?.book) &&
+      const verseNumber = Number(state.verse ?? state.currentVerse ?? state.verseNumber) || (match ? Number(match[3]) : 0);
+      const stateBook = String(state.book || state.currentBook || (match ? match[1] : ""));
+      const stateChapter = Number(state.chapter ?? state.currentChapter) || (match ? Number(match[2]) : 0);
+      const belongsToOpenPassage = (!stateBook || stateBook.trim() === String(activeContext?.book || "").trim()) &&
         (!stateChapter || stateChapter === Number(activeContext?.chapter));
       if (verseNumber > 0 && belongsToOpenPassage) {
         const current = host.querySelector("#deep-study-verse-" + verseNumber);
@@ -618,6 +618,8 @@ import { BOOKS, getReaderVerseCount } from "./data/programme-365.mjs";
         fragment.append(verse);
       });
       host.replaceChildren(fragment);
+      // Reapply the selected verse after each render, including the initial passage render.
+      focusDeepStudyVerse(activeContext?.verse || 1, "auto");
       status.textContent = `${context.book} ${context.chapter} · ${reader.getSelectedTranslationName?.() || activeRenderedTranslation}` +
         (isbeAvailable ? ` · ${linkedVerseCount} ISBE links` : " · ISBE not yet saved; prepare resources while online");
       // The panel was positioned once when opened. Do not scroll it again
