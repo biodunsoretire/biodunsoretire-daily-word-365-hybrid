@@ -112,7 +112,7 @@ test("continuous Bible audio replenishes the native queue until the end of the b
   assert.match(reader, /activeAudioQueue=null/);
 });
 
-const displaySettings = await readFile(new URL("../display-settings.js", import.meta.url), "utf8");
+
 const nativeTtsPlugin = await readFile(new URL("../../native-tts/DailyWordTtsPlugin.java", import.meta.url), "utf8");
 
 test("app-wide text size scales interface typography consistently across sections", () => {
