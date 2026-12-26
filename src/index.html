@@ -342,7 +342,8 @@
 
   <style id="dw365-standard-ui-typography">
     /* Consistent, readable interface text. Scripture content keeps its independent reader-size controls. */
-    :root{--dw365-ui-copy-size:13px}
+    :root{--dw365-ui-copy-size:13px;--dw365-app-font:system-ui,'Segoe UI',sans-serif;font-family:var(--dw365-app-font)}
+    body{font-family:var(--dw365-app-font)}
     .app-screen p:not(.programme-memory-text),
     .app-screen .small,
     .app-screen .status,
@@ -396,6 +397,8 @@
         <section class="dw365-settings-popover" aria-label="Display and reading settings">
           <h2>Display &amp; Reading Settings</h2>
           <p class="small">These preferences apply throughout Daily Word 365 and are saved on this device.</p>
+          <label for="dw-app-font-type">General app font</label>
+          <select id="dw-app-font-type"><option value="sans">Sans (System)</option><option value="roboto">Roboto</option><option value="serif">Serif</option><option value="humanist">Humanist</option><option value="mono">Monospace</option></select>
           <label for="dw-app-text-size">App-wide text size <output id="dw-app-text-size-value">100%</output></label>
           <input id="dw-app-text-size" type="range" min="85" max="130" step="5" value="100">
           <label for="dw-font-size">Scripture text size <output id="dw-font-size-value">100%</output></label>
