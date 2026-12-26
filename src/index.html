@@ -221,8 +221,15 @@
     body[data-dw-theme="black"],body[data-dw-theme="gray"],body[data-dw-theme="sapphire"],body[data-dw-theme="olive"],body[data-dw-theme="rosewood"]{color-scheme:dark}
     body[data-dw-theme="white"]{color-scheme:light}
     body{--dw-app-text-scale:1}
-    body :is(p,label,button,select,input,textarea,summary,small,li,.status,.programme-item,h2,h3){font-size:calc(1rem * var(--dw-app-text-scale,1))}
+    .app-screen{font-size:calc(1rem * var(--dw-app-text-scale,1))}.dw365-settings-popover,.dw365-about-body{font-size:calc(1rem * var(--dw-app-text-scale,1))}
     @media(max-width:420px){.dw365-settings-popover{width:min(calc(100vw - 36px),360px)}}
+
+  
+    body[data-dw-theme="black"] .app-screen button,body[data-dw-theme="gray"] .app-screen button,body[data-dw-theme="sapphire"] .app-screen button,body[data-dw-theme="olive"] .app-screen button,body[data-dw-theme="rosewood"] .app-screen button{border-color:#46536b}
+    body[data-dw-theme="black"] .reader-toolbar button,body[data-dw-theme="gray"] .reader-toolbar button,body[data-dw-theme="sapphire"] .reader-toolbar button,body[data-dw-theme="olive"] .reader-toolbar button,body[data-dw-theme="rosewood"] .reader-toolbar button,body[data-dw-theme="black"] .dw365-sticky-stack button,body[data-dw-theme="gray"] .dw365-sticky-stack button,body[data-dw-theme="sapphire"] .dw365-sticky-stack button,body[data-dw-theme="olive"] .dw365-sticky-stack button,body[data-dw-theme="rosewood"] .dw365-sticky-stack button,body[data-dw-theme="black"] .ministry-results button,body[data-dw-theme="gray"] .ministry-results button,body[data-dw-theme="sapphire"] .ministry-results button,body[data-dw-theme="olive"] .ministry-results button,body[data-dw-theme="rosewood"] .ministry-results button{background:#26354c!important;color:#f4f6fa!important;border-color:#46536b!important}
+    body[data-dw-theme="black"] select option,body[data-dw-theme="gray"] select option,body[data-dw-theme="sapphire"] select option,body[data-dw-theme="olive"] select option,body[data-dw-theme="rosewood"] select option{background:#171e2d;color:#f4f6fa}
+    body[data-dw-theme="black"] .deep-study-reader-tools,body[data-dw-theme="gray"] .deep-study-reader-tools,body[data-dw-theme="sapphire"] .deep-study-reader-tools,body[data-dw-theme="olive"] .deep-study-reader-tools,body[data-dw-theme="rosewood"] .deep-study-reader-tools{background:#172235!important;color:#e6edf7!important}
+    body[data-dw-theme="black"] .programme-item button,body[data-dw-theme="gray"] .programme-item button,body[data-dw-theme="sapphire"] .programme-item button,body[data-dw-theme="olive"] .programme-item button,body[data-dw-theme="rosewood"] .programme-item button{background:#26354c!important;color:#f4f6fa!important}
 
   </style>
   <style id="dw365-display-settings-css">
