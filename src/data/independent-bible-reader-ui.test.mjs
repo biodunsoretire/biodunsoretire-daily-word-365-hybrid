@@ -6,6 +6,7 @@ const reader = await readFile(new URL("../independent-bible-reader.js", import.m
 const readerCss = await readFile(new URL("../independent-bible-reader.css", import.meta.url), "utf8");
 const html = await readFile(new URL("../index.html", import.meta.url), "utf8");
 const translationService = await readFile(new URL("../translation-service.mjs", import.meta.url), "utf8");
+const displaySettings = await readFile(new URL("../display-settings.js", import.meta.url), "utf8");
 
 test("independent Reader lets users choose the number and identity of comparison editions", () => {
   assert.match(reader, /Number of translations/);
@@ -231,4 +232,17 @@ test("toolbar labels and instruction/guide copy share a readable standard size w
   assert.match(html, /#bottom-navigation button>small\{font-size:13px!important\}/);
   assert.match(html, /#bible-verses,\.deep-study-verses,\.programme-memory-text,\.ministry-commentary-body \{ font-size:var\(--dw-scripture-size\)!important/);
   assert.match(readerCss, /font-size:var\(--dw-scripture-size/);
+});
+
+
+test("general app font is selectable, persisted, and independent of Scripture font", () => {
+  assert.match(html, /id="dw-app-font-type"/);
+  assert.match(html, /General app font/);
+  assert.match(html, /--dw365-app-font:system-ui/);
+  assert.match(displaySettings, /const appFonts = \{sans:/);
+  assert.match(displaySettings, /get\("dw_appFontType","sans"\)/);
+  assert.match(displaySettings, /localStorage\.setItem\("dw_appFontType",appFont\)/);
+  assert.match(displaySettings, /root\.style\.setProperty\("--dw365-app-font", appFonts\[appFont\]\)/);
+  assert.match(displaySettings, /root\.style\.setProperty\("--dw-scripture-font", fonts\[font\]\)/);
+  assert.match(html, /--dw365-ui-copy-size:13px/);
 });
