@@ -1,5 +1,3 @@
-import { BOOKS } from "./data/programme-365.mjs";
-
 (() => {
   "use strict";
   const $ = id => document.getElementById(id);
@@ -142,12 +140,12 @@ import { BOOKS } from "./data/programme-365.mjs";
     const box=$("memory-compare-box");
     if(!target||!plainText)return;
     if(!box.hidden){box.hidden=true;return;}
-    box.hidden=false;box.textContent="Loading KJV, NLT, AMP and MSG comparison…";
+    box.hidden=false;box.textContent="Loading KJV Lite, NLT, AMP and MSG comparison…";
     const book=BOOKS.find(row=>row[1]===target.book);
     if(!book){box.textContent="The Bible book reference could not be resolved.";return;}
     const cacheKey=`dw365-mem-compare-${target.book}-${target.chapter}-${target.verse}`;
     let saved={};try{saved=JSON.parse(localStorage.getItem(cacheKey)||"{}");}catch{}
-    const rows=[{name:"KJV",text:plainText}];
+    const rows=[{name:"KJV Lite",text:plainText}];
     await Promise.all(Object.entries(API_TRANSLATIONS).map(async([abbr,config])=>{
       if(saved[abbr]){rows.push({name:abbr+" · "+config.name,text:saved[abbr]});return;}
       try{
@@ -183,7 +181,7 @@ import { BOOKS } from "./data/programme-365.mjs";
 
   async function shareVerse() {
     if(!target||!plainText)return;
-    const text=`${target.book} ${target.chapter}:${target.verse} (KJV)\n${plainText}\n\nDaily Word 365`;
+    const text=`${target.book} ${target.chapter}:${target.verse} (KJV Lite)\n${plainText}\n\nDaily Word 365`;
     try{
       if(navigator.share)await navigator.share({title:"Daily Word 365 · Memory Verse",text});
       else if(navigator.clipboard?.writeText){await navigator.clipboard.writeText(text);$("memory-audio-status").textContent="Memory verse copied for sharing.";}

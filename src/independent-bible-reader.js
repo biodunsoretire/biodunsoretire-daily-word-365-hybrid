@@ -1,4 +1,5 @@
 import { BOOKS, getReaderVerseCount } from "./data/programme-365.mjs";
+import { getGospelPlaylist, isGospelPlaylistAvailable, getGospelChapterIndex } from "./data/gospel-playlists.mjs";
 import { renderChapter } from "./data/bible-reader-renderer.mjs";
 import { clampPassage, makeVerseOptions } from "./independent-bible-reader-core.mjs";
 import {
@@ -51,6 +52,19 @@ if (screen && !screen.dataset.independentReaderMounted) {
   audioDetails.append(audio);
   const sticky=el("div",{className:"independent-reader-sticky","aria-label":"Sticky Bible navigation and audio"});
   sticky.append(nav,audioDetails);
+  const gospelPanel=el("section",{className:"independent-reader-gospel-panel"});
+  gospelPanel.hidden=true;
+  const gospelHeading=el("div",{className:"independent-reader-gospel-heading"});
+  const gospelTitle=el("strong",{},"Gbọ́ Bíbélì ní Èdè Yorùbá");
+  const gospelDescription=el("p",{},"Yoruba chapter-by-chapter Gospel audio on YouTube. The Bible text remains in your selected translation; the OYCB text is available offline.");
+  const gospelOpen=el("button",{type:"button"},"Play Yoruba audio");
+  const gospelClose=el("button",{type:"button",className:"secondary"},"Close player");
+  gospelClose.hidden=true;
+  const gospelExternal=el("a",{target:"_blank",rel:"noopener noreferrer"},"Open in YouTube");
+  const gospelPlayer=el("div",{className:"independent-reader-gospel-player"});
+  gospelPlayer.hidden=true;
+  gospelHeading.append(gospelTitle,gospelOpen,gospelClose);
+  gospelPanel.append(gospelHeading,gospelDescription,gospelPlayer,gospelExternal);
   const status=el("p",{className:"status",role:"status","aria-live":"polite"},"Preparing the Bible Reader…");
   const verses=el("div",{className:"independent-reader-verses","aria-live":"polite"});
   const verseActions=el("details",{className:"independent-reader-category"});
@@ -119,7 +133,11 @@ if (screen && !screen.dataset.independentReaderMounted) {
   const strongClose=el("button",{type:"button",className:"secondary"},"Close");
   const strongBody=el("div",{className:"independent-strong-body"},"Select a Strong's number to look up its Hebrew or Greek entry.");
   strongHead.append(strongTitle,strongClose);strongCard.append(strongHead,strongBody);strongDialog.append(strongCard);strongDialog.hidden=true;
+  const gospelStyle=el("style");
+  gospelStyle.textContent=".independent-reader-gospel-panel{margin:12px 0;padding:14px;border:1px solid color-mix(in srgb,currentColor 22%,transparent);border-radius:14px;background:var(--dw365-surface,#f7f3e8);color:inherit}.independent-reader-gospel-heading{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.independent-reader-gospel-heading strong{flex:1 1 180px}.independent-reader-gospel-heading button{width:auto;min-height:38px;margin:0;padding:7px 12px}.independent-reader-gospel-panel p{margin:8px 0;font-size:.88rem}.independent-reader-gospel-player{margin-top:10px}.independent-reader-gospel-player[hidden]{display:none}.independent-reader-gospel-player iframe{display:block;width:100%;aspect-ratio:16/9;min-height:190px;border:0;border-radius:12px;background:#000}.independent-reader-gospel-panel a{display:inline-block;margin-top:9px;color:inherit;text-decoration:underline;text-underline-offset:3px;font-size:.88rem}";
   panel.append(heading,sticky,controls,verseActions,searchDetails,status,verses,strongDialog);
+  panel.prepend(gospelStyle);
+  panel.insertBefore(gospelPanel,controls);
 
   const bookIdOf=row=>row?.[3]||row?.id||"";
   const bookNameOf=row=>row?.[1]||row?.name||bookIdOf(row);
@@ -135,6 +153,89 @@ if (screen && !screen.dataset.independentReaderMounted) {
   };
   const persist=()=>{try{localStorage.setItem("dw365-independent-reader-passage",JSON.stringify({translation:state.translation,book:state.book,chapter:state.chapter,verse:state.verse,layout:state.layout}));}catch{}};
   const setStatus=message=>{status.textContent=message;};
+  let activeGospelPlaylist=null,gospelYoutubePlayer=null,gospelPlayerOpen=false,lastGospelPlayerBook=null,lastGospelPlayerChapter=null;
+  let youtubeIframeApiPromise=null;
+  function loadYouTubeIframeApi(){
+    if(window.YT?.Player)return Promise.resolve(window.YT);
+    if(youtubeIframeApiPromise)return youtubeIframeApiPromise;
+    youtubeIframeApiPromise=new Promise((resolve,reject)=>{
+      const previousReady=window.onYouTubeIframeAPIReady;
+      window.onYouTubeIframeAPIReady=()=>{
+        try{if(typeof previousReady==="function")previousReady();}
+        finally{resolve(window.YT);}
+      };
+      const script=el("script",{src:"https://www.youtube.com/iframe_api"});
+      script.onerror=()=>{youtubeIframeApiPromise=null;reject(new Error("YouTube player could not be loaded. Check your internet connection."));};
+      document.head.append(script);
+    });
+    return youtubeIframeApiPromise;
+  }
+  function closeGospelPlayer(){
+    if(gospelYoutubePlayer){try{gospelYoutubePlayer.destroy();}catch{}}
+    gospelYoutubePlayer=null;
+    gospelPlayerOpen=false;
+    lastGospelPlayerBook=null;
+    lastGospelPlayerChapter=null;
+    gospelPlayer.replaceChildren();
+    gospelPlayer.hidden=true;
+    gospelClose.hidden=true;
+    gospelOpen.hidden=false;
+  }
+  function syncGospelPlaylist(){
+    const playlist=getGospelPlaylist(state.book);
+    const available=Boolean(playlist&&isGospelPlaylistAvailable(state.book,state.translation));
+    if(!available){
+      closeGospelPlayer();
+      activeGospelPlaylist=null;
+      gospelPanel.hidden=true;
+      return;
+    }
+    const changedBook=activeGospelPlaylist?.playlistId!==playlist.playlistId;
+    activeGospelPlaylist=playlist;
+    gospelPanel.hidden=false;
+    gospelTitle.textContent="Gbọ́ Bíbélì ní Èdè Yorùbá · "+playlist.book;
+    gospelDescription.textContent="OYCB · "+playlist.book+" "+state.chapter+". Play the matching Yoruba chapter recording. Audio streams from YouTube and requires internet; OYCB Scripture text remains available offline.";
+    gospelOpen.textContent="Play "+playlist.book+" "+state.chapter+" audio";
+    gospelExternal.href=playlist.youtubeUrl+"&index="+state.chapter;
+    if(gospelYoutubePlayer&&(changedBook||lastGospelPlayerChapter!==state.chapter)){
+      gospelYoutubePlayer.loadPlaylist({list:playlist.playlistId,listType:"playlist",index:getGospelChapterIndex(state.chapter)});
+      lastGospelPlayerBook=state.book;
+      lastGospelPlayerChapter=state.chapter;
+    }
+  }
+  gospelOpen.addEventListener("click",async()=>{
+    if(!activeGospelPlaylist||gospelPlayerOpen)return;
+    gospelPlayerOpen=true;
+    gospelPlayer.hidden=false;
+    gospelOpen.hidden=true;
+    gospelClose.hidden=false;
+    const target=el("div",{className:"independent-reader-gospel-youtube-target"});
+    gospelPlayer.replaceChildren(target);
+    try{
+      const YT=await loadYouTubeIframeApi();
+      if(!target.isConnected||!activeGospelPlaylist)return;
+      gospelYoutubePlayer=new YT.Player(target,{
+        width:"100%",
+        height:"220",
+        playerVars:{listType:"playlist",list:activeGospelPlaylist.playlistId,playsinline:1,rel:0},
+        events:{
+          onReady:event=>{
+            if(!target.isConnected||!activeGospelPlaylist)return;
+            const current=getGospelPlaylist(state.book);
+            if(!current||!isGospelPlaylistAvailable(state.book,state.translation))return;
+            event.target.loadPlaylist({list:current.playlistId,listType:"playlist",index:getGospelChapterIndex(state.chapter)});
+            lastGospelPlayerBook=state.book;
+            lastGospelPlayerChapter=state.chapter;
+          },
+          onError:()=>{setStatus("YouTube could not play this chapter. Check that the playlist is available.");}
+        }
+      });
+    }catch(error){
+      closeGospelPlayer();
+      setStatus(error?.message||"YouTube audio could not be opened.");
+    }
+  });
+  gospelClose.addEventListener("click",closeGospelPlayer);
   async function updateBookOptions(){
     const requestedTranslation=state.translation;
     const rows=await getReaderBookOptions(requestedTranslation,BOOKS);
@@ -154,6 +255,7 @@ if (screen && !screen.dataset.independentReaderMounted) {
     window.DW365Selects?.refresh(chapter);
     populateVerseOptions(count);
     book.value=bookIdOf(row);
+    window.DW365Selects?.refresh(book);
   }
   let strongWorker=null,strongRequest=0;
   const strongPending=new Map();
@@ -220,6 +322,7 @@ if (screen && !screen.dataset.independentReaderMounted) {
     state.chapters=chaptersForBook(row);
     if(!state.chapters.length){setStatus("No chapters are available for this book.");return;}
     state.chapter=state.chapters.includes(Number(chapterNo))?Number(chapterNo):state.chapters[0];
+    syncGospelPlaylist();
     state.verse=Math.max(1,Number(verseNo)||1);
     const provisionalVerseCount=verseCountFor(state.book,state.chapter);
     chapter.replaceChildren(...state.chapters.map(number=>new Option(String(number),String(number))));
@@ -466,7 +569,7 @@ if (screen && !screen.dataset.independentReaderMounted) {
       while(session.nextChapterIndex<session.chapters.length&&loadedChapters<3){
         const chapterNo=session.chapters[session.nextChapterIndex++];
         const rows=await getChapterVerses(session.translation,session.bookId,chapterNo);
-        batch.push(...rows.map(row=>({book:session.bookName,chapter:chapterNo,verse:Number(row.verse),text:row.text,label:session.bookName+" "+chapterNo+":"+row.verse})));
+        batch.push(...rows.map(row=>({book:session.bookName,chapter:chapterNo,verse:Number(row.verse),text:Number(row.verse)===1?"Now reading "+session.bookName+", Chapter "+chapterNo+". "+row.text:row.text,label:session.bookName+" "+chapterNo+":"+row.verse})));
         loadedChapters++;
       }
       if(session.id!==audioQueueSession)return;
@@ -534,7 +637,7 @@ if (screen && !screen.dataset.independentReaderMounted) {
         chapters.push({chapter:nextChapter,rows});
       }
     }
-    const queue=chapters.flatMap(item=>item.rows.map(verseRow=>({book:row[1],chapter:item.chapter,verse:Number(verseRow.verse),text:verseRow.text,label:row[1]+" "+item.chapter+":"+verseRow.verse})));
+    const queue=chapters.flatMap(item=>item.rows.map(verseRow=>({book:row[1],chapter:item.chapter,verse:Number(verseRow.verse),text:mode!=="verse"&&Number(verseRow.verse)===1?"Now reading "+bookNameOf(row)+", Chapter "+item.chapter+". "+verseRow.text:verseRow.text,label:row[1]+" "+item.chapter+":"+verseRow.verse})));
     const selected=mode==="verse"?queue.filter(item=>item.chapter===state.chapter&&item.verse===state.verse):queue;
     if(sessionId!==audioQueueSession)return;
     if(!selected.length){setStatus("No readable verses are available for audio in this passage.");return;}
@@ -559,6 +662,7 @@ if (screen && !screen.dataset.independentReaderMounted) {
     const target={book:state.book,chapter:state.chapter,verse:state.verse};
     invalidateReaderAudio();
     state.translation=translation.value;
+    syncGospelPlaylist();
     rebuildCompareSelectors();
     const firstCompare=compareSelectors.querySelector("select");
     if(firstCompare)firstCompare.value=state.translation;
@@ -575,6 +679,7 @@ if (screen && !screen.dataset.independentReaderMounted) {
     catch{select.focus();}
   }
   book.addEventListener("change",()=>{void openPassage(book.value,1,1);setTimeout(()=>openPicker(chapter),80);});
+  book.addEventListener("change",syncGospelPlaylist);
   chapter.addEventListener("change",()=>{void openPassage(state.book,Number(chapter.value),1);setTimeout(()=>openPicker(verse),100);});
   verse.addEventListener("change",()=>selectVerse(Number(verse.value)));
   layout.addEventListener("change",()=>{state.layout=layout.value;openPassage(state.book,state.chapter,state.verse);});
@@ -608,34 +713,40 @@ if (screen && !screen.dataset.independentReaderMounted) {
     getSelectedTranslationName(){return options.find(item=>item.id===state.translation)?.name||state.translation;},
     getTranslationAudioPolicy(){return getTranslationAudioPolicy(state.translation);},
     openStrongEntry(code){return openStrongEntry(code);},
-    async getChapterVerses(bookName,chapterNo){
+    async getChapterVerses(bookName,chapterNo,translationId=state.translation){
       const row=resolveCanonicalBook(bookName);
       if(!row)throw new Error("Bible book not found: "+bookName);
-      const translationId=state.translation;
       return getChapterVerses(translationId,row[3],Number(chapterNo)||1);
     },
-    async getVerseText(bookName,chapterNo,verseNo){
-      const rows=await this.getChapterVerses(bookName,chapterNo);
+    async getVerseText(bookName,chapterNo,verseNo,translationId=state.translation){
+      const rows=await this.getChapterVerses(bookName,chapterNo,translationId);
       const targetVerse=Number(verseNo)||1;
       const row=rows.find(item=>Number(item.verse)<=targetVerse&&Number(item.verseEnd||item.verse)>=targetVerse);
       if(!row)throw new Error("The requested verse is not available in the selected translation.");
       return row.text;
     },
-    async openReference(bookName,chapterNo,verseNo=1){
+    async openReference(bookName,chapterNo,verseNo=1,translationId=null){
       const row=resolveCanonicalBook(bookName);
       if(!row)throw new Error("Bible book not found: "+bookName);
       const previousTranslation=state.translation;
-      if(!state.availableBooks.some(item=>bookIdOf(item)===row[3])){
+      if(translationId&&translationId!==state.translation){
+        state.translation=translationId;
+        translation.value=translationId;
+        await updateBookOptions();
+      }else if(!state.availableBooks.some(item=>bookIdOf(item)===row[3])){
         state.translation="KJV";
         translation.value="KJV";
         await updateBookOptions();
       }
       await openPassage(row[3],Number(chapterNo)||1,Number(verseNo)||1);
       if(previousTranslation!==state.translation)window.dispatchEvent(new CustomEvent("dw365:translation-changed",{detail:{translation:state.translation}}));
-      panel.scrollIntoView({behavior:"smooth",block:"start"});
+      // Scroll the reader into view first, then bring the requested verse past the sticky navigation.
+      panel.scrollIntoView({behavior:"auto",block:"start"});
+      verses.querySelector("#independent-verse-"+state.verse)?.scrollIntoView({behavior:"smooth",block:"center"});
     }
   };
   layout.value=state.layout;
   translation.value=state.translation;
-  updateBookOptions().then(()=>openPassage()).catch(error=>setStatus("Could not prepare the selected translation: "+(error?.message||"unknown error")));
+  syncGospelPlaylist();
+  updateBookOptions().then(()=>{syncGospelPlaylist();return openPassage();}).catch(error=>setStatus("Could not prepare the selected translation: "+(error?.message||"unknown error")));
 }

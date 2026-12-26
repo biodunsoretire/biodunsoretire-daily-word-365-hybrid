@@ -7,6 +7,8 @@ const readerCss = await readFile(new URL("../independent-bible-reader.css", impo
 const html = await readFile(new URL("../index.html", import.meta.url), "utf8");
 const translationService = await readFile(new URL("../translation-service.mjs", import.meta.url), "utf8");
 const displaySettings = await readFile(new URL("../display-settings.js", import.meta.url), "utf8");
+const memoryVerse = await readFile(new URL("../memory-verse.js", import.meta.url), "utf8");
+const programmeUi = await readFile(new URL("../programme-ui.js", import.meta.url), "utf8");
 
 test("independent Reader lets users choose the number and identity of comparison editions", () => {
   assert.match(reader, /Number of translations/);
@@ -192,10 +194,33 @@ test("Compare results provide a close control", () => {
 
 test("Active Reader supplies the shared offline Bible API required by Memory Verse and Deep Study", () => {
   assert.match(reader, /window\.DailyWordHybridReader=\{/);
-  assert.match(reader, /async getChapterVerses\(bookName,chapterNo\)/);
-  assert.match(reader, /async getVerseText\(bookName,chapterNo,verseNo\)/);
-  assert.match(reader, /async openReference\(bookName,chapterNo,verseNo=1\)/);
+  assert.match(reader, /async getChapterVerses\(bookName,chapterNo,translationId=state\.translation\)/);
+  assert.match(reader, /async getVerseText\(bookName,chapterNo,verseNo,translationId=state\.translation\)/);
+  assert.match(reader, /async openReference\(bookName,chapterNo,verseNo=1,translationId=null\)/);
 });
+test("Memory Verse is fixed to KJV Lite, retains comparison, and uses readable bold typography", () => {
+  assert.match(programmeUi, /getVerseText\(target\.book, target\.chap, target\.verse, "KJVLITE"\)/);
+  assert.match(programmeUi, /openReference\(target\.book, target\.chap, target\.verse, "KJVLITE"\)/);
+  assert.match(programmeUi, /\(KJV Lite\)/);
+  assert.match(memoryVerse, /async function compareTranslations\(\)/);
+  assert.match(memoryVerse, /const rows=\[\{name:"KJV Lite",text:plainText\}\]/);
+  assert.match(memoryVerse, /memory-compare-toggle/);
+  assert.match(html, /memory-compare-toggle/);
+  assert.match(html, /memory-compare-box/);
+  assert.ok(html.includes('#memory-verse-text { font-family:system-ui, -apple-system, "Segoe UI", sans-serif!important; font-style:normal!important; font-weight:750!important;'));
+  assert.doesNotMatch(memoryVerse, /\(KJV\)\\n\$\{plainText\}/);
+});
+test("Opening a Memory Verse updates the visible Book dropdown as well as the selected chapter and verse", () => {
+  assert.ok(reader.includes("book.value=bookIdOf(row);\n    window.DW365Selects?.refresh(book);"));
+  assert.match(reader, /panel\.scrollIntoView\(\{behavior:"auto",block:"start"\}\);[\s\S]*?verses\.querySelector\("#independent-verse-"\+state\.verse\)\?\.scrollIntoView\(\{behavior:"smooth",block:"center"\}\)/);
+});
+test("Chapter audio introduces every chapter before its first verse in both Bible readers", async () => {
+  assert.match(reader, /mode!=="verse"&&Number\(verseRow\.verse\)===1\?"Now reading "\+bookNameOf\(row\)\+", Chapter "\+item\.chapter/);
+  assert.match(reader, /Number\(row\.verse\)===1\?"Now reading "\+session\.bookName\+", Chapter "\+chapterNo/);
+  const deepStudy = await readFile(new URL("../deep-study-reader.js", import.meta.url), "utf8");
+  assert.match(deepStudy, /Number\(row\.verse\) === 1 \? "Now reading " \+ activeContext\.book \+ ", Chapter " \+ activeContext\.chapter/);
+});
+
 test("Deep Study no longer depends on the retired legacy Bible Reader element", async () => {
   const deepStudy = await readFile(new URL("../deep-study-reader.js", import.meta.url), "utf8");
   assert.doesNotMatch(deepStudy, /standardReader|bible-reader/);
