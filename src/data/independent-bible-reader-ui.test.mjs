@@ -202,9 +202,12 @@ test("Memory Verse is fixed to KJV Lite and opens its exact verse in the Bible R
   assert.match(programmeUi, /getVerseText\(target\.book, target\.chap, target\.verse, "KJVLITE"\)/);
   assert.match(programmeUi, /openReference\(target\.book, target\.chap, target\.verse, "KJVLITE"\)/);
   assert.match(programmeUi, /\(KJV Lite\)/);
-  assert.doesNotMatch(memoryVerse, /API_TRANSLATIONS|compareTranslations|memory-compare-toggle/);
-  assert.doesNotMatch(memoryVerse, /\(KJV\)/);
-  assert.doesNotMatch(html, /memory-compare-toggle|memory-compare-box/);
+  assert.match(memoryVerse, /async function compareTranslations\(\)/);
+  assert.match(memoryVerse, /const rows=\[\{name:"KJV Lite",text:plainText\}\]/);
+  assert.match(memoryVerse, /memory-compare-toggle/);
+  assert.match(html, /memory-compare-toggle/);
+  assert.match(html, /memory-compare-box/);
+  assert.doesNotMatch(memoryVerse, /\(KJV\)\\n\$\{plainText\}/);
 });
 test("Deep Study no longer depends on the retired legacy Bible Reader element", async () => {
   const deepStudy = await readFile(new URL("../deep-study-reader.js", import.meta.url), "utf8");
