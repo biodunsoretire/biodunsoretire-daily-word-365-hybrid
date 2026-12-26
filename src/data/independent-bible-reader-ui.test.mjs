@@ -213,8 +213,8 @@ test("Opening a Memory Verse scrolls to the selected verse after bringing the re
   assert.match(reader, /panel\.scrollIntoView\(\{behavior:"auto",block:"start"\}\);[\s\S]*?verses\.querySelector\("#independent-verse-"\+state\.verse\)\?\.scrollIntoView\(\{behavior:"smooth",block:"center"\}\)/);
 });
 test("Chapter audio introduces every chapter before its first verse in both Bible readers", async () => {
-  assert.match(reader, /mode!=="verse"&&Number\(verseRow\.verse\)===1\?"Now reading chapter "+item\.chapter/);
-  assert.match(reader, /Number\(row\.verse\)===1\?"Now reading chapter "+chapterNo/);
+  assert.match(reader, /mode!=="verse"&&Number\(verseRow\.verse\)===1\?"Now reading chapter "\+item\.chapter/);
+  assert.match(reader, /Number\(row\.verse\)===1\?"Now reading chapter "\+chapterNo/);
   const deepStudy = await readFile(new URL("../deep-study-reader.js", import.meta.url), "utf8");
   assert.match(deepStudy, /Number\(row\.verse\) === 1 \? "Now reading chapter " \+ activeContext\.chapter/);
 });
