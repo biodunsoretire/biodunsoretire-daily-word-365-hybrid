@@ -535,6 +535,7 @@ import { BOOKS } from "./data/programme-365.mjs";
   }
   function openDeepSelect(select) {
     if (!select || select.disabled) return;
+    if (window.DW365Selects?.open(select)) return;
     try { if (typeof select.showPicker === "function") select.showPicker(); else select.focus(); }
     catch { select.focus(); }
   }
