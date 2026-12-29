@@ -12,12 +12,12 @@ if (!codePattern.test(gradle) || !namePattern.test(gradle)) {
   throw new Error("Could not safely identify Android versionCode/versionName in generated app/build.gradle.");
 }
 
-gradle = gradle.replace(codePattern, (_match, prefix) => prefix + "607")
-  .replace(namePattern, (_match, prefix, quote) => prefix + quote + "2.1.2" + quote);
+gradle = gradle.replace(codePattern, (_match, prefix) => prefix + "608")
+  .replace(namePattern, (_match, prefix, quote) => prefix + quote + "2.1.3" + quote);
 await writeFile(gradleUrl, gradle);
 
 const verified = await readFile(gradleUrl, "utf8");
-if (!/versionCode\s*=?\s*607/.test(verified) || !/versionName\s*=?\s*["']2\.1\.2["']/.test(verified)) {
+if (!/versionCode\s*=?\s*608/.test(verified) || !/versionName\s*=?\s*["']2\.1\.2["']/.test(verified)) {
   throw new Error("Android version update verification failed.");
 }
-console.log("Configured Daily Word 365 Android versionName 2.1.2 and versionCode 607.");
+console.log("Configured Daily Word 365 Android versionName 2.1.3 and versionCode 608.");
