@@ -515,7 +515,7 @@ import { BOOKS, getReaderVerseCount } from "./data/programme-365.mjs";
   function appendStrongReferenceLinks(parent, row, context) {
     const source = String(row?.rawText || row?.text || "");
     const extracted = extractKJVFootnotes(source);
-    const pattern = /<S\\b[^>]*>\\s*([HG]?\\d+)\\s*<\\/S>|\\[\\[STRONG:([HG]\\d+)\\]\\]/gi;
+    const pattern = /<S\b[^>]*>\s*([HG]?\d+)\s*<\/S>|\[\[STRONG:([HG]\d+)\]\]/gi;
     const bookRow = BOOKS.find(item => item[1] === context.book);
     const prefix = Number(bookRow?.[0]) <= 39 ? "H" : "G";
     const codes = [];
