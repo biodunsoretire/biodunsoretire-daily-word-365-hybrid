@@ -468,7 +468,26 @@ body[data-dw-theme="rosewood"] #ministry-commentary-results .ministry-commentary
       border:1px solid #8293ad;
       box-shadow:0 4px 14px rgba(0,0,0,.28);
     }
-  </style>
+  
+    .dw365-whats-new-modal{position:fixed;inset:0;z-index:21000;display:flex;align-items:center;justify-content:center;padding:12px;background:rgba(4,9,18,.78)}
+    .dw365-whats-new-modal[hidden]{display:none}
+    .dw365-whats-new-card{display:flex;flex-direction:column;width:min(620px,100%);max-height:92dvh;overflow:hidden;border:1px solid #d8dce4;border-radius:18px;background:#fff;color:#172033;box-shadow:0 20px 60px #0007}
+    .dw365-whats-new-card>header,.dw365-whats-new-card>footer{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 16px;border-bottom:1px solid #e5e0d6}
+    .dw365-whats-new-card>header h2{margin:0;font-size:1.05rem}
+    .dw365-whats-new-card>header button{width:38px;min-width:38px;min-height:38px;margin:0;padding:6px;background:#eef1f6;color:#172033}
+    .dw365-whats-new-body{overflow:auto;padding:15px 17px;line-height:1.6}
+    .dw365-whats-new-body section{margin:0 0 12px;padding:13px;border:1px solid #e5e0d6;border-radius:12px;background:#f8f9fc}
+    .dw365-whats-new-body h3{margin:0 0 6px;font-size:.98rem}
+    .dw365-whats-new-body p{margin:0 0 7px}
+    .dw365-whats-new-body ul{padding-left:20px;margin:7px 0}
+    .dw365-whats-new-body li{margin:0 0 7px}
+    .dw365-whats-new-version{font-weight:750;color:#8a6415}
+    .dw365-whats-new-card>footer{justify-content:flex-end;border-top:1px solid #e5e0d6;border-bottom:0}
+    .dw365-whats-new-card>footer button{width:auto;min-width:170px;min-height:42px;margin:0}
+    body[data-dw-theme="black"] .dw365-whats-new-card,body[data-dw-theme="gray"] .dw365-whats-new-card,body[data-dw-theme="sapphire"] .dw365-whats-new-card,body[data-dw-theme="olive"] .dw365-whats-new-card,body[data-dw-theme="rosewood"] .dw365-whats-new-card{background:#111a2a!important;color:#f4f6fa!important;border-color:#46536b}
+    body[data-dw-theme="black"] .dw365-whats-new-body section,body[data-dw-theme="gray"] .dw365-whats-new-body section,body[data-dw-theme="sapphire"] .dw365-whats-new-body section,body[data-dw-theme="olive"] .dw365-whats-new-body section,body[data-dw-theme="rosewood"] .dw365-whats-new-body section{background:#172235!important;border-color:#46536b!important}
+    body[data-dw-theme="black"] .dw365-whats-new-body p,body[data-dw-theme="gray"] .dw365-whats-new-body p,body[data-dw-theme="sapphire"] .dw365-whats-new-body p,body[data-dw-theme="olive"] .dw365-whats-new-body p,body[data-dw-theme="rosewood"] .dw365-whats-new-body p{color:#cbd5e1}
+</style>
 
 </head>
 <body>
@@ -760,6 +779,7 @@ body[data-dw-theme="rosewood"] #ministry-commentary-results .ministry-commentary
             <p>Developed by <strong>Abiodun Soretire</strong> for <strong>Biodun Soretire Ministries (BSM)</strong> and <strong>Stature of Fullness of Christ (SFC) Fellowship</strong> to support daily Scripture reading, meditation, memorisation and sound biblical study.</p>
           </section>
           <section><h3>About the app</h3><p>Daily Word 365 is a free, non-commercial Bible study application. It brings Bible reading, study and ministry resources together in one place, with no advertisements, subscriptions or paid features.</p></section>
+          <section><h3>Installed app version</h3><p id="dw365-app-version" aria-live="polite">Checking installed version…</p><button type="button" class="dw365-about-open" id="dw365-about-whats-new">View What’s New</button></section>
           <section><h3>What you can do</h3><ul>
             <li><strong>Full Bible Reader:</strong> read Scripture, move between books and chapters, compare available translations, search and use reader tools.</li>
             <li><strong>Daily Reading Plan:</strong> follow a structured Old and New Testament reading programme.</li>
@@ -775,6 +795,35 @@ body[data-dw-theme="rosewood"] #ministry-commentary-results .ministry-commentary
         <footer><button type="button" id="dw365-about-done">Close</button></footer>
       </section>
     </div>
+
+    <div id="dw365-whats-new-modal" class="dw365-whats-new-modal" hidden aria-hidden="true">
+      <section class="dw365-whats-new-card" role="dialog" aria-modal="true" aria-labelledby="dw365-whats-new-title">
+        <header><h2 id="dw365-whats-new-title">What’s New in Daily Word 365</h2><button type="button" id="dw365-whats-new-close" aria-label="Close What’s New">✕</button></header>
+        <div class="dw365-whats-new-body">
+          <section class="dw365-about-intro">
+            <h3>Welcome to Daily Word 365</h3>
+            <p class="dw365-whats-new-version" id="dw365-whats-new-version">Loading installed version…</p>
+            <p>A free Bible reading and study companion, created to help you make every day count spiritually.</p>
+          </section>
+          <section><h3>What’s new in this update</h3><ul>
+            <li>A version-aware What's New screen now appears once after installation and once after each app update.</li>
+            <li>Your installed version and Android build number are available in Settings → About Daily Word 365.</li>
+            <li>You can revisit the release information at any time from the About window.</li>
+          </ul></section>
+          <section><h3>Explore the main features</h3><ul>
+            <li><strong>Bible Reader:</strong> read Scripture, navigate by book, chapter and verse, compare available translations, search and use reading tools.</li>
+            <li><strong>Daily Reading Plan:</strong> follow the structured Old and New Testament reading programme.</li>
+            <li><strong>Deep Study:</strong> work through the daily chapter with study references and supporting resources.</li>
+            <li><strong>Weekly Memory Verse:</strong> review and memorise Scripture, with optional daily reminders.</li>
+            <li><strong>Ministry Study Tools:</strong> access resources that support Bible study and ministry preparation.</li>
+            <li><strong>Offline resources:</strong> use supported Bible texts and study resources stored on your device.</li>
+            <li><strong>Audio and home-screen widget:</strong> enjoy supported background Bible audio and quick access to your memory verse.</li>
+          </ul></section>
+          <p class="dw365-about-thanks">Thank you for making Daily Word 365 part of your daily walk with Scripture.</p>
+        </div>
+        <footer><button type="button" id="dw365-whats-new-continue">Continue to Daily Word 365</button></footer>
+      </section>
+    </div>
 </main>
   <nav class="bottom-navigation" id="bottom-navigation" aria-label="Main sections">
     <button type="button" data-screen-target="home" aria-current="page"><span>⌂</span><small>Home</small></button>
@@ -786,6 +835,7 @@ body[data-dw-theme="rosewood"] #ministry-commentary-results .ministry-commentary
     <button type="button" data-screen-target="downloads"><span>⇩</span><small>Downloads</small></button>
   </nav>
   <script src="./display-settings.js" defer></script>
+  <script type="module" src="./whats-new.js"></script>
   <script src="./navigation.js" defer></script>
   <script src="./themed-selects.js" defer></script>
   <script type="module" src="./memory-verse.js"></script>
