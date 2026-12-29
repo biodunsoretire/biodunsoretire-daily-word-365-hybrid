@@ -23,6 +23,15 @@ test("Reading Plan chapter swipes stay inside the assigned daily reading list", 
   assert.doesNotMatch(programme, /let nextBook=BOOKS\[bookIndex\],nextChapter/);
 });
 
+test("Deep Study keeps Webster and ISBE links and loads KJV Strong's independently of the selected translation", () => {
+  assert.match(deepStudy, /appendLinkedVerseText\(textHost, row\.text, linkedRows\[rowIndex\] \|\| \[\]\)/);
+  assert.match(deepStudy, /reader\.getChapterVerses\(context\.book, context\.chapter, "KJV"\)/);
+  assert.match(deepStudy, /appendStrongReferenceLinks\(strongHost, kjvByVerse\.get\(Number\(row\.verse\)\), context\)/);
+  assert.match(deepStudy, /openReferenceModal\("webster", word\.toLowerCase\(\)\)/);
+  assert.match(deepStudy, /openReferenceModal\("isbe", entity\.key\)/);
+  assert.doesNotMatch(deepStudy, /activeRenderedTranslation === "KJV" \? appendKJVStudyVerse/);
+});
+
 test("Reading Plan and Deep Study selected/audio verses use dark-theme-specific contrast", () => {
   assert.match(html, /id="dw365-study-dark-theme-highlights"/);
   for (const theme of ["black", "gray", "sapphire", "olive", "rosewood"]) {
