@@ -11,6 +11,7 @@ on:
   push:
     branches:
       - release/v2.1.1-build606
+      - fix/oycb-complete-offline-text
     paths:
       - 'package.json'
       - 'capacitor.config.ts'
@@ -89,7 +90,7 @@ jobs:
               if (!Array.isArray(rows) || !rows.length) throw new Error(name + ' has an empty chapter');
               for (const row of rows) {
                 if (!row.text?.trim()) throw new Error(name + ' has an empty verse');
-                if (/\\s+[,.;:!?]/u.test(row.text)) throw new Error(name + ' has punctuation spacing: ' + row.text);
+                if (/\s+[,.;:!?]/u.test(row.text)) throw new Error(name + ' has punctuation spacing: ' + row.text);
                 verses++;
               }
             }
