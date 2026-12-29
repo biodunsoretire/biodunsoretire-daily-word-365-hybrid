@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
+import { execFileSync } from "node:child_process";
 
 const root = new URL("../", import.meta.url);
 const html = await readFile(new URL("index.html", root), "utf8");
@@ -42,6 +43,12 @@ test("Ministry Study Tools opens Strong's entries in its own modal, not the Bibl
   assert.match(ministry, /strongModal\.hidden=false/);
   assert.doesNotMatch(ministry, /api\.openStrongEntry\(code\)/);
   assert.match(ministry, /strongClose\?\.addEventListener/);
+});
+
+test("Updated reader and Ministry scripts pass Node syntax validation", () => {
+  for (const file of ["deep-study-reader.js", "independent-bible-reader.js", "ministry-tools.js", "programme-ui.js"]) {
+    execFileSync(process.execPath, ["--check", new URL("../" + file, import.meta.url).pathname], { stdio: "pipe" });
+  }
 });
 
 test("Reading Plan and Deep Study selected/audio verses use dark-theme-specific contrast", () => {
