@@ -73,6 +73,9 @@ jobs:
       - name: Generate the independent Android project
         run: npx cap add android
 
+      - name: Set Android release version
+        run: node scripts/set-android-version.mjs
+
       - name: Install the independent background TTS service
         run: node scripts/install-native-tts.mjs
 
