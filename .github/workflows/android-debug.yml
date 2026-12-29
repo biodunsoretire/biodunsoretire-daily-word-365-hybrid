@@ -7,7 +7,7 @@ on:
         description: "Optional version tag for a permanent signed APK release"
         required: false
         type: string
-        default: ""
+        default: "v2.1.4"
   push:
     branches:
       - release/v2.1.1-build606
@@ -168,11 +168,11 @@ jobs:
           if-no-files-found: error
           retention-days: 30
 
-      - name: Publish validated Build 606 APK as a permanent GitHub Release
+      - name: Publish validated Daily Word 365 Android release
         if: ${{ (github.ref == 'refs/heads/release/v2.1.1-build606') || (inputs.release_tag != '') }}
         env:
           GH_TOKEN: ${{ github.token }}
-          RELEASE_TAG: ${{ inputs.release_tag || 'v2.1.1' }}
+          RELEASE_TAG: ${{ inputs.release_tag || 'v2.1.4' }}
         run: |
           set -euo pipefail
           node -e 'const p = process.env.RELEASE_TAG.split("."); if (p.length !== 3 || p[0] !== "v2" || p.some((x, i) => i > 0 && (!Number.isInteger(Number(x)) || Number(x) < 0))) { console.error("Release tag must use vMAJOR.MINOR.PATCH."); process.exit(1); }'
@@ -180,4 +180,4 @@ jobs:
             --repo "$GITHUB_REPOSITORY" \
             --target "$GITHUB_SHA" \
             --title "Daily Word 365 Android $RELEASE_TAG" \
-            --notes "Signed Android APK built from the device-validated Build #606 source (commit 38082955fa10541de8b6e1319c391ecfbc768630).";
+            --notes "Signed Android APK for Daily Word 365 Android 2.1.4 (Build 609), including the latest verified reader, study tools, widget and Yoruba Bible improvements.";
