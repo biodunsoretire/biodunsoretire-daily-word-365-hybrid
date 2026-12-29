@@ -1,6 +1,6 @@
 {
   "name": "daily-word-365-hybrid",
-  "version": "2.1.2",
+  "version": "2.1.3",
   "private": true,
   "description": "Independent hybrid-native edition of Daily Word 365",
   "scripts": {

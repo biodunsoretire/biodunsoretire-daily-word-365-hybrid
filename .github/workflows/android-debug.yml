@@ -11,6 +11,7 @@ on:
   push:
     branches:
       - release/v2.1.1-build606
+      - fix/oycb-complete-offline-text
     paths:
       - 'package.json'
       - 'capacitor.config.ts'
@@ -33,6 +34,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: biodunsoretire/bible-study-app
+          ref: 4db87d94c6e804b3bd44abea999eec711bd5b50b
           path: pwa-source
 
       - name: Set up Node.js 24
@@ -71,6 +73,40 @@ jobs:
 
       - name: Import and validate audited PWA translation packs
         run: node scripts/copy-audited-translation-packs.mjs ./pwa-source/offline-library ./www/offline-library/bible
+      - name: Verify complete OYCB text and punctuation in packaged Android resources
+        run: |
+          node --input-type=module <<'NODE'
+          import { readFile, readdir } from 'node:fs/promises';
+          import { gunzipSync } from 'node:zlib';
+          import path from 'node:path';
+          const dir = 'www/offline-library/bible/OYCB';
+          const files = (await readdir(dir)).filter(name => name.endsWith('.json.gz'));
+          if (files.length !== 66) throw new Error(`Expected 66 OYCB books, found ${files.length}`);
+          let chapters = 0, verses = 0;
+          for (const name of files) {
+            const pack = JSON.parse(gunzipSync(await readFile(path.join(dir, name))).toString('utf8'));
+            chapters += Object.keys(pack).length;
+            for (const rows of Object.values(pack)) {
+              if (!Array.isArray(rows) || !rows.length) throw new Error(name + ' has an empty chapter');
+              for (const row of rows) {
+                if (!row.text?.trim()) throw new Error(name + ' has an empty verse');
+                if (/\s+[,.;:!?]/u.test(row.text)) throw new Error(name + ' has punctuation spacing: ' + row.text);
+                verses++;
+              }
+            }
+          }
+          const psalms = JSON.parse(gunzipSync(await readFile(path.join(dir, 'PSA.json.gz'))).toString('utf8'));
+          const v18 = psalms['68'].find(row => Number(row.verse) === 18)?.text || '';
+          const v19 = psalms['68'].find(row => Number(row.verse) === 19)?.text || '';
+          for (const phrase of ['ìwọ ti di ìgbèkùn ní ìgbèkùn lọ', 'ìwọ ti gba ẹ̀bùn fún ènìyàn', 'fún àwọn ọlọ̀tẹ̀ pẹ̀lú']) {
+            if (!v18.includes(phrase)) throw new Error('Psalm 68:18 is still truncated; missing: ' + phrase);
+          }
+          for (const phrase of ['Ọlọ́run Olùgbàlà wa', 'fi ojoojúmọ́ gba ẹrù wa rù', 'Sela.']) {
+            if (!v19.includes(phrase)) throw new Error('Psalm 68:19 is incomplete; missing: ' + phrase);
+          }
+          if (chapters !== 1189 || verses !== 31087) throw new Error(`Unexpected OYCB totals: ${chapters} chapters, ${verses} verses`);
+          console.log(`Verified packaged OYCB: 66 books, ${chapters} chapters, ${verses} verses; Psalm 68:18–19 complete; punctuation clean.`);
+          NODE
 
       - name: Generate per-edition resource manifest, checksums and licence notices
         run: node scripts/generate-resource-notices.mjs ./www/offline-library/bible ./www/offline-library
