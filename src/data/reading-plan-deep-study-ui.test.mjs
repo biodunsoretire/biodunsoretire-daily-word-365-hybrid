@@ -14,6 +14,15 @@ test("Reading Plan navigators show chapter and verse numbers without prompt or C
   assert.match(programme, /option\.textContent=String\(row\.verse\)/);
 });
 
+test("Reading Plan chapter swipes stay inside the assigned daily reading list", () => {
+  assert.match(programme, /const dailyReadings=getDailyReading\(planDay\)/);
+  assert.match(programme, /const currentIndex=dailyReadings\.findIndex/);
+  assert.match(programme, /const nextIndex=currentIndex\+delta/);
+  assert.match(programme, /if\(nextIndex<0\|\|nextIndex>=dailyReadings\.length\)return/);
+  assert.match(programme, /openPlanReference\(next\.name,next\.c,1,nextIndex\)/);
+  assert.doesNotMatch(programme, /let nextBook=BOOKS\[bookIndex\],nextChapter/);
+});
+
 test("Reading Plan and Deep Study selected/audio verses use dark-theme-specific contrast", () => {
   assert.match(html, /id="dw365-study-dark-theme-highlights"/);
   for (const theme of ["black", "gray", "sapphire", "olive", "rosewood"]) {
