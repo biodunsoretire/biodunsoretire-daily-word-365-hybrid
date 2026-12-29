@@ -64,7 +64,7 @@ jobs:
         run: npm test
 
       - name: Check programme and reader JavaScript syntax
-        run: node --check scripts/generate-resource-notices.mjs && node --check src/resource-licences.js && node --check src/translation-service.mjs && node --check src/display-settings.js && node --check src/independent-bible-reader.js && node --check scripts/copy-audited-translation-packs.mjs && node --check src/navigation.js && node --check src/memory-verse.js && node --check src/programme-ui.js && node --check src/bible-reader.js && node --check src/rebuilt-bible-reader-ui.js && node --check src/deep-study-reader.js && node --check src/deep-study-resources.js && node --check src/deep-study-commentary.js && node --check src/ministry-tools.js && node --check src/strongs-lexicon-worker.js && node --check scripts/install-native-tts.mjs && node --check src/data/deep-study-resources.test.mjs && node --check src/data/deep-study-commentary.test.mjs
+        run: node --check scripts/generate-resource-notices.mjs && node --check src/resource-licences.js && node --check src/translation-service.mjs && node --check src/display-settings.js && node --check src/whats-new.mjs && node --check src/independent-bible-reader.js && node --check scripts/copy-audited-translation-packs.mjs && node --check src/navigation.js && node --check src/memory-verse.js && node --check src/programme-ui.js && node --check src/bible-reader.js && node --check src/rebuilt-bible-reader-ui.js && node --check src/deep-study-reader.js && node --check src/deep-study-resources.js && node --check src/deep-study-commentary.js && node --check src/ministry-tools.js && node --check src/strongs-lexicon-worker.js && node --check scripts/install-native-tts.mjs && node --check src/data/deep-study-resources.test.mjs && node --check src/data/deep-study-commentary.test.mjs
 
       - name: Build web assets
         run: npm run build
@@ -80,6 +80,9 @@ jobs:
 
       - name: Generate the independent Android project
         run: npx cap add android
+
+      - name: Set Android release version
+        run: node scripts/set-android-version.mjs
 
       - name: Install the independent background TTS service
         run: node scripts/install-native-tts.mjs
