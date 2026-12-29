@@ -512,6 +512,39 @@ import { BOOKS, getReaderVerseCount } from "./data/programme-365.mjs";
     return extracted.notes || [];
   }
 
+  function appendStrongReferenceLinks(parent, row, context) {
+    const source = String(row?.rawText || row?.text || "");
+    const extracted = extractKJVFootnotes(source);
+    const pattern = /<S\b[^>]*>\s*([HG]?\d+)\s*<\/S>|\[\[STRONG:([HG]\d+)\]\]/gi;
+    const bookRow = BOOKS.find(item => item[1] === context.book);
+    const prefix = Number(bookRow?.[0]) <= 39 ? "H" : "G";
+    const codes = [];
+    let match;
+    while ((match = pattern.exec(extracted.scripture))) {
+      const raw = String(match[1] || match[2] || "").toUpperCase();
+      const code = /^[HG]/.test(raw) ? raw : prefix + raw;
+      if (!codes.includes(code)) codes.push(code);
+    }
+    if (!codes.length) return 0;
+    const label = document.createElement("span");
+    label.className = "deep-study-strong-label";
+    label.textContent = "Strong's: ";
+    parent.append(label);
+    for (const code of codes) {
+      const link = document.createElement("button");
+      link.type = "button";
+      link.className = "strong-link";
+      link.textContent = code;
+      link.setAttribute("aria-label", "Open Strong's entry " + code);
+      link.addEventListener("click", event => {
+        event.stopPropagation();
+        window.DailyWordHybridReader?.openStrongEntry?.(code);
+      });
+      parent.append(link);
+    }
+    return codes.length;
+  }
+
   async function open(context) {
     const reader = window.DailyWordHybridReader;
     if (!reader || typeof reader.getChapterVerses !== "function") {
@@ -556,6 +589,18 @@ import { BOOKS, getReaderVerseCount } from "./data/programme-365.mjs";
       const verses = await reader.getChapterVerses(context.book, context.chapter);
       if (token !== requestToken) return;
       activeVerses = verses;
+      let kjvVerses = activeRenderedTranslation === "KJV" ? verses : [];
+      let strongSourceAvailable = activeRenderedTranslation === "KJV";
+      if (activeRenderedTranslation !== "KJV") {
+        try {
+          kjvVerses = await reader.getChapterVerses(context.book, context.chapter, "KJV");
+          strongSourceAvailable = true;
+        } catch {
+          kjvVerses = [];
+          strongSourceAvailable = false;
+        }
+      }
+      const kjvByVerse = new Map(kjvVerses.map(row => [Number(row.verse), row]));
       populateDeepNavigator(context.book, context.chapter, context.verse);
       if (navVerse) {
         navVerse.replaceChildren();
@@ -590,9 +635,14 @@ import { BOOKS, getReaderVerseCount } from "./data/programme-365.mjs";
         number.className = "deep-study-verse-number";
         number.textContent = row.verse;
         const textHost = document.createElement("span");
-        const kjvFootnotes = activeRenderedTranslation === "KJV" ? appendKJVStudyVerse(textHost, row, context) : (appendLinkedVerseText(textHost, row.text, linkedRows[rowIndex] || []), []);
+        appendLinkedVerseText(textHost, row.text, linkedRows[rowIndex] || []);
         linkedVerseCount += textHost.querySelectorAll(".deep-study-isbe-link").length;
         verse.append(number, textHost);
+        const strongHost = document.createElement("div");
+        strongHost.className = "deep-study-strong-references";
+        const strongCount = appendStrongReferenceLinks(strongHost, kjvByVerse.get(Number(row.verse)), context);
+        if (strongCount) verse.append(strongHost);
+        const kjvFootnotes = activeRenderedTranslation === "KJV" ? (Array.isArray(row.footnotes) ? row.footnotes : []) : [];
         kjvFootnotes.forEach(note => { const footnote = document.createElement("div"); footnote.className = "bible-footnote"; const label = document.createElement("strong"); label.textContent = "† Footnote"; footnote.append(label, document.createElement("br"), document.createTextNode(String(note))); verse.append(footnote); });
         addCommentaryButtons(verse, context.book, context.chapter, row.verse);
         const bookRow = BOOKS.find(item => item[1] === context.book);
@@ -621,7 +671,8 @@ import { BOOKS, getReaderVerseCount } from "./data/programme-365.mjs";
       // Reapply the selected verse after each render, including the initial passage render.
       focusDeepStudyVerse(activeContext?.verse || 1, "auto");
       status.textContent = `${context.book} ${context.chapter} · ${reader.getSelectedTranslationName?.() || activeRenderedTranslation}` +
-        (isbeAvailable ? ` · ${linkedVerseCount} ISBE links` : " · ISBE not yet saved; prepare resources while online");
+        (isbeAvailable ? ` · ${linkedVerseCount} ISBE links` : " · ISBE not yet saved; prepare resources while online") +
+        (strongSourceAvailable ? " · KJV Strong's references available" : " · KJV Strong's references unavailable; check the offline KJV pack");
       // The panel was positioned once when opened. Do not scroll it again
       // after asynchronous verse rendering: the second scroll caused a visible
       // downward jump after the opening sectional heading.

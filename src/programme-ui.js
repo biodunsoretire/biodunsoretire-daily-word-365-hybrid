@@ -323,15 +323,15 @@ window.addEventListener("dw365:screen-shown",event=>{
 $("plan-reader-prev").addEventListener("click", () => openPlanChapter(activePlanIndex - 1));
 $("plan-reader-next").addEventListener("click", () => openPlanChapter(activePlanIndex + 1));
 $("plan-reader-verses").addEventListener("dw365:chapter-swipe",event=>{
- const delta=Number(event.detail?.delta)||0;
+ const delta=Math.sign(Number(event.detail?.delta)||0);
  if(!delta||!activePlanReference)return;
- const bookIndex=BOOKS.findIndex(row=>row[1]===activePlanReference.name);
- if(bookIndex<0)return;
- let nextBook=BOOKS[bookIndex],nextChapter=Number(activePlanReference.c)+delta;
- if(nextChapter<1){if(bookIndex===0)return;nextBook=BOOKS[bookIndex-1];nextChapter=Number(nextBook[2]);}
- else if(nextChapter>Number(nextBook[2])){if(bookIndex>=BOOKS.length-1)return;nextBook=BOOKS[bookIndex+1];nextChapter=1;}
- const sourceIndex=getDailyReading(planDay).findIndex(item=>item.name===nextBook[1]&&Number(item.c)===nextChapter);
- void openPlanReference(nextBook[1],nextChapter,1,sourceIndex);
+ const dailyReadings=getDailyReading(planDay);
+ const currentIndex=dailyReadings.findIndex(item=>item.name===activePlanReference.name&&Number(item.c)===Number(activePlanReference.c));
+ if(currentIndex<0)return;
+ const nextIndex=currentIndex+delta;
+ if(nextIndex<0||nextIndex>=dailyReadings.length)return;
+ const next=dailyReadings[nextIndex];
+ void openPlanReference(next.name,next.c,1,nextIndex);
 });
 $("plan-reader-play-once").addEventListener("click", () => playPlanReaderAudio(false));
 $("plan-reader-play-repeat").addEventListener("click", () => playPlanReaderAudio(true));

@@ -712,6 +712,7 @@ if (screen && !screen.dataset.independentReaderMounted) {
     getSelectedTranslation(){return state.translation;},
     getSelectedTranslationName(){return options.find(item=>item.id===state.translation)?.name||state.translation;},
     getTranslationAudioPolicy(){return getTranslationAudioPolicy(state.translation);},
+    getStrongEntry(code){return lookupStrong(String(code||"").trim().toUpperCase());},
     openStrongEntry(code){return openStrongEntry(code);},
     async getChapterVerses(bookName,chapterNo,translationId=state.translation){
       const row=resolveCanonicalBook(bookName);
