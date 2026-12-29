@@ -638,7 +638,7 @@ import { BOOKS, getReaderVerseCount } from "./data/programme-365.mjs";
         appendLinkedVerseText(textHost, row.text, linkedRows[rowIndex] || []);
         linkedVerseCount += textHost.querySelectorAll(".deep-study-isbe-link").length;
         verse.append(number, textHost);
-        const strongHost = document.createElement("span");
+        const strongHost = document.createElement("div");
         strongHost.className = "deep-study-strong-references";
         const strongCount = appendStrongReferenceLinks(strongHost, kjvByVerse.get(Number(row.verse)), context);
         if (strongCount) verse.append(strongHost);
