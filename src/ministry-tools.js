@@ -8,6 +8,7 @@ const bookSelect=$("ministry-commentary-book"),chapterSelect=$("ministry-comment
 const sourceSelect=$("ministry-commentary-source"),commentaryStatus=$("ministry-commentary-status"),commentaryHost=$("ministry-commentary-results");
 const dictionarySource=$("ministry-dictionary-source"),dictionaryQuery=$("ministry-dictionary-query"),dictionaryResults=$("ministry-dictionary-results"),dictionaryEntry=$("ministry-dictionary-entry");
 const scriptureModal=$("ministry-scripture-modal"),scriptureTitle=$("ministry-scripture-title"),scriptureBody=$("ministry-scripture-body");
+const strongModal=$("ministry-strong-modal"),strongTitle=$("ministry-strong-title"),strongBody=$("ministry-strong-body"),strongClose=$("ministry-strong-close");
 const audioPlugin=window.Capacitor?.Plugins?.DailyWordTts||null;
 let commentarySections=[], commentaryLoadToken=0, commentaryAudioPaused=false, activeCommentary=null;
 function openMinistrySelect(select){
@@ -218,9 +219,35 @@ $("download-commentary")?.addEventListener("click",async event=>{event.currentTa
 
 $("ministry-strong-search")?.addEventListener("click",async()=>{
  const code=$("ministry-strong-query").value.trim().toUpperCase(),status=$("ministry-strong-status");
- if(!/^[HG]\d{1,5}$/.test(code)){status.textContent="Enter a valid Strong's number such as H430 or G3056.";return;}
- const api=window.DailyWordHybridReader;if(!api||typeof api.openStrongEntry!=="function"){status.textContent="The Strong's lexicon is still preparing.";return;}
- status.textContent="Opening "+code+"…";
- try{await api.openStrongEntry(code);status.textContent=code+" opened in the lexicon viewer.";}catch(error){status.textContent=error?.message||"The lexicon entry could not be opened.";}
+ if(!/^[HG]\\d{1,5}$/.test(code)){status.textContent="Enter a valid Strong's number such as H430 or G3056.";return;}
+ const api=window.DailyWordHybridReader;
+ if(!api||typeof api.getStrongEntry!=="function"){status.textContent="The Strong's lexicon is still preparing.";return;}
+ if(!strongModal||!strongBody){status.textContent="The Ministry lexicon window is unavailable.";return;}
+ strongModal.hidden=false;
+ strongTitle.textContent="Strong's Hebrew and Greek Lexicon · "+code;
+ strongBody.textContent="Looking up the offline Hebrew or Greek entry…";
+ status.textContent="Looking up "+code+"…";
+ try{
+  const entry=await api.getStrongEntry(code);
+  if(!entry){strongBody.textContent="No lexicon entry was found for "+code+".";status.textContent="No entry found for "+code+".";return;}
+  strongBody.replaceChildren();
+  const heading=document.createElement("strong");
+  heading.textContent=(entry.topic||code)+" · "+(entry.lexeme||"");
+  const meta=document.createElement("p");
+  meta.className="small";
+  meta.textContent=[entry.language,entry.transliteration,entry.pronunciation].filter(Boolean).join(" · ");
+  const definition=document.createElement("p");
+  definition.textContent=entry.definition||entry.short_definition||"No definition is available.";
+  const source=document.createElement("p");
+  source.className="small";
+  source.textContent="James Strong's Hebrew and Greek dictionaries (1890/1894), digitised by Open Scriptures. Public-domain source text.";
+  strongBody.append(heading,meta,definition,source);
+  status.textContent=code+" opened in the Ministry Study Tools lexicon window.";
+ }catch(error){
+  strongBody.textContent="The offline Strong's entry could not be loaded: "+(error?.message||"unknown error");
+  status.textContent="The "+code+" lookup failed.";
+ }
 });
 $("ministry-strong-query")?.addEventListener("keydown",event=>{if(event.key==="Enter")$("ministry-strong-search").click();});
+strongClose?.addEventListener("click",()=>{if(strongModal)strongModal.hidden=true;});
+strongModal?.addEventListener("click",event=>{if(event.target===strongModal)strongModal.hidden=true;});
