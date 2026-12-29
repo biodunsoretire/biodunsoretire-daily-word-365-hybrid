@@ -6,6 +6,7 @@ const root = new URL("../", import.meta.url);
 const html = await readFile(new URL("index.html", root), "utf8");
 const deepStudy = await readFile(new URL("deep-study-reader.js", root), "utf8");
 const programme = await readFile(new URL("programme-ui.js", root), "utf8");
+const ministry = await readFile(new URL("ministry-tools.js", root), "utf8");
 
 test("Reading Plan navigators show chapter and verse numbers without prompt or Chapter prefixes", () => {
   assert.doesNotMatch(programme, /Choose chapter|Choose verse/);
@@ -30,6 +31,17 @@ test("Deep Study keeps Webster and ISBE links and loads KJV Strong's independent
   assert.match(deepStudy, /openReferenceModal\("webster", word\.toLowerCase\(\)\)/);
   assert.match(deepStudy, /openReferenceModal\("isbe", entity\.key\)/);
   assert.doesNotMatch(deepStudy, /activeRenderedTranslation === "KJV" \? appendKJVStudyVerse/);
+});
+
+test("Ministry Study Tools opens Strong's entries in its own modal, not the Bible Reader dialog", () => {
+  assert.match(html, /id="ministry-strong-modal"/);
+  assert.match(html, /id="ministry-strong-title"/);
+  assert.match(html, /id="ministry-strong-body"/);
+  assert.match(ministry, /const strongModal=\$\("ministry-strong-modal"\)/);
+  assert.match(ministry, /api\.getStrongEntry\(code\)/);
+  assert.match(ministry, /strongModal\.hidden=false/);
+  assert.doesNotMatch(ministry, /api\.openStrongEntry\(code\)/);
+  assert.match(ministry, /strongClose\?\.addEventListener/);
 });
 
 test("Reading Plan and Deep Study selected/audio verses use dark-theme-specific contrast", () => {
