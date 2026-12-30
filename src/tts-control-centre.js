@@ -2,7 +2,7 @@
   "use strict";
   const plugin = window.Capacitor?.Plugins?.DailyWordTts || null;
   const STORAGE_KEY = "dw365-tts-preferences-v1";
-  const defaults = { rate: 1, pitch: 1, voice: "", language: "en-US", repeatMode: "off" };
+  const defaults = { rate: 1, pitch: 1, voice: "", language: "", repeatMode: "off" };
   const readPreferences = () => {
     try {
       const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
@@ -156,7 +156,7 @@
     try {
       await plugin.setPreferredEngine({ packageName: engineSelect.value });
       pendingEngineChange = playback.active;
-      preferences.voice = ""; preferences.language = "en-US"; save();
+      preferences.voice = ""; preferences.language = ""; save();
       $("dw365-tts-engine-note").textContent = "Saved. This engine will be used when the next playback session starts.";
       await refreshVoices();
     } catch (error) { $("dw365-tts-engine-note").textContent = error?.message || "Engine selection failed."; }
@@ -165,7 +165,7 @@
     preferences.voice = voiceSelect.value;
     const selected = [...voiceSelect.options].find(option => option.value === voiceSelect.value);
     const lang = selected?.textContent?.match(/·\s*([a-z]{2,3}(?:-[A-Za-z0-9]+)*)/);
-    preferences.language = lang?.[1] || "en-US";
+    preferences.language = lang?.[1] || "";
     save(); void applyLiveSettings();
   });
   const scheduleLiveSettings = () => { clearTimeout(settingsTimer); settingsTimer = setTimeout(() => { void applyLiveSettings(); }, 250); };
