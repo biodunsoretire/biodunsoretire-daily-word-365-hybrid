@@ -17,7 +17,7 @@ test("provenance register contains every active reader edition exactly once",()=
   }
 });
 
-test("restricted Yoruba editions are absent from the active register",()=>{
+test("restricted YOR is absent while licensed OYCB remains active",()=>{
  assert.equal(byId.has("YOR"),false);assert.equal(byId.has("OYCB"),true);assert.equal(byId.get("OYCB").licence,"Creative Commons Attribution-ShareAlike 4.0 International (CC BY-SA 4.0)");assert.equal(byId.get("OYCB").rightsStatus,"cleared-with-conditions");
 });
 
