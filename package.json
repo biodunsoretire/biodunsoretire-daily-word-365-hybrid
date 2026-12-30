@@ -2,7 +2,7 @@
   "name": "daily-word-365-hybrid",
   "version": "2.1.6",
   "private": true,
-  "description": "Independent hybrid-native edition of Daily Word 365",
+  "description": "Independent hybrid-native edition of Daily Word 365 Android 2.1.6 Build 611",
   "scripts": {
     "build": "node scripts/build.mjs",
     "cap:sync": "npx cap sync android",
