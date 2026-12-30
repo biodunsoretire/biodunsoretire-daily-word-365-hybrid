@@ -79,7 +79,10 @@ test("Bible search has progressive result loading with no fixed total result cei
 test("independent Reader preserves fast cascading Book → Chapter → Verse dropdown opening", () => {
   assert.match(reader, /function openPicker\(select\)/);
   assert.match(reader, /book\.addEventListener\("change",\(\)=>\{void openPassage\(book\.value,1,1\);setTimeout\(\(\)=>openPicker\(chapter\),80\);\}\)/);
-  assert.match(reader, /chapter\.addEventListener\("change",\(\)=>\{void openPassage\(state\.book,Number\(chapter\.value\),1\);setTimeout\(\(\)=>openPicker\(verse\),100\);\}\)/);
+  assert.match(reader, /function handleChapterSelection\(\)/);
+  assert.match(reader, /chapter\.addEventListener\("change",handleChapterSelection\)/);
+  assert.match(reader, /chapter\.addEventListener\("dw365:reselect",handleChapterSelection\)/);
+  assert.match(reader, /setTimeout\(\(\)=>openPicker\(verse\),100\)/);
 });
 
 test("manual verse navigation invalidates audio while audio-follow verse updates do not", () => {
