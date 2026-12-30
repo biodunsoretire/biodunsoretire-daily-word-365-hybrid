@@ -10,7 +10,7 @@
     MSG: { id: "6f11a7de016f942e-01", name: "The Message" }
   };
   let target = null, plainText = "", hidden = false, cueVisible = true;
-  let blankAnswers = [], orderWords = [], orderPool = [], orderSelected = [], audioPaused = false;
+  let blankAnswers = [], orderWords = [], orderPool = [], orderSelected = [];
   const audio = window.Capacitor?.Plugins?.DailyWordTts || null;
   const normalize = value => String(value || "").normalize("NFKC").toLocaleLowerCase().replace(/[^\p{L}\p{N}]+/gu, "");
   const splitWords = value => String(value || "").trim().split(/\s+/).filter(Boolean);
@@ -124,16 +124,9 @@
       await audio.start({queue:[{verse:target.verse,text:plainText,label:`${target.book} ${target.chapter}:${target.verse}`}],
         rate:1,voice:"",language:"en-US",repeat:!!repeat,title:"Daily Word 365 · Memory Verse",
         context:"memory-verse",refillEnabled:false});
-      audioPaused=false;$("memory-audio-pause").textContent="Pause";
+
       status.textContent=repeat?"Memory verse audio started · Repeat mode":"Memory verse audio started";
     }catch(error){status.textContent="Could not start memory verse audio: "+(error?.message||"native service unavailable");}
-  }
-  async function pauseAudio() {
-    if(!audio)return;
-    try{
-      if(audioPaused){await audio.resume();audioPaused=false;$("memory-audio-pause").textContent="Pause";}
-      else{await audio.pause();audioPaused=true;$("memory-audio-pause").textContent="Resume";}
-    }catch(error){$("memory-audio-status").textContent="Audio control failed: "+(error?.message||"unknown error");}
   }
 
   async function compareTranslations() {
@@ -198,11 +191,7 @@
   $("memory-share").addEventListener("click",shareVerse);
   $("memory-play-once").addEventListener("click",()=>startAudio(false));
   $("memory-play-repeat").addEventListener("click",()=>startAudio(true));
-  $("memory-audio-pause").addEventListener("click",pauseAudio);
-  $("memory-audio-stop").addEventListener("click",async()=>{
-    if(audio){try{await audio.stop();}catch{}}
-    audioPaused=false;$("memory-audio-pause").textContent="Pause";$("memory-audio-status").textContent="Memory verse audio stopped.";
-  });
+
   $("memory-check-blanks").addEventListener("click",checkBlanks);
   $("memory-first-letter-peek").addEventListener("click",()=>{cueVisible=!cueVisible;renderCue();});
   $("memory-check-first-letter").addEventListener("click",checkFirstLetters);
