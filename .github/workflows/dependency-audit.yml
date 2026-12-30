@@ -1,0 +1,56 @@
+name: Android dependency licence audit
+
+on:
+  pull_request:
+    paths:
+      - 'package.json'
+      - 'package-lock.json'
+      - 'capacitor.config.ts'
+      - 'native-tts/**'
+      - 'scripts/install-native-tts.mjs'
+      - 'scripts/audit-npm-dependencies.mjs'
+      - '.github/workflows/dependency-audit.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  dependency-audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: android-actions/setup-android@v3
+        with:
+          packages: platform-tools
+      - name: Install npm dependencies
+        run: npm install --no-audit --no-fund
+      - name: Record npm dependency tree and declared licences
+        run: node scripts/audit-npm-dependencies.mjs
+      - name: Generate Android project and install DW365 native plugins
+        run: |
+          npx cap add android
+          node scripts/install-native-tts.mjs
+          npx cap sync android
+      - name: Record Gradle buildscript and Android runtime dependency graphs
+        working-directory: android
+        run: |
+          mkdir -p ../dependency-audit
+          ./gradlew buildEnvironment > ../dependency-audit/root-build-environment.txt
+          ./gradlew :app:buildEnvironment > ../dependency-audit/app-build-environment.txt
+          ./gradlew :app:dependencies --configuration debugCompileClasspath > ../dependency-audit/android-debug-compile-dependencies.txt
+          ./gradlew :app:dependencies --configuration debugRuntimeClasspath > ../dependency-audit/android-debug-runtime-dependencies.txt
+      - name: Upload dependency audit evidence
+        uses: actions/upload-artifact@v4
+        with:
+          name: dw365-android-dependency-audit
+          path: dependency-audit/
+          if-no-files-found: error
+          retention-days: 30
