@@ -62,6 +62,20 @@ The corrected dependency-audit workflow completed successfully on the licensing 
 
 **Interpretation:** the npm graph is now locked and its package licence files are collected into the APK's generated `THIRD-PARTY-NOTICES.md`. The runtime Maven graph is Apache-2.0 covered and the Apache text is included. The 33 POM entries without licence declarations are confined to the Gradle build-tool graph, not the APK runtime closure; classify and verify those build-only tools before treating the build environment audit as complete. The Gradle/Android toolchain still needs a reproducible version baseline.
 
+### Preliminary upstream licence classification of the 33 build-tool coordinates
+
+A cross-check against the upstream project licence register and Apache Maven dependency catalogues gives the following preliminary project-level classifications for the 33 POM entries without embedded licence declarations. These coordinates occur in the Gradle build-tool graph, not the Android runtime closure:
+
+- **Apache-2.0:** Google AutoValue annotations, Gson, Guava/failureaccess/listenablefuture, Jimfs, Eclipse FastInfoset, Apache Commons Codec/IO/Logging/Compress/Lang, and Apache HttpComponents Client/Core/MIME.
+- **BSD-3-Clause:** Protocol Buffers Java and protobuf-java-util.
+- **MIT:** SLF4J API.
+- **Eclipse Distribution License 1.0:** istack-commons-runtime, Jakarta Activation API and Jakarta XML Bind API.
+- **CDDL 1.1 OR GPL-2.0 with Classpath Exception:** JAXB runtime and TXW2.
+
+This classification is a useful upstream cross-check, not a substitute for retaining the exact licence text for each resolved artifact version. The build-tool graph is not bundled in the APK; the app's runtime notice set remains based on the separately resolved runtime closure. Recheck the exact Gradle/AGP toolchain versions and their transitive graph whenever the build environment changes.
+
+Upstream references: [Google R8 third-party library licence register](https://r8.googlesource.com/r8.git/+/0f1f4f79a2045f0c5b5dcb92c7c9b23f62c3a746/LIBRARY-LICENSE); [Apache Maven dependency catalogue for HttpComponents and Commons libraries](https://maven.apache.org/plugins/maven-javadoc-plugin/dependencies.html); [Apache Commons dependency catalogue](https://maven.apache.org/components/plugins/maven-changes-plugin/dependencies.html).
+
 ## Authorship review
 
 The commit-history review is recorded in [AUTHORSHIP-REVIEW.md](AUTHORSHIP-REVIEW.md). Git history identifies the repository account authors but does not prove sole authorship, assignments or rights in copied material. Owner confirmation and any necessary contributor grants remain required.
