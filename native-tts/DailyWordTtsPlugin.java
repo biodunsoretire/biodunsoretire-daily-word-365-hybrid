@@ -5,6 +5,10 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
 import android.os.Build;
+import android.content.pm.PackageManager;
+import android.content.pm.ResolveInfo;
+import android.provider.Settings;
+import android.speech.tts.TextToSpeech;
 import android.view.Window;
 import android.view.WindowManager;
 
@@ -133,6 +137,86 @@ public class DailyWordTtsPlugin extends Plugin {
     public void refillFailed(PluginCall call) {
         sendAction(BackgroundTtsService.ACTION_REFILL_FAILED);
         call.resolve();
+    }
+
+
+    @PluginMethod
+    public void getEngines(PluginCall call) {
+        try {
+            Context context = getContext();
+            Intent query = new Intent(TextToSpeech.Engine.INTENT_ACTION_TTS_SERVICE);
+            java.util.List<ResolveInfo> services = context.getPackageManager()
+                    .queryIntentServices(query, PackageManager.MATCH_DEFAULT_ONLY);
+            String systemDefault = Settings.Secure.getString(
+                    context.getContentResolver(), Settings.Secure.TTS_DEFAULT_SYNTH);
+            String preferred = context.getSharedPreferences("dw365_tts_prefs", Context.MODE_PRIVATE)
+                    .getString("engine_package", "");
+            JSArray engines = new JSArray();
+            for (ResolveInfo service : services) {
+                if (service.serviceInfo == null) continue;
+                JSObject item = new JSObject();
+                String packageName = service.serviceInfo.packageName;
+                CharSequence label = service.loadLabel(context.getPackageManager());
+                item.put("packageName", packageName);
+                item.put("name", label == null ? packageName : label.toString());
+                item.put("isSystemDefault", packageName.equals(systemDefault));
+                item.put("isPreferred", packageName.equals(preferred));
+                engines.put(item);
+            }
+            JSObject result = new JSObject();
+            result.put("engines", engines);
+            result.put("systemDefaultPackage", systemDefault == null ? "" : systemDefault);
+            result.put("preferredPackage", preferred);
+            call.resolve(result);
+        } catch (Exception error) {
+            call.reject("Could not list Android text-to-speech engines.", error);
+        }
+    }
+
+    @PluginMethod
+    public void setPreferredEngine(PluginCall call) {
+        String packageName = call.getString("packageName", "").trim();
+        try {
+            if (!packageName.isEmpty()) {
+                Intent query = new Intent(TextToSpeech.Engine.INTENT_ACTION_TTS_SERVICE);
+                boolean found = false;
+                for (ResolveInfo service : getContext().getPackageManager()
+                        .queryIntentServices(query, PackageManager.MATCH_DEFAULT_ONLY)) {
+                    if (service.serviceInfo != null && packageName.equals(service.serviceInfo.packageName)) {
+                        found = true;
+                        break;
+                    }
+                }
+                if (!found) {
+                    call.reject("That text-to-speech engine is not currently installed and available.");
+                    return;
+                }
+            }
+            getContext().getSharedPreferences("dw365_tts_prefs", Context.MODE_PRIVATE)
+                    .edit().putString("engine_package", packageName).apply();
+            JSObject result = new JSObject();
+            result.put("packageName", packageName);
+            result.put("appliesOnNextPlayback", true);
+            call.resolve(result);
+        } catch (Exception error) {
+            call.reject("Could not save the preferred text-to-speech engine.", error);
+        }
+    }
+
+    @PluginMethod
+    public void openEngineSettings(PluginCall call) {
+        try {
+            Intent settings = new Intent(Settings.ACTION_TTS_SETTINGS);
+            settings.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            if (settings.resolveActivity(getContext().getPackageManager()) == null) {
+                settings = new Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS);
+                settings.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            }
+            getContext().startActivity(settings);
+            call.resolve();
+        } catch (Exception error) {
+            call.reject("Android text-to-speech settings could not be opened.", error);
+        }
     }
 
     @PluginMethod
