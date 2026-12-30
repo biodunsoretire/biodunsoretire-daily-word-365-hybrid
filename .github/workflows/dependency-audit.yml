@@ -3,7 +3,7 @@ name: Android dependency licence audit
 on:
   push:
     branches:
-      - licensing/gpl-3.0-or-later
+      - licensing/gpl-3.0-or-later-v2.1.6
   pull_request:
     paths:
       - 'package.json'
