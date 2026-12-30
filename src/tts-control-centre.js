@@ -58,7 +58,7 @@
       <div class="dw365-tts-setting-head"><strong>Audio settings</strong><button type="button" id="dw365-tts-close" class="dw365-tts-text-button">Close</button></div>
       <label for="dw365-tts-engine">Text-to-speech engine</label>
       <select id="dw365-tts-engine"><option value="">System default</option></select>
-      <button type="button" id="dw365-tts-reset-engine" class="dw365-tts-manage">Reset to phone's default TTS engine</button>
+      <button type="button" id="dw365-tts-reset-engine" class="dw365-tts-manage">Restore all TTS voice settings to defaults</button>
       <button type="button" id="dw365-tts-manage" class="dw365-tts-manage">Install / manage engines in Android</button>
       <p class="dw365-tts-hint" id="dw365-tts-engine-note">Engine changes apply to the next playback session.</p>
       <label for="dw365-tts-voice">Voice and language</label>
@@ -179,7 +179,10 @@
       const result = await plugin.resetPreferredEngine();
       preferences.voice = "";
       preferences.language = "";
+      preferences.rate = defaults.rate;
+      preferences.pitch = defaults.pitch;
       save();
+      syncControls();
       pendingEngineChange = playback.active;
       await refreshEngines();
       engineSelect.value = "";
