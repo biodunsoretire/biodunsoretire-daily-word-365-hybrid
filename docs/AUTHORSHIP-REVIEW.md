@@ -4,7 +4,7 @@ Audit date: 30 December 2026.
 
 ## Git history examined
 
-- Hybrid repository: 41 GitHub commits were reviewed. The GitHub-associated human author account on those commits is `biodunsoretire`.
+- Hybrid repository: 250 GitHub commits leading to the v2.1.6 source tag were reviewed. The GitHub-associated human author account on those commits is `biodunsoretire`.
 - PWA repository: 477 GitHub commits were reviewed. The GitHub-associated human author account is `biodunsoretire`; the only other commit identity found is `github-actions[bot]` for automated workflow commits.
 
 This is useful provenance evidence, but it is **not proof of sole authorship or ownership**. GitHub commit identities do not establish who actually wrote each line, whether work was created within employment or contractor arrangements, whether code was copied from another project, or whether a contribution was made outside GitHub.
