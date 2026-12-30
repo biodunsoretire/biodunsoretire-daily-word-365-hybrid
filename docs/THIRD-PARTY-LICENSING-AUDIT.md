@@ -2,28 +2,37 @@
 
 **Status: in progress; not a clearance certificate.**
 
-This register supplements [translation provenance](TRANSLATION-PROVENANCE.md) and [resource notices](../src/offline-library/RESOURCE-NOTICES.md). Those source records remain authoritative for individual editions and must be refreshed against the exact packaged files before each release.
+This register supplements [translation provenance](TRANSLATION-PROVENANCE.md) and [resource notices](../src/offline-library/RESOURCE-NOTICES.md). Source records must be refreshed against the exact packaged files before each release.
 
-## Repository inspection findings
+## Repository and build findings
 
-- The root package manifest declares Capacitor Android/Core, Capacitor Local Notifications, Capacitor CLI and TypeScript. No npm lockfile was present in the inspected main-branch tree, so exact resolved and transitive dependency versions/licences have not yet been established.
-- The offline resource manifest currently identifies five KJV Pentateuch assets as copied from the PWA. Its entries identify the KJV text as public domain, but each packaged resource must remain separately attributed and verified against the manifest.
-- The translation provenance register describes further reader translations and their rights restrictions. Do not treat the application code licence as a licence for those text packs.
-- The app contains native Android plugin code and build/install scripts. The complete Android Gradle dependency closure and any generated/copied assets still need inspection.
+- The root `package.json` directly declares `@capacitor/android ^9.2.0`, `@capacitor/core ^9.2.0`, `@capacitor/local-notifications ^9.0.0`, `@capacitor/cli ^9.2.0` and `typescript ^5.9.3`.
+- **No package-lock.json or npm-shrinkwrap.json is committed.** Therefore exact npm versions and the transitive npm dependency closure are not pinned in source control. The current build uses `npm install`, which resolves semver ranges at build time.
+- The Android platform directory is intentionally generated in CI by `npx cap add android`; there are no committed Gradle build files or Gradle wrapper to inspect in the source tree. Its Android Gradle Plugin, Gradle wrapper, AndroidX/Capacitor Maven dependencies and their transitive closure must be collected from the generated project.
+- The native TTS service uses Android framework APIs, Android `TextToSpeech`, `Notification`, `PowerManager`, and `org.json`. The Capacitor plugin imports `androidx.core.content.ContextCompat` and Capacitor plugin APIs. The actual resolved AndroidX and Capacitor artifacts still require the generated Gradle report.
+- The Android build workflow uses GitHub Actions: `actions/checkout@v4`, `actions/setup-node@v4`, `actions/setup-java@v4`, `android-actions/setup-android@v3`, and `actions/upload-artifact@v4`. These are workflow dependencies, not APK runtime libraries; their own terms and pinned commit SHAs should be reviewed separately.
+- The native TTS source is copied into the generated Android project by `scripts/install-native-tts.mjs`; this script does not itself download or bundle a third-party TTS engine. Speech is delegated to the Android system's installed TTS engine.
+- The Android workflow also checks out the PWA repository as a build-time source for paragraph metadata and audited translation packs. That source content retains its own licence and attribution; it is not converted into GPL-covered software by copying it into the APK.
+- The current build creates a signed APK using private GitHub Actions signing secrets. Do not publish signing keys, passwords, aliases or other secrets in source archives or compliance materials.
+
+## Dependency audit action
+
+A dedicated workflow, `.github/workflows/dependency-audit.yml`, now resolves the same npm and generated Android project used by the build, records:
+1. the complete installed npm package tree and package-declared licence metadata;
+2. Gradle `debugCompileClasspath` and `debugRuntimeClasspath` dependency reports;
+3. Gradle buildscript/plugin dependencies.
+
+Its report artifact is evidence for the exact CI run only. It does not pin future builds. A committed npm lockfile and a repeatable Gradle/Android toolchain baseline remain required before the dependency audit can be considered reproducible. Any package with missing, ambiguous, custom, dual or incompatible licence metadata must be manually checked against its upstream licence text and actual use.
 
 ## Known content boundaries
 
-- KJV: identified as public domain; current Hybrid resource notice describes five Pentateuch books in the earlier manifest. Confirm exact contents of every current build.
-- BSB: identified in the provenance register as dedicated to the public domain; confirm exact edition and source files.
+- KJV: the packaged Hybrid resource manifest currently lists all 66 books as generated build resources in CI, while the checked-in source manifest identifies only five Pentateuch assets. Verify the generated manifest and the exact packaged text edition at each build. The standardized 1769 KJV text is treated as public domain; separately assess any editorial apparatus or markup.
+- BSB: identified in the provenance register as dedicated to the public domain; verify exact edition and source files.
 - NLT, AMP and MSG: publisher/API.Bible governed; API access is not a licence to bundle full texts or redistribute chapter caches beyond the applicable agreement.
 - IBO, HAU, LXX, LXXEXT and BLI: retain their respective CC BY-SA or CC BY terms, required attribution, change notices and ShareAlike obligations.
 - WEY, LSG, OST, HEB, GRK and LAT: use only the exact editions and territorial rights basis recorded in the provenance register; do not generalise clearance to other editions.
-- Yoruba: no unverified or restricted Yoruba translation may be bundled. The Crowther-line project remains separately gated pending source and rights verification.
+- **YOR has been removed from the app because of copyright restrictions.** It is not an included or cleared Hybrid translation and must not be represented as one in release notices or the generated resource inventory. OYCB is a distinct edition and must not be confused with YOR.
 - Dictionaries, commentaries, Strong's/lexicon data, fonts, icons, audio, images and other assets require their own source and licence evidence. Scripture permission does not clear accompanying apparatus or media.
-
-## Software dependency audit
-
-The JavaScript, TypeScript, Capacitor, Android and other dependency licences have not yet been audited as a complete dependency closure. Generate and review a dependency inventory from the lockfile and Android build configuration, including transitive dependencies and any copied/minified vendor code. No lockfile was found in the inspected tree; add a reproducible lockfile and audit its exact package graph before declaring dependency review complete.
 
 ## Required release evidence
 
@@ -33,5 +42,6 @@ Do not mark this audit complete until:
 1. Every distributed file is mapped to original DW365 authorship or a specific third-party licence.
 2. All permissions cover the actual distribution and transformation method.
 3. API caches and restricted resources comply with their publisher agreements.
-4. Every required notice is included in the Android and PWA distribution.
-5. A Nigerian IP lawyer has reviewed uncertain rights and the final arrangement.
+4. Every required notice is included in the Android distribution.
+5. The npm and generated Gradle reports have been reviewed, and dependency versions are pinned.
+6. A Nigerian IP lawyer has reviewed uncertain rights and the final arrangement.
