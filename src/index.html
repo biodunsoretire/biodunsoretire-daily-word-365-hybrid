@@ -489,6 +489,25 @@ body[data-dw-theme="rosewood"] #ministry-commentary-results .ministry-commentary
     body[data-dw-theme="black"] .dw365-whats-new-body p,body[data-dw-theme="gray"] .dw365-whats-new-body p,body[data-dw-theme="sapphire"] .dw365-whats-new-body p,body[data-dw-theme="olive"] .dw365-whats-new-body p,body[data-dw-theme="rosewood"] .dw365-whats-new-body p{color:#cbd5e1}
 </style>
 
+<style id="dw365-engraved-header-brand">
+  .dw365-global-controls{isolation:isolate}
+  .dw365-header-brand{
+    position:absolute;left:50%;top:0;transform:translateX(-50%);
+    display:flex;align-items:center;justify-content:center;gap:6px;
+    width:max-content;max-width:calc(100% - 132px);height:40px;
+    padding:0 8px;overflow:hidden;pointer-events:none;white-space:nowrap;
+    color:rgba(35,49,70,.64);font:700 .78rem/1 system-ui,sans-serif;
+    letter-spacing:.055em;text-shadow:0 1px 0 rgba(255,255,255,.72),0 -1px 0 rgba(20,30,45,.16);
+    opacity:.92;
+  }
+  .dw365-header-brand-icon{font-size:1.05rem;line-height:1;opacity:.72;text-shadow:0 1px 0 rgba(255,255,255,.8),0 -1px 0 rgba(20,30,45,.22)}
+  .dw365-header-brand-name{overflow:hidden;text-overflow:ellipsis}
+  body[data-dw-theme="black"] .dw365-header-brand,body[data-dw-theme="gray"] .dw365-header-brand,body[data-dw-theme="sapphire"] .dw365-header-brand,body[data-dw-theme="olive"] .dw365-header-brand,body[data-dw-theme="rosewood"] .dw365-header-brand{
+    color:rgba(232,239,250,.68);text-shadow:0 1px 0 rgba(255,255,255,.12),0 -1px 0 rgba(0,0,0,.48)
+  }
+  body[data-dw-theme="black"] .dw365-header-brand-icon,body[data-dw-theme="gray"] .dw365-header-brand-icon,body[data-dw-theme="sapphire"] .dw365-header-brand-icon,body[data-dw-theme="olive"] .dw365-header-brand-icon,body[data-dw-theme="rosewood"] .dw365-header-brand-icon{ text-shadow:0 1px 0 rgba(255,255,255,.15),0 -1px 0 rgba(0,0,0,.55)}
+  @media(max-width:380px){.dw365-header-brand{max-width:calc(100% - 116px);font-size:.68rem;gap:4px;padding:0 3px}}
+</style>
 </head>
 <body>
   <main>
@@ -517,6 +536,10 @@ body[data-dw-theme="rosewood"] #ministry-commentary-results .ministry-commentary
           <div id="dw-settings-status" class="status" role="status" aria-live="polite">Settings are saved automatically.</div>
         </section>
       </details>
+      <div class="dw365-header-brand" aria-label="Daily Word 365">
+        <span class="dw365-header-brand-icon" aria-hidden="true">✝</span>
+        <span class="dw365-header-brand-name">Daily Word 365</span>
+      </div>
       <button type="button" id="dw-wake-lock-toggle" class="dw365-wake-toggle" aria-pressed="false" title="Keep screen awake" aria-label="Keep screen awake">
         <span aria-hidden="true">◯</span><small>Screen</small>
       </button>
