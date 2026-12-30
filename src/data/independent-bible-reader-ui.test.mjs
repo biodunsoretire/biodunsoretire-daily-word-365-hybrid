@@ -115,7 +115,8 @@ test("continuous Bible audio replenishes the native queue until the end of the b
   assert.match(reader, /detail\.needMore&&activeAudioQueue/);
   assert.match(reader, /session\.service\.append\(\{queue:batch\}\)/);
   assert.match(reader, /session\.service\.refillFailed\(\)/);
-  assert.match(reader, /refillEnabled:mode==="continuous"/);
+  assert.match(reader, /const autoContinue = window\.DW365TtsControl\?\.getPreferences\?\.\(\)\.autoContinue !== false/);
+  assert.match(reader, /refillEnabled:continueAcrossChapters/);
   assert.match(reader, /nextChapterIndex:state\.chapters\.indexOf\(lastQueuedChapter\)\+1/);
   assert.match(reader, /function invalidateReaderAudio\(\)/);
   assert.match(reader, /audioQueueSession\+\+/);
