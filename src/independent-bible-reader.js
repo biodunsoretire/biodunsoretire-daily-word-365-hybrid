@@ -554,7 +554,7 @@ if (screen && !screen.dataset.independentReaderMounted) {
     activeAudioQueue=null;
     state.audioActive=false;
     state.audioPaused=false;
-    pause.textContent="Pause";
+
     clearSpeakingVerse();
     const service=window.Capacitor?.Plugins?.DailyWordTts;
     if(typeof service?.stop==="function")Promise.resolve(service.stop()).catch(()=>{});
@@ -713,8 +713,7 @@ if (screen && !screen.dataset.independentReaderMounted) {
   readVerse.addEventListener("click",()=>startAudio("verse"));
   readChapter.addEventListener("click",()=>startAudio("chapter"));
   readContinuous.addEventListener("click",()=>startAudio("continuous"));
-  pause.addEventListener("click",async()=>{const service=window.Capacitor?.Plugins?.DailyWordTts;if(!service||!state.audioActive)return;const sessionId=audioQueueSession;try{if(state.audioPaused){await service.resume();if(sessionId!==audioQueueSession)return;pause.textContent="Pause";}else{await service.pause();if(sessionId!==audioQueueSession)return;pause.textContent="Resume";}state.audioPaused=!state.audioPaused;}catch(error){if(sessionId===audioQueueSession)setStatus("Audio control failed: "+(error?.message||"unknown error"));}});
-  stop.addEventListener("click",async()=>{invalidateReaderAudio();setStatus("Bible audio stopped.");});
+
   window.addEventListener("dw365:screen-shown",event=>{if(event.detail?.screen==="bible"&&!state.rows.length)openPassage();});
   const ttsService=window.Capacitor?.Plugins?.DailyWordTts;
   if(typeof ttsService?.addListener==="function"){
