@@ -1,6 +1,16 @@
 name: Hybrid Android Debug Build
 
 on:
+  pull_request:
+    branches:
+      - release/v2.1.1-build606
+    paths:
+      - 'package.json'
+      - 'capacitor.config.ts'
+      - 'src/**'
+      - 'scripts/**'
+      - 'native-tts/**'
+      - '.github/workflows/android-debug.yml'
   workflow_dispatch:
     inputs:
       release_tag:
