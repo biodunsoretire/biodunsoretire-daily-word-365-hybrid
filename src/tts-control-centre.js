@@ -2,14 +2,15 @@
   "use strict";
   const plugin = window.Capacitor?.Plugins?.DailyWordTts || null;
   const STORAGE_KEY = "dw365-tts-preferences-v1";
-  const defaults = { rate: 1, pitch: 1, voice: "", language: "", repeatMode: "off" };
+  const defaults = { rate: 1, pitch: 1, voice: "", language: "", repeatMode: "off", autoContinue: true };
   const readPreferences = () => {
     try {
       const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
       return { ...defaults, ...saved,
         rate: Math.max(.5, Math.min(2, Number(saved.rate) || 1)),
         pitch: Math.max(.5, Math.min(2, Number(saved.pitch) || 1)),
-        repeatMode: ["off", "verse", "chapter", "all"].includes(saved.repeatMode) ? saved.repeatMode : "off"
+        repeatMode: ["off", "verse", "chapter", "all"].includes(saved.repeatMode) ? saved.repeatMode : "off",
+      autoContinue: saved.autoContinue !== false
       };
     } catch { return { ...defaults }; }
   };
@@ -27,7 +28,8 @@
       pitch: preferences.pitch,
       voice: preferences.voice,
       language: preferences.language || options.language || "en-US",
-      repeatMode: options.repeat ? "all" : preferences.repeatMode
+      repeatMode: options.repeat ? "all" : preferences.repeatMode,
+      autoContinue: preferences.autoContinue
     })
   };
   if (!plugin) return;
@@ -59,11 +61,13 @@
       <p class="dw365-tts-hint" id="dw365-tts-engine-note">Engine changes apply to the next playback session.</p>
       <label for="dw365-tts-voice">Voice and language</label>
       <select id="dw365-tts-voice"><option value="">Engine default voice</option></select>
+      <button type="button" id="dw365-tts-preview" class="dw365-tts-manage">Preview selected voice</button>
       <label for="dw365-tts-rate">Speech rate <output id="dw365-tts-rate-value">1.00×</output></label>
       <input id="dw365-tts-rate" type="range" min="0.5" max="2" step="0.05">
       <label for="dw365-tts-pitch">Pitch <output id="dw365-tts-pitch-value">1.00×</output></label>
       <input id="dw365-tts-pitch" type="range" min="0.5" max="2" step="0.05">
       <label for="dw365-tts-repeat">Repeat mode</label>
+      <label class="dw365-tts-check"><input id="dw365-tts-auto-continue" type="checkbox"> Auto-continue to the next chapter in continuous reading</label>
       <select id="dw365-tts-repeat">
         <option value="off">Off</option><option value="verse">Current verse</option>
         <option value="chapter">Current chapter</option><option value="all">Entire queue</option>
@@ -77,6 +81,7 @@
   const settings = $("dw365-tts-settings"), expand = $("dw365-tts-expand");
   const engineSelect = $("dw365-tts-engine"), voiceSelect = $("dw365-tts-voice");
   const rateInput = $("dw365-tts-rate"), pitchInput = $("dw365-tts-pitch"), repeatSelect = $("dw365-tts-repeat");
+  const previewButton = $("dw365-tts-preview"), autoContinueInput = $("dw365-tts-auto-continue");
   const rateValue = $("dw365-tts-rate-value"), pitchValue = $("dw365-tts-pitch-value");
   const setExpanded = value => {
     expanded = value; settings.hidden = !value; expand.setAttribute("aria-expanded", String(value));
@@ -88,7 +93,7 @@
   };
   const syncControls = () => {
     rateInput.value = String(preferences.rate); pitchInput.value = String(preferences.pitch);
-    repeatSelect.value = preferences.repeatMode; updateSliderLabels();
+    repeatSelect.value = preferences.repeatMode; autoContinueInput.checked = preferences.autoContinue !== false; updateSliderLabels();
   };
   const applyLiveSettings = async () => {
     if (!playback.active) return;
@@ -135,10 +140,12 @@
       status.textContent = state.paused ? "Paused" : (state.status || "Playing");
       toggle.textContent = state.paused ? "▶" : "Ⅱ";
       toggle.setAttribute("aria-label", state.paused ? "Resume audio" : "Pause audio");
+      previewButton.disabled = true;
       prev.disabled = Number(state.index || 0) <= 0;
       next.disabled = Number(state.index || 0) >= Number(state.queueSize || 0) - 1;
     } else if (state.status === "Stopped" || state.status === "Finished reading" || state.active === false) {
       dock.hidden = true;
+      previewButton.disabled = false;
     }
   };
   plugin.addListener?.("state", onState);
@@ -152,6 +159,18 @@
   expand.addEventListener("click", () => setExpanded(!expanded));
   $("dw365-tts-close").addEventListener("click", () => setExpanded(false));
   $("dw365-tts-manage").addEventListener("click", () => plugin.openEngineSettings().catch(error => { $("dw365-tts-engine-note").textContent = error?.message || "Android TTS settings could not be opened."; }));
+  previewButton.addEventListener("click", async () => {
+    previewButton.disabled = true;
+    try {
+      await plugin.previewVoice({ voice: preferences.voice, language: preferences.language || playback.language || "en-US", rate: preferences.rate, pitch: preferences.pitch });
+      $("dw365-tts-availability").textContent = "Voice preview started.";
+      setTimeout(() => { previewButton.disabled = Boolean(playback.active); }, 4500);
+    } catch (error) {
+      $("dw365-tts-availability").textContent = error?.message || "Voice preview could not be started.";
+      previewButton.disabled = Boolean(playback.active);
+    }
+  });
+  autoContinueInput.addEventListener("change", () => { preferences.autoContinue = autoContinueInput.checked; save(); });
   engineSelect.addEventListener("change", async () => {
     try {
       await plugin.setPreferredEngine({ packageName: engineSelect.value });
