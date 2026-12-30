@@ -9,6 +9,8 @@ import android.content.pm.PackageManager;
 import android.content.pm.ResolveInfo;
 import android.provider.Settings;
 import android.speech.tts.TextToSpeech;
+import android.speech.tts.UtteranceProgressListener;
+import java.util.Locale;
 import android.view.Window;
 import android.view.WindowManager;
 
@@ -305,6 +307,64 @@ public class DailyWordTtsPlugin extends Plugin {
             call.resolve(result);
         } catch (Exception error) {
             call.reject("Could not save the preferred text-to-speech engine.", error);
+        }
+    }
+
+    @PluginMethod
+    public void previewVoice(PluginCall call) {
+        if (BackgroundTtsService.hasActivePlayback()) {
+            call.reject("Stop current Bible audio before previewing another voice.");
+            return;
+        }
+        String preferred = getContext().getSharedPreferences("dw365_tts_prefs", Context.MODE_PRIVATE)
+                .getString("engine_package", "");
+        String voiceName = call.getString("voice", "");
+        String language = call.getString("language", "en-US");
+        float rate = Math.max(0.5f, Math.min(2.0f, (float) call.getDouble("rate", 1.0)));
+        float pitch = Math.max(0.5f, Math.min(2.0f, (float) call.getDouble("pitch", 1.0)));
+        final TextToSpeech[] holder = new TextToSpeech[1];
+        try {
+            TextToSpeech.OnInitListener listener = status -> {
+                TextToSpeech tts = holder[0];
+                if (status != TextToSpeech.SUCCESS || tts == null) {
+                    if (tts != null) tts.shutdown();
+                    call.reject("The selected engine could not start a voice preview.");
+                    return;
+                }
+                try {
+                    tts.setLanguage(Locale.forLanguageTag(language));
+                    tts.setSpeechRate(rate);
+                    tts.setPitch(pitch);
+                    if (voiceName != null && !voiceName.isEmpty() && tts.getVoices() != null) {
+                        for (android.speech.tts.Voice voice : tts.getVoices()) {
+                            if (voiceName.equals(voice.getName())) { tts.setVoice(voice); break; }
+                        }
+                    }
+                    tts.setOnUtteranceProgressListener(new UtteranceProgressListener() {
+                        @Override public void onStart(String utteranceId) { }
+                        @Override public void onDone(String utteranceId) { tts.shutdown(); }
+                        @Override public void onError(String utteranceId) { tts.shutdown(); }
+                    });
+                    int result = tts.speak("This is a voice preview from Daily Word 365.",
+                            TextToSpeech.QUEUE_FLUSH, null, "dw365-voice-preview");
+                    if (result == TextToSpeech.ERROR) {
+                        tts.shutdown();
+                        call.reject("The selected voice could not speak the preview.");
+                    } else {
+                        JSObject response = new JSObject();
+                        response.put("started", true);
+                        call.resolve(response);
+                    }
+                } catch (Exception error) {
+                    tts.shutdown();
+                    call.reject("Voice preview failed.", error);
+                }
+            };
+            holder[0] = preferred != null && !preferred.trim().isEmpty()
+                    ? new TextToSpeech(getContext(), listener, preferred.trim())
+                    : new TextToSpeech(getContext(), listener);
+        } catch (Exception error) {
+            call.reject("Could not start the selected voice preview.", error);
         }
     }
 
