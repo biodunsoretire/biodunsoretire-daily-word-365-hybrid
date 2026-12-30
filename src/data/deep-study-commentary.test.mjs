@@ -44,5 +44,7 @@ test("only exact John Gill and Matthew Henry Public Domain Mark records pass", (
   assert.equal(isPublicDomainCommentaryRecord({ id:"matthew-henry", licenseUrl, sha256:henryHash }, "matthew-henry"), true);
   assert.equal(isPublicDomainCommentaryRecord({ id:"john-gill", licenseUrl:"https://example.com/", sha256:johnHash }, "john-gill"), false);
   assert.equal(isPublicDomainCommentaryRecord({ id:"john-gill", licenseUrl, sha256:"changed" }, "john-gill"), false);
-  assert.equal(isPublicDomainCommentaryRecord({ id:"other", licenseUrl, sha256:johnHash }, "john-gill"), false);
+  assert.equal(isPublicDomainCommentaryRecord({ id:"other", licenseUrl, sha256:johnHash, textDirection:"ltr" }, "john-gill"), false);
+  assert.equal(isPublicDomainCommentaryRecord({ id:"john-gill", licenseUrl, sha256:johnHash, textDirection:"rtl" }, "john-gill"), false);
+  assert.equal(isPublicDomainCommentaryRecord({ id:"john-gill", licenseUrl, sha256:johnHash, textDirection:"ltr" }, "john-gill"), true);
 });
