@@ -74,6 +74,10 @@ test("TTS control centre can reset the preferred engine to the phone system defa
   assert.match(controller, /result\.resetVerified/);
   assert.match(controller, /dw365-tts-reset-engine/);
   assert.match(controller, /plugin\.resetPreferredEngine\(\)/);
+  assert.match(controller, /preferences\.rate = defaults\.rate/);
+  assert.match(controller, /preferences\.pitch = defaults\.pitch/);
+  assert.match(controller, /syncControls\(\)/);
+  assert.match(controller, /Restore all TTS voice settings to defaults/);
   assert.match(controller, /Reset complete\. New playback will use the phone's default TTS engine\./);
 });
 
