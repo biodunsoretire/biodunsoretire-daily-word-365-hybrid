@@ -46,6 +46,9 @@ if (!activity.includes("registerPlugin(DailyWordTtsPlugin.class)")) {
 
 const manifestUrl = new URL("app/src/main/AndroidManifest.xml", android);
 let manifest = await readFile(manifestUrl, "utf8");
+if (!manifest.includes('android.intent.action.TTS_SERVICE')) {
+  manifest = manifest.replace(/(<manifest[^>]*>)/, '$1\\n    <queries>\\n        <intent><action android:name="android.intent.action.TTS_SERVICE" /></intent>\\n    </queries>');
+}
 const permissions = [
   "android.permission.FOREGROUND_SERVICE",
   "android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK",
