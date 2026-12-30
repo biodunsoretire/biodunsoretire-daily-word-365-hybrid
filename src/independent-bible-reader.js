@@ -680,8 +680,21 @@ if (screen && !screen.dataset.independentReaderMounted) {
   }
   book.addEventListener("change",()=>{void openPassage(book.value,1,1);setTimeout(()=>openPicker(chapter),80);});
   book.addEventListener("change",syncGospelPlaylist);
-  chapter.addEventListener("change",()=>{void openPassage(state.book,Number(chapter.value),1);setTimeout(()=>openPicker(verse),100);});
-  verse.addEventListener("change",()=>selectVerse(Number(verse.value)));
+
+  function handleChapterSelection(){
+    const selected=Number(chapter.value);
+    if(!selected)return;
+    void openPassage(state.book,selected,1);
+    setTimeout(()=>openPicker(verse),100);
+  }
+  function handleVerseSelection(){
+    const selected=Number(verse.value);
+    if(selected>0)selectVerse(selected);
+  }
+  chapter.addEventListener("change",handleChapterSelection);
+  chapter.addEventListener("dw365:reselect",handleChapterSelection);
+  verse.addEventListener("change",handleVerseSelection);
+  verse.addEventListener("dw365:reselect",handleVerseSelection);
   layout.addEventListener("change",()=>{state.layout=layout.value;openPassage(state.book,state.chapter,state.verse);});
   previous.addEventListener("click",()=>{const index=state.chapters.indexOf(state.chapter);openPassage(state.book,state.chapters[Math.max(0,index-1)]||state.chapter,1);});
   next.addEventListener("click",()=>{const index=state.chapters.indexOf(state.chapter);openPassage(state.book,state.chapters[Math.min(state.chapters.length-1,index+1)]||state.chapter,1);});
