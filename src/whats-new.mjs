@@ -79,6 +79,8 @@ import { shouldShowWhatsNew, WHATS_NEW_STORAGE_KEY } from "./data/whats-new-stat
 
       if (versionLabel) versionLabel.textContent = display;
       if (modalVersion) modalVersion.textContent = display;
+      const updateVersion = $("dw365-update-version");
+      if (updateVersion) updateVersion.textContent = display;
 
       if (shouldShowWhatsNew(installedVersion, readSeenVersion())) {
         showWhatsNew(false);
