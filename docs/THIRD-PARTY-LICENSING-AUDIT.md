@@ -62,17 +62,17 @@ The corrected dependency-audit workflow completed successfully on the licensing 
 
 **Interpretation:** the npm graph is now locked and its package licence files are collected into the APK's generated `THIRD-PARTY-NOTICES.md`. The runtime Maven graph is Apache-2.0 covered and the Apache text is included. The 33 POM entries without licence declarations are confined to the Gradle build-tool graph, not the APK runtime closure; classify and verify those build-only tools before treating the build environment audit as complete. The Gradle/Android toolchain still needs a reproducible version baseline.
 
-### Preliminary upstream licence classification of the 33 build-tool coordinates
+### Upstream licence classification of the 33 build-tool coordinates
 
-A cross-check against the upstream project licence register and Apache Maven dependency catalogues gives the following preliminary project-level classifications for the 33 POM entries without embedded licence declarations. These coordinates occur in the Gradle build-tool graph, not the Android runtime closure:
+The dependency-audit artifact for run 52850258400 confirms all 33 POM entries without embedded licence declarations belong to the Gradle build-tool graph. The sole additional POM omission is the Android runtime coordinate `com.google.guava:listenablefuture:1.0`. The exact missing-POM coordinates and preliminary upstream project-level classifications are:
 
-- **Apache-2.0:** Google AutoValue annotations, Gson, Guava/failureaccess/listenablefuture, Jimfs, Eclipse FastInfoset, Apache Commons Codec/IO/Logging/Compress/Lang, and Apache HttpComponents Client/Core/MIME.
-- **BSD-3-Clause:** Protocol Buffers Java and protobuf-java-util.
-- **MIT:** SLF4J API.
-- **Eclipse Distribution License 1.0:** istack-commons-runtime, Jakarta Activation API and Jakarta XML Bind API.
-- **CDDL 1.1 OR GPL-2.0 with Classpath Exception:** JAXB runtime and TXW2.
+- **Apache-2.0:** `com.google.auto.value:auto-value-annotations:1.6.2`; `com.google.code.gson:gson:2.8.0`, `2.8.5`; `com.google.guava:failureaccess:1.0.2`, `guava:18.0`, `guava:27.0.1-jre`, `guava:32.0.1-jre`, `guava:33.3.1-jre`, `guava:33.4.0-jre`, `listenablefuture:9999.0-empty-to-avoid-conflict-with-guava`; `com.google.jimfs:jimfs:1.1`; `com.sun.xml.fastinfoset:FastInfoset:1.2.16`; `commons-codec:commons-codec:1.11`, `1.17.1`; `commons-io:commons-io:2.16.1`; `commons-logging:commons-logging:1.2`; `org.apache.commons:commons-compress:1.27.1`, `commons-lang3:3.16.0`; and Apache HttpComponents `httpclient:4.5.14`, `httpclient:4.5.6`, `httpcore:4.4.16`, `httpmime:4.5.6`.
+- **BSD-3-Clause:** `com.google.protobuf:protobuf-java:3.19.3`, `3.22.3`, `3.25.5`; and `protobuf-java-util:3.22.3`, `3.25.5`.
+- **Eclipse Distribution License 1.0:** `com.sun.istack:istack-commons-runtime:3.0.8`; `jakarta.activation:jakarta.activation-api:1.2.1`; and `jakarta.xml.bind:jakarta.xml.bind-api:2.3.2`.
+- **CDDL 1.1 / GPL-2.0 with Classpath Exception:** `org.glassfish.jaxb:jaxb-runtime:2.3.2` and `org.glassfish.jaxb:txw2:2.3.2`.
+- **MIT:** `org.slf4j:slf4j-api:1.7.30`.
 
-This classification is a useful upstream cross-check, not a substitute for retaining the exact licence text for each resolved artifact version. The build-tool graph is not bundled in the APK; the app's runtime notice set remains based on the separately resolved runtime closure. Recheck the exact Gradle/AGP toolchain versions and their transitive graph whenever the build environment changes.
+The runtime omission `com.google.guava:listenablefuture:1.0` is an Apache-2.0 Guava project artifact and is separately included in the generated runtime notice set. The build-tool coordinates are not bundled in the APK; nevertheless, retain this inventory and verify the exact upstream licence files for each selected version before treating the source-build toolchain as fully audited. These are upstream project-level classifications, not a legal compatibility opinion or a substitute for exact version licence-text retention.
 
 Upstream references: [Google R8 third-party library licence register](https://r8.googlesource.com/r8.git/+/0f1f4f79a2045f0c5b5dcb92c7c9b23f62c3a746/LIBRARY-LICENSE); [Apache Maven dependency catalogue for HttpComponents and Commons libraries](https://maven.apache.org/plugins/maven-javadoc-plugin/dependencies.html); [Apache Commons dependency catalogue](https://maven.apache.org/components/plugins/maven-changes-plugin/dependencies.html).
 
