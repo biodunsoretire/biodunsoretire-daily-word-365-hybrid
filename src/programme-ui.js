@@ -191,11 +191,12 @@ async function playPlanReaderAudio(repeat) {
   if(policy&&!policy.allowed){status.textContent=policy.reason;return;}
   const reading = activePlanReference;
   try {
-    await planAudioPlugin.start({
+    const audioOptions = {
       queue: activePlanVerses.map(row => ({ verse: row.verse, text: row.text, label: `${reading.name} ${reading.c}:${row.verse}` })),
       rate: 1.0, voice: "", language: "en-US", repeat: !!repeat,
       title: "Daily Word 365 · Reading Plan", context: "reading-plan", refillEnabled: false
-    });
+    };
+    await planAudioPlugin.start(window.DW365TtsControl?.withPreferences(audioOptions) || audioOptions);
     planAudioPaused = false;
     $("plan-reader-pause").textContent = "Pause";
     status.textContent = repeat ? "Reading-plan audio started · Repeat mode" : "Reading-plan audio started";
