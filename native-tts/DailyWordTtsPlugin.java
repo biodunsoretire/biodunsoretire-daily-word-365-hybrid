@@ -320,8 +320,8 @@ public class DailyWordTtsPlugin extends Plugin {
                 .getString("engine_package", "");
         String voiceName = call.getString("voice", "");
         String language = call.getString("language", "en-US");
-        float rate = Math.max(0.5f, Math.min(2.0f, (float) call.getDouble("rate", 1.0)));
-        float pitch = Math.max(0.5f, Math.min(2.0f, (float) call.getDouble("pitch", 1.0)));
+        float rate = Math.max(0.5f, Math.min(2.0f, (float) call.getData().optDouble("rate", 1.0)));
+        float pitch = Math.max(0.5f, Math.min(2.0f, (float) call.getData().optDouble("pitch", 1.0)));
         final TextToSpeech[] holder = new TextToSpeech[1];
         try {
             TextToSpeech.OnInitListener listener = status -> {
