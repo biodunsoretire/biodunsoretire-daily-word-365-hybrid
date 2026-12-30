@@ -31,6 +31,9 @@ public class BackgroundTtsService extends Service implements TextToSpeech.OnInit
     public static final String ACTION_STOP = "io.github.biodunsoretire.dailyword365hybrid.tts.STOP";
     public static final String ACTION_APPEND = "io.github.biodunsoretire.dailyword365hybrid.tts.APPEND";
     public static final String ACTION_REFILL_FAILED = "io.github.biodunsoretire.dailyword365hybrid.tts.REFILL_FAILED";
+    public static final String ACTION_UPDATE_SETTINGS = "io.github.biodunsoretire.dailyword365hybrid.tts.UPDATE_SETTINGS";
+    public static final String ACTION_NAVIGATE = "io.github.biodunsoretire.dailyword365hybrid.tts.NAVIGATE";
+    public static final String ACTION_SET_REPEAT = "io.github.biodunsoretire.dailyword365hybrid.tts.SET_REPEAT";
     private static final String CHANNEL_ID = "dw365_hybrid_background_tts";
     private static final int NOTIFICATION_ID = 36511;
     private static final String TAG = "DailyWordTTS";
@@ -46,6 +49,8 @@ public class BackgroundTtsService extends Service implements TextToSpeech.OnInit
     private int currentOffset = 0;
     private int utteranceBaseOffset = 0;
     private String currentText = "";
+    private String activeUtteranceId = "";
+    private String repeatMode = "off";
     private String voiceName = "";
     private String languageTag = "en-US";
     private String title = "Daily Word 365";
@@ -115,21 +120,36 @@ public class BackgroundTtsService extends Service implements TextToSpeech.OnInit
         engine.setOnUtteranceProgressListener(new UtteranceProgressListener() {
             @Override public void onStart(String utteranceId) { }
             @Override public void onDone(String utteranceId) {
-                if (paused || stopping) return;
-                index++;
-                currentOffset = 0;
+                if (paused || stopping || !utteranceId.equals(activeUtteranceId)) return;
+                activeUtteranceId = "";
+                if ("verse".equals(repeatMode)) {
+                    currentOffset = 0;
+                } else if ("chapter".equals(repeatMode) && index >= 0 && index < queue.size()) {
+                    SpeechItem current = queue.get(index);
+                    int next = index + 1;
+                    if (next >= queue.size() || !sameChapter(current, queue.get(next))) {
+                        while (index > 0 && sameChapter(current, queue.get(index - 1))) index--;
+                    } else {
+                        index = next;
+                    }
+                    currentOffset = 0;
+                } else {
+                    index++;
+                    currentOffset = 0;
+                }
                 currentText = "";
                 beginCurrent();
             }
             @Override public void onError(String utteranceId) {
-                if (paused || stopping) return;
+                if (paused || stopping || !utteranceId.equals(activeUtteranceId)) return;
+                activeUtteranceId = "";
                 index++;
                 currentOffset = 0;
                 currentText = "";
                 beginCurrent();
             }
             @Override public void onRangeStart(String utteranceId, int start, int end, int frame) {
-                if (!paused && !stopping) currentOffset = utteranceBaseOffset + Math.max(0, start);
+                if (!paused && !stopping && utteranceId.equals(activeUtteranceId)) currentOffset = utteranceBaseOffset + Math.max(0, start);
             }
         });
     }
@@ -166,6 +186,12 @@ public class BackgroundTtsService extends Service implements TextToSpeech.OnInit
             if (index >= queue.size()) finishPlayback();
         } else if (ACTION_STOP.equals(action)) {
             stopPlayback();
+        } else if (ACTION_UPDATE_SETTINGS.equals(action)) {
+            updatePlaybackSettings(intent);
+        } else if (ACTION_NAVIGATE.equals(action)) {
+            navigate(intent.getStringExtra("direction"));
+        } else if (ACTION_SET_REPEAT.equals(action)) {
+            setRepeatMode(intent.getStringExtra("mode"));
         }
         return START_STICKY;
     }
@@ -280,9 +306,57 @@ public class BackgroundTtsService extends Service implements TextToSpeech.OnInit
         acquireWakeLock();
         updateNotification("Reading " + item.label);
         String utteranceId = "dw365-" + index + "-" + System.nanoTime();
+        activeUtteranceId = utteranceId;
         engine.setSpeechRate(rate);
         engine.setPitch(pitch);
         engine.speak(remaining, TextToSpeech.QUEUE_FLUSH, null, utteranceId);
+    }
+
+
+    private static boolean sameChapter(SpeechItem first, SpeechItem second) {
+        return first != null && second != null
+                && first.chapter == second.chapter
+                && first.book.equalsIgnoreCase(second.book);
+    }
+
+    private void updatePlaybackSettings(Intent intent) {
+        rate = clamp(intent.getFloatExtra("rate", rate), 0.5f, 2.0f);
+        pitch = clamp(intent.getFloatExtra("pitch", pitch), 0.5f, 2.0f);
+        String requestedVoice = intent.getStringExtra("voice");
+        if (requestedVoice != null) voiceName = safe(requestedVoice);
+        languageTag = safeOr(intent.getStringExtra("language"), languageTag);
+        if (engine == null || !initialized) return;
+        if (!paused && !stopping && index < queue.size()) {
+            activeUtteranceId = "";
+            engine.stop();
+            configureVoice();
+            beginCurrent();
+        } else {
+            configureVoice();
+        }
+    }
+
+    private void navigate(String direction) {
+        if (queue.isEmpty() || stopping) return;
+        int target = "previous".equalsIgnoreCase(direction) ? index - 1 : index + 1;
+        target = Math.max(0, Math.min(queue.size() - 1, target));
+        if (target == index) return;
+        activeUtteranceId = "";
+        if (engine != null) engine.stop();
+        index = target;
+        currentOffset = 0;
+        currentText = "";
+        if (!paused) beginCurrent();
+        else updateNotification("Paused · " + queue.get(index).label);
+    }
+
+    private void setRepeatMode(String mode) {
+        String selected = safeOr(mode, "off").toLowerCase(Locale.ROOT);
+        if (!"off".equals(selected) && !"verse".equals(selected)
+                && !"chapter".equals(selected) && !"all".equals(selected)) selected = "off";
+        repeatMode = selected;
+        repeat = "all".equals(selected);
+        broadcastState(currentStatus, !stopping && !queue.isEmpty());
     }
 
     private void requestMoreChapters() {
@@ -301,6 +375,7 @@ public class BackgroundTtsService extends Service implements TextToSpeech.OnInit
     private void pausePlayback() {
         if (stopping || queue.isEmpty()) return;
         paused = true;
+        activeUtteranceId = "";
         if (engine != null) engine.stop();
         releaseWakeLock();
         updateNotification("Paused");
@@ -316,6 +391,7 @@ public class BackgroundTtsService extends Service implements TextToSpeech.OnInit
     private void stopPlayback() {
         stopping = true;
         paused = false;
+        activeUtteranceId = "";
         if (engine != null) engine.stop();
         releaseWakeLock();
         queue.clear();
@@ -412,6 +488,13 @@ public class BackgroundTtsService extends Service implements TextToSpeech.OnInit
         state.putExtra("book", current == null ? "" : current.book);
         state.putExtra("chapter", current == null ? 0 : current.chapter);
         state.putExtra("verse", current == null ? 0 : current.verse);
+        state.putExtra("index", index);
+        state.putExtra("queueSize", queue.size());
+        state.putExtra("rate", rate);
+        state.putExtra("pitch", pitch);
+        state.putExtra("voice", voiceName);
+        state.putExtra("language", languageTag);
+        state.putExtra("repeatMode", repeatMode);
         sendBroadcast(state);
     }
 
