@@ -167,7 +167,7 @@
   prev.addEventListener("click", () => plugin.navigate({ direction: "previous" }).catch(error => { status.textContent = error?.message || "Previous verse unavailable."; }));
   next.addEventListener("click", () => plugin.navigate({ direction: "next" }).catch(error => { status.textContent = error?.message || "Next verse unavailable."; }));
   $("dw365-tts-stop").addEventListener("click", () => plugin.stop().catch(() => {}));
-  expand.addEventListener("click", () => setExpanded(!expanded));
+  expand.addEventListener("click", () => { const opening = !expanded; setExpanded(opening); if (opening && !enginesLoaded) void refreshEngines(); });
   launcher.addEventListener("click", () => { setExpanded(true); if (!enginesLoaded) void refreshEngines(); });
   $("dw365-tts-close").addEventListener("click", () => setExpanded(false));
   $("dw365-tts-manage").addEventListener("click", () => plugin.openEngineSettings().catch(error => { $("dw365-tts-engine-note").textContent = error?.message || "Android TTS settings could not be opened."; }));
