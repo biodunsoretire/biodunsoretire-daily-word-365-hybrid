@@ -199,13 +199,6 @@ async function playPlanReaderAudio(repeat) {
     status.textContent = repeat ? "Reading-plan audio started · Repeat mode" : "Reading-plan audio started";
   } catch (error) { status.textContent = "Could not start audio: " + (error?.message || "native service unavailable"); }
 }
-async function togglePlanReaderPause() {
-  if (!planAudioPlugin) return;
-  try {
-    if (planAudioPaused) { await planAudioPlugin.resume(); planAudioPaused = false; $("plan-reader-pause").textContent = "Pause"; }
-    else { await planAudioPlugin.pause(); planAudioPaused = true; $("plan-reader-pause").textContent = "Resume"; }
-  } catch (error) { $("plan-reader-status").textContent = "Audio control failed: " + (error?.message || "unknown error"); }
-}
 
 function renderPlan() {
   $("plan-day-label").textContent = `Day ${planDay} of 365`;
@@ -365,7 +358,6 @@ if(planAudioPlugin?.addListener)planAudioPlugin.addListener("state",state=>{
   }
  }
 
- if(state.status==="Stopped"||state.status==="Finished reading")$("plan-reader-pause").textContent="Pause";
 });
 
 syncPlanSticky();
