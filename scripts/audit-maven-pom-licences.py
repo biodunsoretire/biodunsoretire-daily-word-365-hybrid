@@ -22,7 +22,7 @@ def coordinates(path):
         if "+---" not in line and "\\---" not in line:
             continue
         # Gradle may print requested -> selected. Audit the selected version.
-        part = line.split("->")[-1].strip().split()[0] if "->" in line else line.split("+---")[-1].split("\\\\---")[-1].strip().split()[0]
+        part = re.split(r"(?:\\+---|\\\\---)\\s+", line)[-1].strip()\n        if "->" in part:\n            part = part.split("->")[-1].strip()\n        part = part.split()[0]
         m = COORD.search(part)
         if m:
             found.add(tuple(m.groups()))
