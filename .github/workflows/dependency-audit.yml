@@ -37,6 +37,8 @@ jobs:
         run: npm install --no-audit --no-fund
       - name: Record npm dependency tree and declared licences
         run: node scripts/audit-npm-dependencies.mjs
+      - name: Build web assets required by Capacitor
+        run: npm run build
       - name: Generate Android project and install DW365 native plugins
         run: |
           npx cap add android
