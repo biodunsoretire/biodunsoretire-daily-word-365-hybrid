@@ -32,7 +32,7 @@ Its report artifact is evidence for the exact CI run only. It does not pin futur
 - IBO, HAU, LXX, LXXEXT and BLI: retain their respective CC BY-SA or CC BY terms, required attribution, change notices and ShareAlike obligations.
 - WEY, LSG, OST, HEB, GRK and LAT: use only the exact editions and territorial rights basis recorded in the provenance register; do not generalise clearance to other editions.
 - **YOR has been removed from the app because of copyright restrictions.** It is not an included or cleared Hybrid translation and must not be represented as one in release notices or the generated resource inventory. OYCB is a distinct edition and must not be confused with YOR.
-- Dictionaries, commentaries, Strong's/lexicon data, fonts, icons, audio, images and other assets require their own source and licence evidence. Scripture permission does not clear accompanying apparatus or media.
+- ISBE resources are identified by the project owner as the **public-domain edition preceding Karr's revised work**. The resource inventory must name this pre-Karr edition and must not attribute the app's text to Karr's revision; confirm the packaged transcription/headings match that edition.\n- Dictionaries, commentaries, Strong's/lexicon data, fonts, icons, audio, images and other assets require their own source and licence evidence. Scripture permission does not clear accompanying apparatus or media.
 
 ## Required release evidence
 
