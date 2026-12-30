@@ -3,7 +3,7 @@ name: Generate and verify reproducible npm lockfile
 on:
   push:
     branches:
-      - licensing/gpl-3.0-or-later
+      - licensing/gpl-3.0-or-later-v2.1.6
     paths:
       - package.json
       - .github/workflows/npm-lockfile.yml
@@ -19,7 +19,7 @@ jobs:
       - name: Check out licensing branch
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
-          ref: licensing/gpl-3.0-or-later
+          ref: licensing/gpl-3.0-or-later-v2.1.6
       - name: Set up Node.js 24
         uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
@@ -39,7 +39,7 @@ jobs:
               git config user.name "github-actions[bot]"
               git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
               git commit -m "Lock npm dependency versions for reproducible builds"
-              git push origin HEAD:licensing/gpl-3.0-or-later
+              git push origin HEAD:licensing/gpl-3.0-or-later-v2.1.6
             else
               echo "The committed npm lockfile is already current."
             fi
