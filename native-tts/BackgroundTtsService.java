@@ -432,13 +432,15 @@ public class BackgroundTtsService extends Service implements TextToSpeech.OnInit
     private Notification buildNotification(String status) {
         Notification.Builder builder = Build.VERSION.SDK_INT >= Build.VERSION_CODES.O
                 ? new Notification.Builder(this, CHANNEL_ID) : new Notification.Builder(this);
-        builder.setSmallIcon(getApplicationInfo().icon)
+        int appIcon = getApplicationInfo().icon;
+        builder.setSmallIcon(appIcon != 0 ? appIcon : android.R.drawable.ic_media_play)
                 .setContentTitle(title)
                 .setContentText(status)
                 .setOnlyAlertOnce(true)
                 .setOngoing(!stopping)
                 .setCategory(Notification.CATEGORY_TRANSPORT)
-                .setVisibility(Notification.VISIBILITY_PUBLIC);
+                .setVisibility(Notification.VISIBILITY_PUBLIC)
+                .setShowWhen(false);
         if (paused) {
             builder.addAction(new Notification.Action.Builder(android.R.drawable.ic_media_play,
                     "Resume", actionIntent(ACTION_RESUME, 2)).build());
@@ -448,6 +450,12 @@ public class BackgroundTtsService extends Service implements TextToSpeech.OnInit
         }
         builder.addAction(new Notification.Action.Builder(android.R.drawable.ic_menu_close_clear_cancel,
                 "Stop", actionIntent(ACTION_STOP, 3)).build());
+        // Keep the foreground-service notification visible as a media transport control,
+        // independently of the in-app floating playback dock.
+        builder.setStyle(new Notification.MediaStyle().setShowActionsInCompactView(0, 1));
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            builder.setForegroundServiceBehavior(Notification.FOREGROUND_SERVICE_IMMEDIATE);
+        }
         return builder.build();
     }
 
