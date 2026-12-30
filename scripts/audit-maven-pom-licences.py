@@ -54,7 +54,7 @@ with concurrent.futures.ThreadPoolExecutor(max_workers=12) as pool:
     results = list(pool.map(inspect, sorted(all_items)))
 for row in results:
     row["graphs"] = sorted(all_items[tuple(row["coordinate"].split(":"))])
-(ROOT / "maven-pom-licences.json").write_text(json.dumps(results, indent=2) + "\\n")
+(ROOT / "maven-pom-licences.json").write_text(json.dumps(results, indent=2) + "\n")
 summary = {
     "coordinates_checked": len(results),
     "pom_found": sum(x["pom_found"] for x in results),
@@ -62,5 +62,5 @@ summary = {
     "missing_pom": [x["coordinate"] for x in results if not x["pom_found"]],
     "pom_without_license": [x["coordinate"] for x in results if x["pom_found"] and not x["licenses"]],
 }
-(ROOT / "maven-pom-licence-summary.json").write_text(json.dumps(summary, indent=2) + "\\n")
+(ROOT / "maven-pom-licence-summary.json").write_text(json.dumps(summary, indent=2) + "\n")
 print(json.dumps(summary, indent=2))
