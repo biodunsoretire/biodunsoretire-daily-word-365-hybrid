@@ -376,7 +376,7 @@ import { BOOKS, getReaderVerseCount } from "./data/programme-365.mjs";
     const policy=window.DailyWordHybridReader?.getTranslationAudioPolicy?.();
     if(policy&&!policy.allowed){status.textContent=policy.reason;return;}
     try {
-      await audioPlugin.start({
+      const audioOptions = {
         queue: activeVerses.filter(row => row.verse).map(row => ({
           text: Number(row.verse) === 1 ? "Now reading " + activeContext.book + ", Chapter " + activeContext.chapter + ". " + row.text : row.text,
           label: activeContext.book + " " + activeContext.chapter + ":" + row.verse,
@@ -391,7 +391,8 @@ import { BOOKS, getReaderVerseCount } from "./data/programme-365.mjs";
         title: "Daily Word 365 · Deep Study",
         context: "deep-study",
         refillEnabled: false
-      });
+      };
+      await audioPlugin.start(window.DW365TtsControl?.withPreferences(audioOptions) || audioOptions);
       audioActive = true;
       audioPaused = false;
       pauseAudio.textContent = "Pause";
