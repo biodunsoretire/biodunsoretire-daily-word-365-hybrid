@@ -7,7 +7,7 @@ This register supplements [translation provenance](TRANSLATION-PROVENANCE.md) an
 ## Repository and build findings
 
 - The root `package.json` directly declares `@capacitor/android ^9.2.0`, `@capacitor/core ^9.2.0`, `@capacitor/local-notifications ^9.0.0`, `@capacitor/cli ^9.2.0` and `typescript ^5.9.3`.
-- **No package-lock.json or npm-shrinkwrap.json is committed.** Therefore exact npm versions and the transitive npm dependency closure are not pinned in source control. The current build uses `npm install`, which resolves semver ranges at build time.
+- A committed npm `package-lock.json` (lockfile version 3; 96 package records including the root project) was generated on this licensing branch at commit `958ff68` after a clean `npm ci` verification. The Android build and dependency-audit workflows now use `npm ci`, not floating `npm install`. The lockfile pins the resolved npm graph; continue to review its upstream licence texts and regenerate it deliberately when dependencies are upgraded.
 - The Android platform directory is intentionally generated in CI by `npx cap add android`; there are no committed Gradle build files or Gradle wrapper to inspect in the source tree. Its Android Gradle Plugin, Gradle wrapper, AndroidX/Capacitor Maven dependencies and their transitive closure must be collected from the generated project.
 - The native TTS service uses Android framework APIs, Android `TextToSpeech`, `Notification`, `PowerManager`, and `org.json`. The Capacitor plugin imports `androidx.core.content.ContextCompat` and Capacitor plugin APIs. The actual resolved AndroidX and Capacitor artifacts still require the generated Gradle report.
 - The Android build workflow uses GitHub Actions: `actions/checkout@v4`, `actions/setup-node@v4`, `actions/setup-java@v4`, `android-actions/setup-android@v3`, and `actions/upload-artifact@v4`. These are workflow dependencies, not APK runtime libraries; their own terms and pinned commit SHAs should be reviewed separately.
@@ -26,7 +26,7 @@ A dedicated workflow, `.github/workflows/dependency-audit.yml`, now resolves the
 2. Gradle `debugCompileClasspath` and `debugRuntimeClasspath` dependency reports;
 3. Gradle buildscript/plugin dependencies.
 
-Its report artifact is evidence for the exact CI run only. It does not pin future builds. A committed npm lockfile and a repeatable Gradle/Android toolchain baseline remain required before the dependency audit can be considered reproducible. Any package with missing, ambiguous, custom, dual or incompatible licence metadata must be manually checked against its upstream licence text and actual use.
+Its report artifact is evidence for the exact CI run only. The committed npm lockfile now pins the npm graph, but the generated Gradle/Android toolchain is still not pinned to a fully reproducible baseline. Any package with missing, ambiguous, custom, dual or incompatible licence metadata must be manually checked against its upstream licence text and actual use.
 
 ## Known content boundaries
 
@@ -49,7 +49,7 @@ The corrected dependency-audit workflow completed successfully on the licensing 
 - The generated Gradle build-tool graph contains 143 coordinates; 33 have no licence declared in their POM. These are currently identified in the build environment graph, not as Android runtime packages, but still need classification and upstream licence verification.
 - The compile graph contains 72 coordinates, all with POM licence declarations.
 
-**Interpretation:** collection automation now works and the artifact is useful evidence. It is not dependency clearance. Manually verify the one runtime item and the 33 build-tool entries, distinguish distributed runtime code from build-only tools, preserve required notices, and pin npm dependency resolution plus the generated Android/Gradle toolchain. The repository still lacks a committed `package-lock.json`; this run resolved versions at audit time only.
+**Interpretation:** collection automation works and the artifact is useful evidence, not dependency clearance. Manually verify the one runtime item and the 33 build-tool entries, distinguish distributed runtime code from build-only tools, preserve required notices, and pin the generated Android/Gradle toolchain. The npm graph is now locked; the earlier audit run predates that lockfile and must be refreshed against the locked installation.
 
 ## Required release evidence
 
@@ -73,7 +73,7 @@ The generated audit workflow completed successfully on 2026-12-30. Its artifact 
 - Every entry had a package-declared licence field. Reported identifiers: MIT (72), ISC (9), BlueOak-1.0.0 (8), Apache-2.0 (3), Unlicense (2), 0BSD (1).
 - Resolved direct packages in this run: `@capacitor/android 9.2.1`, `@capacitor/cli 9.2.1`, `@capacitor/core 9.2.1`, `@capacitor/local-notifications 9.0.1`, `typescript 5.9.3`.
 - These are package metadata declarations, not yet independently verified licence texts. Blue Oak entries and any packages with non-SPDX/ambiguous expressions need manual review.
-- No lockfile is committed, so this graph is a snapshot, not a reproducible dependency lock.
+- At the time of this initial audit snapshot no lockfile existed; the later licensing-branch commit added `package-lock.json` and verified it with `npm ci`.
 
 ### Generated Android/Gradle graph
 
@@ -87,7 +87,7 @@ The generated audit workflow completed successfully on 2026-12-30. Its artifact 
 
 1. Capture selected/resolved artifacts and their POM licence declarations (not every evicted version printed in dependency paths).
 2. Independently review each licence and required notice; flag missing, ambiguous, custom, dual and copyleft licences.
-3. Pin npm resolution with a reviewed lockfile and pin the generated Android/Gradle toolchain to reproducible versions.
+3. Review the committed npm lockfile and pin the generated Android/Gradle toolchain to reproducible versions.
 4. Re-run the audit after pinning and compare the generated graph with the APK's actual packaged libraries.
 
 The successful workflow proves that the inventory collection works. It does **not** prove that every dependency is cleared for redistribution or that the Android dependency audit is complete.
