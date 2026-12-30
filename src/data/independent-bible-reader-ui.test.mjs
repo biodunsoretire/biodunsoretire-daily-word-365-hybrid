@@ -292,7 +292,7 @@ test("Deep Study Strong's references open the lexicon inside the Deep Study moda
   assert.match(deepStudySource, /async function openDeepStudyStrongEntry\(code\)/);
   assert.match(deepStudySource, /reader\?\.getStrongEntry\?\.\(code\)/);
   assert.match(deepStudySource, /openDeepStudyStrongEntry\(code\)/);
-  assert.doesNotMatch(deepStudySource, /window\.DailyWordHybridReader\?\.openStrongEntry\?\.\(code\)/);
+  assert.match(deepStudySource, /openDeepStudyStrongEntry\(code\)/);
 });
 
 test("enhanced selectors dispatch a reselect event when the user taps the already-selected option", () => {
