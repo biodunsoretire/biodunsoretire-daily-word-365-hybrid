@@ -83,6 +83,33 @@ import { BOOKS, getReaderVerseCount } from "./data/programme-365.mjs";
     });
   }
 
+  async function openDeepStudyStrongEntry(code) {
+    const reader = window.DailyWordHybridReader;
+    modal.hidden = false;
+    modalTitle.textContent = "Strong's Lexicon · " + code;
+    modalBody.textContent = "Loading the offline Hebrew or Greek entry…";
+    try {
+      const entry = await reader?.getStrongEntry?.(code);
+      if (!entry) {
+        modalBody.textContent = "No Strong's lexicon entry was found for " + code + ".";
+        return;
+      }
+      modalBody.replaceChildren();
+      const heading = document.createElement("strong");
+      heading.textContent = (entry.topic || code) + (entry.lexeme ? " · " + entry.lexeme : "");
+      const details = document.createElement("p");
+      details.textContent = [entry.language, entry.transliteration, entry.pronunciation].filter(Boolean).join(" · ");
+      const definition = document.createElement("p");
+      definition.textContent = entry.definition || entry.short_definition || "No definition is available.";
+      const source = document.createElement("p");
+      source.className = "deep-study-source-note";
+      source.textContent = "James Strong's Hebrew and Greek dictionaries (1890/1894), digitised by Open Scriptures. Public-domain source text.";
+      modalBody.append(heading, details, definition, source);
+    } catch (error) {
+      modalBody.textContent = "The offline Strong's entry could not be loaded: " + (error?.message || "unknown error");
+    }
+  }
+
   function appendCommentaryReferenceLinks(container, text, contextBook, contextChapter, includeRelative) {
     const names = BOOKS.map(row => row[1]).sort((a, b) => b.length - a.length);
     const aliases = [];
@@ -505,7 +532,7 @@ import { BOOKS, getReaderVerseCount } from "./data/programme-365.mjs";
       const code = /^[HG]/.test(raw) ? raw : prefix + raw;
       const link = document.createElement("button"); link.type = "button"; link.className = "strong-link"; link.textContent = code;
       link.setAttribute("aria-label", "Open Strong's entry " + code);
-      link.addEventListener("click", event => { event.stopPropagation(); window.DailyWordHybridReader?.openStrongEntry?.(code); });
+      link.addEventListener("click", event => { event.stopPropagation(); openDeepStudyStrongEntry(code); });
       parent.append(link); cursor = pattern.lastIndex;
     }
     appendPlain(extracted.scripture.slice(cursor));
@@ -764,11 +791,14 @@ import { BOOKS, getReaderVerseCount } from "./data/programme-365.mjs";
     window.DW365Selects?.refresh(navChapter);
     setTimeout(()=>openDeepSelect(navChapter),80);
   });
-  navChapter?.addEventListener("change", () => {
+
+  function handleDeepChapterSelection() {
     if (!activeContext || !Number(navChapter.value)) return;
     open({...activeContext,chapter:Number(navChapter.value),verse:0});
     setTimeout(()=>openDeepSelect(navVerse),120);
-  });
+  }
+  navChapter?.addEventListener("change", handleDeepChapterSelection);
+  navChapter?.addEventListener("dw365:reselect", handleDeepChapterSelection);
   function focusDeepStudyVerse(number, behavior = "smooth") {
     const target = Number(number);
     if (!Number.isInteger(target) || target < 1) return false;
@@ -781,11 +811,14 @@ import { BOOKS, getReaderVerseCount } from "./data/programme-365.mjs";
     updateReturnToDailyVisibility();
     return true;
   }
-  navVerse?.addEventListener("change", () => {
+
+  function handleDeepVerseSelection() {
     const number = Number(navVerse.value);
     if (!number || !focusDeepStudyVerse(number)) return;
     window.DW365Selects?.refresh(navVerse);
-  });
+  }
+  navVerse?.addEventListener("change", handleDeepVerseSelection);
+  navVerse?.addEventListener("dw365:reselect", handleDeepVerseSelection);
   host.addEventListener("dw365:chapter-swipe",event=>{
     const delta=Number(event.detail?.delta)||0;
     if(!delta||!activeContext)return;
