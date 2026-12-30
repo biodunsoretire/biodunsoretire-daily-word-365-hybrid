@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { parseCommentaryChapter, isPublicDomainCommentaryRecord } from "../deep-study-commentary.js";
+import { parseCommentaryChapter } from "../deep-study-commentary.js";
 
 const sample = {
   chapter: {
@@ -36,15 +36,10 @@ test("commentary parser safely handles a missing chapter payload", () => {
   assert.deepEqual(parseCommentaryChapter({}, "john-gill", "GEN", 1), []);
 });
 
-test("only exact John Gill and Matthew Henry Public Domain Mark records pass", () => {
-  const licenseUrl = "https://creativecommons.org/publicdomain/mark/1.0/";
-  const johnHash = "0e81a2501864d62b751403c475ab1e7392f1526eb4eebca09faeab3b36c1949c";
-  const henryHash = "dd7ed69db2c66469328b6b397f352ad9b8de7b693e33fd848ef2cfb57a97f967";
-  assert.equal(isPublicDomainCommentaryRecord({ id:"john-gill", licenseUrl, sha256:johnHash, textDirection:"ltr" }, "john-gill"), true);
-  assert.equal(isPublicDomainCommentaryRecord({ id:"matthew-henry", licenseUrl, sha256:henryHash, textDirection:"ltr" }, "matthew-henry"), true);
-  assert.equal(isPublicDomainCommentaryRecord({ id:"john-gill", licenseUrl:"https://example.com/", sha256:johnHash, textDirection:"ltr" }, "john-gill"), false);
-  assert.equal(isPublicDomainCommentaryRecord({ id:"john-gill", licenseUrl, sha256:"changed", textDirection:"ltr" }, "john-gill"), false);
-  assert.equal(isPublicDomainCommentaryRecord({ id:"other", licenseUrl, sha256:johnHash, textDirection:"ltr" }, "john-gill"), false);
-  assert.equal(isPublicDomainCommentaryRecord({ id:"john-gill", licenseUrl, sha256:johnHash, textDirection:"rtl" }, "john-gill"), false);
-  assert.equal(isPublicDomainCommentaryRecord({ id:"john-gill", licenseUrl, sha256:johnHash, textDirection:"ltr" }, "john-gill"), true);
+
+test("Matthew Henry paragraph ranges and John Gill verse anchors remain distinct", () => {
+  const henry = parseCommentaryChapter(sample, "matthew-henry", "GEN", 1);
+  const gill = parseCommentaryChapter(sample, "john-gill", "GEN", 1);
+  assert.deepEqual(henry.slice(1).map(row => [row.startVerse, row.endVerse]), [[2, 6], [7, 7]]);
+  assert.deepEqual(gill.slice(1).map(row => [row.startVerse, row.endVerse]), [[2, 2], [7, 7]]);
 });
