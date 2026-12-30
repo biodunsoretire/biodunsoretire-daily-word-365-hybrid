@@ -38,33 +38,33 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Check out hybrid project
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
 
       - name: Check out the PWA translation source for canonical paragraph metadata
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           repository: biodunsoretire/bible-study-app
           ref: 4db87d94c6e804b3bd44abea999eec711bd5b50b
           path: pwa-source
 
       - name: Set up Node.js 24
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: 24
 
       - name: Set up Java 21
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3
         with:
           distribution: temurin
           java-version: '21'
 
       - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
+        uses: android-actions/setup-android@9fc6c4e9069bf8d3d10b2204b1fb8f6ef7065407
         with:
           packages: platform-tools
 
       - name: Install project dependencies
-        run: npm install --no-audit --no-fund
+        run: npm ci --no-audit --no-fund
 
       - name: Generate BSB paragraph reference map from the audited PWA pack
         run: node scripts/generate-bsb-paragraph-map.mjs ./pwa-source/offline-library
@@ -171,7 +171,7 @@ jobs:
           rm -f "$RUNNER_TEMP/dw365-hybrid-release.jks" "$RUNNER_TEMP/app-aligned.apk"
 
       - name: Upload consistently signed hybrid APK
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: daily-word-365-hybrid-signed
           path: ${{ runner.temp }}/Daily-Word-365-Hybrid.apk
