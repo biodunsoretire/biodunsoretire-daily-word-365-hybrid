@@ -213,3 +213,18 @@ The current API.Bible Terms and Conditions were updated 15 December 2026. They i
 - FUMS is required for web and hybrid WebView apps; the JavaScript tracker must receive a view event each time content is displayed, including from cache.
 
 The Hybrid WebView now loads and initializes the FUMS queue and persists/reports the token for fresh and cached chapter views; its cache uses 14-day freshness / 30-day maximum age. The PWA implementation also loads FUMS and reports cached and fresh views. Both code paths still parse API content into the app's verse structure and provide user copy controls. Obtain written API.Bible/IP Holder confirmation that this transformation, cache, copy behavior, territory and any audio workflow are permitted under the current application agreement before merging. The app's no-ad/no-subscription/no-paid-feature model matches the published non-commercial agreement, but that alone does not clear the content.
+
+
+## Final APK notice and API.Bible FUMS inspection — 30 December 2026
+
+A later signed debug build completed successfully: [workflow run 52849669946](https://github.com/biodunsoretire/biodunsoretire-daily-word-365-hybrid/actions/runs/52849669946), commit `2cf5ac15901e78f17424ccc72c40366208114b1a`.
+
+The APK was downloaded and inspected:
+- APK size: 35,573,825 bytes; SHA-256: `6a3d3d9a5fe5e921401146e68fd9521ee53edd0fcf95b4d4f14e962ecd082253`.
+- `assets/public/THIRD-PARTY-NOTICES.md` is present and includes the production Capacitor MIT notices, `tslib` 0BSD, Guava ListenableFuture Apache-2.0 notice and AndroidX Apache-2.0 licence paths.
+- `assets/public/offline-library/RESOURCE-NOTICES.md` and `resource-manifest.json` are present; OYCB attribution/ShareAlike text is present; no YOR asset paths were found.
+- The FUMS v3 script and queue initialization are present in the packaged `index.html`. The packaged `translation-service.mjs` stores the API.Bible FUMS token in IndexedDB and calls `trackView` for fresh, cached and offline-cached chapter views.
+- The Hybrid API.Bible cache freshness is 14 days and its maximum cache age is 30 days.
+- AndroidX annotation, collection and lifecycle-common Apache-2.0 licence files are included in APK `META-INF`.
+
+This verifies packaging and static contents only. The API.Bible copy/DRM/formatting conditions and direct translation licences remain unresolved legal gates; no device acceptance test or release publication was performed.
