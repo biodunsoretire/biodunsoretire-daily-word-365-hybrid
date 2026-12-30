@@ -58,7 +58,8 @@ export function isPublicDomainCommentaryRecord(record, slug) {
   return !!record &&
     record.id === slug &&
     record.licenseUrl === PUBLIC_DOMAIN_MARK &&
-    record.sha256 === COMMENTARY_HASHES[slug];
+    record.sha256 === COMMENTARY_HASHES[slug] &&
+    record.textDirection === "ltr";
 }
 async function ensureCommentaryRights(slug) {
   const rightsKey = "commentary-rights-v1:" + slug;
