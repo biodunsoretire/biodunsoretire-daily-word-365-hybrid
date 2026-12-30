@@ -9,6 +9,11 @@ const translationService = await readFile(new URL("../translation-service.mjs", 
 const displaySettings = await readFile(new URL("../display-settings.js", import.meta.url), "utf8");
 const memoryVerse = await readFile(new URL("../memory-verse.js", import.meta.url), "utf8");
 const programmeUi = await readFile(new URL("../programme-ui.js", import.meta.url), "utf8");
+const deepStudySource = await readFile(new URL("../deep-study-reader.js", import.meta.url), "utf8");
+const themedSelects = await readFile(new URL("../themed-selects.js", import.meta.url), "utf8");
+const widgetProvider = await readFile(new URL("../../native-tts/DailyWordWidgetProvider.java", import.meta.url), "utf8");
+const widgetPlugin = await readFile(new URL("../../native-tts/DailyWordTtsPlugin.java", import.meta.url), "utf8");
+const widgetLayout = await readFile(new URL("../../native-tts/res/layout/dw365_daily_widget.xml", import.meta.url), "utf8");
 
 test("independent Reader lets users choose the number and identity of comparison editions", () => {
   assert.match(reader, /Number of translations/);
@@ -270,4 +275,29 @@ test("general app font is selectable, persisted, and independent of Scripture fo
   assert.match(displaySettings, /root\.style\.setProperty\("--dw365-app-font", appFonts\[appFont\]\)/);
   assert.match(displaySettings, /root\.style\.setProperty\("--dw-scripture-font", fonts\[font\]\)/);
   assert.match(html, /--dw365-ui-copy-size:13px/);
+});
+
+
+test("Deep Study Strong's references open the lexicon inside the Deep Study modal", () => {
+  assert.match(deepStudySource, /async function openDeepStudyStrongEntry\(code\)/);
+  assert.match(deepStudySource, /reader\?\.getStrongEntry\?\.\(code\)/);
+  assert.match(deepStudySource, /openDeepStudyStrongEntry\(code\)/);
+  assert.doesNotMatch(deepStudySource, /window\.DailyWordHybridReader\?\.openStrongEntry\?\.\(code\)/);
+});
+
+test("enhanced selectors dispatch a reselect event when the user taps the already-selected option", () => {
+  assert.match(themedSelects, /dw365:reselect/);
+  assert.match(reader, /chapter\.addEventListener\("dw365:reselect",handleChapterSelection\)/);
+  assert.match(reader, /verse\.addEventListener\("dw365:reselect",handleVerseSelection\)/);
+  assert.match(deepStudySource, /navChapter\?\.addEventListener\("dw365:reselect", handleDeepChapterSelection\)/);
+  assert.match(deepStudySource, /navVerse\?\.addEventListener\("dw365:reselect", handleDeepVerseSelection\)/);
+});
+
+test("Android home-screen widget uses readable memory verse typography and follows app theme with translucency", () => {
+  assert.doesNotMatch(widgetLayout, /fontFamily="cursive"|textStyle="italic"/);
+  assert.match(programmeUi, /theme: localStorage\.getItem\("dw_theme"\) \|\| "white"/);
+  assert.match(widgetPlugin, /putString\("theme", call\.getData\(\)\.optString\("theme", "white"\)\)/);
+  assert.match(widgetProvider, /Color\.argb\(208/);
+  assert.match(widgetProvider, /views\.setInt\(R\.id\.dw365_widget_root, "setBackgroundColor", background\)/);
+  assert.match(widgetProvider, /views\.setTextColor\(R\.id\.dw365_widget_memory_verse, primaryText\)/);
 });
