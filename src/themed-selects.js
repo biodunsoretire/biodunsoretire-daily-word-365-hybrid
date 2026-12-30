@@ -53,7 +53,10 @@
         const changed=select.selectedIndex!==index;
         closeOpenMenu(true);
         if(changed){select.selectedIndex=index;select.dispatchEvent(new Event("input",{bubbles:true}));select.dispatchEvent(new Event("change",{bubbles:true}));}
-        else sync(state);
+        else {
+          select.dispatchEvent(new CustomEvent("dw365:reselect",{bubbles:true}));
+          sync(state);
+        }
       });
       menu.append(item);
     });
