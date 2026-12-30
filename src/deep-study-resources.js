@@ -1,6 +1,6 @@
 const SOURCE = "https://raw.githubusercontent.com/biodunsoretire/bible-study-app/main";
 const DB_NAME = "dw365-hybrid-study-resources";
-const DB_VERSION = 1;
+const DB_VERSION = 2;
 const STORE = "resources";
 const WEBSTER_BOUNDS = [
   ["a","bark-bared"],["bark-bound","circumstantiality"],["circumstantially","demoniacs"],
@@ -18,9 +18,14 @@ function db() {
   if (dbPromise) return dbPromise;
   dbPromise = new Promise((resolve, reject) => {
     const request = indexedDB.open(DB_NAME, DB_VERSION);
-    request.onupgradeneeded = () => {
+    request.onupgradeneeded = event => {
       const database = request.result;
       if (!database.objectStoreNames.contains(STORE)) database.createObjectStore(STORE);
+      if (event.oldVersion < 2 && database.objectStoreNames.contains(STORE)) {
+        const store = event.target.transaction.objectStore(STORE);
+        store.delete("isbe-articles-1915");
+        store.delete("isbe-headings-1915");
+      }
     };
     request.onsuccess = () => resolve(request.result);
     request.onerror = () => reject(request.error || new Error("Study resource storage is unavailable."));
