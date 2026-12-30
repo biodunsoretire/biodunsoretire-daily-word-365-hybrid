@@ -1,6 +1,9 @@
 name: Android dependency licence audit
 
 on:
+  push:
+    branches:
+      - licensing/gpl-3.0-or-later
   pull_request:
     paths:
       - 'package.json'
