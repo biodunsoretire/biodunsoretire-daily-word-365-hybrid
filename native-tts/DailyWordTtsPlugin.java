@@ -105,11 +105,16 @@ public class DailyWordTtsPlugin extends Plugin {
             String voice = call.getData().optString("voice", "");
             String language = call.getData().optString("language", "en-US");
             boolean repeat = call.getData().optBoolean("repeat", false);
+            String repeatMode = call.getData().optString("repeatMode", repeat ? "all" : "off");
             String title = call.getData().optString("title", "Daily Word 365 · Deep Study");
             String context = call.getData().optString("context", "deep-study");
             boolean refill = call.getData().optBoolean("refillEnabled", false);
             BackgroundTtsService.start(getContext(), queue.toString(), (float) requestedRate, (float) requestedPitch,
                     voice, language, repeat, title, context, refill);
+            Intent repeatIntent = new Intent(getContext(), BackgroundTtsService.class);
+            repeatIntent.setAction(BackgroundTtsService.ACTION_SET_REPEAT);
+            repeatIntent.putExtra("mode", repeatMode);
+            getContext().startService(repeatIntent);
             call.resolve();
         } catch (Exception error) {
             call.reject("Could not start background Bible audio.", error);
