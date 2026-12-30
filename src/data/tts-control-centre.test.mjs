@@ -73,3 +73,11 @@ test("TTS control centre can reset the preferred engine to the phone system defa
   assert.match(controller, /plugin\.resetPreferredEngine\(\)/);
   assert.match(controller, /Reset complete\. New playback will use the phone's default TTS engine\./);
 });
+
+
+test("Android requests notification permission before starting background Bible audio", () => {
+  assert.match(plugin, /@Permission\(alias = "notifications"/);
+  assert.match(plugin, /requestPermissionForAlias\("notifications", call, "startAfterNotificationPermission"\)/);
+  assert.match(plugin, /@PermissionCallback/);
+  assert.match(plugin, /startBackgroundAudio\(call\)/);
+});
