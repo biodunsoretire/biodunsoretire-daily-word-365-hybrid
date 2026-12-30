@@ -63,7 +63,7 @@ test("persistent Android audio notification remains alongside the floating dock"
   assert.match(service, /ACTION_PAUSE/);
   assert.match(service, /ACTION_RESUME/);
   assert.match(service, /ACTION_STOP/);
-  assert.match(service, /FOREGROUND_SERVICE_BEHAVIOR/);
+  assert.match(service, /setForegroundServiceBehavior/);
 });
 
 test("TTS control centre can reset the preferred engine to the phone system default", () => {
