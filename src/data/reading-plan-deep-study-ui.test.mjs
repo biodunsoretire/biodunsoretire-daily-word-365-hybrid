@@ -28,7 +28,7 @@ test("Reading Plan chapter swipes stay inside the assigned daily reading list", 
 test("Deep Study keeps Webster and ISBE links and loads KJV Strong's independently of the selected translation", () => {
   assert.match(deepStudy, /appendLinkedVerseText\(textHost, row\.text, linkedRows\[rowIndex\] \|\| \[\]\)/);
   assert.match(deepStudy, /reader\.getChapterVerses\(context\.book, context\.chapter, "KJV"\)/);
-  assert.match(deepStudy, /appendStrongReferenceLinks\(strongHost, kjvByVerse\.get\(Number\(row\.verse\)\), context\)/);
+  assert.match(deepStudy, /appendKJVStudyVerse\(textHost, kjvRow \|\| row, context, linkedRows\[rowIndex\] \|\| \[\]\)/);
   assert.match(deepStudy, /openReferenceModal\("webster", word\.toLowerCase\(\)\)/);
   assert.match(deepStudy, /openReferenceModal\("isbe", entity\.key\)/);
   assert.doesNotMatch(deepStudy, /activeRenderedTranslation === "KJV" \? appendKJVStudyVerse/);

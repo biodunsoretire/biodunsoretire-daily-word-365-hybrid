@@ -144,6 +144,7 @@ public class DailyWordTtsPlugin extends Plugin {
                     .putString("study", call.getData().optString("study", ""))
                     .putString("memoryReference", call.getData().optString("memoryReference", ""))
                     .putString("memoryVerse", call.getData().optString("memoryVerse", ""))
+                    .putString("theme", call.getData().optString("theme", "white"))
                     .apply();
             DailyWordWidgetProvider.refresh(getContext());
             call.resolve();

@@ -118,9 +118,9 @@
         android:text="Your weekly verse appears here."
         android:textColor="#FFFFFF"
         android:textSize="16sp"
-        android:fontFamily="cursive"
-        android:textStyle="italic"
-        android:lineSpacingExtra="4dp"
+        android:fontFamily="sans"
+        android:textStyle="normal"
+        android:lineSpacingExtra="3dp"
         android:maxLines="4"
         android:ellipsize="end" />
 </LinearLayout>
