@@ -40,6 +40,7 @@ public class BackgroundTtsService extends Service implements TextToSpeech.OnInit
 
     private final List<SpeechItem> queue = new ArrayList<>();
     private TextToSpeech engine;
+    private boolean usingPreferredEngine = false;
     private PowerManager.WakeLock wakeLock;
     private int index = 0;
     private int currentOffset = 0;
@@ -95,7 +96,20 @@ public class BackgroundTtsService extends Service implements TextToSpeech.OnInit
         PowerManager pm = (PowerManager) getSystemService(POWER_SERVICE);
         wakeLock = pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "DailyWord365:TTS");
         wakeLock.setReferenceCounted(false);
-        engine = new TextToSpeech(this, this);
+        String preferredEngine = getSharedPreferences("dw365_tts_prefs", MODE_PRIVATE)
+                .getString("engine_package", "");
+        if (preferredEngine != null && !preferredEngine.trim().isEmpty()) {
+            try {
+                engine = new TextToSpeech(this, this, preferredEngine.trim());
+                usingPreferredEngine = true;
+            } catch (Exception error) {
+                Log.w(TAG, "Preferred TTS engine could not be created; using Android default.", error);
+                usingPreferredEngine = false;
+                engine = new TextToSpeech(this, this);
+            }
+        } else {
+            engine = new TextToSpeech(this, this);
+        }
         engine.setOnUtteranceProgressListener(new UtteranceProgressListener() {
             @Override public void onStart(String utteranceId) { }
             @Override public void onDone(String utteranceId) {
@@ -191,6 +205,13 @@ public class BackgroundTtsService extends Service implements TextToSpeech.OnInit
 
     @Override public void onInit(int status) {
         if (status != TextToSpeech.SUCCESS) {
+            if (usingPreferredEngine) {
+                Log.w(TAG, "Preferred TTS engine failed to initialize; falling back to Android default.");
+                usingPreferredEngine = false;
+                if (engine != null) engine.shutdown();
+                engine = new TextToSpeech(this, this);
+                return;
+            }
             Log.e(TAG, "Android TextToSpeech initialization failed: " + status);
             stopPlayback();
             return;
