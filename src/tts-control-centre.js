@@ -186,9 +186,11 @@
       $("dw365-tts-engine-note").textContent = playback.active
         ? "Reset saved. Stop the current audio and start again to use the phone's default TTS engine."
         : "Reset complete. New playback will use the phone's default TTS engine.";
-      if (result.systemDefaultPackage) {
-        const selected = (result.engines || []).find(engine => engine.packageName === result.systemDefaultPackage);
-        if (selected) $("dw365-tts-engine-note").textContent += " Current system engine: " + selected.name + ".";
+      const selected = [...engineSelect.options].find(option => option.value === result.systemDefaultPackage);
+      if (selected && selected.value) $("dw365-tts-engine-note").textContent += " Current system engine: " + selected.textContent.replace(/\\s*·\\s*system default$/, "") + ".";
+      if (!result.resetVerified || result.preferredPackage) {
+        $("dw365-tts-engine-note").textContent = "Reset could not be verified. Please retry.";
+        throw new Error("The phone-default TTS reset was not verified.");
       }
     } catch (error) {
       $("dw365-tts-engine-note").textContent = error?.message || "Could not reset the TTS engine.";
