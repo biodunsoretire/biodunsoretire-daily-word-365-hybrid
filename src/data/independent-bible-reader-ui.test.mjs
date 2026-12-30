@@ -189,8 +189,12 @@ test("Active Reader removes the legacy reader and decorative heading subtitle", 
   assert.doesNotMatch(reader, /original Reader preserved as fallback|NEW READER/);
   assert.match(reader, /heading\.append\(el\("h2",\{\},"Bible Reader"\)\)/);
 });
-test("Active Reader sticky navigation includes opened audio and has an opaque background", () => {
-  assert.match(reader, /sticky\.append\(nav,audioDetails\)/);
+test("Bible Reader keeps its three start actions in a visible row directly under navigation", () => {
+   assert.match(reader, /sticky\\.append\\(nav,audio\\)/);
+   assert.match(reader, /"Read verse"/);
+   assert.match(reader, /"Read chapter"/);
+   assert.match(reader, /"Continue"/);
+   assert.doesNotMatch(reader, /Audio controls|audioDetails|pause\\.addEventListener|stop\\.addEventListener/);
   assert.match(reader, /panel\.append\(heading,sticky,controls/);
   assert.match(readerCss, /\.independent-reader-sticky\{[\s\S]*?background:var\(--dw-reader-sticky-bg,#fff\)/);
   assert.match(readerCss, /\.independent-reader-controls\{[\s\S]*?grid-template-columns:minmax\(0,1\.45fr\) repeat\(2,minmax\(0,1fr\)\)/);
@@ -235,8 +239,8 @@ test("Deep Study no longer depends on the retired legacy Bible Reader element", 
   assert.doesNotMatch(deepStudy, /standardReader|bible-reader/);
   assert.match(deepStudy, /window\.DailyWordHybridReader/);
 });
-test("Active Reader controls fit narrow screens and preserve the two-row audio and chapter layout", () => {
-  assert.match(readerCss, /grid-template-columns:repeat\(3,minmax\(0,1fr\)\)/);
+test("Bible Reader start controls fit in one compact row on narrow screens", () => {
+   assert.match(readerCss, /independent-reader-audio\\{display:grid;grid-template-columns:repeat\\(3,minmax\\(0,1fr\\)\\)/);
   assert.match(readerCss, /independent-reader-controls>label\{grid-column:1\/-1/);
   assert.match(readerCss, /white-space:normal!important;overflow-wrap:anywhere!important/);
   assert.match(readerCss, /independent-reader-nav label:not\(:first-child\) \.dw365-select-trigger\{font-size:\.82rem/);
