@@ -58,6 +58,7 @@
       <div class="dw365-tts-setting-head"><strong>Audio settings</strong><button type="button" id="dw365-tts-close" class="dw365-tts-text-button">Close</button></div>
       <label for="dw365-tts-engine">Text-to-speech engine</label>
       <select id="dw365-tts-engine"><option value="">System default</option></select>
+      <button type="button" id="dw365-tts-reset-engine" class="dw365-tts-manage">Reset to phone's default TTS engine</button>
       <button type="button" id="dw365-tts-manage" class="dw365-tts-manage">Install / manage engines in Android</button>
       <p class="dw365-tts-hint" id="dw365-tts-engine-note">Engine changes apply to the next playback session.</p>
       <label for="dw365-tts-voice">Voice and language</label>
@@ -171,6 +172,31 @@
   launcher.addEventListener("click", () => { setExpanded(true); if (!enginesLoaded) void refreshEngines(); });
   $("dw365-tts-close").addEventListener("click", () => setExpanded(false));
   $("dw365-tts-manage").addEventListener("click", () => plugin.openEngineSettings().catch(error => { $("dw365-tts-engine-note").textContent = error?.message || "Android TTS settings could not be opened."; }));
+  $("dw365-tts-reset-engine").addEventListener("click", async () => {
+    const resetButton = $("dw365-tts-reset-engine");
+    resetButton.disabled = true;
+    try {
+      const result = await plugin.resetPreferredEngine();
+      preferences.voice = "";
+      preferences.language = "";
+      save();
+      pendingEngineChange = playback.active;
+      await refreshEngines();
+      engineSelect.value = "";
+      $("dw365-tts-engine-note").textContent = playback.active
+        ? "Reset saved. Stop the current audio and start again to use the phone's default TTS engine."
+        : "Reset complete. New playback will use the phone's default TTS engine.";
+      if (result.systemDefaultPackage) {
+        const selected = (result.engines || []).find(engine => engine.packageName === result.systemDefaultPackage);
+        if (selected) $("dw365-tts-engine-note").textContent += " Current system engine: " + selected.name + ".";
+      }
+    } catch (error) {
+      $("dw365-tts-engine-note").textContent = error?.message || "Could not reset the TTS engine.";
+    } finally {
+      resetButton.disabled = false;
+    }
+  });
+
   previewButton.addEventListener("click", async () => {
     previewButton.disabled = true;
     try {
