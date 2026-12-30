@@ -45,13 +45,11 @@ if (screen && !screen.dataset.independentReaderMounted) {
   const next=el("button",{type:"button",className:"secondary"},"Next chapter");
   controls.append(layoutLabel,previous,next);
   const audio=el("div",{className:"independent-reader-audio"});
-  const readVerse=el("button",{type:"button"},"Read verse"), readChapter=el("button",{type:"button",className:"secondary"},"Read chapter"), readContinuous=el("button",{type:"button",className:"secondary"},"Continuous"), pause=el("button",{type:"button",className:"secondary"},"Pause"), stop=el("button",{type:"button",className:"secondary"},"Stop");
-  audio.append(readVerse,readChapter,readContinuous,pause,stop);
-  const audioDetails=el("details",{className:"independent-reader-category independent-reader-audio-details"});
-  audioDetails.append(el("summary",{},"Audio controls"));
-  audioDetails.append(audio);
-  const sticky=el("div",{className:"independent-reader-sticky","aria-label":"Sticky Bible navigation and audio"});
-  sticky.append(nav,audioDetails);
+  const readVerse=el("button",{type:"button"},"Read verse"), readChapter=el("button",{type:"button",className:"secondary"},"Read chapter"), readContinuous=el("button",{type:"button",className:"secondary"},"Continue");
+  audio.classList.add("dw365-audio-start-row");
+  audio.append(readVerse,readChapter,readContinuous);
+  const sticky=el("div",{className:"independent-reader-sticky","aria-label":"Bible navigation and reading controls"});
+  sticky.append(nav,audio);
   const gospelPanel=el("section",{className:"independent-reader-gospel-panel"});
   gospelPanel.hidden=true;
   const gospelHeading=el("div",{className:"independent-reader-gospel-heading"});
