@@ -333,13 +333,26 @@ public class DailyWordTtsPlugin extends Plugin {
     @PluginMethod
     public void resetPreferredEngine(PluginCall call) {
         try {
-            getContext().getSharedPreferences("dw365_tts_prefs", Context.MODE_PRIVATE)
-                    .edit().remove("engine_package").apply();
+            // Commit synchronously so an immediately-started playback cannot read a stale override.
+            boolean cleared = getContext().getSharedPreferences("dw365_tts_prefs", Context.MODE_PRIVATE)
+                    .edit().remove("engine_package").commit();
+            if (!cleared) {
+                call.reject("Android could not save the system-default TTS reset.");
+                return;
+            }
+            String preferredAfterReset = getContext().getSharedPreferences("dw365_tts_prefs", Context.MODE_PRIVATE)
+                    .getString("engine_package", "");
+            if (preferredAfterReset != null && !preferredAfterReset.isEmpty()) {
+                call.reject("The saved TTS engine override is still present after reset.");
+                return;
+            }
             String systemDefault = Settings.Secure.getString(
                     getContext().getContentResolver(), Settings.Secure.TTS_DEFAULT_SYNTH);
             JSObject result = new JSObject();
             result.put("packageName", "");
+            result.put("preferredPackage", preferredAfterReset == null ? "" : preferredAfterReset);
             result.put("systemDefaultPackage", systemDefault == null ? "" : systemDefault);
+            result.put("resetVerified", true);
             result.put("appliesOnNextPlayback", true);
             call.resolve(result);
         } catch (Exception error) {
