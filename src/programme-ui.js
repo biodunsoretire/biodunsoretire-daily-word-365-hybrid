@@ -44,7 +44,8 @@ function renderHomeSummary() {
     reading: `Day ${planDay} · ${readings}`,
     study: `Deep Study · Day ${studyDay} · ${study.book} ${study.chap}`,
     memoryReference: `Week ${memoryWeek} · ${memory.book} ${memory.chap}:${memory.verse}`,
-    memoryVerse: activeMemoryText
+    memoryVerse: activeMemoryText,
+    theme: localStorage.getItem("dw_theme") || "white"
   }).catch(() => {});
 }
 
