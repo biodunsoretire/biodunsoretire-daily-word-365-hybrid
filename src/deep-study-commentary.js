@@ -3,9 +3,6 @@ import { BOOKS } from "./data/programme-365.mjs";
 const DB_NAME = "dw365-hybrid-study-resources";
 const DB_VERSION = 1;
 const STORE = "resources";
-const API_ROOT = "https://bible.helloao.org/api";
-const SOURCE = API_ROOT + "/c";
-const PUBLIC_DOMAIN_MARK = "https://creativecommons.org/publicdomain/mark/1.0/";
 let dbPromise;
 const chapterCache = new Map();
 
@@ -50,38 +47,19 @@ function extractText(value) {
   }
   return "";
 }
-const COMMENTARY_HASHES = {
-  "john-gill": "0e81a2501864d62b751403c475ab1e7392f1526eb4eebca09faeab3b36c1949c",
-  "matthew-henry": "dd7ed69db2c66469328b6b397f352ad9b8de7b693e33fd848ef2cfb57a97f967"
-};
-export function isPublicDomainCommentaryRecord(record, slug) {
-  return !!record &&
-    record.id === slug &&
-    record.licenseUrl === PUBLIC_DOMAIN_MARK &&
-    record.sha256 === COMMENTARY_HASHES[slug] &&
-    record.textDirection === "ltr";
-}
-async function ensureCommentaryRights(slug) {
-  const rightsKey = "commentary-rights-v1:" + slug;
-  const cached = await read(rightsKey);
-  if (isPublicDomainCommentaryRecord(cached, slug)) return cached;
-  const response = await fetch(API_ROOT + "/available_commentaries.json", { cache: "no-cache" });
-  if (!response.ok) throw new Error("Commentary licence metadata could not be verified (" + response.status + ").");
-  const catalogue = await response.json();
-  const record = Array.isArray(catalogue?.commentaries)
-    ? catalogue.commentaries.find(item => item?.id === slug)
-    : null;
-  if (!isPublicDomainCommentaryRecord(record, slug)) {
-    throw new Error("The current licence metadata does not clear " + slug + " for redistribution.");
+async function loadBundledCommentaryChapter(slug, usfm, chapter) {
+  const url = "./offline-library/commentaries/" + slug + "/" + usfm + ".json.gz";
+  const response = await fetch(url, { cache: "force-cache" });
+  if (!response.ok) {
+    if (response.status === 404) return null;
+    throw new Error("Verified offline commentary could not be loaded (" + response.status + ").");
   }
-  await write(rightsKey, {
-    id: record.id,
-    licenseUrl: record.licenseUrl,
-    sha256: record.sha256 || "",
-    website: record.website || "",
-    verifiedAt: new Date().toISOString()
-  });
-  return record;
+  if (typeof DecompressionStream !== "function") {
+    throw new Error("This Android WebView cannot extract the packaged commentary archive.");
+  }
+  const stream = response.body.pipeThrough(new DecompressionStream("gzip"));
+  const payload = await new Response(stream).json();
+  return payload?.[String(chapter)] || null;
 }
 export function parseCommentaryChapter(data, slug, usfm, chapter) {
   const sections = [];
@@ -115,26 +93,17 @@ export async function getCommentaryChapter(bookName, chapter, slug) {
   const book = BOOKS.find(row => row[1].toLowerCase() === String(bookName).toLowerCase());
   if (!book) throw new Error("Commentary book reference is not recognised.");
   if (!["matthew-henry","john-gill"].includes(slug)) throw new Error("Unknown commentary source.");
-  await ensureCommentaryRights(slug);
   const chapterNumber = Number(chapter);
   if (!Number.isInteger(chapterNumber) || chapterNumber < 1 || chapterNumber > book[2]) throw new Error("Invalid commentary chapter.");
-  const cacheKey = "commentary-v2:" + slug + ":" + book[3] + ":" + chapterNumber;
+  const cacheKey = "commentary-v3:" + slug + ":" + book[3] + ":" + chapterNumber;
   if (chapterCache.has(cacheKey)) return chapterCache.get(cacheKey);
   const saved = await read(cacheKey);
   if (Array.isArray(saved)) {
     chapterCache.set(cacheKey, saved);
     return saved;
   }
-  const response = await fetch(SOURCE + "/" + slug + "/" + book[3] + "/" + chapterNumber + ".json");
-  if (!response.ok) {
-    if (response.status === 404) {
-      await write(cacheKey, []);
-      chapterCache.set(cacheKey, []);
-      return [];
-    }
-    throw new Error("Commentary download failed (" + response.status + ").");
-  }
-  const data = await response.json();
+  const data = await loadBundledCommentaryChapter(slug, book[3], chapterNumber);
+  if (!data) throw new Error("This chapter is not included in the verified offline " + slug + " commentary pack.");
   const sections = parseCommentaryChapter(data, slug, book[3], chapterNumber);
   await write(cacheKey, sections);
   chapterCache.set(cacheKey, sections);
