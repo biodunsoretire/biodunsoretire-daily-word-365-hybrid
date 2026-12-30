@@ -1,6 +1,6 @@
 const SOURCE = "https://raw.githubusercontent.com/biodunsoretire/bible-study-app/main";
 const DB_NAME = "dw365-hybrid-study-resources";
-const DB_VERSION = 1;
+const DB_VERSION = 2;
 const STORE = "resources";
 const WEBSTER_BOUNDS = [
   ["a","bark-bared"],["bark-bound","circumstantiality"],["circumstantially","demoniacs"],
@@ -18,9 +18,14 @@ function db() {
   if (dbPromise) return dbPromise;
   dbPromise = new Promise((resolve, reject) => {
     const request = indexedDB.open(DB_NAME, DB_VERSION);
-    request.onupgradeneeded = () => {
+    request.onupgradeneeded = event => {
       const database = request.result;
       if (!database.objectStoreNames.contains(STORE)) database.createObjectStore(STORE);
+      if (event.oldVersion < 2 && database.objectStoreNames.contains(STORE)) {
+        const store = event.target.transaction.objectStore(STORE);
+        store.delete("isbe-articles-1915");
+        store.delete("isbe-headings-1915");
+      }
     };
     request.onsuccess = () => resolve(request.result);
     request.onerror = () => reject(request.error || new Error("Study resource storage is unavailable."));
@@ -102,21 +107,7 @@ export async function prepareWebsterOffline(onProgress = () => {}) {
   return total;
 }
 export async function getISBEArticles() {
-  if (isbeCache) return isbeCache;
-  const cached = await get("isbe-articles-1915");
-  if (Array.isArray(cached) && cached.length > 9000) {
-    isbeCache = cached;
-    return cached;
-  }
-  const response = await fetch(SOURCE + "/isbe.json.gz", { cache: "no-cache" });
-  if (!response.ok) throw new Error("The ISBE 1915 archive could not be downloaded (" + response.status + ").");
-  if (typeof DecompressionStream !== "function") throw new Error("This Android WebView does not support compressed archive extraction.");
-  const stream = response.body.pipeThrough(new DecompressionStream("gzip"));
-  const articles = JSON.parse(await new Response(stream).text());
-  if (!Array.isArray(articles) || articles.length < 9000) throw new Error("The ISBE archive appears incomplete.");
-  await put("isbe-articles-1915", articles);
-  isbeCache = articles;
-  return articles;
+  throw new Error("ISBE is temporarily unavailable pending verification of its exact source edition and redistribution rights.");
 }
 export async function prepareISBEOffline() {
   await getISBEIndex();
@@ -128,7 +119,8 @@ const SENTENCE_START_NAMES = new Set("aaron abraham abram absalom achan adam ado
 const BIBLICAL_CONCEPTS = new Set("altar altars angel angels ark atonement baptism baptisms blood blessing blessings brethren cherub cherubim church churches covenant covenants creation devil disciples doctrine doctrines faith fasting flesh forgiveness gentiles glory gospel grace heaven heavens hell holy ghost incense israelites kingdom kingdoms lamb law laws mercy messiah miracle miracles offering offerings prophet prophets prophecy priest priests redemption resurrection sabbath sabbaths sacrifice sacrifices salvation satan scripture scriptures sin sins soul souls spirit spirits tabernacle temple temples testament tithe tithes worship worshipping".split(/\s+/));
 function normalize(value) { return String(value || "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim(); }
 export async function getISBEIndex() {
-  if (isbeMatcher) return isbeMatcher;
+  // Do not fetch, cache or index unverified third-party encyclopedia data.
+  return [];
   let headings = await get("isbe-headings-1915");
   if (!Array.isArray(headings) || headings.length < 9000) {
     const response = await fetch(SOURCE + "/isbe-headings.json", { cache: "no-cache" });
