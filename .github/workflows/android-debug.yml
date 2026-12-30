@@ -21,7 +21,6 @@ on:
   push:
     branches:
       - release/v2.1.1-build606
-      - feature/tts-control-centre
       - fix/oycb-complete-offline-text
     paths:
       - 'package.json'
