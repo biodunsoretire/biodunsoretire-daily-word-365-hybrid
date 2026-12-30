@@ -88,8 +88,8 @@ test("independent Reader preserves fast cascading Book → Chapter → Verse dro
 test("manual verse navigation invalidates audio while audio-follow verse updates do not", () => {
   assert.match(reader, /function selectVerse\(number,fromAudio=false\)\{\s*if\(!fromAudio\)invalidateReaderAudio\(\);/);
   assert.match(reader, /selectVerse\(spokenVerse,true\)/);
-  assert.match(reader, /const sessionId=audioQueueSession;try\{if\(state\.audioPaused\)/);
-  assert.match(reader, /if\(sessionId!==audioQueueSession\)return;pause\.textContent=/);
+  assert.doesNotMatch(reader, /pause\.addEventListener|stop\.addEventListener/);
+  assert.match(reader, /if\(typeof service\?\.stop==="function"\)Promise\.resolve\(service\.stop\(\)\)/);
 });
 
 test("independent Reader follows native background audio and highlights the spoken verse", () => {
@@ -190,7 +190,7 @@ test("Active Reader removes the legacy reader and decorative heading subtitle", 
   assert.match(reader, /heading\.append\(el\("h2",\{\},"Bible Reader"\)\)/);
 });
 test("Bible Reader keeps its three start actions in a visible row directly under navigation", () => {
-   assert.match(reader, /sticky\\.append\\(nav,audio\\)/);
+   assert.match(reader, /sticky\.append\(nav,audio\)/);
    assert.match(reader, /"Read verse"/);
    assert.match(reader, /"Read chapter"/);
    assert.match(reader, /"Continue"/);
@@ -240,7 +240,7 @@ test("Deep Study no longer depends on the retired legacy Bible Reader element", 
   assert.match(deepStudy, /window\.DailyWordHybridReader/);
 });
 test("Bible Reader start controls fit in one compact row on narrow screens", () => {
-   assert.match(readerCss, /independent-reader-audio\\{display:grid;grid-template-columns:repeat\\(3,minmax\\(0,1fr\\)\\)/);
+   assert.match(readerCss, /independent-reader-audio\{display:grid;grid-template-columns:repeat\(3,minmax\(0,1fr\)\)/);
   assert.match(readerCss, /independent-reader-controls>label\{grid-column:1\/-1/);
   assert.match(readerCss, /white-space:normal!important;overflow-wrap:anywhere!important/);
   assert.match(readerCss, /independent-reader-nav label:not\(:first-child\) \.dw365-select-trigger\{font-size:\.82rem/);
