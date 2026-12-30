@@ -51,6 +51,10 @@ The corrected dependency-audit workflow completed successfully on the licensing 
 
 **Interpretation:** collection automation works and the artifact is useful evidence, not dependency clearance. Manually verify the one runtime item and the 33 build-tool entries, distinguish distributed runtime code from build-only tools, preserve required notices, and pin the generated Android/Gradle toolchain. The npm graph is now locked; the earlier audit run predates that lockfile and must be refreshed against the locked installation.
 
+## Authorship review
+
+The commit-history review is recorded in [AUTHORSHIP-REVIEW.md](AUTHORSHIP-REVIEW.md). Git history identifies the repository account authors but does not prove sole authorship, assignments or rights in copied material. Owner confirmation and any necessary contributor grants remain required.
+
 ## Required release evidence
 
 For every distributed resource, record: exact title/edition, author/publisher, source URL and pinned revision, copyright notice, licence identifier and version, territory/term basis where relevant, permitted use, modifications, attribution text, packaged path, checksum and approval status.
