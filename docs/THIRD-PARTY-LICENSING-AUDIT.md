@@ -7,10 +7,10 @@ This register supplements [translation provenance](TRANSLATION-PROVENANCE.md) an
 ## Repository and build findings
 
 - The root `package.json` directly declares `@capacitor/android ^9.2.0`, `@capacitor/core ^9.2.0`, `@capacitor/local-notifications ^9.0.0`, `@capacitor/cli ^9.2.0` and `typescript ^5.9.3`.
-- A committed npm `package-lock.json` (lockfile version 3; 96 package records including the root project) was generated on this licensing branch at commit `958ff68` after a clean `npm ci` verification. The Android build and dependency-audit workflows now use `npm ci`, not floating `npm install`. The lockfile pins the resolved npm graph; continue to review its upstream licence texts and regenerate it deliberately when dependencies are upgraded.
+- A committed npm `package-lock.json` (lockfile version 3; 97 package records including the root project) was generated for the exact v2.1.6 package manifest at commit `cd55323cdb1a4e0085791bd81908c4d3785bee39`. The lockfile workflow completed successfully and the Android build and dependency-audit workflows use `npm ci`, not floating `npm install`.
 - The Android platform directory is intentionally generated in CI by `npx cap add android`; there are no committed Gradle build files or Gradle wrapper to inspect in the source tree. Its Android Gradle Plugin, Gradle wrapper, AndroidX/Capacitor Maven dependencies and their transitive closure must be collected from the generated project.
 - The native TTS service uses Android framework APIs, Android `TextToSpeech`, `Notification`, `PowerManager`, and `org.json`. The Capacitor plugin imports `androidx.core.content.ContextCompat` and Capacitor plugin APIs. The actual resolved AndroidX and Capacitor artifacts still require the generated Gradle report.
-- The Android build workflow uses GitHub Actions: `actions/checkout@v4`, `actions/setup-node@v4`, `actions/setup-java@v4`, `android-actions/setup-android@v3`, and `actions/upload-artifact@v4`. These are workflow dependencies, not APK runtime libraries; their own terms and pinned commit SHAs should be reviewed separately.
+- The Android build workflow uses GitHub Actions pinned to immutable commits. The exact revisions and MIT licences are recorded in [WORKFLOW-DEPENDENCIES.md](WORKFLOW-DEPENDENCIES.md). These are workflow dependencies, not APK runtime libraries.
 - The native TTS source is copied into the generated Android project by `scripts/install-native-tts.mjs`; this script does not itself download or bundle a third-party TTS engine. Speech is delegated to the Android system's installed TTS engine.
 - The Android workflow also checks out the PWA repository as a build-time source for paragraph metadata and audited translation packs. That source content retains its own licence and attribution; it is not converted into GPL-covered software by copying it into the APK.
 - The current build creates a signed APK using private GitHub Actions signing secrets. Do not publish signing keys, passwords, aliases or other secrets in source archives or compliance materials.
@@ -27,6 +27,16 @@ A dedicated workflow, `.github/workflows/dependency-audit.yml`, now resolves the
 3. Gradle buildscript/plugin dependencies.
 
 Its report artifact is evidence for the exact CI run only. The committed npm lockfile now pins the npm graph, but the generated Gradle/Android toolchain is still not pinned to a fully reproducible baseline. Any package with missing, ambiguous, custom, dual or incompatible licence metadata must be manually checked against its upstream licence text and actual use.
+
+## In-app software notice generation
+
+The Android build now includes:
+- the full Apache License 2.0 text for the Apache-licensed Android runtime graph;
+- `src/THIRD-PARTY-NOTICES.md`, copied into the web assets;
+- `scripts/generate-npm-notices.mjs`, which inventories installed lockfile-resolved npm packages and copies available package licence/NOTICE files into `www/third-party-licenses/`;
+- an About-screen link to the generated notice register.
+
+The npm notice generator is included in the Android CI build. Its generated output still needs inspection in the first successful v2.1.6-baseline Android build, including any packages for which no standalone licence file is found.
 
 ## Known content boundaries
 
@@ -45,11 +55,11 @@ The corrected dependency-audit workflow completed successfully on the licensing 
 - Evidence artifact: `dw365-android-dependency-audit` (ID `18265897987`; SHA-256 `9edd87a2c98c0db5e676284bdc49a48031ac623d1c93032ffd4928c94e9c5315`; expires 29 January 2027).
 - 95 installed npm package/version records were inventoried. All 95 declare a package licence identifier: 72 MIT, 9 ISC, 8 BlueOak-1.0.0, 3 Apache-2.0, 2 Unlicense and 1 0BSD. These are package metadata declarations, not an independent legal review of every upstream licence or use.
 - 288 Maven coordinates were examined across generated Gradle reports. POMs were found for all 288; 254 declare a licence and 34 do not.
-- The generated Android runtime graph contains 123 coordinates; 122 have a declared POM licence and one (`com.google.guava:listenablefuture:1.0`) does not. This item needs upstream source/licence verification.
+- The generated Android runtime graph contains 123 coordinates. POM metadata declares Apache License 2.0 for 122; the remaining `com.google.guava:listenablefuture:1.0` has no licence declaration in its POM, but the upstream Google Guava project is Apache-2.0 licensed. The full Apache 2.0 text is included in `src/licenses/Apache-2.0.txt` and copied into the APK web assets.
 - The generated Gradle build-tool graph contains 143 coordinates; 33 have no licence declared in their POM. These are currently identified in the build environment graph, not as Android runtime packages, but still need classification and upstream licence verification.
 - The compile graph contains 72 coordinates, all with POM licence declarations.
 
-**Interpretation:** collection automation works and the artifact is useful evidence, not dependency clearance. Manually verify the one runtime item and the 33 build-tool entries, distinguish distributed runtime code from build-only tools, preserve required notices, and pin the generated Android/Gradle toolchain. The npm graph is now locked; the earlier audit run predates that lockfile and must be refreshed against the locked installation.
+**Interpretation:** the npm graph is now locked and its package licence files are collected into the APK's generated `THIRD-PARTY-NOTICES.md`. The runtime Maven graph is Apache-2.0 covered and the Apache text is included. The 33 POM entries without licence declarations are confined to the Gradle build-tool graph, not the APK runtime closure; classify and verify those build-only tools before treating the build environment audit as complete. The Gradle/Android toolchain still needs a reproducible version baseline.
 
 ## Authorship review
 
