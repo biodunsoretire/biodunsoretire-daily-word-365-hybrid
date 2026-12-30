@@ -19,7 +19,7 @@ if (screen && !screen.dataset.independentReaderMounted) {
   const saved = (() => { try { return JSON.parse(localStorage.getItem("dw365-independent-reader-passage") || "{}"); } catch { return {}; } })();
   const options = getTranslationOptions();
   const savedTranslation = options.some(item=>item.id===saved.translation&&item.selectable)?saved.translation:"KJV";
-  const state = { translation:savedTranslation, book:saved.book||"GEN", chapter:Number(saved.chapter)||1, verse:Number(saved.verse)||1, layout:saved.layout==="paragraph"?"paragraph":"verse", rows:[], request:0, audioPaused:false, chapters:[], availableBooks:[] };
+  const state = { translation:savedTranslation, book:saved.book||"GEN", chapter:Number(saved.chapter)||1, verse:Number(saved.verse)||1, layout:saved.layout==="paragraph"?"paragraph":"verse", rows:[], request:0, chapters:[], availableBooks:[] };
   const el = (tag,attrs={},text="") => { const node=document.createElement(tag); Object.entries(attrs).forEach(([key,value])=>{if(key==="className")node.className=value;else node.setAttribute(key,value);}); if(text)node.textContent=text; return node; };
   const plainText = value => { const node=document.createElement("div");node.innerHTML=String(value||"");return node.textContent||node.innerText||""; };
   const heading = el("header",{className:"independent-reader-heading"});
@@ -551,7 +551,6 @@ if (screen && !screen.dataset.independentReaderMounted) {
     audioQueueSession++;
     activeAudioQueue=null;
     state.audioActive=false;
-    state.audioPaused=false;
 
     clearSpeakingVerse();
     const service=window.Capacitor?.Plugins?.DailyWordTts;
@@ -650,7 +649,7 @@ if (screen && !screen.dataset.independentReaderMounted) {
       const audioOptions={queue:selected,rate:1,voice:"",language:state.translation==="YOR"?"yo-NG":"en-US",repeat:false,title:"Daily Word 365 · "+options.find(item=>item.id===state.translation).name,context:"reader-independent",refillEnabled:continueAcrossChapters};
       await service.start(window.DW365TtsControl?.withPreferences(audioOptions)||audioOptions);
       if(sessionId!==audioQueueSession)return;
-      state.audioPaused=false;
+
       setStatus(mode==="verse"?"Reading selected verse.":continueAcrossChapters?"Continuous reading started.":"Reading chapter.");
     }catch(error){
       if(sessionId===audioQueueSession){activeAudioQueue=null;state.audioActive=false;}
