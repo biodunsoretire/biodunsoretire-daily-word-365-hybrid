@@ -34,7 +34,7 @@ jobs:
         with:
           packages: platform-tools
       - name: Install npm dependencies
-        run: npm install --no-audit --no-fund
+        run: npm ci --no-audit --no-fund
       - name: Record npm dependency tree and declared licences
         run: node scripts/audit-npm-dependencies.mjs
       - name: Build web assets required by Capacitor
