@@ -15,6 +15,10 @@ This register supplements [translation provenance](TRANSLATION-PROVENANCE.md) an
 - The Android workflow also checks out the PWA repository as a build-time source for paragraph metadata and audited translation packs. That source content retains its own licence and attribution; it is not converted into GPL-covered software by copying it into the APK.
 - The current build creates a signed APK using private GitHub Actions signing secrets. Do not publish signing keys, passwords, aliases or other secrets in source archives or compliance materials.
 
+## Workflow action provenance
+
+The GitHub Actions used by the build and audit workflows are pinned to immutable commit SHAs on this branch. Their upstream MIT licences and exact revisions are recorded in [WORKFLOW-DEPENDENCIES.md](WORKFLOW-DEPENDENCIES.md). These are CI/build dependencies, not libraries bundled into the APK.
+
 ## Dependency audit action
 
 A dedicated workflow, `.github/workflows/dependency-audit.yml`, now resolves the same npm and generated Android project used by the build, records:
