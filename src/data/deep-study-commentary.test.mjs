@@ -35,7 +35,7 @@ test("commentary parser safely handles a missing chapter payload", () => {
 });
 
 test("only exact John Gill and Matthew Henry Public Domain Mark records pass", () => {
-  const licenceUrl = "https://creativecommons.org/publicdomain/mark/1.0/";
+  const licenseUrl = "https://creativecommons.org/publicdomain/mark/1.0/";
   assert.equal(isPublicDomainCommentaryRecord({ id:"john-gill", licenseUrl }, "john-gill"), true);
   assert.equal(isPublicDomainCommentaryRecord({ id:"matthew-henry", licenseUrl }, "matthew-henry"), true);
   assert.equal(isPublicDomainCommentaryRecord({ id:"john-gill", licenseUrl:"https://example.com/" }, "john-gill"), false);
