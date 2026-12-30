@@ -51,6 +51,7 @@ public class BackgroundTtsService extends Service implements TextToSpeech.OnInit
     private String title = "Daily Word 365";
     private String currentContext = "reader";
     private float rate = 1.0f;
+    private float pitch = 1.0f;
     private boolean repeat = false;
     private boolean paused = false;
     private boolean initialized = false;
@@ -72,13 +73,14 @@ public class BackgroundTtsService extends Service implements TextToSpeech.OnInit
         }
     }
 
-    public static void start(Context appContext, String queueJson, float rate,
+    public static void start(Context appContext, String queueJson, float rate, float pitch,
                              String voiceName, String languageTag, boolean repeat, String title, String sectionContext,
                              boolean refillEnabled) {
         Intent intent = new Intent(appContext, BackgroundTtsService.class);
         intent.setAction(ACTION_START);
         intent.putExtra("queue", queueJson);
         intent.putExtra("rate", rate);
+        intent.putExtra("pitch", pitch);
         intent.putExtra("voice", voiceName);
         intent.putExtra("language", languageTag);
         intent.putExtra("repeat", repeat);
@@ -138,6 +140,7 @@ public class BackgroundTtsService extends Service implements TextToSpeech.OnInit
         if (ACTION_START.equals(action)) {
             parseQueue(intent.getStringExtra("queue"));
             rate = clamp(intent.getFloatExtra("rate", 1.0f), 0.5f, 2.0f);
+            pitch = clamp(intent.getFloatExtra("pitch", 1.0f), 0.5f, 2.0f);
             voiceName = safe(intent.getStringExtra("voice"));
             languageTag = safeOr(intent.getStringExtra("language"), "en-US");
             repeat = intent.getBooleanExtra("repeat", false);
@@ -226,6 +229,7 @@ public class BackgroundTtsService extends Service implements TextToSpeech.OnInit
         Locale locale = Locale.forLanguageTag(languageTag);
         engine.setLanguage(locale);
         engine.setSpeechRate(rate);
+        engine.setPitch(pitch);
         if (!voiceName.isEmpty()) {
             Set<Voice> voices = engine.getVoices();
             if (voices != null) {
@@ -277,6 +281,7 @@ public class BackgroundTtsService extends Service implements TextToSpeech.OnInit
         updateNotification("Reading " + item.label);
         String utteranceId = "dw365-" + index + "-" + System.nanoTime();
         engine.setSpeechRate(rate);
+        engine.setPitch(pitch);
         engine.speak(remaining, TextToSpeech.QUEUE_FLUSH, null, utteranceId);
     }
 
