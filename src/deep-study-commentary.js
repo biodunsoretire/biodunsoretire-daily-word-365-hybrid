@@ -50,8 +50,15 @@ function extractText(value) {
   }
   return "";
 }
+const COMMENTARY_HASHES = {
+  "john-gill": "0e81a2501864d62b751403c475ab1e7392f1526eb4eebca09faeab3b36c1949c",
+  "matthew-henry": "dd7ed69db2c66469328b6b397f352ad9b8de7b693e33fd848ef2cfb57a97f967"
+};
 export function isPublicDomainCommentaryRecord(record, slug) {
-  return !!record && record.id === slug && record.licenseUrl === PUBLIC_DOMAIN_MARK;
+  return !!record &&
+    record.id === slug &&
+    record.licenseUrl === PUBLIC_DOMAIN_MARK &&
+    record.sha256 === COMMENTARY_HASHES[slug];
 }
 async function ensureCommentaryRights(slug) {
   const rightsKey = "commentary-rights-v1:" + slug;
