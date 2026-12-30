@@ -33,16 +33,15 @@ import { BOOKS, getReaderVerseCount } from "./data/programme-365.mjs";
   const journalStatus = $("deep-study-journal-status");
   const playOnce = $("deep-study-play-once");
   const playRepeat = $("deep-study-play-repeat");
-  const pauseAudio = $("deep-study-pause-audio");
-  const stopAudio = $("deep-study-stop-audio");
-  if (!panel || !programme || !title || !theme || !status || !host || !back || !prepare || !modal || !modalTitle || !modalBody || !modalClose || !playOnce || !playRepeat || !pauseAudio || !stopAudio) return;
+
+  if (!panel || !programme || !title || !theme || !status || !host || !back || !prepare || !modal || !modalTitle || !modalBody || !modalClose || !playOnce || !playRepeat) return;
 
   let activeContext = null;
   let activeRenderedTranslation = null;
   let dailyStudyContext = null;
   let activeVerses = [];
   let requestToken = 0;
-  let audioPaused = false;
+
   let audioActive = false;
   const audioPlugin = window.Capacitor?.Plugins?.DailyWordTts || null;
   const escapeHtml = value => String(value ?? "").replace(/[&<>"']/g, char => ({
@@ -376,7 +375,7 @@ import { BOOKS, getReaderVerseCount } from "./data/programme-365.mjs";
     const policy=window.DailyWordHybridReader?.getTranslationAudioPolicy?.();
     if(policy&&!policy.allowed){status.textContent=policy.reason;return;}
     try {
-      await audioPlugin.start({
+      const audioOptions = {
         queue: activeVerses.filter(row => row.verse).map(row => ({
           text: Number(row.verse) === 1 ? "Now reading " + activeContext.book + ", Chapter " + activeContext.chapter + ". " + row.text : row.text,
           label: activeContext.book + " " + activeContext.chapter + ":" + row.verse,
@@ -391,56 +390,24 @@ import { BOOKS, getReaderVerseCount } from "./data/programme-365.mjs";
         title: "Daily Word 365 · Deep Study",
         context: "deep-study",
         refillEnabled: false
-      });
+      };
+      await audioPlugin.start(window.DW365TtsControl?.withPreferences(audioOptions) || audioOptions);
       audioActive = true;
-      audioPaused = false;
-      pauseAudio.textContent = "Pause";
+
       status.textContent = repeat ? "Deep Study audio started · Repeat mode" : "Deep Study audio started";
     } catch (error) {
       status.textContent = "Could not start background audio: " + (error?.message || "native service unavailable");
     }
   }
 
-  async function toggleDeepStudyAudioPause() {
-    if (!audioPlugin) return;
-    try {
-      if (audioPaused) {
-        await audioPlugin.resume();
-        audioActive = true;
-        audioPaused = false;
-        pauseAudio.textContent = "Pause";
-      } else {
-        await audioPlugin.pause();
-        audioPaused = true;
-        pauseAudio.textContent = "Resume";
-      }
-    } catch (error) {
-      status.textContent = "Audio control failed: " + (error?.message || "please try again");
-    }
-  }
-
-  async function stopDeepStudyAudio() {
-    if (!audioPlugin) return;
-    try {
-      await audioPlugin.stop();
-      audioActive = false;
-      audioPaused = false;
-      pauseAudio.textContent = "Pause";
-      host.querySelectorAll(".deep-study-verse.is-speaking").forEach(node => node.classList.remove("is-speaking"));
-    } catch (error) {
-      status.textContent = "Could not stop audio: " + (error?.message || "please try again");
-    }
-  }
-
   function handleAudioState(state) {
     if (!state || (state.context && state.context !== "deep-study")) return;
     audioActive = !!state.active;
-    audioPaused = !!state.paused;
-    pauseAudio.textContent = audioPaused ? "Resume" : "Pause";
+
     const terminal = state.status === "Finished reading" || state.status === "Stopped";
     host.querySelectorAll(".deep-study-verse.is-speaking").forEach(node => node.classList.remove("is-speaking"));
     if (terminal) {
-      audioActive = false; audioPaused = false; pauseAudio.textContent = "Pause";
+    audioActive = false;
     } else {
       // Prefer the native service's explicit queue position to parsing its
       // notification label, which may lag behind the verse being spoken.
@@ -748,8 +715,7 @@ import { BOOKS, getReaderVerseCount } from "./data/programme-365.mjs";
   prepare.addEventListener("click", prepareOfflineResources);
   playOnce.addEventListener("click", () => startDeepStudyAudio(false));
   playRepeat.addEventListener("click", () => startDeepStudyAudio(true));
-  pauseAudio.addEventListener("click", toggleDeepStudyAudioPause);
-  stopAudio.addEventListener("click", stopDeepStudyAudio);
+
   if (audioPlugin?.addListener) audioPlugin.addListener("state", handleAudioState);
   modalClose.addEventListener("click", () => { modal.hidden = true; });
   modal.addEventListener("click", event => { if (event.target === modal) modal.hidden = true; });

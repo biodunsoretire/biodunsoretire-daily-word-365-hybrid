@@ -1,10 +1,17 @@
 package io.github.biodunsoretire.dailyword365hybrid;
 
+import android.Manifest;
 import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
 import android.os.Build;
+import android.content.pm.PackageManager;
+import android.content.pm.ResolveInfo;
+import android.provider.Settings;
+import android.speech.tts.TextToSpeech;
+import android.speech.tts.UtteranceProgressListener;
+import java.util.Locale;
 import android.view.Window;
 import android.view.WindowManager;
 
@@ -16,10 +23,14 @@ import com.getcapacitor.Plugin;
 import com.getcapacitor.PluginCall;
 import com.getcapacitor.PluginMethod;
 import com.getcapacitor.annotation.CapacitorPlugin;
+import com.getcapacitor.annotation.Permission;
+import com.getcapacitor.annotation.PermissionCallback;
 
 import org.json.JSONArray;
 
-@CapacitorPlugin(name = "DailyWordTts")
+@CapacitorPlugin(name = "DailyWordTts", permissions = {
+        @Permission(alias = "notifications", strings = { Manifest.permission.POST_NOTIFICATIONS })
+})
 public class DailyWordTtsPlugin extends Plugin {
     private BroadcastReceiver stateReceiver;
 
@@ -39,6 +50,13 @@ public class DailyWordTtsPlugin extends Plugin {
                 state.put("book", intent.getStringExtra("book"));
                 state.put("chapter", intent.getIntExtra("chapter", 0));
                 state.put("verse", intent.getIntExtra("verse", 0));
+                state.put("index", intent.getIntExtra("index", 0));
+                state.put("queueSize", intent.getIntExtra("queueSize", 0));
+                state.put("rate", intent.getFloatExtra("rate", 1.0f));
+                state.put("pitch", intent.getFloatExtra("pitch", 1.0f));
+                state.put("voice", intent.getStringExtra("voice"));
+                state.put("language", intent.getStringExtra("language"));
+                state.put("repeatMode", intent.getStringExtra("repeatMode"));
                 notifyListeners("state", state);
             }
         };
@@ -86,22 +104,89 @@ public class DailyWordTtsPlugin extends Plugin {
 
     @PluginMethod
     public void start(PluginCall call) {
+        if (Build.VERSION.SDK_INT >= 33) {
+            requestPermissionForAlias("notifications", call, "startAfterNotificationPermission");
+            return;
+        }
+        startBackgroundAudio(call);
+    }
+
+    @PermissionCallback
+    private void startAfterNotificationPermission(PluginCall call) {
+        // Do not block Bible audio if the user declines notifications. Android may
+        // then show the foreground-service notice only in its active-apps surface.
+        startBackgroundAudio(call);
+    }
+
+    private void startBackgroundAudio(PluginCall call) {
         try {
             JSArray queue = call.getArray("queue");
             if (queue == null) queue = new JSArray();
             double requestedRate = call.getData().optDouble("rate", 1.0);
+            double requestedPitch = call.getData().optDouble("pitch", 1.0);
             String voice = call.getData().optString("voice", "");
             String language = call.getData().optString("language", "en-US");
             boolean repeat = call.getData().optBoolean("repeat", false);
+            String repeatMode = call.getData().optString("repeatMode", repeat ? "all" : "off");
             String title = call.getData().optString("title", "Daily Word 365 · Deep Study");
             String context = call.getData().optString("context", "deep-study");
             boolean refill = call.getData().optBoolean("refillEnabled", false);
-            BackgroundTtsService.start(getContext(), queue.toString(), (float) requestedRate,
+            BackgroundTtsService.start(getContext(), queue.toString(), (float) requestedRate, (float) requestedPitch,
                     voice, language, repeat, title, context, refill);
+            Intent repeatIntent = new Intent(getContext(), BackgroundTtsService.class);
+            repeatIntent.setAction(BackgroundTtsService.ACTION_SET_REPEAT);
+            repeatIntent.putExtra("mode", repeatMode);
+            getContext().startService(repeatIntent);
             call.resolve();
         } catch (Exception error) {
             call.reject("Could not start background Bible audio.", error);
         }
+    }
+
+
+    @PluginMethod
+    public void setPlaybackSettings(PluginCall call) {
+        try {
+            Intent intent = new Intent(getContext(), BackgroundTtsService.class);
+            intent.setAction(BackgroundTtsService.ACTION_UPDATE_SETTINGS);
+            intent.putExtra("rate", (float) call.getData().optDouble("rate", 1.0));
+            intent.putExtra("pitch", (float) call.getData().optDouble("pitch", 1.0));
+            intent.putExtra("voice", call.getString("voice", ""));
+            intent.putExtra("language", call.getString("language", "en-US"));
+            getContext().startService(intent);
+            call.resolve();
+        } catch (Exception error) {
+            call.reject("Could not update active Bible audio settings.", error);
+        }
+    }
+
+    @PluginMethod
+    public void navigate(PluginCall call) {
+        String direction = call.getString("direction", "next");
+        if (!"next".equals(direction) && !"previous".equals(direction)) {
+            call.reject("Navigation direction must be next or previous.");
+            return;
+        }
+        Intent intent = new Intent(getContext(), BackgroundTtsService.class);
+        intent.setAction(BackgroundTtsService.ACTION_NAVIGATE);
+        intent.putExtra("direction", direction);
+        getContext().startService(intent);
+        call.resolve();
+    }
+
+    @PluginMethod
+    public void setRepeatMode(PluginCall call) {
+        String mode = call.getString("mode", "off");
+        if (!"off".equals(mode) && !"verse".equals(mode)
+                && !"chapter".equals(mode) && !"all".equals(mode)) {
+            call.reject("Unsupported repeat mode.");
+            return;
+        }
+        Intent intent = new Intent(getContext(), BackgroundTtsService.class);
+        intent.setAction(BackgroundTtsService.ACTION_SET_REPEAT);
+        intent.putExtra("mode", mode);
+        getContext().startService(intent);
+        call.resolve();
     }
 
     @PluginMethod
@@ -133,6 +218,220 @@ public class DailyWordTtsPlugin extends Plugin {
     public void refillFailed(PluginCall call) {
         sendAction(BackgroundTtsService.ACTION_REFILL_FAILED);
         call.resolve();
+    }
+
+
+    @PluginMethod
+    public void getEngines(PluginCall call) {
+        try {
+            Context context = getContext();
+            Intent query = new Intent(TextToSpeech.Engine.INTENT_ACTION_TTS_SERVICE);
+            java.util.List<ResolveInfo> services = context.getPackageManager()
+                    .queryIntentServices(query, PackageManager.MATCH_DEFAULT_ONLY);
+            String systemDefault = Settings.Secure.getString(
+                    context.getContentResolver(), Settings.Secure.TTS_DEFAULT_SYNTH);
+            String preferred = context.getSharedPreferences("dw365_tts_prefs", Context.MODE_PRIVATE)
+                    .getString("engine_package", "");
+            JSArray engines = new JSArray();
+            for (ResolveInfo service : services) {
+                if (service.serviceInfo == null) continue;
+                JSObject item = new JSObject();
+                String packageName = service.serviceInfo.packageName;
+                CharSequence label = service.loadLabel(context.getPackageManager());
+                item.put("packageName", packageName);
+                item.put("name", label == null ? packageName : label.toString());
+                item.put("isSystemDefault", packageName.equals(systemDefault));
+                item.put("isPreferred", packageName.equals(preferred));
+                engines.put(item);
+            }
+            JSObject result = new JSObject();
+            result.put("engines", engines);
+            result.put("systemDefaultPackage", systemDefault == null ? "" : systemDefault);
+            result.put("preferredPackage", preferred);
+            call.resolve(result);
+        } catch (Exception error) {
+            call.reject("Could not list Android text-to-speech engines.", error);
+        }
+    }
+
+
+    @PluginMethod
+    public void getVoices(PluginCall call) {
+        String preferred = getContext().getSharedPreferences("dw365_tts_prefs", Context.MODE_PRIVATE)
+                .getString("engine_package", "");
+        final TextToSpeech[] holder = new TextToSpeech[1];
+        try {
+            TextToSpeech.OnInitListener listener = status -> {
+                TextToSpeech tts = holder[0];
+                if (status != TextToSpeech.SUCCESS || tts == null) {
+                    if (tts != null) tts.shutdown();
+                    call.reject("The selected text-to-speech engine could not provide its voice list.");
+                    return;
+                }
+                try {
+                    JSArray voices = new JSArray();
+                    java.util.Set<android.speech.tts.Voice> available = tts.getVoices();
+                    if (available != null) {
+                        for (android.speech.tts.Voice voice : available) {
+                            JSObject item = new JSObject();
+                            item.put("name", voice.getName());
+                            item.put("languageTag", voice.getLocale() == null ? "" : voice.getLocale().toLanguageTag());
+                            item.put("quality", voice.getQuality());
+                            item.put("latency", voice.getLatency());
+                            item.put("networkRequired", voice.isNetworkConnectionRequired());
+                            voices.put(item);
+                        }
+                    }
+                    JSObject result = new JSObject();
+                    result.put("voices", voices);
+                    result.put("enginePackage", preferred == null ? "" : preferred);
+                    call.resolve(result);
+                } catch (Exception error) {
+                    call.reject("Could not read voices from the selected text-to-speech engine.", error);
+                } finally {
+                    tts.shutdown();
+                }
+            };
+            holder[0] = preferred != null && !preferred.trim().isEmpty()
+                    ? new TextToSpeech(getContext(), listener, preferred.trim())
+                    : new TextToSpeech(getContext(), listener);
+        } catch (Exception error) {
+            call.reject("Could not query voices from the selected text-to-speech engine.", error);
+        }
+    }
+
+    @PluginMethod
+    public void setPreferredEngine(PluginCall call) {
+        String packageName = call.getString("packageName", "").trim();
+        try {
+            if (!packageName.isEmpty()) {
+                Intent query = new Intent(TextToSpeech.Engine.INTENT_ACTION_TTS_SERVICE);
+                boolean found = false;
+                for (ResolveInfo service : getContext().getPackageManager()
+                        .queryIntentServices(query, PackageManager.MATCH_DEFAULT_ONLY)) {
+                    if (service.serviceInfo != null && packageName.equals(service.serviceInfo.packageName)) {
+                        found = true;
+                        break;
+                    }
+                }
+                if (!found) {
+                    call.reject("That text-to-speech engine is not currently installed and available.");
+                    return;
+                }
+            }
+            getContext().getSharedPreferences("dw365_tts_prefs", Context.MODE_PRIVATE)
+                    .edit().putString("engine_package", packageName).apply();
+            JSObject result = new JSObject();
+            result.put("packageName", packageName);
+            result.put("appliesOnNextPlayback", true);
+            call.resolve(result);
+        } catch (Exception error) {
+            call.reject("Could not save the preferred text-to-speech engine.", error);
+        }
+    }
+
+    @PluginMethod
+    public void resetPreferredEngine(PluginCall call) {
+        try {
+            // Commit synchronously so an immediately-started playback cannot read a stale override.
+            boolean cleared = getContext().getSharedPreferences("dw365_tts_prefs", Context.MODE_PRIVATE)
+                    .edit().remove("engine_package").commit();
+            if (!cleared) {
+                call.reject("Android could not save the system-default TTS reset.");
+                return;
+            }
+            String preferredAfterReset = getContext().getSharedPreferences("dw365_tts_prefs", Context.MODE_PRIVATE)
+                    .getString("engine_package", "");
+            if (preferredAfterReset != null && !preferredAfterReset.isEmpty()) {
+                call.reject("The saved TTS engine override is still present after reset.");
+                return;
+            }
+            String systemDefault = Settings.Secure.getString(
+                    getContext().getContentResolver(), Settings.Secure.TTS_DEFAULT_SYNTH);
+            JSObject result = new JSObject();
+            result.put("packageName", "");
+            result.put("preferredPackage", preferredAfterReset == null ? "" : preferredAfterReset);
+            result.put("systemDefaultPackage", systemDefault == null ? "" : systemDefault);
+            result.put("resetVerified", true);
+            result.put("appliesOnNextPlayback", true);
+            call.resolve(result);
+        } catch (Exception error) {
+            call.reject("Could not reset to the phone's default text-to-speech engine.", error);
+        }
+    }
+
+    @PluginMethod
+    public void previewVoice(PluginCall call) {
+        if (BackgroundTtsService.hasActivePlayback()) {
+            call.reject("Stop current Bible audio before previewing another voice.");
+            return;
+        }
+        String preferred = getContext().getSharedPreferences("dw365_tts_prefs", Context.MODE_PRIVATE)
+                .getString("engine_package", "");
+        String voiceName = call.getString("voice", "");
+        String language = call.getString("language", "en-US");
+        float rate = Math.max(0.5f, Math.min(2.0f, (float) call.getData().optDouble("rate", 1.0)));
+        float pitch = Math.max(0.5f, Math.min(2.0f, (float) call.getData().optDouble("pitch", 1.0)));
+        final TextToSpeech[] holder = new TextToSpeech[1];
+        try {
+            TextToSpeech.OnInitListener listener = status -> {
+                TextToSpeech tts = holder[0];
+                if (status != TextToSpeech.SUCCESS || tts == null) {
+                    if (tts != null) tts.shutdown();
+                    call.reject("The selected engine could not start a voice preview.");
+                    return;
+                }
+                try {
+                    tts.setLanguage(Locale.forLanguageTag(language));
+                    tts.setSpeechRate(rate);
+                    tts.setPitch(pitch);
+                    if (voiceName != null && !voiceName.isEmpty() && tts.getVoices() != null) {
+                        for (android.speech.tts.Voice voice : tts.getVoices()) {
+                            if (voiceName.equals(voice.getName())) { tts.setVoice(voice); break; }
+                        }
+                    }
+                    tts.setOnUtteranceProgressListener(new UtteranceProgressListener() {
+                        @Override public void onStart(String utteranceId) { }
+                        @Override public void onDone(String utteranceId) { tts.shutdown(); }
+                        @Override public void onError(String utteranceId) { tts.shutdown(); }
+                    });
+                    int result = tts.speak("This is a voice preview from Daily Word 365.",
+                            TextToSpeech.QUEUE_FLUSH, null, "dw365-voice-preview");
+                    if (result == TextToSpeech.ERROR) {
+                        tts.shutdown();
+                        call.reject("The selected voice could not speak the preview.");
+                    } else {
+                        JSObject response = new JSObject();
+                        response.put("started", true);
+                        call.resolve(response);
+                    }
+                } catch (Exception error) {
+                    tts.shutdown();
+                    call.reject("Voice preview failed.", error);
+                }
+            };
+            holder[0] = preferred != null && !preferred.trim().isEmpty()
+                    ? new TextToSpeech(getContext(), listener, preferred.trim())
+                    : new TextToSpeech(getContext(), listener);
+        } catch (Exception error) {
+            call.reject("Could not start the selected voice preview.", error);
+        }
+    }
+
+    @PluginMethod
+    public void openEngineSettings(PluginCall call) {
+        try {
+            Intent settings = new Intent("com.android.settings.TTS_SETTINGS");
+            settings.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            if (settings.resolveActivity(getContext().getPackageManager()) == null) {
+                settings = new Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS);
+                settings.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            }
+            getContext().startActivity(settings);
+            call.resolve();
+        } catch (Exception error) {
+            call.reject("Android text-to-speech settings could not be opened.", error);
+        }
     }
 
     @PluginMethod

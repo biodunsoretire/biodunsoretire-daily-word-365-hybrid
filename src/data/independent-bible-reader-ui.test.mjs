@@ -88,8 +88,8 @@ test("independent Reader preserves fast cascading Book → Chapter → Verse dro
 test("manual verse navigation invalidates audio while audio-follow verse updates do not", () => {
   assert.match(reader, /function selectVerse\(number,fromAudio=false\)\{\s*if\(!fromAudio\)invalidateReaderAudio\(\);/);
   assert.match(reader, /selectVerse\(spokenVerse,true\)/);
-  assert.match(reader, /const sessionId=audioQueueSession;try\{if\(state\.audioPaused\)/);
-  assert.match(reader, /if\(sessionId!==audioQueueSession\)return;pause\.textContent=/);
+  assert.doesNotMatch(reader, /pause\.addEventListener|stop\.addEventListener/);
+  assert.match(reader, /if\(typeof service\?\.stop==="function"\)Promise\.resolve\(service\.stop\(\)\)/);
 });
 
 test("independent Reader follows native background audio and highlights the spoken verse", () => {
@@ -115,7 +115,8 @@ test("continuous Bible audio replenishes the native queue until the end of the b
   assert.match(reader, /detail\.needMore&&activeAudioQueue/);
   assert.match(reader, /session\.service\.append\(\{queue:batch\}\)/);
   assert.match(reader, /session\.service\.refillFailed\(\)/);
-  assert.match(reader, /refillEnabled:mode==="continuous"/);
+  assert.match(reader, /const autoContinue = window\.DW365TtsControl\?\.getPreferences\?\.\(\)\.autoContinue !== false/);
+  assert.match(reader, /refillEnabled:continueAcrossChapters/);
   assert.match(reader, /nextChapterIndex:state\.chapters\.indexOf\(lastQueuedChapter\)\+1/);
   assert.match(reader, /function invalidateReaderAudio\(\)/);
   assert.match(reader, /audioQueueSession\+\+/);
@@ -188,8 +189,12 @@ test("Active Reader removes the legacy reader and decorative heading subtitle", 
   assert.doesNotMatch(reader, /original Reader preserved as fallback|NEW READER/);
   assert.match(reader, /heading\.append\(el\("h2",\{\},"Bible Reader"\)\)/);
 });
-test("Active Reader sticky navigation includes opened audio and has an opaque background", () => {
-  assert.match(reader, /sticky\.append\(nav,audioDetails\)/);
+test("Bible Reader keeps its three start actions in a visible row directly under navigation", () => {
+   assert.match(reader, /sticky\.append\(nav,audio\)/);
+   assert.match(reader, /"Read verse"/);
+   assert.match(reader, /"Read chapter"/);
+   assert.match(reader, /"Continue"/);
+   assert.doesNotMatch(reader, /Audio controls|audioDetails|pause\.addEventListener|stop\.addEventListener/);
   assert.match(reader, /panel\.append\(heading,sticky,controls/);
   assert.match(readerCss, /\.independent-reader-sticky\{[\s\S]*?background:var\(--dw-reader-sticky-bg,#fff\)/);
   assert.match(readerCss, /\.independent-reader-controls\{[\s\S]*?grid-template-columns:minmax\(0,1\.45fr\) repeat\(2,minmax\(0,1fr\)\)/);
@@ -234,8 +239,8 @@ test("Deep Study no longer depends on the retired legacy Bible Reader element", 
   assert.doesNotMatch(deepStudy, /standardReader|bible-reader/);
   assert.match(deepStudy, /window\.DailyWordHybridReader/);
 });
-test("Active Reader controls fit narrow screens and preserve the two-row audio and chapter layout", () => {
-  assert.match(readerCss, /grid-template-columns:repeat\(3,minmax\(0,1fr\)\)/);
+test("Bible Reader start controls fit in one compact row on narrow screens", () => {
+   assert.match(readerCss, /independent-reader-audio\{display:grid;grid-template-columns:repeat\(3,minmax\(0,1fr\)\)/);
   assert.match(readerCss, /independent-reader-controls>label\{grid-column:1\/-1/);
   assert.match(readerCss, /white-space:normal!important;overflow-wrap:anywhere!important/);
   assert.match(readerCss, /independent-reader-nav label:not\(:first-child\) \.dw365-select-trigger\{font-size:\.82rem/);
@@ -310,4 +315,19 @@ test("Android home-screen widget uses readable memory verse typography and follo
   assert.match(widgetProvider, /Color\.argb\(208/);
   assert.match(widgetProvider, /views\.setInt\(R\.id\.dw365_widget_root, "setBackgroundColor", background\)/);
   assert.match(widgetProvider, /views\.setTextColor\(R\.id\.dw365_widget_memory_verse, primaryText\)/);
+});
+
+
+test("Section audio bars leave Pause and Stop exclusively to the floating audio control", async () => {
+  const html = await readFile(new URL("../index.html", import.meta.url), "utf8");
+  const plan = await readFile(new URL("../programme-ui.js", import.meta.url), "utf8");
+  const deep = await readFile(new URL("../deep-study-reader.js", import.meta.url), "utf8");
+  const ministry = await readFile(new URL("../ministry-tools.js", import.meta.url), "utf8");
+  const memory = await readFile(new URL("../memory-verse.js", import.meta.url), "utf8");
+  assert.doesNotMatch(html, /plan-reader-pause|plan-reader-stop|deep-study-pause-audio|deep-study-stop-audio|memory-audio-pause|memory-audio-stop|ministry-commentary-pause|ministry-commentary-stop/);
+  assert.match(html, /ministry-commentary-read/);
+  assert.doesNotMatch(plan, /plan-reader-pause|plan-reader-stop|togglePlanReaderPause/);
+  assert.doesNotMatch(deep, /deep-study-pause-audio|deep-study-stop-audio|toggleDeepStudyAudioPause|stopDeepStudyAudio/);
+  assert.doesNotMatch(ministry, /ministry-commentary-pause|ministry-commentary-stop|toggleCommentaryPause|stopCommentary/);
+  assert.doesNotMatch(memory, /memory-audio-pause|memory-audio-stop|pauseAudio\(\)/);
 });

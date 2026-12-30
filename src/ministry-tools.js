@@ -10,7 +10,7 @@ const dictionarySource=$("ministry-dictionary-source"),dictionaryQuery=$("minist
 const scriptureModal=$("ministry-scripture-modal"),scriptureTitle=$("ministry-scripture-title"),scriptureBody=$("ministry-scripture-body");
 const strongModal=$("ministry-strong-modal"),strongTitle=$("ministry-strong-title"),strongBody=$("ministry-strong-body"),strongClose=$("ministry-strong-close");
 const audioPlugin=window.Capacitor?.Plugins?.DailyWordTts||null;
-let commentarySections=[], commentaryLoadToken=0, commentaryAudioPaused=false, activeCommentary=null;
+let commentarySections=[], commentaryLoadToken=0, activeCommentary=null;
 function openMinistrySelect(select){
  if(!select||select.disabled)return;
  if(window.DW365Selects?.open(select))return;
@@ -148,28 +148,14 @@ async function readCommentary(){
  if(!queue.length){commentaryStatus.textContent="This commentary section has no readable text.";return;}
  try{
   await audioPlugin.start({queue,rate:1,voice:"",language:"en-US",repeat:false,title:"Daily Word 365 · Commentary",context:"ministry-commentary",refillEnabled:false});
-  commentaryAudioPaused=false;$("ministry-commentary-pause").textContent="Pause";commentaryStatus.textContent="Reading "+commentaryLabel(activeCommentary)+" and following sections.";
+  commentaryStatus.textContent="Reading "+commentaryLabel(activeCommentary)+" and following sections.";
  }catch(error){commentaryStatus.textContent="Could not read commentary: "+(error?.message||"native audio unavailable");}
 }
-async function toggleCommentaryPause(){
- if(!audioPlugin)return;
- try{
-  if(commentaryAudioPaused){await audioPlugin.resume();commentaryAudioPaused=false;$("ministry-commentary-pause").textContent="Pause";}
-  else{await audioPlugin.pause();commentaryAudioPaused=true;$("ministry-commentary-pause").textContent="Resume";}
- }catch(error){commentaryStatus.textContent="Audio control failed: "+(error?.message||"please try again");}
-}
-async function stopCommentary(){
- if(audioPlugin){try{await audioPlugin.stop();}catch{}}
- commentaryAudioPaused=false;$("ministry-commentary-pause").textContent="Pause";
- commentaryHost.querySelectorAll(".ministry-commentary-active").forEach(node=>node.classList.remove("is-speaking"));
-}
 $("ministry-commentary-read").addEventListener("click",readCommentary);
-$("ministry-commentary-pause").addEventListener("click",toggleCommentaryPause);
-$("ministry-commentary-stop").addEventListener("click",stopCommentary);
+
 if(audioPlugin?.addListener)audioPlugin.addListener("state",state=>{
  if(state?.context!=="ministry-commentary")return;
- commentaryAudioPaused=!!state.paused;
- $("ministry-commentary-pause").textContent=commentaryAudioPaused?"Resume":"Pause";
+
  commentaryHost.querySelectorAll(".ministry-commentary-active").forEach(node=>node.classList.remove("is-speaking"));
  const active=commentaryHost.querySelector(".ministry-commentary-active");
  if(state.label&&state.status!=="Finished reading"&&state.status!=="Stopped"){
@@ -183,7 +169,7 @@ if(audioPlugin?.addListener)audioPlugin.addListener("state",state=>{
   if(speaking){speaking.classList.add("is-speaking");speaking.scrollIntoView({behavior:"smooth",block:"nearest"});}
  }
  if(state.status)commentaryStatus.textContent=state.status;
- if(state.status==="Finished reading"||state.status==="Stopped"){commentaryAudioPaused=false;active?.classList.remove("is-speaking");}
+ if(state.status==="Finished reading"||state.status==="Stopped"){active?.classList.remove("is-speaking");}
 });
 
 function normalized(value){return String(value||"").toLocaleLowerCase().normalize("NFKC").replace(/[^\p{L}\p{N}]+/gu," ").trim();}

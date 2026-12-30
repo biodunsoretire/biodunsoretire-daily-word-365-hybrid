@@ -489,6 +489,25 @@ body[data-dw-theme="rosewood"] #ministry-commentary-results .ministry-commentary
     body[data-dw-theme="black"] .dw365-whats-new-body p,body[data-dw-theme="gray"] .dw365-whats-new-body p,body[data-dw-theme="sapphire"] .dw365-whats-new-body p,body[data-dw-theme="olive"] .dw365-whats-new-body p,body[data-dw-theme="rosewood"] .dw365-whats-new-body p{color:#cbd5e1}
 </style>
 
+<style id="dw365-engraved-header-brand">
+  .dw365-global-controls{isolation:isolate}
+  .dw365-header-brand{
+    position:absolute;left:50%;top:0;transform:translateX(-50%);
+    display:flex;align-items:center;justify-content:center;gap:6px;
+    width:max-content;max-width:calc(100% - 132px);height:40px;
+    padding:0 8px;overflow:hidden;pointer-events:none;white-space:nowrap;
+    color:rgba(35,49,70,.64);font:700 .78rem/1 system-ui,sans-serif;
+    letter-spacing:.055em;text-shadow:0 1px 0 rgba(255,255,255,.72),0 -1px 0 rgba(20,30,45,.16);
+    opacity:.92;
+  }
+  .dw365-header-brand-icon{font-size:1.05rem;line-height:1;opacity:.72;text-shadow:0 1px 0 rgba(255,255,255,.8),0 -1px 0 rgba(20,30,45,.22)}
+  .dw365-header-brand-name{overflow:hidden;text-overflow:ellipsis}
+  body[data-dw-theme="black"] .dw365-header-brand,body[data-dw-theme="gray"] .dw365-header-brand,body[data-dw-theme="sapphire"] .dw365-header-brand,body[data-dw-theme="olive"] .dw365-header-brand,body[data-dw-theme="rosewood"] .dw365-header-brand{
+    color:rgba(232,239,250,.68);text-shadow:0 1px 0 rgba(255,255,255,.12),0 -1px 0 rgba(0,0,0,.48)
+  }
+  body[data-dw-theme="black"] .dw365-header-brand-icon,body[data-dw-theme="gray"] .dw365-header-brand-icon,body[data-dw-theme="sapphire"] .dw365-header-brand-icon,body[data-dw-theme="olive"] .dw365-header-brand-icon,body[data-dw-theme="rosewood"] .dw365-header-brand-icon{ text-shadow:0 1px 0 rgba(255,255,255,.15),0 -1px 0 rgba(0,0,0,.55)}
+  @media(max-width:380px){.dw365-header-brand{max-width:calc(100% - 116px);font-size:.68rem;gap:4px;padding:0 3px}}
+</style>
 </head>
 <body>
   <main>
@@ -517,6 +536,10 @@ body[data-dw-theme="rosewood"] #ministry-commentary-results .ministry-commentary
           <div id="dw-settings-status" class="status" role="status" aria-live="polite">Settings are saved automatically.</div>
         </section>
       </details>
+      <div class="dw365-header-brand" aria-label="Daily Word 365">
+        <span class="dw365-header-brand-icon" aria-hidden="true">✝</span>
+        <span class="dw365-header-brand-name">Daily Word 365</span>
+      </div>
       <button type="button" id="dw-wake-lock-toggle" class="dw365-wake-toggle" aria-pressed="false" title="Keep screen awake" aria-label="Keep screen awake">
         <span aria-hidden="true">◯</span><small>Screen</small>
       </button>
@@ -568,11 +591,9 @@ body[data-dw-theme="rosewood"] #ministry-commentary-results .ministry-commentary
           <div><p class="small" style="margin:0;">DAILY READING PLAN</p><h2 id="plan-reader-title">Scripture</h2></div>
           <button id="plan-reader-back" class="secondary" type="button">Back to plan</button>
         </div>
-        <div class="dw365-sticky-stack" id="plan-sticky-stack" aria-label="Reading plan navigation and audio"><div class="dw365-sticky-nav"><select id="plan-sticky-book" aria-label="Reading plan book"></select><select id="plan-sticky-chapter" aria-label="Reading plan chapter"></select><select id="plan-sticky-verse" aria-label="Reading plan verse"><option value="">Verse</option></select></div><div class="deep-study-audio-controls" aria-label="Reading plan audio controls">
+        <div class="dw365-sticky-stack" id="plan-sticky-stack" aria-label="Reading plan navigation and audio"><div class="dw365-sticky-nav"><select id="plan-sticky-book" aria-label="Reading plan book"></select><select id="plan-sticky-chapter" aria-label="Reading plan chapter"></select><select id="plan-sticky-verse" aria-label="Reading plan verse"><option value="">Verse</option></select></div><div class="deep-study-audio-controls dw365-audio-start-row" aria-label="Reading plan audio controls">
           <button id="plan-reader-play-once" type="button">Play once</button>
           <button id="plan-reader-play-repeat" class="secondary" type="button">Repeat chapter</button>
-          <button id="plan-reader-pause" class="secondary" type="button">Pause</button>
-          <button id="plan-reader-stop" class="secondary" type="button">Stop</button>
         </div></div>
                 <div class="programme-heading">
           <button id="plan-reader-prev" class="secondary" type="button">Previous chapter</button>
@@ -606,8 +627,6 @@ body[data-dw-theme="rosewood"] #ministry-commentary-results .ministry-commentary
         <button id="memory-share" class="secondary" type="button">Share verse</button>
         <button id="memory-play-once" type="button">Play once</button>
         <button id="memory-play-repeat" class="secondary" type="button">Repeat</button>
-        <button id="memory-audio-pause" class="secondary" type="button">Pause</button>
-        <button id="memory-audio-stop" class="secondary" type="button">Stop</button>
       </div>
       <div id="memory-compare-box" class="programme-memory-text" hidden aria-live="polite"></div>
       <div id="memory-audio-status" class="status" role="status" aria-live="polite">Memory verse audio is ready.</div>
@@ -674,11 +693,9 @@ body[data-dw-theme="rosewood"] #ministry-commentary-results .ministry-commentary
         <span>Study tools</span>
         <span class="small">Webster · ISBE · Matthew Henry · John Gill</span>
       </div>
-      <div class="dw365-sticky-stack" id="deep-study-sticky-stack" aria-label="Deep Study navigation and audio"><div class="dw365-sticky-nav deep-study-nav-row"><select id="deep-study-nav-book" aria-label="Deep Study book"></select><select id="deep-study-nav-chapter" aria-label="Deep Study chapter"></select><select id="deep-study-nav-verse" aria-label="Deep Study verse"><option value="">Verse</option></select><button id="deep-study-return-daily" class="secondary" type="button" hidden>Return to today's study</button></div><div class="deep-study-audio-controls" aria-label="Deep Study audio controls">
+      <div class="dw365-sticky-stack" id="deep-study-sticky-stack" aria-label="Deep Study navigation and audio"><div class="dw365-sticky-nav deep-study-nav-row"><select id="deep-study-nav-book" aria-label="Deep Study book"></select><select id="deep-study-nav-chapter" aria-label="Deep Study chapter"></select><select id="deep-study-nav-verse" aria-label="Deep Study verse"><option value="">Verse</option></select><button id="deep-study-return-daily" class="secondary" type="button" hidden>Return to today's study</button></div><div class="deep-study-audio-controls dw365-audio-start-row" aria-label="Deep Study audio controls">
         <button id="deep-study-play-once" type="button">Play once</button>
         <button id="deep-study-play-repeat" class="secondary" type="button">Repeat chapter</button>
-        <button id="deep-study-pause-audio" class="secondary" type="button">Pause</button>
-        <button id="deep-study-stop-audio" class="secondary" type="button">Stop</button>
       </div></div>
       <button id="deep-study-prepare-resources" class="secondary" type="button">Prepare offline references</button>
       <div id="deep-study-reader-status" class="status" role="status" aria-live="polite">Loading the study passage…</div>
@@ -703,7 +720,7 @@ body[data-dw-theme="rosewood"] #ministry-commentary-results .ministry-commentary
         </div>
       </div>
       <div id="deep-study-scripture-modal" class="deep-study-reference-modal" role="dialog" aria-modal="true" aria-labelledby="deep-study-scripture-title" hidden><div class="deep-study-reference-card"><div class="deep-study-reference-head"><strong id="deep-study-scripture-title">Scripture reference</strong><button id="deep-study-scripture-close" type="button">Close</button></div><div id="deep-study-scripture-body" class="deep-study-reference-body"></div></div></div>
-      <p class="small">Dictionary, encyclopedia and commentary entries open in this study view. Use the sticky controls to play once, repeat, pause or stop the chapter.</p>
+      <p class="small">Dictionary, encyclopedia and commentary entries open in this study view. Use the sticky controls to play once or repeat the chapter. Pause and Stop are available in the floating audio control.</p>
     </section>
 
     </section>
@@ -715,7 +732,7 @@ body[data-dw-theme="rosewood"] #ministry-commentary-results .ministry-commentary
     <p>Study Scripture independently of the daily Deep Study programme. Choose a commentary, book, chapter and paragraph or verse; search dictionary entries directly.</p>
     <div class="programme-divider"></div>
     <h3>Commentary Library</h3>
-    <div class="dw365-sticky-stack ministry-three-row" id="ministry-sticky-stack" aria-label="Commentary selection, Scripture navigation and audio"><div class="dw365-sticky-commentary"><label for="ministry-commentary-source">Commentary</label><select id="ministry-commentary-source"><option value="matthew-henry">Matthew Henry</option><option value="john-gill">John Gill</option></select></div><div class="dw365-sticky-nav ministry-nav-row" aria-label="Scripture navigation"><select id="ministry-commentary-book" aria-label="Book"></select><select id="ministry-commentary-chapter" aria-label="Chapter" disabled></select><select id="ministry-commentary-section" aria-label="Commentary paragraph or verse" disabled></select></div><div class="dw365-sticky-audio" aria-label="Commentary audio controls"><button id="ministry-commentary-read" type="button">Read</button><button id="ministry-commentary-pause" class="secondary" type="button">Pause</button><button id="ministry-commentary-stop" class="secondary" type="button">Stop</button></div></div>
+    <div class="dw365-sticky-stack ministry-three-row" id="ministry-sticky-stack" aria-label="Commentary selection, Scripture navigation and audio"><div class="dw365-sticky-commentary"><label for="ministry-commentary-source">Commentary</label><select id="ministry-commentary-source"><option value="matthew-henry">Matthew Henry</option><option value="john-gill">John Gill</option></select></div><div class="dw365-sticky-nav ministry-nav-row" aria-label="Scripture navigation"><select id="ministry-commentary-book" aria-label="Book"></select><select id="ministry-commentary-chapter" aria-label="Chapter" disabled></select><select id="ministry-commentary-section" aria-label="Commentary paragraph or verse" disabled></select></div><div class="dw365-sticky-audio" aria-label="Commentary audio controls"><button id="ministry-commentary-read" type="button">Read</button></div></div>
         <div id="ministry-commentary-status" class="status" role="status" aria-live="polite">Choose a Bible reference to browse commentary.</div>
     <div id="ministry-commentary-results" class="ministry-results" aria-live="polite"></div>
     <div class="programme-divider"></div>
@@ -845,6 +862,7 @@ body[data-dw-theme="rosewood"] #ministry-commentary-results .ministry-commentary
   <script src="./navigation.js" defer></script>
   <script src="./themed-selects.js" defer></script>
   <script type="module" src="./memory-verse.js"></script>
+  <script type="module" src="./tts-control-centre.js"></script>
   <script type="module" src="./deep-study-reader.js"></script>
 <script type="module" src="./programme-ui.js"></script>
   <script type="module" src="./independent-bible-reader.js"></script>
