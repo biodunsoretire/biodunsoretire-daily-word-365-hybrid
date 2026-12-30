@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { parseCommentaryChapter } from "../deep-study-commentary.js";
+import { parseCommentaryChapter, isPublicDomainCommentaryRecord } from "../deep-study-commentary.js";
 
 const sample = {
   chapter: {
@@ -32,4 +32,12 @@ test("John Gill entries remain anchored to their own verses", () => {
 
 test("commentary parser safely handles a missing chapter payload", () => {
   assert.deepEqual(parseCommentaryChapter({}, "john-gill", "GEN", 1), []);
+});
+
+test("only exact John Gill and Matthew Henry Public Domain Mark records pass", () => {
+  const licenseUrl = "https://creativecommons.org/publicdomain/mark/1.0/";
+  assert.equal(isPublicDomainCommentaryRecord({ id:"john-gill", licenseUrl }, "john-gill"), true);
+  assert.equal(isPublicDomainCommentaryRecord({ id:"matthew-henry", licenseUrl }, "matthew-henry"), true);
+  assert.equal(isPublicDomainCommentaryRecord({ id:"john-gill", licenseUrl:"https://example.com/" }, "john-gill"), false);
+  assert.equal(isPublicDomainCommentaryRecord({ id:"other", licenseUrl }, "john-gill"), false);
 });

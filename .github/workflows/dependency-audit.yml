@@ -1,0 +1,65 @@
+name: Android dependency licence audit
+
+on:
+  push:
+    branches:
+      - licensing/gpl-3.0-or-later
+  pull_request:
+    paths:
+      - 'package.json'
+      - 'package-lock.json'
+      - 'capacitor.config.ts'
+      - 'native-tts/**'
+      - 'scripts/install-native-tts.mjs'
+      - 'scripts/audit-npm-dependencies.mjs'
+      - 'scripts/verify-generated-android-toolchain.mjs'
+      - '.github/workflows/dependency-audit.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  dependency-audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 24
+      - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: android-actions/setup-android@9fc6c4e9069bf8d3d10b2204b1fb8f6ef7065407
+        with:
+          packages: platform-tools
+      - name: Install npm dependencies
+        run: npm ci --no-audit --no-fund
+      - name: Record npm dependency tree and declared licences
+        run: node scripts/audit-npm-dependencies.mjs
+      - name: Build web assets required by Capacitor
+        run: npm run build
+      - name: Generate Android project and install DW365 native plugins
+        run: |
+          npx cap add android
+          node scripts/verify-generated-android-toolchain.mjs
+          node scripts/install-native-tts.mjs
+          npx cap sync android
+      - name: Record Gradle buildscript and Android runtime dependency graphs
+        working-directory: android
+        run: |
+          mkdir -p ../dependency-audit
+          ./gradlew buildEnvironment > ../dependency-audit/root-build-environment.txt
+          ./gradlew :app:buildEnvironment > ../dependency-audit/app-build-environment.txt
+          ./gradlew :app:dependencies --configuration debugCompileClasspath > ../dependency-audit/android-debug-compile-dependencies.txt
+          ./gradlew :app:dependencies --configuration debugRuntimeClasspath > ../dependency-audit/android-debug-runtime-dependencies.txt
+      - name: Resolve Maven POM licence declarations
+        run: python3 scripts/audit-maven-pom-licences.py
+      - name: Upload dependency audit evidence
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: dw365-android-dependency-audit
+          path: dependency-audit/
+          if-no-files-found: error
+          retention-days: 30

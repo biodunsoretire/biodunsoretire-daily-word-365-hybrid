@@ -157,14 +157,18 @@ async function requestJson(url) {
     throw error;
   }
 }
+function reportApiBibleFums(token) {
+  if(token&&typeof window.fums==="function"){try{window.fums("trackView",token);}catch{}}
+}
 async function fetchApiChapter(id,bookId,chapter) {
   const key="api:"+id+":"+bookId+":"+chapter;
   const cached=await dbGet("chapters",key);
   const savedAt=Number(await dbGet("meta",key+":savedAt")||0);
+  const cachedFumsToken=await dbGet("meta",key+":fumsToken");
   const age=savedAt?Date.now()-savedAt:Infinity;
-  if(Array.isArray(cached)&&cached.length&&age<=FRESH_MS)return cached;
+  if(Array.isArray(cached)&&cached.length&&age<=FRESH_MS){reportApiBibleFums(cachedFumsToken);return cached;}
   if(navigator.onLine===false){
-    if(Array.isArray(cached)&&cached.length&&age<=MAX_CACHE_MS)return cached;
+    if(Array.isArray(cached)&&cached.length&&age<=MAX_CACHE_MS){reportApiBibleFums(cachedFumsToken);return cached;}
     throw new Error(id+" requires an internet connection; no recent cached chapter is available.");
   }
   const config=API_BIBLE_IDS[id];
@@ -173,13 +177,15 @@ async function fetchApiChapter(id,bookId,chapter) {
     const url=new URL(API_GATEWAY+"/api/chapter");
     url.searchParams.set("bibleId",config);url.searchParams.set("chapterId",bookId+"."+chapter);
     const payload=await requestJson(url.toString()),data=payload.data||{};
-    const verses=parseApiChapter(data.content,data.copyright,payload.meta?.fumsToken);
+    const fumsToken=payload.meta?.fumsToken||null;
+    const verses=parseApiChapter(data.content,data.copyright,fumsToken);
     if(!verses.length)throw new Error("No readable verse markers were returned for this chapter.");
-    if(payload.meta?.fumsToken&&typeof window.fums==="function"){try{window.fums("trackView",payload.meta.fumsToken);}catch{}}
     await dbSet("chapters",key,verses);await dbSet("meta",key+":savedAt",Date.now());
+    await dbSet("meta",key+":fumsToken",fumsToken);
+    reportApiBibleFums(fumsToken);
     return verses;
   }catch(error){
-    if(Array.isArray(cached)&&cached.length&&age<=MAX_CACHE_MS)return cached;
+    if(Array.isArray(cached)&&cached.length&&age<=MAX_CACHE_MS){reportApiBibleFums(cachedFumsToken);return cached;}
     throw error;
   }
 }
