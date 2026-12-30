@@ -498,6 +498,11 @@ public class BackgroundTtsService extends Service implements TextToSpeech.OnInit
         sendBroadcast(state);
     }
 
+    public static boolean hasActivePlayback() {
+        BackgroundTtsService service = instance;
+        return service != null && !service.stopping && !service.queue.isEmpty();
+    }
+
     public static void publishCurrentState(Context context) {
         BackgroundTtsService service = instance;
         if (service != null) {
