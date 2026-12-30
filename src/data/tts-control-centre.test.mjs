@@ -69,6 +69,9 @@ test("persistent Android audio notification remains alongside the floating dock"
 test("TTS control centre can reset the preferred engine to the phone system default", () => {
   assert.match(plugin, /public void resetPreferredEngine\(PluginCall call\)/);
   assert.match(plugin, /edit\(\)\.remove\("engine_package"\)/);
+  assert.match(plugin, /edit\(\)\.remove\("engine_package"\)\.commit\(\)/);
+  assert.match(plugin, /put\("resetVerified", true\)/);
+  assert.match(controller, /result\.resetVerified/);
   assert.match(controller, /dw365-tts-reset-engine/);
   assert.match(controller, /plugin\.resetPreferredEngine\(\)/);
   assert.match(controller, /Reset complete\. New playback will use the phone's default TTS engine\./);
