@@ -22,7 +22,6 @@ let activePlanVerses = [];
 let activePlanReference = null;
 let activePlanTranslation = null;
 let planReaderRequestToken = 0;
-let planAudioPaused = false;
 const planAudioPlugin = window.Capacitor?.Plugins?.DailyWordTts || null;
 try {
   const saved = JSON.parse(localStorage.getItem(KEYS.completed) || "[]");
@@ -124,8 +123,7 @@ async function openPlanChapter(index) {
  return openPlanReference(reading.name,reading.c,0,index);
 }
 async function openPlanReference(bookName,chapterNumber,verseNumber=0,sourceIndex=-1){
- planAudioPaused=false;
- $("plan-reader-pause").textContent="Pause";
+
  const bookRow=BOOKS.find(row=>row[1]===bookName);
  if(!bookRow)return;
  const chapter=Math.max(1,Math.min(bookRow[2],Number(chapterNumber)||1));
@@ -197,8 +195,7 @@ async function playPlanReaderAudio(repeat) {
       title: "Daily Word 365 · Reading Plan", context: "reading-plan", refillEnabled: false
     };
     await planAudioPlugin.start(window.DW365TtsControl?.withPreferences(audioOptions) || audioOptions);
-    planAudioPaused = false;
-    $("plan-reader-pause").textContent = "Pause";
+
     status.textContent = repeat ? "Reading-plan audio started · Repeat mode" : "Reading-plan audio started";
   } catch (error) { status.textContent = "Could not start audio: " + (error?.message || "native service unavailable"); }
 }
@@ -337,7 +334,7 @@ $("plan-reader-verses").addEventListener("dw365:chapter-swipe",event=>{
 });
 $("plan-reader-play-once").addEventListener("click", () => playPlanReaderAudio(false));
 $("plan-reader-play-repeat").addEventListener("click", () => playPlanReaderAudio(true));
-$("plan-reader-pause").addEventListener("click", togglePlanReaderPause);
+
 $("plan-sticky-book").addEventListener("change",()=>{
  const book=$("plan-sticky-book").value;
  activePlanReference=null;activePlanVerses=[];
@@ -367,15 +364,10 @@ if(planAudioPlugin?.addListener)planAudioPlugin.addListener("state",state=>{
    }
   }
  }
- if(state.paused)$("plan-reader-pause").textContent="Resume";else $("plan-reader-pause").textContent="Pause";
+
  if(state.status==="Stopped"||state.status==="Finished reading")$("plan-reader-pause").textContent="Pause";
 });
-$("plan-reader-stop").addEventListener("click", async () => {
-  if (planAudioPlugin) { try { await planAudioPlugin.stop(); } catch {} }
-  planAudioPaused = false;
-  $("plan-reader-pause").textContent = "Pause";
-  $("plan-reader-status").textContent = "Reading-plan audio stopped.";
-});
+
 syncPlanSticky();
 
 renderPlan();
