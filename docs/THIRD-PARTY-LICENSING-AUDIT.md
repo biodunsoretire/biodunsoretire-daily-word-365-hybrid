@@ -160,3 +160,42 @@ The audit run recorded Node.js 24, Eclipse Temurin Java 21, Gradle 9.8.2 and And
 ## OYCB retention correction (30 December 2026)
 
 The initial licensing branch had removed OYCB from the active catalogue, provenance register and Hybrid pack importer. This was not required by the selected software licence and would have undone the previously integrated OYCB resource. OYCB is now restored as a separate CC BY-SA 4.0 Bible resource. It is not covered by the DW365 GPL software licence. Its converted pack must retain Biblica's © 2009, 2017 copyright and attribution, ShareAlike conditions, change notice and non-endorsement statement. Restricted YOR remains excluded. The generated resource manifest is now expected to contain 18 edition records.
+
+
+## Manual licence review of dependency metadata gaps
+
+The 33 Maven coordinates without POM licence elements were cross-checked against their published artifact/project licence records. They are all in the generated Gradle build-tool graph, not the Android runtime or compile graph. Their licence mapping is:
+
+- **Apache-2.0:** Google AutoValue annotations; Gson 2.8.0/2.8.5; Guava 18.0, 27.0.1-jre, 32.0.1-jre, 33.3.1-jre, 33.4.0-jre; Guava FailureAccess; Guava ListenableFuture empty placeholder 9999.0; Jimfs; Apache Commons Codec, IO, Logging, Compress and Lang; Apache HttpClient, HttpCore and HttpMime.
+- **BSD-3-Clause:** Protocol Buffers `protobuf-java` and `protobuf-java-util` versions in the build graph.
+- **Eclipse Distribution License 1.0 (SPDX BSD-3-Clause):** `istack-commons-runtime`, Jakarta Activation API, Jakarta XML Binding API, GlassFish JAXB runtime and `txw2`.
+- **Dual Apache-2.0 / Eclipse Distribution License 1.0:** FastInfoset 1.2.16.
+- **MIT:** SLF4J API 1.7.30.
+
+The exact versions and coordinates are preserved in the preceding inventory. Evidence includes the artifact-specific records for [AutoValue annotations](https://mvnrepository.com/artifact/com.google.auto.value/auto-value-annotations/1.6.2), [Gson](https://mvnrepository.com/artifact/com.google.code.gson/gson/2.8.0), [Guava](https://central.sonatype.com/artifact/com.google.guava/guava/33.4.0-jre), [Jimfs](https://mvnrepository.com/artifact/com.google.jimfs/jimfs/1.1), [Protocol Buffers](https://central.sonatype.com/artifact/com.google.protobuf/protobuf-java/3.19.3), [istack](https://central.sonatype.com/artifact/com.sun.istack/istack-commons-runtime/3.0.8), [FastInfoset](https://mvnrepository.com/artifact/com.sun.xml.fastinfoset/FastInfoset/1.2.16), [Jakarta Activation](https://central.sonatype.com/artifact/jakarta.activation/jakarta.activation-api/1.2.1), [Jakarta XML Binding](https://central.sonatype.com/artifact/jakarta.xml.bind/jakarta.xml.bind-api/2.3.2), [JAXB runtime](https://central.sonatype.com/artifact/org.glassfish.jaxb/jaxb-runtime/2.3.2), [Apache HttpComponents](https://maven.apache.org/components/plugins-archives/maven-changes-plugin-LATEST/dependencies.html), and [SLF4J](https://mvnrepository.com/artifact/org.slf4j/slf4j-api/1.7.30). No copyleft licence was identified among these 33 build-only coordinates. They are not part of the shipped APK runtime graph.
+
+The single runtime coordinate with no POM licence declaration, `com.google.guava:listenablefuture:1.0`, is identified as Apache-2.0 by [Maven Central](https://central.sonatype.com/artifact/com.google.guava/listenablefuture/1.0) and the artifact's licence record. The APK inspection confirms the ListenableFuture class is present in DEX. Its notice is therefore included in the new in-app third-party software notice.
+
+## Locked npm production dependency review
+
+The locked npm audit found 95 package records, each with a declared licence identifier. The root production dependency closure is only:
+- `@capacitor/android` 9.2.1 — MIT (Drifty Co.)
+- `@capacitor/core` 9.2.1 — MIT (Drifty Co.)
+- `@capacitor/local-notifications` 9.0.1 — MIT (Ionic)
+- `tslib` 2.9.1 — 0BSD (Microsoft)
+
+These notices are now included in `src/THIRD-PARTY-NOTICES.md`, copied into the app's public web assets and linked from the About screen. The build script fails if the notice file is missing or does not identify these runtime packages and the Apache-2.0 ListenableFuture dependency.
+
+The eight Blue Oak Model License 1.0.0 packages (`@isaacs/nonrecursive-glob-match`, `glob`, `graceful-fs`, `minimatch`, `package-json-from-dist`, `path-scurry`, `rimraf`, and `tar`) are all transitive dependencies of the development-only `@capacitor/cli`. They are not in the production dependency closure or APK. The Blue Oak licence requires a copy of its text or a link when those packages are distributed; its text and requirement are recorded at https://blueoakcouncil.org/license/1.0.0. The other npm package records are MIT (72), ISC (9), Apache-2.0 (3), Unlicense (2) and 0BSD (1). This remains package metadata for the complete install tree, not a claim that all 95 packages are bundled.
+
+## APK inspection — licensing branch debug build
+
+Debug build run [52848450148](https://github.com/biodunsoretire/biodunsoretire-daily-word-365-hybrid/actions/runs/52848450148) succeeded at commit `da2a8db3e2f77bf10197ca0fd7c02a982a40a16a`. The signed APK was downloaded and inspected:
+- APK size: 35,569,647 bytes.
+- OYCB Bible assets and generated resource notices are present; no YOR assets are present.
+- The packaged resource manifest and PWA resource manifest are present.
+- The ListenableFuture class is present in DEX.
+- Apache-2.0 licence text is present for AndroidX annotation, collection and lifecycle-common under their `META-INF/androidx/.../LICENSE.txt` paths.
+- The initial APK did not yet contain a consolidated `THIRD-PARTY-NOTICES.md`; the notice file and About link have since been added. A new debug build is required to verify that final notice is present in the next APK.
+
+This is a successful debug build and static APK inspection only. It is not a public release, legal clearance or device acceptance test.
