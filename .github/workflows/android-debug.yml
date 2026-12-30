@@ -130,6 +130,9 @@ jobs:
       - name: Generate the independent Android project
         run: npx cap add android
 
+      - name: Verify pinned Android build toolchain
+        run: node scripts/verify-android-toolchain.mjs
+
       - name: Set Android release version
         run: node scripts/set-android-version.mjs
 
