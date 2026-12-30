@@ -23,6 +23,7 @@ on:
       - release/v2.1.1-build606
       - fix/oycb-complete-offline-text
       - licensing/gpl-3.0-or-later-v2.1.6
+      - feat/offline-gill-henry-packs
     paths:
       - 'package.json'
       - 'capacitor.config.ts'
