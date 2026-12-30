@@ -10,6 +10,8 @@ const expectedSourceCommit = "4db87d94c6e804b3bd44abea999eec711bd5b50b";
 if (sourceCommit !== expectedSourceCommit) throw new Error("Commentary source checkout mismatch: " + sourceCommit);
 
 const lock = JSON.parse(await readFile(path.resolve("src/offline-library/commentary-source-lock.json"), "utf8"));
+const publicDomainMark = "https://creativecommons.org/publicdomain/mark/1.0/";
+if (lock.requiredLicenseUrl !== publicDomainMark) throw new Error("Commentary rights lock is not the expected Public Domain Mark 1.0 record.");
 const allBooks = "GEN EXO LEV NUM DEU JOS JDG RUT 1SA 2SA 1KI 2KI 1CH 2CH EZR NEH EST JOB PSA PRO ECC SNG ISA JER LAM EZK DAN HOS JOL AMO OBA JON MIC NAM HAB ZEP HAG ZEC MAL MAT MRK LUK JHN ACT ROM 1CO 2CO GAL EPH PHP COL 1TH 2TH 1TI 2TI TIT PHM HEB JAS 1PE 2PE 1JN 2JN 3JN JUD REV".split(" ");
 const specifications = [
   { slug: "john-gill", expectedBooks: allBooks, expectedTree: lock.commentaries["john-gill"].packagedDirectoryTreeSha },
@@ -22,6 +24,11 @@ function git(args, options = {}) {
 await rm(destinationRoot, { recursive: true, force: true });
 await mkdir(destinationRoot, { recursive: true });
 const summary = [];
+for (const spec of specifications) {
+  if (lock.commentaries[spec.slug]?.verifiedLicenseUrl !== publicDomainMark || !/^[a-f0-9]{40}$/i.test(spec.expectedTree || "")) {
+    throw new Error(spec.slug + " is missing its exact verified licence record or packaged tree hash.");
+  }
+}
 for (const spec of specifications) {
   const sourceDir = path.join(sourceRoot, "offline-library", "commentaries", spec.slug);
   const sourceNames = (await readdir(sourceDir)).filter(name => name.endsWith(".json.gz")).sort();
