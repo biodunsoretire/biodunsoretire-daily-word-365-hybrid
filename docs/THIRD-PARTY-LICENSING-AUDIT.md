@@ -100,3 +100,58 @@ The successful workflow proves that the inventory collection works. It does **no
 ## Locked npm graph refresh (30 December 2026)
 
 The earlier Maven/Gradle audit artifact predates the committed npm lockfile and is not evidence for the current locked dependency graph. A fresh dependency-audit run is being triggered from this licensing branch with `npm ci` so that the npm inventory, generated Android dependency reports and Maven POM scan correspond to the committed `package-lock.json`. Replace the earlier inventory summary above with the new run's artifact results after inspection; do not treat the old counts as current clearance evidence.
+
+
+## Locked dependency audit refresh — completed 30 December 2026
+
+This section supersedes the earlier pre-lockfile dependency counts above.
+
+- Workflow run: [52847349239](https://github.com/biodunsoretire/biodunsoretire-daily-word-365-hybrid/actions/runs/52847349239), successful on commit `a92e8d55619f7f3a72f5d40ccc480c4b19802bc4`.
+- Evidence artifact: `dw365-android-dependency-audit`, ID `18280053389`, SHA-256 `4c79e01953db3a23c8d5e56b210b9f3012fbc3461ad1ad6797bfd0e6d4469fd8`.
+- The workflow used the committed lockfile and `npm ci`; the audit artifact contains 95 npm package records. Every record declares a licence identifier: MIT (72), ISC (9), BlueOak-1.0.0 (8), Apache-2.0 (3), Unlicense (2), and 0BSD (1). This remains package metadata, not independent legal review of each package.
+- 288 Maven coordinates were examined and all 288 POMs were retrieved. 254 declare licence metadata; 34 do not.
+- The generated Android runtime graph contains 123 coordinates. 122 have a POM licence declaration. The sole missing-POM-licence runtime coordinate is `com.google.guava:listenablefuture:1.0`. Sonatype Central's artifact record identifies its licence as Apache License 2.0 (https://central.sonatype.com/artifact/com.google.guava/listenablefuture/1.0). Preserve the Apache 2.0 notice; verify the packaged JAR and its notice in the final APK.
+- The compile graph contains 72 coordinates, all with POM licence declarations.
+- The 33 coordinates with missing POM licence declarations occur only in the generated Gradle build-tool graph, not in the Android runtime or compile graphs. They remain build-environment provenance items to verify against their upstream project licences; they are not currently evidenced as APK runtime contents:
+
+```
+com.google.auto.value:auto-value-annotations:1.6.2
+com.google.code.gson:gson:2.8.0
+com.google.code.gson:gson:2.8.5
+com.google.guava:failureaccess:1.0.2
+com.google.guava:guava:18.0
+com.google.guava:guava:27.0.1-jre
+com.google.guava:guava:32.0.1-jre
+com.google.guava:guava:33.3.1-jre
+com.google.guava:guava:33.4.0-jre
+com.google.guava:listenablefuture:9999.0-empty-to-avoid-conflict-with-guava
+com.google.jimfs:jimfs:1.1
+com.google.protobuf:protobuf-java:3.19.3
+com.google.protobuf:protobuf-java:3.22.3
+com.google.protobuf:protobuf-java:3.25.5
+com.google.protobuf:protobuf-java-util:3.22.3
+com.google.protobuf:protobuf-java-util:3.25.5
+com.sun.istack:istack-commons-runtime:3.0.8
+com.sun.xml.fastinfoset:FastInfoset:1.2.16
+commons-codec:commons-codec:1.11
+commons-codec:commons-codec:1.17.1
+commons-io:commons-io:2.16.1
+commons-logging:commons-logging:1.2
+jakarta.activation:jakarta.activation-api:1.2.1
+jakarta.xml.bind:jakarta.xml.bind-api:2.3.2
+org.apache.commons:commons-compress:1.27.1
+org.apache.commons:commons-lang3:3.16.0
+org.apache.httpcomponents:httpclient:4.5.14
+org.apache.httpcomponents:httpclient:4.5.6
+org.apache.httpcomponents:httpcore:4.4.16
+org.apache.httpcomponents:httpmime:4.5.6
+org.glassfish.jaxb:jaxb-runtime:2.3.2
+org.glassfish.jaxb:txw2:2.3.2
+org.slf4j:slf4j-api:1.7.30
+```
+
+### Generated Android toolchain pin
+
+The audit run recorded Node.js 24, Eclipse Temurin Java 21, Gradle 9.8.2 and Android Gradle Plugin 9.4.1. A fail-closed verifier was added at `scripts/verify-generated-android-toolchain.mjs`; both the Android debug-build workflow and dependency-audit workflow now run it immediately after generating the Android project. The verifier rejects a changed Node, Java, Gradle wrapper or AGP version rather than silently accepting an unreviewed toolchain update. The committed npm lockfile pins the Capacitor generator version.
+
+**Remaining action:** inspect the final APK's packaged runtime libraries and notices, and review the 33 build-only upstream licences. A successful inventory workflow is not itself legal clearance.
