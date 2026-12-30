@@ -18,7 +18,7 @@ test("provenance register contains every active reader edition exactly once",()=
 });
 
 test("restricted Yoruba editions are absent from the active register",()=>{
- assert.equal(byId.has("YOR"),false);assert.equal(byId.has("YOR"),false);assert.equal(byId.get("OYCB").licence,"Creative Commons Attribution-ShareAlike 4.0 International (CC BY-SA 4.0)");assert.equal(byId.get("OYCB").rightsStatus,"cleared-with-conditions");
+ assert.equal(byId.has("YOR"),false);assert.equal(byId.has("OYCB"),true);assert.equal(byId.get("OYCB").licence,"Creative Commons Attribution-ShareAlike 4.0 International (CC BY-SA 4.0)");assert.equal(byId.get("OYCB").rightsStatus,"cleared-with-conditions");
 });
 
 test("API.Bible translations remain restricted rather than cleared for offline redistribution",()=>{
