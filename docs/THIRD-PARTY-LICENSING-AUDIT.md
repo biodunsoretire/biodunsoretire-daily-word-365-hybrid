@@ -95,3 +95,8 @@ The generated audit workflow completed successfully on 2026-12-30. Its artifact 
 4. Re-run the audit after pinning and compare the generated graph with the APK's actual packaged libraries.
 
 The successful workflow proves that the inventory collection works. It does **not** prove that every dependency is cleared for redistribution or that the Android dependency audit is complete.
+
+
+## Locked npm graph refresh (30 December 2026)
+
+The earlier Maven/Gradle audit artifact predates the committed npm lockfile and is not evidence for the current locked dependency graph. A fresh dependency-audit run is being triggered from this licensing branch with `npm ci` so that the npm inventory, generated Android dependency reports and Maven POM scan correspond to the committed `package-lock.json`. Replace the earlier inventory summary above with the new run's artifact results after inspection; do not treat the old counts as current clearance evidence.
