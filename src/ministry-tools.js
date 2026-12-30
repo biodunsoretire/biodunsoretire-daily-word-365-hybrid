@@ -151,18 +151,6 @@ async function readCommentary(){
   commentaryStatus.textContent="Reading "+commentaryLabel(activeCommentary)+" and following sections.";
  }catch(error){commentaryStatus.textContent="Could not read commentary: "+(error?.message||"native audio unavailable");}
 }
-async function toggleCommentaryPause(){
- if(!audioPlugin)return;
- try{
-  if(commentaryAudioPaused){await audioPlugin.resume();commentaryAudioPaused=false;$("ministry-commentary-pause").textContent="Pause";}
-  else{await audioPlugin.pause();commentaryAudioPaused=true;$("ministry-commentary-pause").textContent="Resume";}
- }catch(error){commentaryStatus.textContent="Audio control failed: "+(error?.message||"please try again");}
-}
-async function stopCommentary(){
- if(audioPlugin){try{await audioPlugin.stop();}catch{}}
- commentaryAudioPaused=false;$("ministry-commentary-pause").textContent="Pause";
- commentaryHost.querySelectorAll(".ministry-commentary-active").forEach(node=>node.classList.remove("is-speaking"));
-}
 $("ministry-commentary-read").addEventListener("click",readCommentary);
 
 if(audioPlugin?.addListener)audioPlugin.addListener("state",state=>{
