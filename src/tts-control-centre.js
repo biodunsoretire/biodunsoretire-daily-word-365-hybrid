@@ -157,7 +157,7 @@
       await plugin.setPreferredEngine({ packageName: engineSelect.value });
       pendingEngineChange = playback.active;
       preferences.voice = ""; preferences.language = ""; save();
-      $("dw365-tts-engine-note").textContent = "Saved. This engine will be used when the next playback session starts.";
+      $("dw365-tts-engine-note").textContent = "Saved. Stop the current audio, then start playback again to use this engine.";
       await refreshVoices();
     } catch (error) { $("dw365-tts-engine-note").textContent = error?.message || "Engine selection failed."; }
   });
