@@ -311,7 +311,7 @@ public class DailyWordTtsPlugin extends Plugin {
     @PluginMethod
     public void openEngineSettings(PluginCall call) {
         try {
-            Intent settings = new Intent(Settings.ACTION_TTS_SETTINGS);
+            Intent settings = new Intent("com.android.settings.TTS_SETTINGS");
             settings.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
             if (settings.resolveActivity(getContext().getPackageManager()) == null) {
                 settings = new Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS);
