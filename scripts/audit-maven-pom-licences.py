@@ -19,16 +19,10 @@ REPOS = [
 def coordinates(path):
     found = set()
     for line in path.read_text(errors="replace").splitlines():
-        if "+---" not in line and "\\---" not in line:
-            continue
-        # Gradle may print requested -> selected. Audit the selected version.
-        part = re.split(r"(?:\\+---|\\\\---)\\s+", line)[-1].strip()
-        if "->" in part:
-            part = part.split("->")[-1].strip()
-        part = part.split()[0]
-        m = COORD.search(part)
-        if m:
-            found.add(tuple(m.groups()))
+        matches = COORD.findall(line)
+        if matches:
+            # On Gradle conflict lines, the last coordinate is the selected version.
+            found.add(matches[-1])
     return found
 
 def inspect(item):
