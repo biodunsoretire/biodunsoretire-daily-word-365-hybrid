@@ -74,3 +74,14 @@ Provide a dedicated **TTS engine** choice in settings, separate from voice selec
 - Keep engine selection user-controlled; do not bundle or redistribute third-party engine software or imply that arbitrary voice files can be imported.
 - If a future downloadable voice-pack/import mechanism is considered, it requires a separately designed, trusted, vendor-supported format and security/licensing review. It is not part of this initial implementation.
 - Validate engine switching during active playback, after app restart, and during background playback. Never interrupt or corrupt an existing session unexpectedly; apply changes at a safe utterance boundary or ask the user to restart playback.
+
+## Implementation progress
+
+### Native engine-selection foundation
+- Added a Capacitor bridge method to enumerate Android TTS engine services currently installed and visible to the app, including display name, package name, system-default status and saved DW365 preference.
+- Added validation and local persistence for a preferred engine package. The selected engine applies to the next playback session; changing it does not interrupt an active background session.
+- Added an action to open Android's Text-to-Speech settings for installing, enabling and managing engines.
+- Updated the native background service to initialize the saved preferred engine and fall back to Android's default engine if the selected engine is missing or fails initialization.
+- Added Android package-visibility declaration for TTS engine services.
+- This is the native foundation only. The settings UI, voice enumeration, rate/pitch controls, live settings application, navigation/repeat modes and shared floating controller remain outstanding.
+- No release-branch changes, PR, APK, device test or public release have been made for this feature.
