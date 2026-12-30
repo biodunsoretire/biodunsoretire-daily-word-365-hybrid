@@ -518,22 +518,34 @@ import { BOOKS, getReaderVerseCount } from "./data/programme-365.mjs";
     source = source.replace(/([.!?])\s+([^.!?]*?:\s*(?:Heb\.|Or\b|Chald\.|Gr\.)[\s\S]*)$/i, (_, punctuation, marginal) => { const clean = cleanKJVFootnoteText(marginal); if (clean) notes.push(clean); return punctuation; });
     return { scripture: source, notes };
   }
-  function appendKJVStudyVerse(parent, row, context) {
-    const source = String(row.rawText || row.text || "");
-    const extracted = row.footnotesReviewed ? { scripture: source, notes: Array.isArray(row.footnotes) ? row.footnotes : [] } : extractKJVFootnotes(source);
-    const pattern = /<S\b[^>]*>\s*([HG]?\d+)\s*<\/S>|\[\[STRONG:([HG]\d+)\]\]/gi;
+  function appendKJVStudyVerse(parent, row, context, entities = []) {
+    const source = String(row?.rawText || row?.text || "");
+    const extracted = row?.footnotesReviewed ? { scripture: source, notes: Array.isArray(row.footnotes) ? row.footnotes : [] } : extractKJVFootnotes(source);
+    const pattern = /<S\\b[^>]*>\\s*([HG]?\\d+)\\s*<\\/S>|\\[\\[STRONG:([HG]\\d+)\\]\\]/gi;
     const bookRow = BOOKS.find(item => item[1] === context.book);
     const prefix = Number(bookRow?.[0]) <= 39 ? "H" : "G";
-    let match, cursor = 0;
-    const appendPlain = value => { const holder = document.createElement("div"); holder.innerHTML = String(value || ""); parent.append(document.createTextNode(holder.textContent || holder.innerText || "")); };
+    let match, cursor = 0, plainOffset = 0;
+    const appendPlain = value => {
+      const holder = document.createElement("div");
+      holder.innerHTML = String(value || "");
+      const plain = holder.textContent || holder.innerText || "";
+      const relevant = entities.filter(entity => entity.start >= plainOffset && entity.end <= plainOffset + plain.length)
+        .map(entity => ({...entity, start:entity.start-plainOffset, end:entity.end-plainOffset}));
+      appendLinkedVerseText(parent, plain, relevant);
+      plainOffset += plain.length;
+    };
     while ((match = pattern.exec(extracted.scripture))) {
       appendPlain(extracted.scripture.slice(cursor, match.index));
       const raw = String(match[1] || match[2] || "").toUpperCase();
       const code = /^[HG]/.test(raw) ? raw : prefix + raw;
-      const link = document.createElement("button"); link.type = "button"; link.className = "strong-link"; link.textContent = code;
+      const link = document.createElement("button");
+      link.type = "button";
+      link.className = "strong-link";
+      link.textContent = code;
       link.setAttribute("aria-label", "Open Strong's entry " + code);
       link.addEventListener("click", event => { event.stopPropagation(); openDeepStudyStrongEntry(code); });
-      parent.append(link); cursor = pattern.lastIndex;
+      parent.append(link);
+      cursor = pattern.lastIndex;
     }
     appendPlain(extracted.scripture.slice(cursor));
     return extracted.notes || [];
@@ -662,14 +674,13 @@ import { BOOKS, getReaderVerseCount } from "./data/programme-365.mjs";
         number.className = "deep-study-verse-number";
         number.textContent = row.verse;
         const textHost = document.createElement("span");
-        appendLinkedVerseText(textHost, row.text, linkedRows[rowIndex] || []);
+        const kjvRow = kjvByVerse.get(Number(row.verse));
+        const kjvFootnotes = activeRenderedTranslation === "KJV"
+          ? appendKJVStudyVerse(textHost, kjvRow || row, context, linkedRows[rowIndex] || [])
+          : [];
+        if (activeRenderedTranslation !== "KJV") appendLinkedVerseText(textHost, row.text, linkedRows[rowIndex] || []);
         linkedVerseCount += textHost.querySelectorAll(".deep-study-isbe-link").length;
         verse.append(number, textHost);
-        const strongHost = document.createElement("div");
-        strongHost.className = "deep-study-strong-references";
-        const strongCount = appendStrongReferenceLinks(strongHost, kjvByVerse.get(Number(row.verse)), context);
-        if (strongCount) verse.append(strongHost);
-        const kjvFootnotes = activeRenderedTranslation === "KJV" ? (Array.isArray(row.footnotes) ? row.footnotes : []) : [];
         kjvFootnotes.forEach(note => { const footnote = document.createElement("div"); footnote.className = "bible-footnote"; const label = document.createElement("strong"); label.textContent = "† Footnote"; footnote.append(label, document.createElement("br"), document.createTextNode(String(note))); verse.append(footnote); });
         addCommentaryButtons(verse, context.book, context.chapter, row.verse);
         const bookRow = BOOKS.find(item => item[1] === context.book);
