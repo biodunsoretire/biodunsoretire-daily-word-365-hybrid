@@ -36,7 +36,7 @@ The Android build now includes:
 - `scripts/generate-npm-notices.mjs`, which inventories installed lockfile-resolved npm packages and copies available package licence/NOTICE files into `www/third-party-licenses/`;
 - an About-screen link to the generated notice register.
 
-The npm notice generator is included in the Android CI build. Its generated output still needs inspection in the first successful v2.1.6-baseline Android build, including any packages for which no standalone licence file is found.
+The npm notice generator is included in the Android CI build. The first successful v2.1.6-baseline artifact (run [52849574869](https://github.com/biodunsoretire/biodunsoretire-daily-word-365-hybrid/actions/runs/52849574869), artifact ID 18281474158) was inspected. Its generated register contains 95 package-version records. Three records had declared licence metadata but no standalone licence file in the published package: `bplist-parser@0.3.1`, `bplist-parser@0.3.2` (MIT; copyright © 2012 Near Infinity Corporation), and `stream-buffers@2.2.0` (Unlicense). The notice generator now embeds the corresponding MIT and Unlicense texts as explicit fallback files and fails the build if any future package has neither a standalone nor a supplied licence text. This fix is committed after the inspected artifact and must be verified in the next Android build before the notice register is treated as complete.
 
 ## Known content boundaries
 
