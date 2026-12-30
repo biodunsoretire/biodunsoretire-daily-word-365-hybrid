@@ -17,7 +17,7 @@ gradle = gradle.replace(codePattern, (_match, prefix) => prefix + "611")
 await writeFile(gradleUrl, gradle);
 
 const verified = await readFile(gradleUrl, "utf8");
-if (!/versionCode\s*=?\s*610/.test(verified) || !/versionName\s*=?\s*["']2\.1\.5["']/.test(verified)) {
+if (!/versionCode\\s*=?\\s*611/.test(verified) || !/versionName\s*=?\s*["']2\\.1\\.6["']/.test(verified)) {
   throw new Error("Android version update verification failed.");
 }
 console.log("Configured Daily Word 365 Android versionName 2.1.6 and versionCode 611.");
