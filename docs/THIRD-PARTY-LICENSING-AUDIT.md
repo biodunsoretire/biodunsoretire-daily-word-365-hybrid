@@ -45,3 +45,32 @@ Do not mark this audit complete until:
 4. Every required notice is included in the Android distribution.
 5. The npm and generated Gradle reports have been reviewed, and dependency versions are pinned.
 6. A Nigerian IP lawyer has reviewed uncertain rights and the final arrangement.
+
+## First generated dependency report (CI run 52713761033)
+
+The generated audit workflow completed successfully on 2026-12-30. Its artifact is `dw365-android-dependency-audit` (GitHub Actions artifact ID `18225871290`; run [52713761033](https://github.com/biodunsoretire/biodunsoretire-daily-word-365-hybrid/actions/runs/52713761033)).
+
+### npm graph
+
+- 95 installed package name/version entries were recorded.
+- Every entry had a package-declared licence field. Reported identifiers: MIT (72), ISC (9), BlueOak-1.0.0 (8), Apache-2.0 (3), Unlicense (2), 0BSD (1).
+- Resolved direct packages in this run: `@capacitor/android 9.2.1`, `@capacitor/cli 9.2.1`, `@capacitor/core 9.2.1`, `@capacitor/local-notifications 9.0.1`, `typescript 5.9.3`.
+- These are package metadata declarations, not yet independently verified licence texts. Blue Oak entries and any packages with non-SPDX/ambiguous expressions need manual review.
+- No lockfile is committed, so this graph is a snapshot, not a reproducible dependency lock.
+
+### Generated Android/Gradle graph
+
+- `debugRuntimeClasspath` report contains 123 distinct group:artifact:version coordinates across the dependency tree, including AndroidX, Kotlin standard library/coroutines and their transitive dependencies.
+- `debugCompileClasspath` report contains 72 distinct coordinates.
+- Root Gradle build environment contains 143 distinct coordinates, including Android Gradle Plugin 9.4.1, Kotlin Gradle Plugin 2.2.10 and Android build tooling. These are predominantly build-time dependencies and must be distinguished from libraries packaged in the APK.
+- The generated app build environment report is empty because build plugins are resolved from the root build environment in this generated Capacitor project.
+- The dependency reports list coordinates and versions, not authoritative licence texts. A coordinate count is not a licence clearance. Each selected runtime artifact and relevant build plugin still needs its upstream POM/licence text reviewed; Maven metadata may be incomplete or ambiguous.
+
+### Next technical steps
+
+1. Capture selected/resolved artifacts and their POM licence declarations (not every evicted version printed in dependency paths).
+2. Independently review each licence and required notice; flag missing, ambiguous, custom, dual and copyleft licences.
+3. Pin npm resolution with a reviewed lockfile and pin the generated Android/Gradle toolchain to reproducible versions.
+4. Re-run the audit after pinning and compare the generated graph with the APK's actual packaged libraries.
+
+The successful workflow proves that the inventory collection works. It does **not** prove that every dependency is cleared for redistribution or that the Android dependency audit is complete.
