@@ -59,7 +59,8 @@ markdown += "Generated from the installed, lockfile-resolved node_modules tree. 
 markdown += "| Package | Version | Declared licence | Upstream licence file |\n|---|---:|---|---|\n";
 
 let missingMetadata = [];
-let copiedFiles = 0;\nlet missingLicenseFiles = [];
+let copiedFiles = 0;
+let missingLicenseFiles = [];
 for (const [key, item] of records) {
   const { directory, metadata } = item;
   const licence = licenseValue(metadata);
@@ -176,7 +177,8 @@ For more information, please refer to <https://unlicense.org>
   markdown += "| " + metadata.name + pkgLink + " | " + metadata.version + " | " + licence.replace(/[|\n]/g, " ") + " | " + (links.join(", ") || "No standalone licence file found in package directory") + " |\n";
 }
 
-if (missingMetadata.length) throw new Error("npm packages without declared licence metadata: " + missingMetadata.join(", "));\nif (missingLicenseFiles.length) throw new Error("npm packages without a standalone or explicitly supplied licence text: " + missingLicenseFiles.join(", "));
+if (missingMetadata.length) throw new Error("npm packages without declared licence metadata: " + missingMetadata.join(", "));
+if (missingLicenseFiles.length) throw new Error("npm packages without a standalone or explicitly supplied licence text: " + missingLicenseFiles.join(", "));
 markdown += "\n";
 await writeFile(basePath, markdown, "utf8");
 console.log("Generated npm notices for " + records.length + " package versions; copied " + copiedFiles + " upstream licence/notice files.");
