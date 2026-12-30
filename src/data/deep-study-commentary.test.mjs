@@ -40,10 +40,10 @@ test("only exact John Gill and Matthew Henry Public Domain Mark records pass", (
   const licenseUrl = "https://creativecommons.org/publicdomain/mark/1.0/";
   const johnHash = "0e81a2501864d62b751403c475ab1e7392f1526eb4eebca09faeab3b36c1949c";
   const henryHash = "dd7ed69db2c66469328b6b397f352ad9b8de7b693e33fd848ef2cfb57a97f967";
-  assert.equal(isPublicDomainCommentaryRecord({ id:"john-gill", licenseUrl, sha256:johnHash }, "john-gill"), true);
-  assert.equal(isPublicDomainCommentaryRecord({ id:"matthew-henry", licenseUrl, sha256:henryHash }, "matthew-henry"), true);
-  assert.equal(isPublicDomainCommentaryRecord({ id:"john-gill", licenseUrl:"https://example.com/", sha256:johnHash }, "john-gill"), false);
-  assert.equal(isPublicDomainCommentaryRecord({ id:"john-gill", licenseUrl, sha256:"changed" }, "john-gill"), false);
+  assert.equal(isPublicDomainCommentaryRecord({ id:"john-gill", licenseUrl, sha256:johnHash, textDirection:"ltr" }, "john-gill"), true);
+  assert.equal(isPublicDomainCommentaryRecord({ id:"matthew-henry", licenseUrl, sha256:henryHash, textDirection:"ltr" }, "matthew-henry"), true);
+  assert.equal(isPublicDomainCommentaryRecord({ id:"john-gill", licenseUrl:"https://example.com/", sha256:johnHash, textDirection:"ltr" }, "john-gill"), false);
+  assert.equal(isPublicDomainCommentaryRecord({ id:"john-gill", licenseUrl, sha256:"changed", textDirection:"ltr" }, "john-gill"), false);
   assert.equal(isPublicDomainCommentaryRecord({ id:"other", licenseUrl, sha256:johnHash, textDirection:"ltr" }, "john-gill"), false);
   assert.equal(isPublicDomainCommentaryRecord({ id:"john-gill", licenseUrl, sha256:johnHash, textDirection:"rtl" }, "john-gill"), false);
   assert.equal(isPublicDomainCommentaryRecord({ id:"john-gill", licenseUrl, sha256:johnHash, textDirection:"ltr" }, "john-gill"), true);
