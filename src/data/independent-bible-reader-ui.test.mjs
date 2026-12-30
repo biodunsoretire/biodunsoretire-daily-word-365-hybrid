@@ -194,7 +194,7 @@ test("Bible Reader keeps its three start actions in a visible row directly under
    assert.match(reader, /"Read verse"/);
    assert.match(reader, /"Read chapter"/);
    assert.match(reader, /"Continue"/);
-   assert.doesNotMatch(reader, /Audio controls|audioDetails|pause\\.addEventListener|stop\\.addEventListener/);
+   assert.doesNotMatch(reader, /Audio controls|audioDetails|pause\.addEventListener|stop\.addEventListener/);
   assert.match(reader, /panel\.append\(heading,sticky,controls/);
   assert.match(readerCss, /\.independent-reader-sticky\{[\s\S]*?background:var\(--dw-reader-sticky-bg,#fff\)/);
   assert.match(readerCss, /\.independent-reader-controls\{[\s\S]*?grid-template-columns:minmax\(0,1\.45fr\) repeat\(2,minmax\(0,1fr\)\)/);
