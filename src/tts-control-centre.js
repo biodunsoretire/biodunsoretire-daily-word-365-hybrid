@@ -16,6 +16,8 @@
   let preferences = readPreferences();
   let playback = { active: false, paused: false, index: 0, queueSize: 0 };
   let expanded = false;
+  let pendingEngineChange = false;
+  let settingsTimer = null;
   const save = () => { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(preferences)); } catch {} };
   window.DW365TtsControl = {
     getPreferences: () => ({ ...preferences }),
@@ -91,7 +93,7 @@
   const applyLiveSettings = async () => {
     if (!playback.active) return;
     try {
-      await plugin.setPlaybackSettings({ rate: preferences.rate, pitch: preferences.pitch, voice: preferences.voice, language: preferences.language });
+      await plugin.setPlaybackSettings({ rate: preferences.rate, pitch: preferences.pitch, voice: pendingEngineChange ? (playback.voice || "") : preferences.voice, language: pendingEngineChange ? (playback.language || "en-US") : preferences.language });
       await plugin.setRepeatMode({ mode: preferences.repeatMode });
     } catch (error) { $("dw365-tts-availability").textContent = error?.message || "Audio settings could not be applied."; }
   };
@@ -125,6 +127,7 @@
   };
   const onState = state => {
     if (!state) return;
+    if (state.status === "Stopped" || state.status === "Finished reading") pendingEngineChange = false;
     playback = { ...playback, ...state, active: Boolean(state.active) };
     if (playback.active || playback.paused) {
       dock.hidden = false;
@@ -152,6 +155,7 @@
   engineSelect.addEventListener("change", async () => {
     try {
       await plugin.setPreferredEngine({ packageName: engineSelect.value });
+      pendingEngineChange = playback.active;
       preferences.voice = ""; preferences.language = "en-US"; save();
       $("dw365-tts-engine-note").textContent = "Saved. This engine will be used when the next playback session starts.";
       await refreshVoices();
@@ -164,8 +168,9 @@
     preferences.language = lang?.[1] || "en-US";
     save(); void applyLiveSettings();
   });
-  rateInput.addEventListener("input", () => { preferences.rate = Number(rateInput.value); updateSliderLabels(); save(); void applyLiveSettings(); });
-  pitchInput.addEventListener("input", () => { preferences.pitch = Number(pitchInput.value); updateSliderLabels(); save(); void applyLiveSettings(); });
+  const scheduleLiveSettings = () => { clearTimeout(settingsTimer); settingsTimer = setTimeout(() => { void applyLiveSettings(); }, 250); };
+  rateInput.addEventListener("input", () => { preferences.rate = Number(rateInput.value); updateSliderLabels(); save(); scheduleLiveSettings(); });
+  pitchInput.addEventListener("input", () => { preferences.pitch = Number(pitchInput.value); updateSliderLabels(); save(); scheduleLiveSettings(); });
   repeatSelect.addEventListener("change", () => { preferences.repeatMode = repeatSelect.value; save(); void applyLiveSettings(); });
   syncControls();
   void refreshEngines();
