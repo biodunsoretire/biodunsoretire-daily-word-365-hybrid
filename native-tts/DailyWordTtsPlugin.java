@@ -94,13 +94,14 @@ public class DailyWordTtsPlugin extends Plugin {
             JSArray queue = call.getArray("queue");
             if (queue == null) queue = new JSArray();
             double requestedRate = call.getData().optDouble("rate", 1.0);
+            double requestedPitch = call.getData().optDouble("pitch", 1.0);
             String voice = call.getData().optString("voice", "");
             String language = call.getData().optString("language", "en-US");
             boolean repeat = call.getData().optBoolean("repeat", false);
             String title = call.getData().optString("title", "Daily Word 365 · Deep Study");
             String context = call.getData().optString("context", "deep-study");
             boolean refill = call.getData().optBoolean("refillEnabled", false);
-            BackgroundTtsService.start(getContext(), queue.toString(), (float) requestedRate,
+            BackgroundTtsService.start(getContext(), queue.toString(), (float) requestedRate, (float) requestedPitch,
                     voice, language, repeat, title, context, refill);
             call.resolve();
         } catch (Exception error) {
@@ -170,6 +171,52 @@ public class DailyWordTtsPlugin extends Plugin {
             call.resolve(result);
         } catch (Exception error) {
             call.reject("Could not list Android text-to-speech engines.", error);
+        }
+    }
+
+
+    @PluginMethod
+    public void getVoices(PluginCall call) {
+        String preferred = getContext().getSharedPreferences("dw365_tts_prefs", Context.MODE_PRIVATE)
+                .getString("engine_package", "");
+        final TextToSpeech[] holder = new TextToSpeech[1];
+        try {
+            TextToSpeech.OnInitListener listener = status -> {
+                TextToSpeech tts = holder[0];
+                if (status != TextToSpeech.SUCCESS || tts == null) {
+                    if (tts != null) tts.shutdown();
+                    call.reject("The selected text-to-speech engine could not provide its voice list.");
+                    return;
+                }
+                try {
+                    JSArray voices = new JSArray();
+                    java.util.Set<android.speech.tts.Voice> available = tts.getVoices();
+                    if (available != null) {
+                        for (android.speech.tts.Voice voice : available) {
+                            JSObject item = new JSObject();
+                            item.put("name", voice.getName());
+                            item.put("languageTag", voice.getLocale() == null ? "" : voice.getLocale().toLanguageTag());
+                            item.put("quality", voice.getQuality());
+                            item.put("latency", voice.getLatency());
+                            item.put("networkRequired", voice.isNetworkConnectionRequired());
+                            voices.put(item);
+                        }
+                    }
+                    JSObject result = new JSObject();
+                    result.put("voices", voices);
+                    result.put("enginePackage", preferred == null ? "" : preferred);
+                    call.resolve(result);
+                } catch (Exception error) {
+                    call.reject("Could not read voices from the selected text-to-speech engine.", error);
+                } finally {
+                    tts.shutdown();
+                }
+            };
+            holder[0] = preferred != null && !preferred.trim().isEmpty()
+                    ? new TextToSpeech(getContext(), listener, preferred.trim())
+                    : new TextToSpeech(getContext(), listener);
+        } catch (Exception error) {
+            call.reject("Could not query voices from the selected text-to-speech engine.", error);
         }
     }
 
