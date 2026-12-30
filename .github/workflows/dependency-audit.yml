@@ -52,7 +52,9 @@ jobs:
           ./gradlew :app:buildEnvironment > ../dependency-audit/app-build-environment.txt
           ./gradlew :app:dependencies --configuration debugCompileClasspath > ../dependency-audit/android-debug-compile-dependencies.txt
           ./gradlew :app:dependencies --configuration debugRuntimeClasspath > ../dependency-audit/android-debug-runtime-dependencies.txt
-      - name: Resolve Maven POM licence declarations\n        run: python3 scripts/audit-maven-pom-licences.py\n      - name: Upload dependency audit evidence
+      - name: Resolve Maven POM licence declarations
+        run: python3 scripts/audit-maven-pom-licences.py
+      - name: Upload dependency audit evidence
         uses: actions/upload-artifact@v4
         with:
           name: dw365-android-dependency-audit
