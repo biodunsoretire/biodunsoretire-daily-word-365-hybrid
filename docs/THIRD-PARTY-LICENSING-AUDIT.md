@@ -34,6 +34,19 @@ Its report artifact is evidence for the exact CI run only. It does not pin futur
 - **YOR has been removed from the app because of copyright restrictions.** It is not an included or cleared Hybrid translation and must not be represented as one in release notices or the generated resource inventory. OYCB is a distinct edition and must not be confused with YOR.
 - ISBE resources are identified by the project owner as the **public-domain edition preceding Karr's revised work**. The resource inventory must name this pre-Karr edition and must not attribute the app's text to Karr's revision; confirm the packaged transcription/headings match that edition.\n- Dictionaries, commentaries, Strong's/lexicon data, fonts, icons, audio, images and other assets require their own source and licence evidence. Scripture permission does not clear accompanying apparatus or media.
 
+## Latest automated dependency inventory (30 December 2026)
+
+The corrected dependency-audit workflow completed successfully on the licensing branch:
+- Run: [52812256407](https://github.com/biodunsoretire/biodunsoretire-daily-word-365-hybrid/actions/runs/52812256407)
+- Evidence artifact: `dw365-android-dependency-audit` (ID `18265897987`; SHA-256 `9edd87a2c98c0db5e676284bdc49a48031ac623d1c93032ffd4928c94e9c5315`; expires 29 January 2027).
+- 95 installed npm package/version records were inventoried. All 95 declare a package licence identifier: 72 MIT, 9 ISC, 8 BlueOak-1.0.0, 3 Apache-2.0, 2 Unlicense and 1 0BSD. These are package metadata declarations, not an independent legal review of every upstream licence or use.
+- 288 Maven coordinates were examined across generated Gradle reports. POMs were found for all 288; 254 declare a licence and 34 do not.
+- The generated Android runtime graph contains 123 coordinates; 122 have a declared POM licence and one (`com.google.guava:listenablefuture:1.0`) does not. This item needs upstream source/licence verification.
+- The generated Gradle build-tool graph contains 143 coordinates; 33 have no licence declared in their POM. These are currently identified in the build environment graph, not as Android runtime packages, but still need classification and upstream licence verification.
+- The compile graph contains 72 coordinates, all with POM licence declarations.
+
+**Interpretation:** collection automation now works and the artifact is useful evidence. It is not dependency clearance. Manually verify the one runtime item and the 33 build-tool entries, distinguish distributed runtime code from build-only tools, preserve required notices, and pin npm dependency resolution plus the generated Android/Gradle toolchain. The repository still lacks a committed `package-lock.json`; this run resolved versions at audit time only.
+
 ## Required release evidence
 
 For every distributed resource, record: exact title/edition, author/publisher, source URL and pinned revision, copyright notice, licence identifier and version, territory/term basis where relevant, permitted use, modifications, attribution text, packaged path, checksum and approval status.
