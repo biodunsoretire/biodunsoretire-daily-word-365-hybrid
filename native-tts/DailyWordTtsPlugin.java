@@ -1,5 +1,6 @@
 package io.github.biodunsoretire.dailyword365hybrid;
 
+import android.Manifest;
 import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
@@ -22,10 +23,14 @@ import com.getcapacitor.Plugin;
 import com.getcapacitor.PluginCall;
 import com.getcapacitor.PluginMethod;
 import com.getcapacitor.annotation.CapacitorPlugin;
+import com.getcapacitor.annotation.Permission;
+import com.getcapacitor.annotation.PermissionCallback;
 
 import org.json.JSONArray;
 
-@CapacitorPlugin(name = "DailyWordTts")
+@CapacitorPlugin(name = "DailyWordTts", permissions = {
+        @Permission(alias = "notifications", strings = { Manifest.permission.POST_NOTIFICATIONS })
+})
 public class DailyWordTtsPlugin extends Plugin {
     private BroadcastReceiver stateReceiver;
 
@@ -99,6 +104,21 @@ public class DailyWordTtsPlugin extends Plugin {
 
     @PluginMethod
     public void start(PluginCall call) {
+        if (Build.VERSION.SDK_INT >= 33) {
+            requestPermissionForAlias("notifications", call, "startAfterNotificationPermission");
+            return;
+        }
+        startBackgroundAudio(call);
+    }
+
+    @PermissionCallback
+    private void startAfterNotificationPermission(PluginCall call) {
+        // Do not block Bible audio if the user declines notifications. Android may
+        // then show the foreground-service notice only in its active-apps surface.
+        startBackgroundAudio(call);
+    }
+
+    private void startBackgroundAudio(PluginCall call) {
         try {
             JSArray queue = call.getArray("queue");
             if (queue == null) queue = new JSArray();
