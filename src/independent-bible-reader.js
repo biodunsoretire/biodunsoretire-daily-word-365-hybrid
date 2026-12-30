@@ -647,7 +647,8 @@ if (screen && !screen.dataset.independentReaderMounted) {
     }
     try{
       state.audioActive=true;
-      await service.start({queue:selected,rate:1,voice:"",language:state.translation==="YOR"?"yo-NG":"en-US",repeat:false,title:"Daily Word 365 · "+options.find(item=>item.id===state.translation).name,context:"reader-independent",refillEnabled:mode==="continuous"});
+      const audioOptions={queue:selected,rate:1,voice:"",language:state.translation==="YOR"?"yo-NG":"en-US",repeat:false,title:"Daily Word 365 · "+options.find(item=>item.id===state.translation).name,context:"reader-independent",refillEnabled:mode==="continuous"};
+      await service.start(window.DW365TtsControl?.withPreferences(audioOptions)||audioOptions);
       if(sessionId!==audioQueueSession)return;
       state.audioPaused=false;
       setStatus(mode==="verse"?"Reading selected verse.":mode==="continuous"?"Continuous reading started.":"Reading chapter.");
