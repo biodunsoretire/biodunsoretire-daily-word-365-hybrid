@@ -311,6 +311,23 @@ public class DailyWordTtsPlugin extends Plugin {
     }
 
     @PluginMethod
+    public void resetPreferredEngine(PluginCall call) {
+        try {
+            getContext().getSharedPreferences("dw365_tts_prefs", Context.MODE_PRIVATE)
+                    .edit().remove("engine_package").apply();
+            String systemDefault = Settings.Secure.getString(
+                    getContext().getContentResolver(), Settings.Secure.TTS_DEFAULT_SYNTH);
+            JSObject result = new JSObject();
+            result.put("packageName", "");
+            result.put("systemDefaultPackage", systemDefault == null ? "" : systemDefault);
+            result.put("appliesOnNextPlayback", true);
+            call.resolve(result);
+        } catch (Exception error) {
+            call.reject("Could not reset to the phone's default text-to-speech engine.", error);
+        }
+    }
+
+    @PluginMethod
     public void previewVoice(PluginCall call) {
         if (BackgroundTtsService.hasActivePlayback()) {
             call.reject("Stop current Bible audio before previewing another voice.");
