@@ -12,6 +12,7 @@ on:
       - 'native-tts/**'
       - 'scripts/install-native-tts.mjs'
       - 'scripts/audit-npm-dependencies.mjs'
+      - 'scripts/verify-generated-android-toolchain.mjs'
       - '.github/workflows/dependency-audit.yml'
   workflow_dispatch:
 
@@ -42,6 +43,7 @@ jobs:
       - name: Generate Android project and install DW365 native plugins
         run: |
           npx cap add android
+          node scripts/verify-generated-android-toolchain.mjs
           node scripts/install-native-tts.mjs
           npx cap sync android
       - name: Record Gradle buildscript and Android runtime dependency graphs
