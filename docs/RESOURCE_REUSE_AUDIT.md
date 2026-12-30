@@ -25,7 +25,7 @@ Do not copy the entire offline library or the monolithic web-app entry point int
 - **Smith's Bible Dictionary:** the existing dictionary README identifies the 1863 work as public domain and the parsed dataset as CC BY 4.0 from neuu-org/bible-dictionary-dataset. Retain dataset attribution.
 - **Webster 1828:** the existing dictionary README identifies the source project and CC BY-SA 4.0 terms. Preserve attribution and ShareAlike for redistributed adapted data.
 - **Strong's lexicon:** the existing README identifies James Strong's 1890/1894 work as public-domain text sourced from Open Scriptures. Preserve source attribution; verify the exact extraction and schema before porting.
-- **ISBE:** the repository contains compressed encyclopedia data and headings, but this pass has not established the exact edition/source licence notice. Hold until that notice is located and reviewed.
+- **ISBE (1915):** the exact digital source, edition match and redistribution rights remain unverified. The licensing branch disables article lookup/download and removes its fetch/cache path. Restore only after the exact pre-Karr edition, transcription provenance, applicable territorial rights and checksums are established.
 - **Matthew Henry and John Gill:** the works are historical, but the source builder identifies the commentary texts as public domain and points to the HelloAO API terms. Preserve the source/edition attribution and verify the terms for the actual digital payload before redistribution.
 
 ## Technical integration boundary
@@ -39,7 +39,7 @@ Do not copy the entire offline library or the monolithic web-app entry point int
 
 ## First reader pilot
 
-The first technical pilot should be a single KJV book/chapter, not the full Bible library. Before adding the asset:
+The first technical pilot should be a single KJV book/chapter, not the full Bible library. ISBE must remain disabled until its exact source and redistribution rights are verified. Before adding the asset:
 - identify and record the exact source and provenance of the existing KJV pack;
 - inspect the compressed JSON schema and verse/heading/footnote representation;
 - add the resource notice and manifest entry;
