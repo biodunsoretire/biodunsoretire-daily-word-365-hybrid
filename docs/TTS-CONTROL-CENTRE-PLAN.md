@@ -53,3 +53,24 @@ Provide one consistent, expandable playback control surface across Bible Reader,
 ## Protected scope
 
 Do not modify the separate TWA background audio implementation or its protected PR #35 / PR #65 work. This feature targets the hybrid Android repository only.
+
+
+## Non-negotiable preservation requirements
+
+- Preserve every existing audio control and its current behaviour in Bible Reader, Reading Plan, Deep Study, and any other section that currently exposes audio controls. The floating bar is an additional shared surface, not a replacement for section-level controls.
+- Preserve the current native Android background TTS service, foreground media notification, pause/resume, stop, queue and continuous-refill behaviour, wake-lock handling, task-dismissal continuity, and verse-follow highlighting. Do not rewrite or replace the established background-audio implementation.
+- Keep all existing entry points and translation-specific audio permissions working. A regression in any existing control or background playback path blocks merge and release.
+- The new shared controller must adapt to and coordinate existing controls; migrate incrementally with compatibility adapters rather than removing section-specific controls.
+
+## Third-party TTS engine support
+
+Provide a dedicated **TTS engine** choice in settings, separate from voice selection:
+
+- Enumerate Android TTS engines/services installed on the device and let the user choose the preferred engine where Android exposes it.
+- Show the current/default engine and its available voices/languages; refresh the voice list when the engine changes.
+- Provide an **Install / manage engines** action that opens Android's supported Text-to-Speech settings or engine installation route. Do not silently download or sideload engine APKs.
+- Explain that third-party engines must be installed and enabled in Android first, and that voice/language availability, quality, network needs, licensing and offline capability are determined by that engine.
+- Detect missing, disabled, incompatible or unavailable engines and fall back safely to the system default without losing the user's other TTS preferences.
+- Keep engine selection user-controlled; do not bundle or redistribute third-party engine software or imply that arbitrary voice files can be imported.
+- If a future downloadable voice-pack/import mechanism is considered, it requires a separately designed, trusted, vendor-supported format and security/licensing review. It is not part of this initial implementation.
+- Validate engine switching during active playback, after app restart, and during background playback. Never interrupt or corrupt an existing session unexpectedly; apply changes at a safe utterance boundary or ask the user to restart playback.
