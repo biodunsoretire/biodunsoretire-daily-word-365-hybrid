@@ -76,6 +76,9 @@ jobs:
       - name: Generate the independent Android project
         run: npx cap add android
 
+      - name: Verify pinned Android build toolchain
+        run: node scripts/verify-generated-android-toolchain.mjs
+
       - name: Install the independent background TTS service
         run: node scripts/install-native-tts.mjs
 
