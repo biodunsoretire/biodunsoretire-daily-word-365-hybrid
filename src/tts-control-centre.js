@@ -19,6 +19,7 @@
   let expanded = false;
   let pendingEngineChange = false;
   let settingsTimer = null;
+  let enginesLoaded = false;
   const save = () => { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(preferences)); } catch {} };
   window.DW365TtsControl = {
     getPreferences: () => ({ ...preferences }),
@@ -75,6 +76,11 @@
       <p class="dw365-tts-hint" id="dw365-tts-availability">Voice and language availability depends on the selected Android engine.</p>
     </div>`;
   document.body.append(dock);
+  const launcher = document.createElement("button");
+  launcher.type = "button"; launcher.id = "dw365-tts-settings-launcher";
+  launcher.className = "dw365-tts-launcher"; launcher.textContent = "♪";
+  launcher.setAttribute("aria-label", "Open Bible audio settings");
+  document.body.append(launcher);
   const $ = id => document.getElementById(id);
   const label = $("dw365-tts-label"), status = $("dw365-tts-status");
   const toggle = $("dw365-tts-toggle"), prev = $("dw365-tts-prev"), next = $("dw365-tts-next");
@@ -86,6 +92,8 @@
   const setExpanded = value => {
     expanded = value; settings.hidden = !value; expand.setAttribute("aria-expanded", String(value));
     expand.textContent = value ? "⌄" : "⌃";
+    if (value) { dock.hidden = false; launcher.hidden = true; }
+    else if (!playback.active) { dock.hidden = true; launcher.hidden = false; }
   };
   const updateSliderLabels = () => {
     rateValue.value = Number(rateInput.value).toFixed(2) + "×";
@@ -128,6 +136,7 @@
       engineSelect.value = selected;
       if (selected && !engineSelect.value) engineSelect.value = "";
       await refreshVoices();
+      enginesLoaded = true;
     } catch (error) { $("dw365-tts-engine-note").textContent = error?.message || "Installed engines could not be listed."; }
   };
   const onState = state => {
@@ -136,6 +145,7 @@
     playback = { ...playback, ...state, active: Boolean(state.active) };
     if (playback.active || playback.paused) {
       dock.hidden = false;
+      launcher.hidden = true;
       label.textContent = state.label || "Daily Word 365 · Bible audio";
       status.textContent = state.paused ? "Paused" : (state.status || "Playing");
       toggle.textContent = state.paused ? "▶" : "Ⅱ";
@@ -144,8 +154,9 @@
       prev.disabled = Number(state.index || 0) <= 0;
       next.disabled = Number(state.index || 0) >= Number(state.queueSize || 0) - 1;
     } else if (state.status === "Stopped" || state.status === "Finished reading" || state.active === false) {
-      dock.hidden = true;
       previewButton.disabled = false;
+      if (expanded) { dock.hidden = false; launcher.hidden = true; }
+      else { dock.hidden = true; launcher.hidden = false; }
     }
   };
   plugin.addListener?.("state", onState);
@@ -157,6 +168,7 @@
   next.addEventListener("click", () => plugin.navigate({ direction: "next" }).catch(error => { status.textContent = error?.message || "Next verse unavailable."; }));
   $("dw365-tts-stop").addEventListener("click", () => plugin.stop().catch(() => {}));
   expand.addEventListener("click", () => setExpanded(!expanded));
+  launcher.addEventListener("click", () => { setExpanded(true); if (!enginesLoaded) void refreshEngines(); });
   $("dw365-tts-close").addEventListener("click", () => setExpanded(false));
   $("dw365-tts-manage").addEventListener("click", () => plugin.openEngineSettings().catch(error => { $("dw365-tts-engine-note").textContent = error?.message || "Android TTS settings could not be opened."; }));
   previewButton.addEventListener("click", async () => {
@@ -192,6 +204,5 @@
   pitchInput.addEventListener("input", () => { preferences.pitch = Number(pitchInput.value); updateSliderLabels(); save(); scheduleLiveSettings(); });
   repeatSelect.addEventListener("change", () => { preferences.repeatMode = repeatSelect.value; save(); void applyLiveSettings(); });
   syncControls();
-  void refreshEngines();
   plugin.getState?.().catch(() => {});
 })();
