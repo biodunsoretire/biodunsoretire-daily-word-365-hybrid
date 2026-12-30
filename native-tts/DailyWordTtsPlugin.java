@@ -43,6 +43,13 @@ public class DailyWordTtsPlugin extends Plugin {
                 state.put("book", intent.getStringExtra("book"));
                 state.put("chapter", intent.getIntExtra("chapter", 0));
                 state.put("verse", intent.getIntExtra("verse", 0));
+                state.put("index", intent.getIntExtra("index", 0));
+                state.put("queueSize", intent.getIntExtra("queueSize", 0));
+                state.put("rate", intent.getFloatExtra("rate", 1.0f));
+                state.put("pitch", intent.getFloatExtra("pitch", 1.0f));
+                state.put("voice", intent.getStringExtra("voice"));
+                state.put("language", intent.getStringExtra("language"));
+                state.put("repeatMode", intent.getStringExtra("repeatMode"));
                 notifyListeners("state", state);
             }
         };
@@ -107,6 +114,52 @@ public class DailyWordTtsPlugin extends Plugin {
         } catch (Exception error) {
             call.reject("Could not start background Bible audio.", error);
         }
+    }
+
+
+    @PluginMethod
+    public void setPlaybackSettings(PluginCall call) {
+        try {
+            Intent intent = new Intent(getContext(), BackgroundTtsService.class);
+            intent.setAction(BackgroundTtsService.ACTION_UPDATE_SETTINGS);
+            intent.putExtra("rate", (float) call.getData().optDouble("rate", 1.0));
+            intent.putExtra("pitch", (float) call.getData().optDouble("pitch", 1.0));
+            intent.putExtra("voice", call.getString("voice", ""));
+            intent.putExtra("language", call.getString("language", "en-US"));
+            getContext().startService(intent);
+            call.resolve();
+        } catch (Exception error) {
+            call.reject("Could not update active Bible audio settings.", error);
+        }
+    }
+
+    @PluginMethod
+    public void navigate(PluginCall call) {
+        String direction = call.getString("direction", "next");
+        if (!"next".equals(direction) && !"previous".equals(direction)) {
+            call.reject("Navigation direction must be next or previous.");
+            return;
+        }
+        Intent intent = new Intent(getContext(), BackgroundTtsService.class);
+        intent.setAction(BackgroundTtsService.ACTION_NAVIGATE);
+        intent.putExtra("direction", direction);
+        getContext().startService(intent);
+        call.resolve();
+    }
+
+    @PluginMethod
+    public void setRepeatMode(PluginCall call) {
+        String mode = call.getString("mode", "off");
+        if (!"off".equals(mode) && !"verse".equals(mode)
+                && !"chapter".equals(mode) && !"all".equals(mode)) {
+            call.reject("Unsupported repeat mode.");
+            return;
+        }
+        Intent intent = new Intent(getContext(), BackgroundTtsService.class);
+        intent.setAction(BackgroundTtsService.ACTION_SET_REPEAT);
+        intent.putExtra("mode", mode);
+        getContext().startService(intent);
+        call.resolve();
     }
 
     @PluginMethod
