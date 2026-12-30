@@ -312,3 +312,18 @@ test("Android home-screen widget uses readable memory verse typography and follo
   assert.match(widgetProvider, /views\.setInt\(R\.id\.dw365_widget_root, "setBackgroundColor", background\)/);
   assert.match(widgetProvider, /views\.setTextColor\(R\.id\.dw365_widget_memory_verse, primaryText\)/);
 });
+
+
+test("Section audio bars leave Pause and Stop exclusively to the floating audio control", async () => {
+  const html = await readFile(new URL("../index.html", import.meta.url), "utf8");
+  const plan = await readFile(new URL("../programme-ui.js", import.meta.url), "utf8");
+  const deep = await readFile(new URL("../deep-study-reader.js", import.meta.url), "utf8");
+  const ministry = await readFile(new URL("../ministry-tools.js", import.meta.url), "utf8");
+  const memory = await readFile(new URL("../memory-verse.js", import.meta.url), "utf8");
+  assert.doesNotMatch(html, /plan-reader-pause|plan-reader-stop|deep-study-pause-audio|deep-study-stop-audio|memory-audio-pause|memory-audio-stop|ministry-commentary-pause|ministry-commentary-stop/);
+  assert.match(html, /ministry-commentary-read/);
+  assert.doesNotMatch(plan, /plan-reader-pause|plan-reader-stop|togglePlanReaderPause/);
+  assert.doesNotMatch(deep, /deep-study-pause-audio|deep-study-stop-audio|toggleDeepStudyAudioPause|stopDeepStudyAudio/);
+  assert.doesNotMatch(ministry, /ministry-commentary-pause|ministry-commentary-stop|toggleCommentaryPause|stopCommentary/);
+  assert.doesNotMatch(memory, /memory-audio-pause|memory-audio-stop|pauseAudio\(\)/);
+});
