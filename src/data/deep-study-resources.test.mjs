@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { parseWebsterCsv, websterPartFor } from "../deep-study-resources.js";
+import { parseWebsterCsv, websterPartFor, getISBEArticles, getISBEIndex } from "../deep-study-resources.js";
 
 test("Webster 1828 segments cover their sorted boundary headwords", () => {
   assert.equal(websterPartFor("a"), 0);
@@ -22,4 +22,9 @@ test("Webster CSV parser preserves HTML and unescapes quoted fields", () => {
   assert.equal(entries.grace, "<p><b>Grace</b>, favour.</p>");
   assert.equal(entries["god's-word"], '<p>God said "Let there be light."</p>');
   assert.equal(Object.keys(entries).length, 2);
+});
+
+test("unverified ISBE content is blocked and no headword index is loaded", async () => {
+  await assert.rejects(getISBEArticles(), /temporarily unavailable.*redistribution rights/i);
+  assert.deepEqual(await getISBEIndex(), []);
 });
