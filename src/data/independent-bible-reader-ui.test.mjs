@@ -281,6 +281,13 @@ test("general app font is selectable, persisted, and independent of Scripture fo
 });
 
 
+test("Deep Study renders KJV Strong's markers inline at their source-word positions", () => {
+  assert.match(deepStudySource, /function appendKJVStudyVerse\(parent, row, context, entities = \[\]\)/);
+  assert.match(deepStudySource, /appendKJVStudyVerse\(textHost, kjvRow \|\| row, context, linkedRows\[rowIndex\] \|\| \[\]\)/);
+  assert.match(deepStudySource, /link\.addEventListener\("click", event => \{ event\.stopPropagation\(\); openDeepStudyStrongEntry\(code\); \}\)/);
+  assert.doesNotMatch(deepStudySource, /const strongCount = appendStrongReferenceLinks\(strongHost/);
+});
+
 test("Deep Study Strong's references open the lexicon inside the Deep Study modal", () => {
   assert.match(deepStudySource, /async function openDeepStudyStrongEntry\(code\)/);
   assert.match(deepStudySource, /reader\?\.getStrongEntry\?\.\(code\)/);
