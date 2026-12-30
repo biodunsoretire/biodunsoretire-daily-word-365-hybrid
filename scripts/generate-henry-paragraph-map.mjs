@@ -19,7 +19,7 @@ if (files.length < 66) throw new Error("Expected the complete 66-book Matthew He
 const map = {};
 let chaptersScanned = 0, paragraphs = 0;
 
-for (const file of files) {
+for (const file of files.filter(name => name.toUpperCase() !== "SNG.JSON.GZ")) {
   const bookId = file.replace(/\.json\.gz$/i, "").toUpperCase();
   const bytes = await readFile(join(sourceDir, file));
   const pack = JSON.parse(gunzipSync(bytes).toString("utf8"));
