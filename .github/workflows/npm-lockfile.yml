@@ -33,12 +33,17 @@ jobs:
         run: npm ci --ignore-scripts --no-audit --no-fund
       - name: Commit generated lockfile
         run: |
-          if [ -f package-lock.json ] && ! git diff --quiet -- package-lock.json; then
-            git config user.name "github-actions[bot]"
-            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if [ -f package-lock.json ]; then
             git add package-lock.json
-            git commit -m "Lock npm dependency versions for reproducible builds"
-            git push origin HEAD:licensing/gpl-3.0-or-later
+            if ! git diff --cached --quiet -- package-lock.json; then
+              git config user.name "github-actions[bot]"
+              git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+              git commit -m "Lock npm dependency versions for reproducible builds"
+              git push origin HEAD:licensing/gpl-3.0-or-later
+            else
+              echo "The committed npm lockfile is already current."
+            fi
           else
-            echo "No package-lock changes required."
+            echo "::error::npm did not generate package-lock.json."
+            exit 1
           fi
