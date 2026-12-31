@@ -1,9 +1,7 @@
 const SOURCE = "https://raw.githubusercontent.com/biodunsoretire/bible-study-app/main";
-const ISBE_ARTICLES_SOURCE = "https://raw.githubusercontent.com/biodunsoretire/bible-study-app/d3defc46503a1f9100df1a6e0b892e4cd9cb2e86/isbe.json.gz";
-const ISBE_HEADINGS_SOURCE = "https://raw.githubusercontent.com/biodunsoretire/bible-study-app/2aa6a46ebebaa14c194561340ae675fac3b835a4/isbe-headings.json";
 const DB_NAME = "dw365-hybrid-study-resources";
-// Version 2 may already exist on devices from earlier app builds; never request a lower version.
-const DB_VERSION = 3;
+// Version 4 removes any ISBE archive/index cached by earlier test builds while preserving Webster data.
+const DB_VERSION = 4;
 const STORE = "resources";
 const WEBSTER_BOUNDS = [
   ["a","bark-bared"],["bark-bound","circumstantiality"],["circumstantially","demoniacs"],
@@ -13,19 +11,19 @@ const WEBSTER_BOUNDS = [
   ["veracious","workman"],["workmanlike","zymome"]
 ];
 let dbPromise;
-let isbeCache = null;
-let isbeArticlesPromise = null;
-let isbeIndexPromise = null;
-let isbeMatcher = null;
-let isbeRegex = null;
 
 function db() {
   if (dbPromise) return dbPromise;
   dbPromise = new Promise((resolve, reject) => {
     const request = indexedDB.open(DB_NAME, DB_VERSION);
-    request.onupgradeneeded = () => {
+    request.onupgradeneeded = event => {
       const database = request.result;
       if (!database.objectStoreNames.contains(STORE)) database.createObjectStore(STORE);
+      if (event.oldVersion < 4 && database.objectStoreNames.contains(STORE)) {
+        const store = event.target.transaction.objectStore(STORE);
+        store.delete("isbe-articles-1915");
+        store.delete("isbe-headings-1915");
+      }
     };
     request.onsuccess = () => resolve(request.result);
     request.onerror = () => reject(request.error || new Error("Study resource storage is unavailable."));
