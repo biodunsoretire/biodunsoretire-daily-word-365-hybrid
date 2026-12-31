@@ -796,7 +796,7 @@ import { BOOKS, getReaderVerseCount } from "./data/programme-365.mjs";
     }
     navChapter.value=""; navChapter.disabled=navChapter.options.length<=1;
   }
-  navBook?.addEventListener("change", () => {
+  function handleDeepBookSelection() {
     if (!activeContext) return;
     requestToken++;
     if (audioPlugin && audioActive) { audioPlugin.stop().catch(() => {}); audioActive=false; }
@@ -807,7 +807,9 @@ import { BOOKS, getReaderVerseCount } from "./data/programme-365.mjs";
     updateReturnToDailyVisibility();
     window.DW365Selects?.refresh(navChapter);
     setTimeout(()=>openDeepSelect(navChapter),80);
-  });
+  }
+  navBook?.addEventListener("change", handleDeepBookSelection);
+  navBook?.addEventListener("dw365:reselect", handleDeepBookSelection);
 
   function handleDeepChapterSelection() {
     if (!activeContext || !Number(navChapter.value)) return;
