@@ -1,0 +1,183 @@
+#!/usr/bin/env python3
+"""Restore the 15 Matthew Henry chapters absent from the pinned HelloAO offline snapshot.
+
+The source packs remain pinned and hash-verified. Only the known missing chapters are
+supplemented from the original 1708 CCEL transcription, then the normal build checks
+all 66 books and 1,189 chapters.
+"""
+import gzip
+import html.parser
+import json
+import pathlib
+import re
+import sys
+import time
+import urllib.request
+
+SOURCE_ROOT = pathlib.Path(sys.argv[1] if len(sys.argv) > 1 else "pwa-source")
+PACK_DIR = SOURCE_ROOT / "offline-library" / "commentaries" / "matthew-henry"
+BASE = "https://ccel.org/ccel/henry/"
+CHAPTERS = {
+    "2SA": {
+        23: "mhc2/mhc2.iiSam.xxiv.html",
+        24: "mhc2/mhc2.iiSam.xxv.html",
+    },
+    "JON": {
+        2: "mhc4/mhc4.Jonah.iii.html",
+        3: "mhc4/mhc4.Jonah.iv.html",
+        4: "mhc4/mhc4.Jonah.v.html",
+    },
+    "MAT": {
+        19: "mhc5/mhc5.Matt.xx.html",
+        20: "mhc5/mhc5.Matt.xxi.html",
+        21: "mhc5/mhc5.Matt.xxii.html",
+        22: "mhc5/mhc5.Matt.xxiii.html",
+        23: "mhc5/mhc5.Matt.xxiv.html",
+        24: "mhc5/mhc5.Matt.xxv.html",
+        25: "mhc5/mhc5.Matt.xxvi.html",
+        26: "mhc5/mhc5.Matt.xxvii.html",
+        27: "mhc5/mhc5.Matt.xxviii.html",
+        28: "mhc5/mhc5.Matt.xxix.html",
+    },
+}
+EXPECTED_MISSING = {
+    "2SA": set(range(23, 25)),
+    "JON": set(range(2, 5)),
+    "MAT": set(range(19, 29)),
+}
+
+class BlockParser(html.parser.HTMLParser):
+    BLOCK_TAGS = {"h1", "h2", "h3", "h4", "h5", "h6", "p", "blockquote"}
+    SKIP_TAGS = {"script", "style", "nav", "header", "footer"}
+
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.blocks = []
+        self.tag = None
+        self.parts = []
+        self.skip_depth = 0
+
+    def handle_starttag(self, tag, attrs):
+        if tag in self.SKIP_TAGS:
+            self.skip_depth += 1
+        if not self.skip_depth and tag in self.BLOCK_TAGS:
+            if self.tag:
+                self.finish()
+            self.tag = tag
+            self.parts = []
+
+    def handle_endtag(self, tag):
+        if self.tag == tag:
+            self.finish()
+        if tag in self.SKIP_TAGS and self.skip_depth:
+            self.skip_depth -= 1
+
+    def handle_data(self, data):
+        if self.tag and not self.skip_depth:
+            value = " ".join(data.split())
+            if value:
+                self.parts.append(value)
+
+    def finish(self):
+        value = " ".join(self.parts).strip()
+        if value:
+            self.blocks.append((self.tag, value))
+        self.tag = None
+        self.parts = []
+
+def fetch_html(url):
+    request = urllib.request.Request(url, headers={"User-Agent": "DailyWord365-offline-library-builder/1.0"})
+    with urllib.request.urlopen(request, timeout=60) as response:
+        return response.read().decode("utf-8", errors="replace")
+
+def parse_chapter(book, chapter_number, relative_url):
+    url = BASE + relative_url
+    parser = BlockParser()
+    parser.feed(fetch_html(url))
+    entries = []
+    introduction = []
+    heading = ""
+    section_parts = []
+    section_verse = None
+
+    def finish_section():
+        nonlocal heading, section_parts, section_verse
+        if section_verse is not None and section_parts:
+            body = " ".join(section_parts).strip()
+            if heading:
+                body = heading + "\n" + body
+            entries.append({"type": "verse", "number": section_verse, "content": body})
+        heading, section_parts, section_verse = "", [], None
+
+    for tag, value in parser.blocks:
+        if tag in ("h4", "h5", "h6"):
+            finish_section()
+            heading = value
+        elif tag in ("h1", "h2", "h3"):
+            if section_verse is None and not entries:
+                introduction.append(value)
+            else:
+                section_parts.append(value)
+        elif tag == "p":
+            match = re.match(r"^(\d{1,2})\s+(.+)$", value)
+            if section_verse is None and match:
+                section_verse = int(match.group(1))
+                section_parts.append(value)
+            elif section_verse is None:
+                introduction.append(value)
+            else:
+                section_parts.append(value)
+        elif tag == "blockquote" and section_verse is not None:
+            section_parts.append(value)
+    finish_section()
+
+    if len(entries) < 2:
+        raise RuntimeError(f"{book} {chapter_number}: CCEL parser found only {len(entries)} commentary sections at {url}")
+    verse_numbers = [int(item["number"]) for item in entries]
+    if any(number < 1 or number > 99 for number in verse_numbers):
+        raise RuntimeError(f"{book} {chapter_number}: invalid commentary anchor in {url}")
+    if any(b <= a for a, b in zip(verse_numbers, verse_numbers[1:])):
+        raise RuntimeError(f"{book} {chapter_number}: commentary anchors are not strictly increasing in {url}")
+    return {
+        "chapter": {
+            "introduction": " ".join(introduction).strip(),
+            "content": entries,
+        },
+        "source": "CCEL, Matthew Henry's Commentary on the Whole Bible (1708), original unabridged text",
+        "sourceUrl": url,
+    }
+
+def load_pack(path):
+    with gzip.open(path, "rt", encoding="utf-8") as stream:
+        value = json.load(stream)
+    if not isinstance(value, dict):
+        raise RuntimeError(f"{path} is not a chapter map")
+    return value
+
+def write_pack(path, value):
+    with gzip.open(path, "wt", encoding="utf-8", compresslevel=9) as stream:
+        json.dump(value, stream, ensure_ascii=False, separators=(",", ":"))
+
+def main():
+    if not PACK_DIR.is_dir():
+        raise RuntimeError(f"Matthew Henry pack directory not found: {PACK_DIR}")
+    for book, expected in EXPECTED_MISSING.items():
+        path = PACK_DIR / (book + ".json.gz")
+        pack = load_pack(path)
+        missing = {number for number in expected if str(number) not in pack or not pack[str(number)].get("chapter")}
+        if missing != expected:
+            raise RuntimeError(f"{book}: expected exactly the known missing chapters {sorted(expected)}, found {sorted(missing)}")
+        unexpected = [number for number in pack if not number.isdigit()]
+        if unexpected:
+            raise RuntimeError(f"{book}: invalid chapter keys {unexpected}")
+        for number, relative_url in CHAPTERS[book].items():
+            url = BASE + relative_url
+            print(f"Restoring Matthew Henry {book} {number} from {url}", flush=True)
+            pack[str(number)] = parse_chapter(book, number, relative_url)
+            time.sleep(0.2)
+        write_pack(path, pack)
+        print(f"Matthew Henry {book}: restored {len(expected)} chapters.", flush=True)
+    print("Matthew Henry CCEL supplementation complete: 15 chapters restored across 3 books.", flush=True)
+
+if __name__ == "__main__":
+    main()
