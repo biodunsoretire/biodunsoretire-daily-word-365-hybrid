@@ -2,7 +2,8 @@ const SOURCE = "https://raw.githubusercontent.com/biodunsoretire/bible-study-app
 const ISBE_ARTICLES_SOURCE = "https://raw.githubusercontent.com/biodunsoretire/bible-study-app/d3defc46503a1f9100df1a6e0b892e4cd9cb2e86/isbe.json.gz";
 const ISBE_HEADINGS_SOURCE = "https://raw.githubusercontent.com/biodunsoretire/bible-study-app/2aa6a46ebebaa14c194561340ae675fac3b835a4/isbe-headings.json";
 const DB_NAME = "dw365-hybrid-study-resources";
-const DB_VERSION = 1;
+// Version 2 may already exist on devices from earlier app builds; never request a lower version.
+const DB_VERSION = 3;
 const STORE = "resources";
 const WEBSTER_BOUNDS = [
   ["a","bark-bared"],["bark-bound","circumstantiality"],["circumstantially","demoniacs"],
