@@ -48,6 +48,47 @@ import { BOOKS, getReaderVerseCount } from "./data/programme-365.mjs";
     "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;"
   })[char]);
 
+  function addPopupListenButton(label, text, itemLabel, title) {
+    if (!audioPlugin) return null;
+    const readable = String(text || "").replace(/\\s+/g, " ").trim();
+    if (!readable) return null;
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "deep-study-commentary-link";
+    button.textContent = label;
+    button.setAttribute("aria-label", label);
+    button.addEventListener("click", async () => {
+      button.disabled = true;
+      try {
+        const chunks = splitCommentaryForTts(readable, 2400);
+        if (!chunks.length) throw new Error("This entry has no readable text.");
+        const audioOptions = {
+          queue: chunks.map(text => ({
+            text,
+            label: itemLabel,
+            book: activeContext?.book || "",
+            chapter: Number(activeContext?.chapter) || 0,
+            verse: 0
+          })),
+          rate: 1.0,
+          voice: "",
+          language: "en-US",
+          repeat: false,
+          title,
+          context: "deep-study",
+          refillEnabled: false
+        };
+        await audioPlugin.start(window.DW365TtsControl?.withPreferences(audioOptions) || audioOptions);
+        status.textContent = "Reading " + itemLabel + " in " + chunks.length + " audio section(s).";
+      } catch (error) {
+        status.textContent = "Could not read " + itemLabel + ": " + (error?.message || "audio unavailable");
+      } finally {
+        button.disabled = false;
+      }
+    });
+    return button;
+  }
+
   function openReferenceModal(kind, key) {
     modal.hidden = false;
     modalTitle.textContent = kind === "webster" ? "Webster's 1828 Dictionary: " + key : "ISBE (1915): " + key;
@@ -63,13 +104,19 @@ import { BOOKS, getReaderVerseCount } from "./data/programme-365.mjs";
       if (kind === "webster") {
         const holder = document.createElement("div");
         holder.innerHTML = entry;
-        modalBody.textContent = holder.textContent || holder.innerText || "No definition text is available.";
+        const entryText = holder.textContent || holder.innerText || "No definition text is available.";
+        modalBody.textContent = entryText;
+        const listen = addPopupListenButton("Listen to this entry", entryText, "Webster 1828 · " + key, "Daily Word 365 · Webster 1828");
+        if (listen) modalBody.prepend(listen);
         const source = document.createElement("p");
         source.className = "deep-study-source-note";
         source.textContent = "Noah Webster, An American Dictionary of the English Language (1828). Public-domain text; source data distributed under CC BY-SA 4.0.";
         modalBody.append(source);
       } else {
-        modalBody.textContent = entry.text || "No article text is available.";
+        const entryText = entry.text || "No article text is available.";
+        modalBody.textContent = entryText;
+        const listen = addPopupListenButton("Listen to this entry", entryText, "ISBE · " + key, "Daily Word 365 · ISBE 1915");
+        if (listen) modalBody.prepend(listen);
         const source = document.createElement("p");
         source.className = "deep-study-source-note";
         source.textContent = "International Standard Bible Encyclopaedia (1915), edited by James Orr.";
@@ -104,6 +151,9 @@ import { BOOKS, getReaderVerseCount } from "./data/programme-365.mjs";
       source.className = "deep-study-source-note";
       source.textContent = "James Strong's Hebrew and Greek dictionaries (1890/1894), digitised by Open Scriptures. Public-domain source text.";
       modalBody.append(heading, details, definition, source);
+      const listenText = [heading.textContent, details.textContent, definition.textContent].filter(Boolean).join(". ");
+      const listen = addPopupListenButton("Listen to this entry", listenText, "Strong's · " + code, "Daily Word 365 · Strong's Lexicon");
+      if (listen) modalBody.prepend(listen);
     } catch (error) {
       modalBody.textContent = "The offline Strong's entry could not be loaded: " + (error?.message || "unknown error");
     }
@@ -278,44 +328,14 @@ import { BOOKS, getReaderVerseCount } from "./data/programme-365.mjs";
         });
       }
       const popupContent = [heading];
-      if (isHenry && audioPlugin) {
-        const speakButton = document.createElement("button");
-        speakButton.type = "button";
-        speakButton.className = "deep-study-commentary-link";
-        speakButton.textContent = "Listen to this paragraph";
-        speakButton.setAttribute("aria-label", "Read this Matthew Henry paragraph aloud");
-        speakButton.addEventListener("click", async () => {
-          speakButton.disabled = true;
-          try {
-            const chunks = splitCommentaryForTts(commentaryText, 2400);
-            if (!chunks.length) throw new Error("This commentary paragraph has no readable text.");
-            const referenceLabel = book + " " + chapter + ":" + section.startVerse;
-            const audioOptions = {
-              queue: chunks.map(text => ({
-                text,
-                label: referenceLabel,
-                book,
-                chapter: Number(chapter),
-                verse: Number(section.startVerse)
-              })),
-              rate: 1.0,
-              voice: "",
-              language: "en-US",
-              repeat: false,
-              title: "Daily Word 365 · Matthew Henry",
-              context: "deep-study",
-              refillEnabled: false
-            };
-            await audioPlugin.start(window.DW365TtsControl?.withPreferences(audioOptions) || audioOptions);
-            status.textContent = "Reading Matthew Henry " + section.label + " in " + chunks.length + " consecutive audio sections.";
-          } catch (error) {
-            status.textContent = "Could not read this Matthew Henry paragraph: " + (error?.message || "audio unavailable");
-          } finally {
-            speakButton.disabled = false;
-          }
-        });
-        popupContent.push(speakButton);
-      }
+      const listenLabel = isHenry ? "Listen to this paragraph" : "Listen to this verse";
+      const listenButton = addPopupListenButton(
+        listenLabel,
+        commentaryText,
+        book + " " + chapter + ":" + verseNumber + " · John Gill",
+        "Daily Word 365 · " + sourceName
+      );
+      if (listenButton) popupContent.push(listenButton);
       popupContent.push(content);
       modalBody.append(...popupContent);
       const note = document.createElement("p");
