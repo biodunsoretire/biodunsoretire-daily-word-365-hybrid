@@ -148,6 +148,7 @@ if (screen && !screen.dataset.independentReaderMounted) {
   const populateVerseOptions=count=>{
     const total=Math.max(1,Number(count)||1);
     verse.replaceChildren(...makeVerseOptions(total).map(number=>new Option(String(number),String(number))));
+    verse.disabled=false;
     state.verse=Math.min(Math.max(1,Number(state.verse)||1),total);
     verse.value=String(state.verse);
     window.DW365Selects?.refresh(verse);
