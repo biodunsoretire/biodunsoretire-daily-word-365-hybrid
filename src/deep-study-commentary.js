@@ -61,6 +61,48 @@ async function loadBundledCommentaryChapter(slug, usfm, chapter) {
   const payload = await new Response(stream).json();
   return payload?.[String(chapter)] || null;
 }
+export function splitCommentaryForTts(value, maxChars = 2400) {
+  const text = String(value ?? "").replace(/\\s+/gu, " ").trim();
+  if (!text) return [];
+  if (!Number.isInteger(maxChars) || maxChars < 32) {
+    throw new RangeError("TTS chunk size must be an integer of at least 32 characters.");
+  }
+
+  const sentences = text.match(/[^.!?]+[.!?]+(?:["'”’)]*)|[^.!?]+$/gu) || [text];
+  const chunks = [];
+  let current = "";
+  const flush = () => {
+    if (current) chunks.push(current);
+    current = "";
+  };
+
+  for (const rawSentence of sentences) {
+    const sentence = rawSentence.trim();
+    if (!sentence) continue;
+    if (sentence.length <= maxChars) {
+      if (!current) current = sentence;
+      else if (current.length + 1 + sentence.length <= maxChars) current += " " + sentence;
+      else { flush(); current = sentence; }
+      continue;
+    }
+
+    flush();
+    for (const word of sentence.split(/\\s+/u)) {
+      if (word.length > maxChars) {
+        flush();
+        for (let offset = 0; offset < word.length; offset += maxChars) {
+          chunks.push(word.slice(offset, offset + maxChars));
+        }
+      } else if (!current) current = word;
+      else if (current.length + 1 + word.length <= maxChars) current += " " + word;
+      else { flush(); current = word; }
+    }
+    flush();
+  }
+  flush();
+  return chunks;
+}
+
 export function parseCommentaryChapter(data, slug, usfm, chapter) {
   const sections = [];
   const content = data?.chapter?.content;
