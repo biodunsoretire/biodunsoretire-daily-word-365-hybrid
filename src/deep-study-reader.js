@@ -48,7 +48,7 @@ import { BOOKS, getReaderVerseCount } from "./data/programme-365.mjs";
     "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;"
   })[char]);
 
-  function addPopupListenButton(label, text, itemLabel, title) {
+  function addPopupListenButton(label, text, itemLabel, title, reference = null) {
     if (!audioPlugin) return null;
     const readable = String(text || "").replace(/\\s+/g, " ").trim();
     if (!readable) return null;
@@ -66,9 +66,7 @@ import { BOOKS, getReaderVerseCount } from "./data/programme-365.mjs";
           queue: chunks.map(text => ({
             text,
             label: itemLabel,
-            book: activeContext?.book || "",
-            chapter: Number(activeContext?.chapter) || 0,
-            verse: 0
+            ...(reference || {})
           })),
           rate: 1.0,
           voice: "",
@@ -333,7 +331,8 @@ import { BOOKS, getReaderVerseCount } from "./data/programme-365.mjs";
         listenLabel,
         commentaryText,
         book + " " + chapter + ":" + verseNumber + " · John Gill",
-        "Daily Word 365 · " + sourceName
+        "Daily Word 365 · " + sourceName,
+        { book, chapter: Number(chapter), verse: Number(verseNumber) }
       );
       if (listenButton) popupContent.push(listenButton);
       popupContent.push(content);
