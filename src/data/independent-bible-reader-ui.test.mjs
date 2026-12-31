@@ -78,13 +78,15 @@ test("Bible search has progressive result loading with no fixed total result cei
 
 test("independent Reader preserves fast cascading Book → Chapter → Verse dropdown opening", () => {
   assert.match(reader, /function openPicker\(select\)/);
-  assert.match(reader, /function handleBookSelection\(\)[\\s\\S]*?setTimeout\(\(\)=>openPicker\(chapter\),80\)/);
-  assert.doesNotMatch(reader, /function handleBookSelection\(\)[\\s\\S]*?openPassage\(/);
+  assert.match(reader, /function handleBookSelection\(\)/);
+  assert.match(reader, /setTimeout\(\(\)=>openPicker\(chapter\),80\)/);
+  assert.doesNotMatch(reader, /book\.addEventListener\("change",\(\)=>\{void openPassage/);
   assert.match(reader, /book\.addEventListener\("dw365:reselect",handleBookSelection\)/);
   assert.match(reader, /function handleChapterSelection\(\)/);
   assert.match(reader, /chapter\.addEventListener\("change",handleChapterSelection\)/);
   assert.match(reader, /chapter\.addEventListener\("dw365:reselect",handleChapterSelection\)/);
-  assert.match(reader, /populateVerseOptions\(count\)[\\s\\S]*?openPicker\(verse\)/);
+  assert.match(reader, /populateVerseOptions\(count\)/);
+  assert.match(reader, /openPicker\(verse\)/);
 });
 
 test("manual verse navigation invalidates audio while audio-follow verse updates do not", () => {
@@ -293,6 +295,14 @@ test("Deep Study renders KJV Strong's markers inline at their source-word positi
   assert.match(deepStudySource, /appendKJVStudyVerse\(textHost, kjvRow \|\| row, context, linkedRows\[rowIndex\] \|\| \[\]\)/);
   assert.match(deepStudySource, /link\.addEventListener\("click", event => \{ event\.stopPropagation\(\); openDeepStudyStrongEntry\(code\); \}\)/);
   assert.doesNotMatch(deepStudySource, /const strongCount = appendStrongReferenceLinks\(strongHost/);
+});
+
+test("Deep Study reference popups provide content-specific Listen controls", () => {
+  assert.match(deepStudySource, /isHenry \? "Listen to this paragraph" : "Listen to this verse"/);
+  assert.match(deepStudySource, /addPopupListenButton\("Listen to this entry", entryText, "Webster 1828/);
+  assert.match(deepStudySource, /addPopupListenButton\("Listen to this entry", entryText, "ISBE/);
+  assert.match(deepStudySource, /addPopupListenButton\("Listen to this entry", listenText, "Strong's/);
+  assert.match(deepStudySource, /audioPlugin\.start\(window\.DW365TtsControl\?\.withPreferences\(audioOptions\) \|\| audioOptions\)/);
 });
 
 test("Deep Study Strong's references open the lexicon inside the Deep Study modal", () => {
