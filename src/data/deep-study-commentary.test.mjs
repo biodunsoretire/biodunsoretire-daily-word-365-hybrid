@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { parseCommentaryChapter } from "../deep-study-commentary.js";
+import { parseCommentaryChapter, splitCommentaryForTts } from "../deep-study-commentary.js";
 
 const sample = {
   chapter: {
@@ -42,4 +42,17 @@ test("Matthew Henry paragraph ranges and John Gill verse anchors remain distinct
   const gill = parseCommentaryChapter(sample, "john-gill", "GEN", 1);
   assert.deepEqual(henry.slice(1).map(row => [row.startVerse, row.endVerse]), [[2, 6], [7, 7]]);
   assert.deepEqual(gill.slice(1).map(row => [row.startVerse, row.endVerse]), [[2, 2], [7, 7]]);
+});
+
+test("Matthew Henry TTS chunks stay below the engine input limit without losing words", () => {
+  const paragraph = ("The Lord is faithful in every generation, and His mercy endures forever. ").repeat(35).trim();
+  const chunks = splitCommentaryForTts(paragraph, 120);
+  assert.ok(chunks.length > 1);
+  assert.ok(chunks.every(chunk => chunk.length <= 120));
+  assert.equal(chunks.join(" "), paragraph.replace(/\\s+/gu, " ").trim());
+});
+
+test("Matthew Henry TTS chunker handles empty text and invalid limits", () => {
+  assert.deepEqual(splitCommentaryForTts("   "), []);
+  assert.throws(() => splitCommentaryForTts("A short sentence.", 20), RangeError);
 });
