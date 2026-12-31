@@ -41,7 +41,23 @@ CHAPTERS = {
         28: "mhc5/mhc5.Matt.xxix.html",
     },
 }
-SOURCE_SHA256 = {}  # Populated with exact upstream HTML SHA-256 values after source lock capture.
+SOURCE_SHA256 = {
+    "mhc2/mhc2.iiSam.xxiv.html": "6313105f6b7e9640a35449e2da24315e2298f2896536fc7745299262e752e66d",
+    "mhc2/mhc2.iiSam.xxv.html": "3e4be71642d2f90303daf9c080e756ff92b16d8d7f80413e6936d7acf6aeb9f1",
+    "mhc4/mhc4.Jonah.iii.html": "4cba27dd5fe917156a114ee3e6bd6c8db7c40e0265d6910c97245e3e6fdc9aeb",
+    "mhc4/mhc4.Jonah.iv.html": "cefb6914a7521a1cfbe50240105178dca836bf907088780ba832c98f6ab8c1aa",
+    "mhc4/mhc4.Jonah.v.html": "2f0d9f12fa341ca8e7a0a1b476760c409a8dc3895aa80c6f8e2287a2c2f5c12c",
+    "mhc5/mhc5.Matt.xx.html": "4e9d411cfac5cbba8d7ebc48a81678b80d15352071122110f6002cc42e661a85",
+    "mhc5/mhc5.Matt.xxi.html": "735a4c0605ba78ad269a6424ad3c495d6a750c8403d06199e4c88f17e3526241",
+    "mhc5/mhc5.Matt.xxii.html": "c0e78a031baf57cab689dd550bf546428e496d87e7206548062c0d62268b4f8f",
+    "mhc5/mhc5.Matt.xxiii.html": "5b2700cc9f327af53a8e879bb687108b1e0534a391ea24374a4aaec219d730c5",
+    "mhc5/mhc5.Matt.xxiv.html": "f63e9da3312f8ca36c6f9915eafcde6f28433ea2eb53f1ccf3e17c145c44a778",
+    "mhc5/mhc5.Matt.xxv.html": "2ae6c66eef891d9a743e8699ba498fc2e78fd3c6dbe2170abdb2fc3e219186bd",
+    "mhc5/mhc5.Matt.xxvi.html": "a2171ac545b7eb2a5cbb50fbc9747eefa9021e0ef6ecac71d2df3346ad1587f9",
+    "mhc5/mhc5.Matt.xxvii.html": "37d21bff0a2d1e42991dae3966aa884a09aa8dc59cb3355b2ebd68a889fd2141",
+    "mhc5/mhc5.Matt.xxviii.html": "5f5a828899bacc39fd491bf1fabf9ff30629daad986e4b2c922468f673f64c4a",
+    "mhc5/mhc5.Matt.xxix.html": "aefc2d7ef405cdf030fbaf6b9a02b717459e790534d3b2258303970b056c2ea8",
+}
 EXPECTED_MISSING = {
     "2SA": set(range(23, 25)),
     "JON": set(range(2, 5)),
@@ -98,7 +114,9 @@ def parse_chapter(book, chapter_number, relative_url):
     digest = hashlib.sha256(raw).hexdigest()
     expected = SOURCE_SHA256.get(relative_url)
     print(f"CCEL_SOURCE_SHA256 {relative_url} {digest}", flush=True)
-    if expected and digest != expected:
+    if expected is None:
+        raise RuntimeError(f"CCEL source is not pinned: {relative_url}")
+    if digest != expected:
         raise RuntimeError(f"CCEL source hash mismatch for {url}: expected {expected}, received {digest}")
     parser = BlockParser()
     parser.feed(raw.decode("utf-8", errors="replace"))
@@ -167,6 +185,11 @@ def write_pack(path, value):
         json.dump(value, stream, ensure_ascii=False, separators=(",", ":"))
 
 def main():
+    expected_urls = {relative_url for chapters in CHAPTERS.values() for relative_url in chapters.values()}
+    if set(SOURCE_SHA256) != expected_urls:
+        missing = sorted(expected_urls - set(SOURCE_SHA256))
+        extra = sorted(set(SOURCE_SHA256) - expected_urls)
+        raise RuntimeError(f"CCEL source lock inventory mismatch; missing={missing}, extra={extra}")
     if not PACK_DIR.is_dir():
         raise RuntimeError(f"Matthew Henry pack directory not found: {PACK_DIR}")
     for book, expected in EXPECTED_MISSING.items():
