@@ -67,7 +67,7 @@ test("online commentary fallback loads the documented chapter endpoint", async (
   };
   try {
     const payload = await loadOnlineCommentaryChapter("john-gill","GEN",1);
-    assert.match(requested,/https:\\/\\/bible\\.helloao\\.org\\/api\\/c\\/john-gill\\/GEN\\/1\\.json$/);
+assert.equal(requested,"https://bible.helloao.org/api/c/john-gill/GEN/1.json");
     assert.equal(payload.chapter.content[0].number,1);
   } finally { globalThis.fetch = originalFetch; }
 });

@@ -25,6 +25,7 @@ on:
       - fix/oycb-complete-offline-text
       - licensing/gpl-3.0-or-later-v2.1.6
       - feat/offline-gill-henry-packs
+      - fix/commentary-fallback-and-dictionary-ui
     paths:
       - 'package.json'
       - 'capacitor.config.ts'
