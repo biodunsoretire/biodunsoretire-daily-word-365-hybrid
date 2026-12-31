@@ -1,7 +1,7 @@
 import { BOOKS, getReaderVerseCount } from "./data/programme-365.mjs";
 import { HENRY_PARAGRAPH_MAP } from "./data/generated/henry-paragraph-map.mjs";
 import { getCommentaryChapter } from "./deep-study-commentary.js";
-import { getWebsterEntry, prepareWebsterOffline } from "./deep-study-resources.js";
+import { getWebsterEntry, getISBEIndex, getISBEArticle, prepareWebsterOffline, prepareISBEOffline } from "./deep-study-resources.js";
 
 const $ = id => document.getElementById(id);
 const bookSelect=$("ministry-commentary-book"),chapterSelect=$("ministry-commentary-chapter"),sectionSelect=$("ministry-commentary-section");
@@ -191,9 +191,6 @@ function showDictionaryEntry(kind,key,entry){
  else body.textContent=entry?.text||"No encyclopaedia article text is available.";
  dictionaryEntry.append(header,body);
 }
-const isbeSearchOption=[...dictionarySource.options].find(option=>option.value==="isbe");
-if(isbeSearchOption){isbeSearchOption.disabled=true;isbeSearchOption.textContent="ISBE 1915 — unavailable pending rights review";}
-if(dictionarySource.value==="isbe")dictionarySource.value="webster";
 $("ministry-dictionary-search").addEventListener("click",async()=>{
  const query=dictionaryQuery.value.trim();dictionaryResults.replaceChildren();dictionaryEntry.replaceChildren();
  if(!query){dictionaryResults.textContent="Enter a headword or topic to search.";return;}
@@ -204,7 +201,10 @@ $("ministry-dictionary-search").addEventListener("click",async()=>{
    if(!entry){dictionaryResults.textContent="No exact Webster headword found. Check spelling or prepare the complete dictionary from Downloads.";return;}
    const button=document.createElement("button");button.type="button";button.textContent=query+" · Webster 1828";button.addEventListener("click",()=>showDictionaryEntry(kind,query,entry));dictionaryResults.append(button);showDictionaryEntry(kind,query,entry);
   }else{
-   dictionaryResults.textContent="ISBE 1915 is unavailable pending contributor-rights and territorial review. The confirmed source edition remains the original 1915 Howard-Severance edition; no later revision is substituted.";
+   const index=await getISBEIndex(),needle=normalized(query);
+   const matches=index.filter(([head])=>head.includes(needle)).slice(0,30);
+   if(!matches.length){dictionaryResults.textContent="No matching ISBE headwords found.";return;}
+   matches.forEach(([head,key])=>{const button=document.createElement("button");button.type="button";button.textContent=head;button.addEventListener("click",async()=>{dictionaryEntry.textContent="Loading "+head+"…";try{const article=await getISBEArticle(key);showDictionaryEntry(kind,head,article);}catch(error){dictionaryEntry.textContent=error?.message||"Article unavailable.";}});dictionaryResults.append(button);});
   }
  }catch(error){dictionaryResults.textContent="Dictionary search failed: "+(error?.message||"resource unavailable");}
 });
@@ -212,7 +212,7 @@ dictionaryQuery.addEventListener("keydown",event=>{if(event.key==="Enter")$("min
 
 const downloadStatus=$("downloads-status");
 $("download-webster")?.addEventListener("click",async event=>{event.currentTarget.disabled=true;downloadStatus.textContent="Preparing Webster 1828…";try{const count=await prepareWebsterOffline((done,total)=>downloadStatus.textContent="Saving Webster segments "+done+" of "+total+"…");downloadStatus.textContent="Webster 1828 ready offline · "+count.toLocaleString()+" headwords.";}catch(error){downloadStatus.textContent=error?.message||"Webster preparation failed.";}finally{event.currentTarget.disabled=false;}});
-const isbeDownloadButton=$("download-isbe");if(isbeDownloadButton){isbeDownloadButton.disabled=true;isbeDownloadButton.textContent="ISBE 1915 unavailable pending rights review";}
+$("download-isbe")?.addEventListener("click",async event=>{event.currentTarget.disabled=true;downloadStatus.textContent="Preparing ISBE…";try{const count=await prepareISBEOffline();downloadStatus.textContent="ISBE ready offline · "+count.toLocaleString()+" articles.";}catch(error){downloadStatus.textContent=error?.message||"ISBE preparation failed.";}finally{event.currentTarget.disabled=false;}});
 $("download-commentary")?.addEventListener("click",async event=>{event.currentTarget.disabled=true;const book=selectedBook(),chapter=Number(chapterSelect.value)||1;downloadStatus.textContent="Preparing Matthew Henry and John Gill for "+book[1]+" "+chapter+"…";try{const result=await Promise.all([getCommentaryChapter(book[1],chapter,"matthew-henry"),getCommentaryChapter(book[1],chapter,"john-gill")]);downloadStatus.textContent="Commentary cached offline for "+book[1]+" "+chapter+" ("+result.map(rows=>rows.length).join(" / ")+" sections).";}catch(error){downloadStatus.textContent=error?.message||"Commentary preparation failed.";}finally{event.currentTarget.disabled=false;}});
 
 $("ministry-strong-search")?.addEventListener("click",async()=>{
