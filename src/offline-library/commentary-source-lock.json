@@ -21,7 +21,41 @@
       "verifiedSourceCommit": "16b0b69b83a6d4daf64ffd4a7b88cd4adbcec700",
       "verifiedPackSelection": "Complete 66-book PWA pack including SNG.json.gz; all 1,189 chapters required.",
       "expectedBookCount": 66,
-      "expectedChapterCount": 1189
+      "expectedChapterCount": 1189,
+      "supplementalSource": {
+        "edition": "Matthew Henry, Commentary on the Whole Bible (1708), CCEL digitisation",
+        "sourceRoot": "https://ccel.org/ccel/henry/",
+        "sourceVolumes": [
+          "mhc2",
+          "mhc4",
+          "mhc5"
+        ],
+        "missingChapterCount": 15,
+        "chapterMap": {
+          "2SA": [
+            "mhc2/mhc2.iiSam.xxiv.html",
+            "mhc2/mhc2.iiSam.xxv.html"
+          ],
+          "JON": [
+            "mhc4/mhc4.Jonah.iii.html",
+            "mhc4/mhc4.Jonah.iv.html",
+            "mhc4/mhc4.Jonah.v.html"
+          ],
+          "MAT": [
+            "mhc5/mhc5.Matt.xx.html",
+            "mhc5/mhc5.Matt.xxi.html",
+            "mhc5/mhc5.Matt.xxii.html",
+            "mhc5/mhc5.Matt.xxiii.html",
+            "mhc5/mhc5.Matt.xxiv.html",
+            "mhc5/mhc5.Matt.xxv.html",
+            "mhc5/mhc5.Matt.xxvi.html",
+            "mhc5/mhc5.Matt.xxvii.html",
+            "mhc5/mhc5.Matt.xxviii.html",
+            "mhc5/mhc5.Matt.xxix.html"
+          ]
+        },
+        "requiredTotalChapters": 1189
+      }
     }
   }
 }
