@@ -48,8 +48,10 @@ test("the original 1915 ISBE archive and headword index load and cache", async (
       return transaction;
     }
   };
+  let requestedDatabaseVersion = null;
   globalThis.indexedDB = {
-    open() {
+    open(_name, version) {
+      requestedDatabaseVersion = version;
       const request = {};
       queueMicrotask(() => { request.result = database; request.onsuccess?.(); });
       return request;
@@ -70,6 +72,7 @@ test("the original 1915 ISBE archive and headword index load and cache", async (
   };
   try {
     const index = await getISBEIndex();
+    assert.equal(requestedDatabaseVersion, 3, "study resources must upgrade beyond the existing version 2 database");
     assert.ok(index.some(([normalised]) => normalised === "abraham"));
     const loaded = await getISBEArticles();
     assert.equal(loaded.length, 9001);
