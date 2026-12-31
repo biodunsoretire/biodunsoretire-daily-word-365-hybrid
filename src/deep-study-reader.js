@@ -847,7 +847,8 @@ import { BOOKS, getReaderVerseCount } from "./data/programme-365.mjs";
     void open({...activeContext,book:nextBook[1],chapter:nextChapter,verse:1});
   });
   window.addEventListener("dw365:translation-changed",()=>{
-    if(activeContext&&!panel.hidden&&activeRenderedTranslation!==window.DailyWordHybridReader?.getSelectedTranslation?.())
+    // A translation change in Bible Reader must not navigate to Deep Study.
+    if(window.DailyWordHybridNavigation?.getActive?.()==="deep-study"&&activeContext&&!panel.hidden&&activeRenderedTranslation!==window.DailyWordHybridReader?.getSelectedTranslation?.())
       void open({...activeContext});
   });
   window.addEventListener("dw365:screen-shown",event=>{
