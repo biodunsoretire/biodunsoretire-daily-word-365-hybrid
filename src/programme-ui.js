@@ -367,12 +367,14 @@ function handlePlanChapterSelection(){
 }
 $("plan-sticky-chapter").addEventListener("change",handlePlanChapterSelection);
 $("plan-sticky-chapter").addEventListener("dw365:reselect",handlePlanChapterSelection);
-$("plan-sticky-verse").addEventListener("change",()=>{
+function handlePlanVerseSelection(){
  const value=Number($("plan-sticky-verse").value);
  const reference=activePlanReference,sourceIndex=activePlanIndex;
  window.DW365Selects?.close($("plan-sticky-verse"));
  if(value&&reference)void openPlanReference(reference.name,reference.c,value,sourceIndex);
-});
+}
+$("plan-sticky-verse").addEventListener("change",handlePlanVerseSelection);
+$("plan-sticky-verse").addEventListener("dw365:reselect",handlePlanVerseSelection);
 if(planAudioPlugin?.addListener)planAudioPlugin.addListener("state",state=>{
  if(state?.context!=="reading-plan")return;
  if(state.label&&activePlanReference){
