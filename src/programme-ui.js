@@ -328,13 +328,18 @@ $("plan-reader-verses").addEventListener("dw365:chapter-swipe",event=>{
 $("plan-reader-play-once").addEventListener("click", () => playPlanReaderAudio(false));
 $("plan-reader-play-repeat").addEventListener("click", () => playPlanReaderAudio(true));
 
-$("plan-sticky-book").addEventListener("change",()=>{
+function cascadePlanBookSelection(){
  const book=$("plan-sticky-book").value;
+ const previousChapter=activePlanReference?.name===book?Number(activePlanReference.c):0;
  activePlanReference=null;activePlanVerses=[];
  populatePlanChapters(book);
- window.DW365Selects?.refresh($("plan-sticky-chapter"));
- setTimeout(()=>openPlanSelect($("plan-sticky-chapter")),80);
-});
+ const chapter=$("plan-sticky-chapter");
+ if(previousChapter&&[...chapter.options].some(option=>Number(option.value)===previousChapter))chapter.value=String(previousChapter);
+ window.DW365Selects?.refresh(chapter);
+ setTimeout(()=>openPlanSelect(chapter),80);
+}
+$("plan-sticky-book").addEventListener("change",cascadePlanBookSelection);
+$("plan-sticky-book").addEventListener("dw365:reselect",cascadePlanBookSelection);
 $("plan-sticky-chapter").addEventListener("change",()=>{
  const chapter=Number($("plan-sticky-chapter").value),book=$("plan-sticky-book").value;
  if(!chapter)return;
