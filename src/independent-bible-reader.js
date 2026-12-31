@@ -36,6 +36,9 @@ if (screen && !screen.dataset.independentReaderMounted) {
   const bookLabel=el("label"), book=el("select",{"aria-label":"Book"});
   const chapterLabel=el("label"), chapter=el("select",{"aria-label":"Chapter"});
   const verseLabel=el("label"), verse=el("select",{"aria-label":"Verse"});
+  chapter.classList.add("dw365-select-grid");
+  verse.classList.add("dw365-select-grid");
+  book.classList.add("dw365-select-book");
   translationLabel.append(translation);bookLabel.append(book);chapterLabel.append(chapter);verseLabel.append(verse);
   nav.append(translationLabel,bookLabel,chapterLabel,verseLabel);
   const controls=el("div",{className:"independent-reader-controls"});
