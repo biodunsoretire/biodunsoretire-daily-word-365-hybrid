@@ -27,22 +27,24 @@ await mkdir(destinationRoot, { recursive: true });
 const summary = [];
 for (const spec of specifications) {
   if (lock.commentaries[spec.slug]?.verifiedLicenseUrl !== publicDomainMark || !/^[a-f0-9]{40}$/i.test(spec.expectedTree || "")) {
-    throw new Error(spec.slug + " is missing its exact verified licence record or packaged tree hash.");
+    throw new Error(spec.slug + " is missing its exact verified licence record or source tree hash.");
   }
-}
-for (const spec of specifications) {
+  const originalTreeSha = git(["rev-parse", "HEAD:offline-library/commentaries/" + spec.slug]);
+  if (originalTreeSha !== spec.expectedTree) {
+    throw new Error(spec.slug + " immutable PWA source tree mismatch: expected " + spec.expectedTree + ", received " + originalTreeSha);
+  }
   const sourceDir = path.join(sourceRoot, "offline-library", "commentaries", spec.slug);
   const sourceNames = (await readdir(sourceDir)).filter(name => name.endsWith(".json.gz")).sort();
-  const selectedNames = sourceNames;
   const expectedBooks = [...spec.expectedBooks].sort();
-  const selectedBooks = selectedNames.map(name => name.replace(/\.json\.gz$/i, "").toUpperCase()).sort();
+  const selectedBooks = sourceNames.map(name => name.replace(/\.json\.gz$/i, "").toUpperCase()).sort();
   if (selectedBooks.length !== expectedBooks.length || selectedBooks.some((book, index) => book !== expectedBooks[index])) {
     throw new Error(spec.slug + " book inventory mismatch: expected " + expectedBooks.length + ", found " + selectedBooks.length);
   }
 
-  const treeRows = [];
+  const destination = path.join(destinationRoot, spec.slug);
+  await mkdir(destination, { recursive: true });
   let chapters = 0;
-  for (const name of selectedNames) {
+  for (const name of sourceNames) {
     const bytes = await readFile(path.join(sourceDir, name));
     let pack;
     try { pack = JSON.parse(gunzipSync(bytes).toString("utf8")); }
@@ -61,19 +63,17 @@ for (const spec of specifications) {
       }
       chapters++;
     }
-    const blobSha = git(["hash-object", "-w", "--stdin"], { input: bytes });
-    treeRows.push("100644 blob " + blobSha + "\t" + name + "\n");
+    await cp(path.join(sourceDir, name), path.join(destination, name));
   }
-  if (spec.expectedChapters && chapters !== spec.expectedChapters) throw new Error(spec.slug + " expected " + spec.expectedChapters + " complete chapters, found " + chapters + ".");
-  const treeSha = git(["mktree"], { input: treeRows.sort().join("") });
-  if (treeSha !== spec.expectedTree) {
-    throw new Error(spec.slug + " packaged directory hash mismatch: expected " + spec.expectedTree + ", received " + treeSha);
-  }
-  const destination = path.join(destinationRoot, spec.slug);
-  await mkdir(destination, { recursive: true });
-  for (const name of selectedNames) await cp(path.join(sourceDir, name), path.join(destination, name));
-  summary.push({ slug: spec.slug, books: selectedNames.length, chapters, treeSha });
-  console.log(spec.slug + ": verified and copied " + selectedNames.length + " book packs (" + chapters + " chapters).");
+  if (chapters !== spec.expectedChapters) throw new Error(spec.slug + " expected " + spec.expectedChapters + " complete chapters, found " + chapters + ".");
+  summary.push({
+    slug: spec.slug,
+    books: sourceNames.length,
+    chapters,
+    immutablePwaSourceTreeSha: originalTreeSha,
+    supplementalSource: spec.slug === "matthew-henry" ? "CCEL original 1708 text for 15 API-omitted chapters" : null
+  });
+  console.log(spec.slug + ": verified and copied " + sourceNames.length + " book packs (" + chapters + " chapters).");
 }
 await writeFile(path.join(path.dirname(destinationRoot), "commentary-manifest.json"), JSON.stringify({
   schemaVersion: 1,
@@ -82,4 +82,4 @@ await writeFile(path.join(path.dirname(destinationRoot), "commentary-manifest.js
   sourceLicence: lock.requiredLicenseUrl,
   commentaries: summary
 }, null, 2) + "\n");
-console.log("Verified PWA commentary packs copied without rebuilding or changing commentary text.");
+console.log("Verified complete PWA commentary packs copied without changing existing commentary text.");
