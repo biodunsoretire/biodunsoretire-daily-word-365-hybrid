@@ -1,4 +1,4 @@
-import { getWebsterEntry, getISBEArticle, findISBEEntities, prepareWebsterOffline, prepareISBEOffline } from "./deep-study-resources.js";
+import { getWebsterEntry, getISBEArticle, prepareWebsterOffline } from "./deep-study-resources.js";
 import { getCommentaryChapter, splitCommentaryForTts } from "./deep-study-commentary.js";
 import { BOOKS, getReaderVerseCount } from "./data/programme-365.mjs";
 
@@ -121,9 +121,9 @@ import { BOOKS, getReaderVerseCount } from "./data/programme-365.mjs";
         modalBody.append(source);
       }
     }).catch(error => {
-      modalBody.textContent = (kind === "webster" ? "Webster 1828" : "ISBE 1915") +
-        " could not be loaded. Use “Prepare offline resources” while connected, then try again. (" +
-        (error?.message || "Resource unavailable") + ")";
+      modalBody.textContent = kind === "webster"
+        ? "Webster 1828 could not be loaded. Use “Prepare offline resources” while connected, then try again. (" + (error?.message || "Resource unavailable") + ")"
+        : "ISBE 1915 is unavailable pending contributor-rights and territorial review. (" + (error?.message || "Resource unavailable") + ")";
     });
   }
 
@@ -412,10 +412,8 @@ import { BOOKS, getReaderVerseCount } from "./data/programme-365.mjs";
       const count = await prepareWebsterOffline((done, total) => {
         status.textContent = "Saving Webster 1828 dictionary: " + done + " of " + total + " segments…";
       });
-      status.textContent = "Webster saved (" + count.toLocaleString() + " headwords). Preparing the complete ISBE…";
-      const articles = await prepareISBEOffline();
-      status.textContent = "Offline study references ready: Webster (" + count.toLocaleString() + " headwords) and ISBE (" + articles.toLocaleString() + " articles).";
-      prepare.textContent = "References saved offline";
+      status.textContent = "Webster 1828 saved (" + count.toLocaleString() + " headwords). ISBE 1915 remains unavailable pending contributor-rights and territorial review.";
+      prepare.textContent = "Webster saved offline";
     } catch (error) {
       status.textContent = "Reference preparation stopped: " + (error?.message || "download failed") + ". You can retry while connected.";
       prepare.disabled = false;
@@ -676,13 +674,9 @@ import { BOOKS, getReaderVerseCount } from "./data/programme-365.mjs";
         window.DW365Selects?.refresh(navVerse);
       }
       const fragment = document.createDocumentFragment();
-      let isbeAvailable = true;
+      const isbeAvailable = false;
       let linkedVerseCount = 0;
-      const linkedRows = await Promise.all(verses.map(async row => {
-        if (!row.verse) return [];
-        try { return await findISBEEntities(row.text); }
-        catch { isbeAvailable = false; return []; }
-      }));
+      const linkedRows = verses.map(() => []);
       if (token !== requestToken) return;
       verses.forEach((row, rowIndex) => {
         if (row.sectionHeading) {
@@ -735,7 +729,7 @@ import { BOOKS, getReaderVerseCount } from "./data/programme-365.mjs";
       // Reapply the selected verse after each render, including the initial passage render.
       focusDeepStudyVerse(activeContext?.verse || 1, "auto");
       status.textContent = `${context.book} ${context.chapter} · ${reader.getSelectedTranslationName?.() || activeRenderedTranslation}` +
-        (isbeAvailable ? ` · ${linkedVerseCount} ISBE links` : " · ISBE not yet saved; prepare resources while online") +
+        (isbeAvailable ? ` · ${linkedVerseCount} ISBE links` : " · ISBE 1915 unavailable pending rights review") +
         (strongSourceAvailable ? " · KJV Strong's references available" : " · KJV Strong's references unavailable; check the offline KJV pack");
       // The panel was positioned once when opened. Do not scroll it again
       // after asynchronous verse rendering: the second scroll caused a visible
