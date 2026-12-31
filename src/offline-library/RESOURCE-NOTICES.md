@@ -27,7 +27,7 @@ The table summarises the research register, not a substitute for the original pe
 
 - **john-gill — John Gill:** the offline builder validates the Free Use Bible API catalogue's Public Domain Mark 1.0 metadata and pinned SHA-256. The 30 December 2026 catalogue returned anomalous `textDirection=rtl` for English while the pinned content SHA-256 remained unchanged; the builder therefore preserves only the exact previously verified packaged tree and does not rebuild this commentary until the upstream metadata is corrected.
 - **matthew-henry — Matthew Henry:** Public Domain Mark 1.0 metadata and API SHA-256 `dd7ed69db2c66469328b6b397f352ad9b8de7b693e33fd848ef2cfb57a97f967` were verified in workflow run 52819950239. The API later reported a different hash (`e381a8dd7d2c9a2bd8d1c3b444a9cde2a8dd11b11c73b0e8c149c4c477c3ad28`) and anomalous `textDirection=rtl` for English. The build therefore preserves only the exact previously verified packaged tree pinned in `offline-library/commentary-source-lock.json`; it imports no changed content until reviewed. The CCEL-derived Song of Solomon pack has been removed and is not rebuilt. Do not substitute CCEL's separate digital edition without written permission.
-- The catalogue metadata and hashes are checked at build time; retain the exact API catalogue snapshot and generated hashes with each release's evidence.
+- The build validates the immutable PWA source commit, exact packaged tree hashes, archive integrity and selected book inventories against the commentary source lock. The lock records prior Public Domain Mark 1.0 evidence; this is not a fresh live API catalogue check. Retain the source evidence and generated hashes with each release.
 
 ## Excluded / held resources
 

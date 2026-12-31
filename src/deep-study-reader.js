@@ -323,7 +323,7 @@ import { BOOKS, getReaderVerseCount } from "./data/programme-365.mjs";
       note.textContent = sourceName + " commentary. Commentary data is cached on this device after it is opened.";
       modalBody.append(note);
     } catch (error) {
-      modalBody.textContent = sourceName + " could not be loaded. Connect to the internet and try again. (" + (error?.message || "Load failed") + ")";
+      modalBody.textContent = sourceName + " could not be loaded from the bundled offline resource. Check that the app update completed correctly, then try again. (" + (error?.message || "Load failed") + ")";
     }
   }
 

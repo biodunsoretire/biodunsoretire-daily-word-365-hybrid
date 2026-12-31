@@ -1,7 +1,7 @@
 import { BOOKS } from "./data/programme-365.mjs";
 
 const DB_NAME = "dw365-hybrid-study-resources";
-const DB_VERSION = 1;
+const DB_VERSION = 2;
 const STORE = "resources";
 let dbPromise;
 const chapterCache = new Map();

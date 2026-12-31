@@ -16,7 +16,7 @@ The build's npm dependency inventory contains 95 package records. Every package 
 
 Bible translations, dictionaries, commentaries and other content are not relicensed by the software licence. Their own attribution and licence notices are shown in the in-app Copyright and Resource Licences screen and in the per-edition resource notices. In particular:
 - Webster's 1828 dictionary data is subject to CC BY-SA 4.0.
-- John Gill and Matthew Henry commentary resources are subject to the resource metadata and notices supplied by the Free Use Bible API; this build checks the catalogue's Public Domain Mark 1.0 status and pinned content hashes.
+- The pinned source register records prior Free Use Bible API Public Domain Mark 1.0 evidence. This Hybrid build verifies the exact pinned PWA source revision, selected pack inventories, gzip/JSON integrity and directory tree hashes against the commentary source lock; it does not fetch live catalogue metadata at runtime.
 - Strong's lexicon text is public domain and attributed to Open Scriptures.
 - ISBE is withheld pending verification of its exact digital source and redistribution rights.
 
