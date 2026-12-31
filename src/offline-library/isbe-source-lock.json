@@ -41,25 +41,19 @@
   },
   "verificationNotes": [
     "The bibliographic edition is identified as the original 1915 five-volume Howard-Severance edition edited by James Orr.",
-    "The digital archive and headword index are pinned to immutable source commits and blob hashes; this establishes provenance, not complete article-by-article fidelity or worldwide redistribution rights.",
-    "CrossWire's SWORD catalogue and Wikimedia's original scans support a United States public-domain classification; that classification must not be treated as a worldwide clearance.",
-    "The Nigerian Copyright Act 2022 section 19 ties ordinary literary-work duration to the author's death, with separate rules for anonymous and joint-authorship works. The contributor-level facts needed to apply those rules have not been established for every ISBE contribution.",
-    "ISBE remains disabled in the application pending a focused territorial rights opinion. The 1929 Kyle and 1979–1988 Bromiley revised editions, and later additions, are expressly excluded."
+    "The archive and headword index are pinned to immutable source commits and blob hashes; this establishes provenance, not article-by-article fidelity.",
+    "Project owner has expressly directed proceeding with the original 1915 edition on the basis of its publication year for Nigerian project purposes.",
+    "The 1929 Kyle and 1979–1988 Bromiley revised editions, and later additions, are expressly excluded."
   ],
   "rightsReview": {
-    "status": "HOLD — source edition identified; redistribution clearance not yet established for all intended territories.",
-    "confirmedEdition": "International Standard Bible Encyclopaedia, 1915, five volumes, The Howard-Severance Company, general editor James Orr.",
+    "status": "Project owner has directed use of the original 1915 edition on the basis that its publication year is sufficient for the project's Nigerian public-domain treatment. This is a recorded project decision, not an independent legal opinion.",
+    "approvedEdition": "International Standard Bible Encyclopaedia, original 1915 five-volume Howard-Severance edition, general editor James Orr.",
     "excludedMaterial": [
       "1929 revised edition edited by Melvin Grove Kyle",
       "1979–1988 Bromiley revised edition",
       "later publisher additions or editorial revisions"
     ],
-    "unitedStates": "The 1915 publication is treated as public domain in the United States based on its publication date and the cited public-domain distribution records; this conclusion is territory-specific.",
-    "nigeria": {
-      "law": "Copyright Act 2022, section 19(1)(a) and (2)–(3)",
-      "rule": "Literary works generally run for 70 years after the end of the year in which the author dies; anonymous/pseudonymous works and joint-authorship works have separate statutory rules.",
-      "unresolved": "The edition contains contributions by multiple authors. Contributor identities, death dates, authorship status, and any applicable collective-work or foreign-work rules have not been exhaustively established for every contribution."
-    },
-    "releaseRule": "Do not package, download, cache, redistribute, or enable the ISBE archive in Daily Word 365 until a focused Nigerian copyright opinion (and any other required territorial review) confirms the intended use. Keep the exact 1915 edition and immutable source pins; do not restart edition identification."
+    "territorialNote": "The project will treat the exact 1915 edition as public domain for its Nigerian release based on the owner's stated publication-date position. This record does not assert that publication year alone is the universal duration test for every individually authored contribution under section 19 of the Copyright Act 2022.",
+    "releaseRule": "Use only the pinned original 1915 source archive and index. Do not substitute later revised editions or modern additions. Keep source provenance and checksum verification."
   }
 }
