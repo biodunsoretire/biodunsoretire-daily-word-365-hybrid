@@ -74,8 +74,8 @@ test("the original 1915 ISBE archive and headword index load and cache", async (
     const loaded = await getISBEArticles();
     assert.equal(loaded.length, 9001);
     assert.equal(loaded[0].key, "ARTICLE 0");
-    assert.ok(requested.some(url => url.endsWith("/isbe-headings.json")));
-    assert.ok(requested.some(url => url.endsWith("/isbe.json.gz")));
+    assert.ok(requested.includes("https://raw.githubusercontent.com/biodunsoretire/bible-study-app/2aa6a46ebebaa14c194561340ae675fac3b835a4/isbe-headings.json"));
+    assert.ok(requested.includes("https://raw.githubusercontent.com/biodunsoretire/bible-study-app/d3defc46503a1f9100df1a6e0b892e4cd9cb2e86/isbe.json.gz"));
   } finally {
     globalThis.fetch = previousFetch;
     if (previousIndexedDB === undefined) delete globalThis.indexedDB;
