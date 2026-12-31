@@ -120,6 +120,7 @@ export async function prepareWebsterOffline(onProgress = () => {}) {
 }
 // The 1915 edition and pinned source files are identified. Do not distribute the archive
 // until contributor-level and territorial rights have been reviewed for the app's markets.
+// The database upgrade also removes archive/index entries left by earlier test builds.
 const ISBE_RIGHTS_HOLD_MESSAGE = "The 1915 ISBE edition is identified, but offline redistribution is temporarily unavailable pending review of contributor rights and applicable territorial copyright terms. No later revised edition is included.";
 export async function getISBEArticles() {
   throw new Error(ISBE_RIGHTS_HOLD_MESSAGE);
