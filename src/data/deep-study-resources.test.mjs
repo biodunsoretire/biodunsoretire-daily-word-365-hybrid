@@ -1,7 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { parseWebsterCsv, websterPartFor, getISBEArticles, getISBEIndex } from "../deep-study-resources.js";
-import { gzipSync } from "node:zlib";
 
 test("Webster 1828 segments cover their sorted boundary headwords", () => {
   assert.equal(websterPartFor("a"), 0);
