@@ -1,0 +1,48 @@
+{
+  "resource": "International Standard Bible Encyclopaedia (ISBE)",
+  "edition": {
+    "publicationYear": 1915,
+    "publisher": "The Howard-Severance Company",
+    "generalEditor": "James Orr",
+    "volumes": 5,
+    "coverage": "A–Zuzim",
+    "excludedEditions": [
+      "1929 revised edition edited by Melvin Grove Kyle",
+      "1979–1988 Bromiley revised edition"
+    ]
+  },
+  "digitalSource": {
+    "repository": "https://github.com/biodunsoretire/bible-study-app",
+    "articles": {
+      "path": "isbe.json.gz",
+      "commit": "d3defc46503a1f9100df1a6e0b892e4cd9cb2e86",
+      "gitBlobSha": "2f57fbe7944b79c0d24569659fcb41688e799263"
+    },
+    "headings": {
+      "path": "isbe-headings.json",
+      "commit": "2aa6a46ebebaa14c194561340ae675fac3b835a4",
+      "gitBlobSha": "2f761b82a4bfeb59f08df4de55e63308eef20bf7"
+    },
+    "runtimeSourceIsPinned": true,
+    "runtimeArchiveUrl": "https://raw.githubusercontent.com/biodunsoretire/bible-study-app/d3defc46503a1f9100df1a6e0b892e4cd9cb2e86/isbe.json.gz",
+    "runtimeHeadingsUrl": "https://raw.githubusercontent.com/biodunsoretire/bible-study-app/2aa6a46ebebaa14c194561340ae675fac3b835a4/isbe-headings.json"
+  },
+  "rightsEvidence": {
+    "crosswireSwordModule": "ISBE",
+    "crosswireDistributionLicense": "Public Domain",
+    "crosswireRecord": "https://www2.crosswire.org/sword/copyright/ModInfoCopyright.jsp?modName=ISBE",
+    "wikimediaOriginalFiveVolumeScans": "https://commons.wikimedia.org/wiki/Category:International_Standard_Bible_Encyclopedia",
+    "wikimediaClassification": "Public domain in the United States"
+  },
+  "implementation": {
+    "offlineBehaviour": "Download the article archive and headword index into IndexedDB; use them for linked terms and dictionary lookup when offline.",
+    "expectedMinimumArticleCount": 9001,
+    "attribution": "International Standard Bible Encyclopaedia (1915), edited by James Orr, The Howard-Severance Company."
+  },
+  "verificationNotes": [
+    "The 1915 bibliographic edition and the PWA digital asset provenance are identified and pinned to immutable Git commits.",
+    "The public-domain classification is supported by CrossWire's SWORD distribution record and the original five-volume scans on Wikimedia Commons.",
+    "The current application data is the PWA archive previously used by Daily Word 365; it is not a newly substituted Karr/Kyle or Bromiley revision.",
+    "The pinned archive's complete article text has not yet been exhaustively collated article-by-article against the five scanned volumes. This is a content-fidelity check, not a reason to disable the identified 1915 public-domain resource."
+  ]
+}
