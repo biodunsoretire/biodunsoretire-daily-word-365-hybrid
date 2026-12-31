@@ -120,100 +120,21 @@ export async function prepareWebsterOffline(onProgress = () => {}) {
   await put("webster-part-index", { savedAt: Date.now(), count: total });
   return total;
 }
+// The 1915 edition and pinned source files are identified. Do not distribute the archive
+// until contributor-level and territorial rights have been reviewed for the app's markets.
+const ISBE_RIGHTS_HOLD_MESSAGE = "The 1915 ISBE edition is identified, but offline redistribution is temporarily unavailable pending review of contributor rights and applicable territorial copyright terms. No later revised edition is included.";
 export async function getISBEArticles() {
-  if (isbeCache) return isbeCache;
-  if (isbeArticlesPromise) return isbeArticlesPromise;
-  isbeArticlesPromise = (async () => {
-    const cached = await get("isbe-articles-1915");
-    if (Array.isArray(cached) && cached.length > 9000) {
-      isbeCache = cached;
-      return cached;
-    }
-    const articles = await fetchResource(ISBE_ARTICLES_SOURCE, { cache: "no-cache" }, 90000, async response => {
-      if (!response.ok) throw new Error("The ISBE 1915 archive could not be downloaded (" + response.status + ").");
-      if (typeof DecompressionStream !== "function") throw new Error("This Android WebView does not support compressed archive extraction.");
-      const stream = response.body.pipeThrough(new DecompressionStream("gzip"));
-      return JSON.parse(await new Response(stream).text());
-    });
-    if (!Array.isArray(articles) || articles.length < 9000) throw new Error("The ISBE archive appears incomplete.");
-    await put("isbe-articles-1915", articles);
-    isbeCache = articles;
-    return articles;
-  })();
-  try { return await isbeArticlesPromise; }
-  catch (error) { isbeArticlesPromise = null; throw error; }
+  throw new Error(ISBE_RIGHTS_HOLD_MESSAGE);
 }
 export async function prepareISBEOffline() {
-  await getISBEIndex();
-  const articles = await getISBEArticles();
-  return articles.length;
+  throw new Error(ISBE_RIGHTS_HOLD_MESSAGE);
 }
-const STOPWORDS = new Set("about above after again against all also an and any are around as at away back be because been before being below between both but by came can come could did do does doing down during each even every few for from further get give go had has have he her here hers herself him himself his how however i if in into is it its itself just keep kind know large last later less like little long made make many may me might more most much must my myself near neither never no nor not now of off often on once one only or other our ours ourselves out over own part perhaps put quite rather really same see seem she should since so some such take than that the their theirs them themselves then there these they this those through thus to too under until up upon us use used using very was we were what when where which while who whom whose why will with within without would you your yours".split(/\s+/));
-const SENTENCE_START_NAMES = new Set("aaron abraham abram absalom achan adam adonijah agabus ahab ahaz ahaziah alexander amalek ammon amos ananias andrew anna apollos aquila asa asaph asenath asher baal balaam balak barabbas barnabas bartholomew baruch bathsheba benjamin boaz caiaphas caleb candace daniel david deborah delilah elijah elisha elizabeth enoch esther ezekiel ezra gabriel gideon goliath habakkuk haman hannah hezekiah herod isaac isaiah ishmael israel jacob james jehoshaphat jehu jeremiah jericho jesus jezebel joab job joel john jonah jonathan joseph joshua josiah judah judas luke malachi mary matthew melchizedek micah miriam moses naaman nahum nahor naphtali nebuchadnezzar nehemiah nicodemus noah paul peter pharaoh pharisees phinehas pilate rebecca rehoboam reuben samson samuel saul satan seth solomon stephen thomas timothy uriah uziah zechariah zebedee zedekiah zion".split(/\s+/));
-const BIBLICAL_CONCEPTS = new Set("altar altars angel angels ark atonement baptism baptisms blood blessing blessings brethren cherub cherubim church churches covenant covenants creation devil disciples doctrine doctrines faith fasting flesh forgiveness gentiles glory gospel grace heaven heavens hell holy ghost incense israelites kingdom kingdoms lamb law laws mercy messiah miracle miracles offering offerings prophet prophets prophecy priest priests redemption resurrection sabbath sabbaths sacrifice sacrifices salvation satan scripture scriptures sin sins soul souls spirit spirits tabernacle temple temples testament tithe tithes worship worshipping".split(/\s+/));
-function normalize(value) { return String(value || "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim(); }
 export async function getISBEIndex() {
-  if (isbeMatcher) return isbeMatcher;
-  if (isbeIndexPromise) return isbeIndexPromise;
-  isbeIndexPromise = (async () => {
-    let headings = await get("isbe-headings-1915");
-    if (!Array.isArray(headings) || headings.length < 9000) {
-      headings = await fetchResource(ISBE_HEADINGS_SOURCE, { cache: "no-cache" }, 20000, async response => {
-        if (!response.ok) throw new Error("The ISBE headword index could not be downloaded (" + response.status + ").");
-        return response.json();
-      });
-      if (!Array.isArray(headings) || headings.length < 9000) throw new Error("The ISBE headword index appears incomplete.");
-      await put("isbe-headings-1915", headings);
-    }
-    const keys = new Map();
-    for (const articleKey of headings) {
-      for (const alias of String(articleKey || "").split(/\s*;\s*/)) {
-        const term = alias.replace(/\s*\(\d+\)\s*$/, "").trim();
-        const words = term.split(/\s+/).filter(Boolean);
-        if (!term || (words.length === 1 && (words[0].length < 3 || STOPWORDS.has(words[0].toLowerCase())))) continue;
-        const normalized = normalize(term);
-        if (normalized && !keys.has(normalized)) keys.set(normalized, articleKey);
-      }
-    }
-    isbeMatcher = [...keys.entries()].sort((a, b) => b[0].length - a[0].length);
-    const escaped = value => value.replace(/[.*+?^\${}()|[\]\\]/g, "\\$&").replace(/\s+/g, "[\\s-]+");
-    const alternatives = isbeMatcher.map(([normalized]) => escaped(normalized)).join("|");
-    isbeRegex = alternatives ? new RegExp("\\b(" + alternatives + ")\\b", "gi") : null;
-    return isbeMatcher;
-  })();
-  try { return await isbeIndexPromise; }
-  catch (error) { isbeIndexPromise = null; throw error; }
+  throw new Error(ISBE_RIGHTS_HOLD_MESSAGE);
 }
-export async function findISBEEntities(text) {
-  const keys = await getISBEIndex();
-  const source = String(text || "");
-  if (!isbeRegex || !source) return [];
-  const byNormalized = new Map(keys);
-  const candidates = [];
-  const occupied = [];
-  isbeRegex.lastIndex = 0;
-  let match;
-  while ((match = isbeRegex.exec(source))) {
-    const normalized = normalize(match[0]);
-    const key = byNormalized.get(normalized);
-    if (!key) continue;
-    const start = match.index, end = start + match[0].length;
-    if (occupied.some(range => start < range[1] && end > range[0])) continue;
-    if (normalized.split(" ").length === 1) {
-      const looksLikeName = /^[A-Z]/.test(match[0]);
-      const concept = BIBLICAL_CONCEPTS.has(normalized);
-      if (!looksLikeName && !concept) continue;
-      const before = source.slice(0, start);
-      const sentenceStart = !before.trim() || /[.!?][\\s"')\\]]*$/.test(before);
-      if (sentenceStart && !SENTENCE_START_NAMES.has(normalized) && !concept) continue;
-    }
-    candidates.push({ start, end, text: match[0], key });
-    occupied.push([start, end]);
-  }
-  return candidates;
+export async function findISBEEntities() {
+  throw new Error(ISBE_RIGHTS_HOLD_MESSAGE);
 }
-export async function getISBEArticle(key) {
-  const articles = await getISBEArticles();
-  return articles.find(article => article.key === key) ||
-    articles.find(article => String(article.key || "").toLowerCase() === String(key || "").toLowerCase()) || null;
+export async function getISBEArticle() {
+  throw new Error(ISBE_RIGHTS_HOLD_MESSAGE);
 }
