@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { parseCommentaryChapter, splitCommentaryForTts } from "../deep-study-commentary.js";
+import { parseCommentaryChapter, splitCommentaryForTts, loadOnlineCommentaryChapter } from "../deep-study-commentary.js";
 
 const sample = {
   chapter: {
@@ -55,4 +55,33 @@ test("Matthew Henry TTS chunks stay below the engine input limit without losing 
 test("Matthew Henry TTS chunker handles empty text and invalid limits", () => {
   assert.deepEqual(splitCommentaryForTts("   "), []);
   assert.throws(() => splitCommentaryForTts("A short sentence.", 20), RangeError);
+});
+
+
+test("online commentary fallback loads the documented chapter endpoint", async () => {
+  const originalFetch = globalThis.fetch;
+  let requested = "";
+  globalThis.fetch = async url => {
+    requested = String(url);
+    return { ok:true, status:200, json:async()=>({ chapter:{ content:[{ type:"verse", number:1, content:[{ text:"Verified online commentary." }] }] } }) };
+  };
+  try {
+    const payload = await loadOnlineCommentaryChapter("john-gill","GEN",1);
+    assert.match(requested,/https:\\/\\/bible\\.helloao\\.org\\/api\\/c\\/john-gill\\/GEN\\/1\\.json$/);
+    assert.equal(payload.chapter.content[0].number,1);
+  } finally { globalThis.fetch = originalFetch; }
+});
+
+test("online commentary fallback treats a missing chapter as unavailable", async () => {
+  const originalFetch = globalThis.fetch;
+  globalThis.fetch = async () => ({ ok:false, status:404 });
+  try { assert.equal(await loadOnlineCommentaryChapter("john-gill","GEN",999),null); }
+  finally { globalThis.fetch = originalFetch; }
+});
+
+test("Matthew Henry Song of Solomon is never fetched through the online fallback", async () => {
+  const originalFetch = globalThis.fetch;
+  globalThis.fetch = async () => { throw new Error("Must not fetch held edition."); };
+  try { await assert.rejects(loadOnlineCommentaryChapter("matthew-henry","SNG",1),/withheld pending separate source/); }
+  finally { globalThis.fetch = originalFetch; }
 });

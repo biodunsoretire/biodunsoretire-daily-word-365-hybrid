@@ -107,7 +107,7 @@ export async function prepareWebsterOffline(onProgress = () => {}) {
   return total;
 }
 export async function getISBEArticles() {
-  throw new Error("ISBE is temporarily unavailable pending verification of its exact source edition and redistribution rights.");
+  throw new Error("ISBE article text is disabled pending verification of the exact digital edition, source provenance and redistribution rights.");
 }
 export async function prepareISBEOffline() {
   await getISBEIndex();
@@ -119,31 +119,8 @@ const SENTENCE_START_NAMES = new Set("aaron abraham abram absalom achan adam ado
 const BIBLICAL_CONCEPTS = new Set("altar altars angel angels ark atonement baptism baptisms blood blessing blessings brethren cherub cherubim church churches covenant covenants creation devil disciples doctrine doctrines faith fasting flesh forgiveness gentiles glory gospel grace heaven heavens hell holy ghost incense israelites kingdom kingdoms lamb law laws mercy messiah miracle miracles offering offerings prophet prophets prophecy priest priests redemption resurrection sabbath sabbaths sacrifice sacrifices salvation satan scripture scriptures sin sins soul souls spirit spirits tabernacle temple temples testament tithe tithes worship worshipping".split(/\s+/));
 function normalize(value) { return String(value || "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim(); }
 export async function getISBEIndex() {
-  // Do not fetch, cache or index unverified third-party encyclopedia data.
-  return [];
-  let headings = await get("isbe-headings-1915");
-  if (!Array.isArray(headings) || headings.length < 9000) {
-    const response = await fetch(SOURCE + "/isbe-headings.json", { cache: "no-cache" });
-    if (!response.ok) throw new Error("The ISBE headword index could not be downloaded (" + response.status + ").");
-    headings = await response.json();
-    if (!Array.isArray(headings) || headings.length < 9000) throw new Error("The ISBE headword index appears incomplete.");
-    await put("isbe-headings-1915", headings);
-  }
-  const keys = new Map();
-  for (const articleKey of headings) {
-    for (const alias of String(articleKey || "").split(/\s*;\s*/)) {
-      const term = alias.replace(/\s*\(\d+\)\s*$/, "").trim();
-      const words = term.split(/\s+/).filter(Boolean);
-      if (!term || (words.length === 1 && (words[0].length < 3 || STOPWORDS.has(words[0].toLowerCase())))) continue;
-      const normalized = normalize(term);
-      if (normalized && !keys.has(normalized)) keys.set(normalized, articleKey);
-    }
-  }
-  isbeMatcher = [...keys.entries()].sort((a, b) => b[0].length - a[0].length);
-  const escaped = value => value.replace(/[.*+?^\${}()|[\]\\]/g, "\\$&").replace(/\s+/g, "[\\s-]+");
-  const alternatives = isbeMatcher.map(([normalized]) => escaped(normalized)).join("|");
-  isbeRegex = alternatives ? new RegExp("\\b(" + alternatives + ")\\b", "gi") : null;
-  return isbeMatcher;
+  // Do not fetch or index third-party headwords until the exact index edition and rights are verified.
+  throw new Error("ISBE word highlighting is disabled pending verification of the exact digital edition, source provenance and redistribution rights.");
 }
 export async function findISBEEntities(text) {
   const keys = await getISBEIndex();

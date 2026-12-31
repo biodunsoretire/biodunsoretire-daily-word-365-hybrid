@@ -1,4 +1,4 @@
-import { getWebsterEntry, getISBEArticle, findISBEEntities, prepareWebsterOffline, prepareISBEOffline } from "./deep-study-resources.js";
+import { getWebsterEntry, getISBEArticle, findISBEEntities, prepareWebsterOffline } from "./deep-study-resources.js";
 import { getCommentaryChapter, splitCommentaryForTts } from "./deep-study-commentary.js";
 import { BOOKS, getReaderVerseCount } from "./data/programme-365.mjs";
 
@@ -393,10 +393,8 @@ import { BOOKS, getReaderVerseCount } from "./data/programme-365.mjs";
       const count = await prepareWebsterOffline((done, total) => {
         status.textContent = "Saving Webster 1828 dictionary: " + done + " of " + total + " segments…";
       });
-      status.textContent = "Webster saved (" + count.toLocaleString() + " headwords). Preparing the complete ISBE…";
-      const articles = await prepareISBEOffline();
-      status.textContent = "Offline study references ready: Webster (" + count.toLocaleString() + " headwords) and ISBE (" + articles.toLocaleString() + " articles).";
-      prepare.textContent = "References saved offline";
+      status.textContent = "Webster saved (" + count.toLocaleString() + " headwords). ISBE highlighting remains disabled pending source and redistribution-rights verification.";
+      prepare.textContent = "Webster saved offline";
     } catch (error) {
       status.textContent = "Reference preparation stopped: " + (error?.message || "download failed") + ". You can retry while connected.";
       prepare.disabled = false;
@@ -716,7 +714,7 @@ import { BOOKS, getReaderVerseCount } from "./data/programme-365.mjs";
       // Reapply the selected verse after each render, including the initial passage render.
       focusDeepStudyVerse(activeContext?.verse || 1, "auto");
       status.textContent = `${context.book} ${context.chapter} · ${reader.getSelectedTranslationName?.() || activeRenderedTranslation}` +
-        (isbeAvailable ? ` · ${linkedVerseCount} ISBE links` : " · ISBE not yet saved; prepare resources while online") +
+        (isbeAvailable ? ` · ${linkedVerseCount} ISBE links` : " · ISBE highlighting disabled pending source and rights verification") +
         (strongSourceAvailable ? " · KJV Strong's references available" : " · KJV Strong's references unavailable; check the offline KJV pack");
       // The panel was positioned once when opened. Do not scroll it again
       // after asynchronous verse rendering: the second scroll caused a visible
