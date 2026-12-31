@@ -95,10 +95,16 @@ function populateChapters(){
 fill(bookSelect,BOOKS,row=>row[1],row=>row[1]);
 window.DW365Selects?.refresh(bookSelect);
 populateChapters();
-bookSelect.addEventListener("change",()=>{populateChapters();setTimeout(()=>openMinistrySelect(chapterSelect),80);});
-chapterSelect.addEventListener("change",()=>{populateSections();setTimeout(()=>openMinistrySelect(sectionSelect),120);});
+const handleBookCascade=()=>{populateChapters();setTimeout(()=>openMinistrySelect(chapterSelect),80);};
+const handleChapterCascade=()=>{populateSections();setTimeout(()=>openMinistrySelect(sectionSelect),120);};
+const handleSectionSelection=()=>showCommentary();
+bookSelect.addEventListener("change",handleBookCascade);
+bookSelect.addEventListener("dw365:reselect",handleBookCascade);
+chapterSelect.addEventListener("change",handleChapterCascade);
+chapterSelect.addEventListener("dw365:reselect",handleChapterCascade);
 sourceSelect.addEventListener("change",()=>{populateChapters();setTimeout(()=>openMinistrySelect(bookSelect),80);});
-sectionSelect.addEventListener("change",showCommentary);
+sectionSelect.addEventListener("change",handleSectionSelection);
+sectionSelect.addEventListener("dw365:reselect",handleSectionSelection);
 commentaryHost.addEventListener("dw365:chapter-swipe",event=>{
  const delta=Number(event.detail?.delta)||0;
  if(!delta)return;
