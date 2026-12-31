@@ -809,15 +809,21 @@ import { BOOKS, getReaderVerseCount } from "./data/programme-365.mjs";
     setTimeout(()=>openDeepSelect(navChapter),80);
   });
 
-  async function handleDeepChapterSelection() {
+  function handleDeepChapterSelection() {
     if (!activeContext || !Number(navChapter.value)) return;
-    const selectedBook=activeContext.book;
-    const selectedChapter=Number(navChapter.value);
-    await open({...activeContext,chapter:selectedChapter,verse:0});
-    // Wait for the selected chapter's verses to replace the old options before
-    // opening the verse grid; do not use a timer that can outlive navigation.
-    if(activeContext?.book===selectedBook&&Number(activeContext?.chapter)===selectedChapter&&!panel.hidden)
-      openDeepSelect(navVerse);
+    const selectedBook=activeContext.book,selectedChapter=Number(navChapter.value);
+    const bookRow=BOOKS.find(row=>row[1]===selectedBook);
+    if(!bookRow)return;
+    requestToken++;
+    activeContext={...activeContext,book:selectedBook,chapter:selectedChapter,verse:0};
+    resetDeepVerseOptions();
+    const count=getReaderVerseCount(bookRow[3],selectedChapter);
+    for(let n=1;n<=count;n++){const option=document.createElement("option");option.value=String(n);option.textContent=String(n);navVerse.append(option);}
+    navVerse.disabled=count<1;
+    window.DW365Selects?.refresh(navVerse);
+    status.textContent="Choose a verse to open this Deep Study passage.";
+    updateReturnToDailyVisibility();
+    openDeepSelect(navVerse);
   }
   navChapter?.addEventListener("change", handleDeepChapterSelection);
   navChapter?.addEventListener("dw365:reselect", handleDeepChapterSelection);
@@ -834,11 +840,14 @@ import { BOOKS, getReaderVerseCount } from "./data/programme-365.mjs";
     return true;
   }
 
-  function handleDeepVerseSelection() {
-    const number = Number(navVerse.value);
+  async function handleDeepVerseSelection() {
+    const number=Number(navVerse.value);
     window.DW365Selects?.close(navVerse);
-    if (!number || !focusDeepStudyVerse(number)) return;
-    window.DW365Selects?.refresh(navVerse);
+    if(!number||!activeContext)return;
+    const target={...activeContext,verse:number};
+    await open(target);
+    if(activeContext?.book===target.book&&Number(activeContext?.chapter)===Number(target.chapter)&&Number(activeContext?.verse)===number)
+      window.DW365Selects?.refresh(navVerse);
   }
   navVerse?.addEventListener("change", handleDeepVerseSelection);
   navVerse?.addEventListener("dw365:reselect", handleDeepVerseSelection);
