@@ -340,22 +340,38 @@ function cascadePlanBookSelection(){
 }
 $("plan-sticky-book").addEventListener("change",cascadePlanBookSelection);
 $("plan-sticky-book").addEventListener("dw365:reselect",cascadePlanBookSelection);
-async function handlePlanChapterSelection(){
+function handlePlanChapterSelection(){
  const chapter=Number($("plan-sticky-chapter").value),book=$("plan-sticky-book").value;
- if(!chapter)return;
+ if(!chapter||!book)return;
+ const bookRow=BOOKS.find(row=>row[1]===book);
+ if(!bookRow)return;
  const sourceIndex=getDailyReading(planDay).findIndex(item=>item.name===book&&Number(item.c)===chapter);
- await openPlanReference(book,chapter,0,sourceIndex);
- // Open the verse grid only after the new chapter has finished rendering.
- // This prevents a delayed timer from reopening a stale chapter's menu.
- if(activePlanReference?.name===book&&Number(activePlanReference.c)===chapter&&!$("plan-chapter-reader").hidden)
-  openPlanSelect($("plan-sticky-verse"));
+ ++planReaderRequestToken;
+ activePlanIndex=sourceIndex;
+ activePlanReference={name:book,c:chapter};
+ activePlanVerses=[];
+ $("programme-dashboard").hidden=true;
+ $("plan-chapter-reader").hidden=false;
+ $("plan-reader-title").textContent=book+" "+chapter;
+ $("plan-reader-verses").replaceChildren();
+ $("plan-reader-status").textContent="Choose a verse to open the passage.";
+ $("plan-reader-prev").disabled=sourceIndex<1;
+ $("plan-reader-next").disabled=sourceIndex<0||sourceIndex>=getDailyReading(planDay).length-1;
+ const verseSelect=$("plan-sticky-verse");
+ verseSelect.replaceChildren();
+ const count=getReaderVerseCount(bookRow[3],chapter);
+ for(let n=1;n<=count;n++){const option=document.createElement("option");option.value=String(n);option.textContent=String(n);verseSelect.append(option);}
+ verseSelect.disabled=count<1;
+ window.DW365Selects?.refresh(verseSelect);
+ openPlanSelect(verseSelect);
 }
 $("plan-sticky-chapter").addEventListener("change",handlePlanChapterSelection);
 $("plan-sticky-chapter").addEventListener("dw365:reselect",handlePlanChapterSelection);
 $("plan-sticky-verse").addEventListener("change",()=>{
- const value=$("plan-sticky-verse").value;
+ const value=Number($("plan-sticky-verse").value);
+ const reference=activePlanReference,sourceIndex=activePlanIndex;
  window.DW365Selects?.close($("plan-sticky-verse"));
- if(value)selectPlanVerse(value);
+ if(value&&reference)void openPlanReference(reference.name,reference.c,value,sourceIndex);
 });
 if(planAudioPlugin?.addListener)planAudioPlugin.addListener("state",state=>{
  if(state?.context!=="reading-plan")return;
