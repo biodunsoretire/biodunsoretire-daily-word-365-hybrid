@@ -809,10 +809,15 @@ import { BOOKS, getReaderVerseCount } from "./data/programme-365.mjs";
     setTimeout(()=>openDeepSelect(navChapter),80);
   });
 
-  function handleDeepChapterSelection() {
+  async function handleDeepChapterSelection() {
     if (!activeContext || !Number(navChapter.value)) return;
-    open({...activeContext,chapter:Number(navChapter.value),verse:0});
-    setTimeout(()=>openDeepSelect(navVerse),120);
+    const selectedBook=activeContext.book;
+    const selectedChapter=Number(navChapter.value);
+    await open({...activeContext,chapter:selectedChapter,verse:0});
+    // Wait for the selected chapter's verses to replace the old options before
+    // opening the verse grid; do not use a timer that can outlive navigation.
+    if(activeContext?.book===selectedBook&&Number(activeContext?.chapter)===selectedChapter&&!panel.hidden)
+      openDeepSelect(navVerse);
   }
   navChapter?.addEventListener("change", handleDeepChapterSelection);
   navChapter?.addEventListener("dw365:reselect", handleDeepChapterSelection);
@@ -831,6 +836,7 @@ import { BOOKS, getReaderVerseCount } from "./data/programme-365.mjs";
 
   function handleDeepVerseSelection() {
     const number = Number(navVerse.value);
+    window.DW365Selects?.close(navVerse);
     if (!number || !focusDeepStudyVerse(number)) return;
     window.DW365Selects?.refresh(navVerse);
   }
