@@ -41,7 +41,23 @@ CHAPTERS = {
         28: "mhc5/mhc5.Matt.xxix.html",
     },
 }
-SOURCE_SHA256 = {}  # Temporary canonical-content hash capture; populated before final verification.
+SOURCE_SHA256 = {
+        "mhc2/mhc2.iiSam.xxiv.html": "a75b1f954a98157d37f5b6012fdf4af3fffbc45f4e664aa386298762fc361124",
+        "mhc2/mhc2.iiSam.xxv.html": "2bb1ceaf10cdcb416346ab6213256199a90f272d159fd9d00550aa544d3d620c",
+        "mhc4/mhc4.Jonah.iii.html": "78293824cc8c3be80068089b40e9fba631c6548c0537250a84009895a9140170",
+        "mhc4/mhc4.Jonah.iv.html": "26e4b544e14b47d25325396c880f456ccac41963e257c1c4847a94a852dfa3e5",
+        "mhc4/mhc4.Jonah.v.html": "d797491b2469c6006bc91a29c571fc879028b168b6c49f5e923e00322b105b49",
+        "mhc5/mhc5.Matt.xx.html": "6fa98103990d7b700ec3b0e5059afe1f35cbbbb340d458cd7b39c758eddf5830",
+        "mhc5/mhc5.Matt.xxi.html": "0fcc41b2fdb818be7aebb9d2e35ec8cfc0a8521ad5cba234dfad6dcf177fdfdc",
+        "mhc5/mhc5.Matt.xxii.html": "eb21d42c0cd7f990f6172c281034e19067ec56271c97e915672226c7ee76b272",
+        "mhc5/mhc5.Matt.xxiii.html": "5f9a3efa97eff26f151b3732eb156db7fe921a5a4fefe802ddf74aee298295b7",
+        "mhc5/mhc5.Matt.xxiv.html": "10bd14d0326c3534af913dddbd65274495a20d52153f4c5c7acd8dd53775e8fa",
+        "mhc5/mhc5.Matt.xxv.html": "b928acb49b20473ce8286ba349755cb23932e328a9491f7649ed313e23ca1b7a",
+        "mhc5/mhc5.Matt.xxvi.html": "30eeba48b5c670ed77423d7f2d29a954bafe0b929a2d47b09bccf5757133144a",
+        "mhc5/mhc5.Matt.xxvii.html": "d8c4d1791dbf5848cc692d8d964252a97343db8a9c798e96a02579b9f3a5b680",
+        "mhc5/mhc5.Matt.xxviii.html": "36d75fa606c3e0be3e11c4a420e1b827c9391eed68b516d35f419af12fe196fe",
+        "mhc5/mhc5.Matt.xxix.html": "334d0cd6ff3cefee40a9c81c1260df01019dbf509087fa4c0565ee9c8984a1b2"
+    }
 EXPECTED_MISSING = {
     "2SA": set(range(23, 25)),
     "JON": set(range(2, 5)),
