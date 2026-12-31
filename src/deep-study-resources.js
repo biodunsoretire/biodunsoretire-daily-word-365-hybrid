@@ -2,7 +2,7 @@ const SOURCE = "https://raw.githubusercontent.com/biodunsoretire/bible-study-app
 const ISBE_ARTICLES_SOURCE = "https://raw.githubusercontent.com/biodunsoretire/bible-study-app/d3defc46503a1f9100df1a6e0b892e4cd9cb2e86/isbe.json.gz";
 const ISBE_HEADINGS_SOURCE = "https://raw.githubusercontent.com/biodunsoretire/bible-study-app/2aa6a46ebebaa14c194561340ae675fac3b835a4/isbe-headings.json";
 const DB_NAME = "dw365-hybrid-study-resources";
-const DB_VERSION = 2;
+const DB_VERSION = 1;
 const STORE = "resources";
 const WEBSTER_BOUNDS = [
   ["a","bark-bared"],["bark-bound","circumstantiality"],["circumstantially","demoniacs"],
@@ -20,14 +20,9 @@ function db() {
   if (dbPromise) return dbPromise;
   dbPromise = new Promise((resolve, reject) => {
     const request = indexedDB.open(DB_NAME, DB_VERSION);
-    request.onupgradeneeded = event => {
+    request.onupgradeneeded = () => {
       const database = request.result;
       if (!database.objectStoreNames.contains(STORE)) database.createObjectStore(STORE);
-      if (event.oldVersion < 2 && database.objectStoreNames.contains(STORE)) {
-        const store = event.target.transaction.objectStore(STORE);
-        store.delete("isbe-articles-1915");
-        store.delete("isbe-headings-1915");
-      }
     };
     request.onsuccess = () => resolve(request.result);
     request.onerror = () => reject(request.error || new Error("Study resource storage is unavailable."));
@@ -155,11 +150,7 @@ export async function getISBEIndex() {
     }
   }
   isbeMatcher = [...keys.entries()].sort((a, b) => b[0].length - a[0].length);
-  const escaped = value => value.replace(/[.*+?^\${}()|[\]\\]/g, "\\export async function getISBEIndex() {
-  // Do not fetch or index third-party headwords until the exact index edition and rights are verified.
-  throw new Error("ISBE word highlighting is disabled pending verification of the exact digital edition, source provenance and redistribution rights.");
-}
-").replace(/\s+/g, "[\\s-]+");
+  const escaped = value => value.replace(/[.*+?^\${}()|[\]\\]/g, "\\$&").replace(/\s+/g, "[\\s-]+");
   const alternatives = isbeMatcher.map(([normalized]) => escaped(normalized)).join("|");
   isbeRegex = alternatives ? new RegExp("\\b(" + alternatives + ")\\b", "gi") : null;
   return isbeMatcher;
