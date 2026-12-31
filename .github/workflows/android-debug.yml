@@ -48,7 +48,7 @@ jobs:
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           repository: biodunsoretire/bible-study-app
-          ref: 16b0b69b83a6d4daf64ffd4a7b88cd4adbcec700
+          ref: 7d4d908571d6ca532dc3936dbf6ce9994ee11f31
           path: pwa-source
 
       - name: Set up Node.js 24
