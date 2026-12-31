@@ -14,6 +14,8 @@ const WEBSTER_BOUNDS = [
 ];
 let dbPromise;
 let isbeCache = null;
+let isbeArticlesPromise = null;
+let isbeIndexPromise = null;
 let isbeMatcher = null;
 let isbeRegex = null;
 
@@ -48,8 +50,20 @@ async function put(key, value) {
     transaction.onabort = () => reject(transaction.error || new Error("Could not save the study resource."));
   });
 }
+async function fetchResource(url, options = {}, timeoutMs = 30000) {
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    return await fetch(url, { ...options, signal: controller.signal });
+  } catch (error) {
+    if (error?.name === "AbortError") throw new Error("The study resource download timed out. Check your connection and try again.");
+    throw error;
+  } finally {
+    clearTimeout(timeout);
+  }
+}
 async function fetchText(url) {
-  const response = await fetch(url, { cache: "no-cache" });
+  const response = await fetchResource(url, { cache: "no-cache" });
   if (!response.ok) throw new Error("Resource download failed (" + response.status + ").");
   return response.text();
 }
@@ -106,20 +120,25 @@ export async function prepareWebsterOffline(onProgress = () => {}) {
 }
 export async function getISBEArticles() {
   if (isbeCache) return isbeCache;
-  const cached = await get("isbe-articles-1915");
-  if (Array.isArray(cached) && cached.length > 9000) {
-    isbeCache = cached;
-    return cached;
-  }
-  const response = await fetch(ISBE_ARTICLES_SOURCE, { cache: "no-cache" });
-  if (!response.ok) throw new Error("The ISBE 1915 archive could not be downloaded (" + response.status + ").");
-  if (typeof DecompressionStream !== "function") throw new Error("This Android WebView does not support compressed archive extraction.");
-  const stream = response.body.pipeThrough(new DecompressionStream("gzip"));
-  const articles = JSON.parse(await new Response(stream).text());
-  if (!Array.isArray(articles) || articles.length < 9000) throw new Error("The ISBE archive appears incomplete.");
-  await put("isbe-articles-1915", articles);
-  isbeCache = articles;
-  return articles;
+  if (isbeArticlesPromise) return isbeArticlesPromise;
+  isbeArticlesPromise = (async () => {
+    const cached = await get("isbe-articles-1915");
+    if (Array.isArray(cached) && cached.length > 9000) {
+      isbeCache = cached;
+      return cached;
+    }
+    const response = await fetchResource(ISBE_ARTICLES_SOURCE, { cache: "no-cache" }, 90000);
+    if (!response.ok) throw new Error("The ISBE 1915 archive could not be downloaded (" + response.status + ").");
+    if (typeof DecompressionStream !== "function") throw new Error("This Android WebView does not support compressed archive extraction.");
+    const stream = response.body.pipeThrough(new DecompressionStream("gzip"));
+    const articles = JSON.parse(await new Response(stream).text());
+    if (!Array.isArray(articles) || articles.length < 9000) throw new Error("The ISBE archive appears incomplete.");
+    await put("isbe-articles-1915", articles);
+    isbeCache = articles;
+    return articles;
+  })();
+  try { return await isbeArticlesPromise; }
+  catch (error) { isbeArticlesPromise = null; throw error; }
 }
 export async function prepareISBEOffline() {
   await getISBEIndex();
@@ -132,29 +151,34 @@ const BIBLICAL_CONCEPTS = new Set("altar altars angel angels ark atonement bapti
 function normalize(value) { return String(value || "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim(); }
 export async function getISBEIndex() {
   if (isbeMatcher) return isbeMatcher;
-  let headings = await get("isbe-headings-1915");
-  if (!Array.isArray(headings) || headings.length < 9000) {
-    const response = await fetch(ISBE_HEADINGS_SOURCE, { cache: "no-cache" });
-    if (!response.ok) throw new Error("The ISBE headword index could not be downloaded (" + response.status + ").");
-    headings = await response.json();
-    if (!Array.isArray(headings) || headings.length < 9000) throw new Error("The ISBE headword index appears incomplete.");
-    await put("isbe-headings-1915", headings);
-  }
-  const keys = new Map();
-  for (const articleKey of headings) {
-    for (const alias of String(articleKey || "").split(/\s*;\s*/)) {
-      const term = alias.replace(/\s*\(\d+\)\s*$/, "").trim();
-      const words = term.split(/\s+/).filter(Boolean);
-      if (!term || (words.length === 1 && (words[0].length < 3 || STOPWORDS.has(words[0].toLowerCase())))) continue;
-      const normalized = normalize(term);
-      if (normalized && !keys.has(normalized)) keys.set(normalized, articleKey);
+  if (isbeIndexPromise) return isbeIndexPromise;
+  isbeIndexPromise = (async () => {
+    let headings = await get("isbe-headings-1915");
+    if (!Array.isArray(headings) || headings.length < 9000) {
+      const response = await fetchResource(ISBE_HEADINGS_SOURCE, { cache: "no-cache" }, 20000);
+      if (!response.ok) throw new Error("The ISBE headword index could not be downloaded (" + response.status + ").");
+      headings = await response.json();
+      if (!Array.isArray(headings) || headings.length < 9000) throw new Error("The ISBE headword index appears incomplete.");
+      await put("isbe-headings-1915", headings);
     }
-  }
-  isbeMatcher = [...keys.entries()].sort((a, b) => b[0].length - a[0].length);
-  const escaped = value => value.replace(/[.*+?^\${}()|[\]\\]/g, "\\$&").replace(/\s+/g, "[\\s-]+");
-  const alternatives = isbeMatcher.map(([normalized]) => escaped(normalized)).join("|");
-  isbeRegex = alternatives ? new RegExp("\\b(" + alternatives + ")\\b", "gi") : null;
-  return isbeMatcher;
+    const keys = new Map();
+    for (const articleKey of headings) {
+      for (const alias of String(articleKey || "").split(/\\s*;\\s*/)) {
+        const term = alias.replace(/\\s*\\(\\d+\\)\\s*$/, "").trim();
+        const words = term.split(/\\s+/).filter(Boolean);
+        if (!term || (words.length === 1 && (words[0].length < 3 || STOPWORDS.has(words[0].toLowerCase())))) continue;
+        const normalized = normalize(term);
+        if (normalized && !keys.has(normalized)) keys.set(normalized, articleKey);
+      }
+    }
+    isbeMatcher = [...keys.entries()].sort((a, b) => b[0].length - a[0].length);
+    const escaped = value => value.replace(/[.*+?^\${}()|[\\]\\\\]/g, "\\$&").replace(/\\s+/g, "[\\\\s-]+");
+    const alternatives = isbeMatcher.map(([normalized]) => escaped(normalized)).join("|");
+    isbeRegex = alternatives ? new RegExp("\\\\b(" + alternatives + ")\\\\b", "gi") : null;
+    return isbeMatcher;
+  })();
+  try { return await isbeIndexPromise; }
+  catch (error) { isbeIndexPromise = null; throw error; }
 }
 export async function findISBEEntities(text) {
   const keys = await getISBEIndex();
