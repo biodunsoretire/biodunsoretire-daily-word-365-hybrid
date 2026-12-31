@@ -6,6 +6,7 @@ supplemented from the original 1708 CCEL transcription, then the normal build ch
 all 66 books and 1,189 chapters.
 """
 import gzip
+import hashlib
 import html.parser
 import json
 import pathlib
@@ -40,6 +41,7 @@ CHAPTERS = {
         28: "mhc5/mhc5.Matt.xxix.html",
     },
 }
+SOURCE_SHA256 = {}  # Populated with exact upstream HTML SHA-256 values after source lock capture.
 EXPECTED_MISSING = {
     "2SA": set(range(23, 25)),
     "JON": set(range(2, 5)),
@@ -88,12 +90,18 @@ class BlockParser(html.parser.HTMLParser):
 def fetch_html(url):
     request = urllib.request.Request(url, headers={"User-Agent": "DailyWord365-offline-library-builder/1.0"})
     with urllib.request.urlopen(request, timeout=60) as response:
-        return response.read().decode("utf-8", errors="replace")
+        return response.read()
 
 def parse_chapter(book, chapter_number, relative_url):
     url = BASE + relative_url
+    raw = fetch_html(url)
+    digest = hashlib.sha256(raw).hexdigest()
+    expected = SOURCE_SHA256.get(relative_url)
+    print(f"CCEL_SOURCE_SHA256 {relative_url} {digest}", flush=True)
+    if expected and digest != expected:
+        raise RuntimeError(f"CCEL source hash mismatch for {url}: expected {expected}, received {digest}")
     parser = BlockParser()
-    parser.feed(fetch_html(url))
+    parser.feed(raw.decode("utf-8", errors="replace"))
     entries = []
     introduction = []
     heading = ""
