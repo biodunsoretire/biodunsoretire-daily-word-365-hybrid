@@ -303,6 +303,7 @@ test("Deep Study reference popups provide content-specific Listen controls", () 
   assert.match(deepStudySource, /addPopupListenButton\("Listen to this entry", entryText, "ISBE/);
   assert.match(deepStudySource, /addPopupListenButton\("Listen to this entry", listenText, "Strong's/);
   assert.match(deepStudySource, /audioPlugin\.start\(window\.DW365TtsControl\?\.withPreferences\(audioOptions\) \|\| audioOptions\)/);
+  assert.match(deepStudySource, /function addPopupListenButton\(label, text, itemLabel, title, reference = null\)/);
 });
 
 test("Deep Study Strong's references open the lexicon inside the Deep Study modal", () => {
