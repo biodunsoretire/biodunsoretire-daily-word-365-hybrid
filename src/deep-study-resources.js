@@ -50,11 +50,12 @@ async function put(key, value) {
     transaction.onabort = () => reject(transaction.error || new Error("Could not save the study resource."));
   });
 }
-async function fetchResource(url, options = {}, timeoutMs = 30000) {
+async function fetchResource(url, options = {}, timeoutMs = 30000, consume = response => response) {
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), timeoutMs);
   try {
-    return await fetch(url, { ...options, signal: controller.signal });
+    const response = await fetch(url, { ...options, signal: controller.signal });
+    return await consume(response);
   } catch (error) {
     if (error?.name === "AbortError") throw new Error("The study resource download timed out. Check your connection and try again.");
     throw error;
@@ -63,9 +64,10 @@ async function fetchResource(url, options = {}, timeoutMs = 30000) {
   }
 }
 async function fetchText(url) {
-  const response = await fetchResource(url, { cache: "no-cache" });
-  if (!response.ok) throw new Error("Resource download failed (" + response.status + ").");
-  return response.text();
+  return fetchResource(url, { cache: "no-cache" }, 30000, response => {
+    if (!response.ok) throw new Error("Resource download failed (" + response.status + ").");
+    return response.text();
+  });
 }
 export function parseWebsterCsv(csv) {
   const entries = Object.create(null);
@@ -127,11 +129,12 @@ export async function getISBEArticles() {
       isbeCache = cached;
       return cached;
     }
-    const response = await fetchResource(ISBE_ARTICLES_SOURCE, { cache: "no-cache" }, 90000);
-    if (!response.ok) throw new Error("The ISBE 1915 archive could not be downloaded (" + response.status + ").");
-    if (typeof DecompressionStream !== "function") throw new Error("This Android WebView does not support compressed archive extraction.");
-    const stream = response.body.pipeThrough(new DecompressionStream("gzip"));
-    const articles = JSON.parse(await new Response(stream).text());
+    const articles = await fetchResource(ISBE_ARTICLES_SOURCE, { cache: "no-cache" }, 90000, async response => {
+      if (!response.ok) throw new Error("The ISBE 1915 archive could not be downloaded (" + response.status + ").");
+      if (typeof DecompressionStream !== "function") throw new Error("This Android WebView does not support compressed archive extraction.");
+      const stream = response.body.pipeThrough(new DecompressionStream("gzip"));
+      return JSON.parse(await new Response(stream).text());
+    });
     if (!Array.isArray(articles) || articles.length < 9000) throw new Error("The ISBE archive appears incomplete.");
     await put("isbe-articles-1915", articles);
     isbeCache = articles;
@@ -155,9 +158,10 @@ export async function getISBEIndex() {
   isbeIndexPromise = (async () => {
     let headings = await get("isbe-headings-1915");
     if (!Array.isArray(headings) || headings.length < 9000) {
-      const response = await fetchResource(ISBE_HEADINGS_SOURCE, { cache: "no-cache" }, 20000);
-      if (!response.ok) throw new Error("The ISBE headword index could not be downloaded (" + response.status + ").");
-      headings = await response.json();
+      headings = await fetchResource(ISBE_HEADINGS_SOURCE, { cache: "no-cache" }, 20000, async response => {
+        if (!response.ok) throw new Error("The ISBE headword index could not be downloaded (" + response.status + ").");
+        return response.json();
+      });
       if (!Array.isArray(headings) || headings.length < 9000) throw new Error("The ISBE headword index appears incomplete.");
       await put("isbe-headings-1915", headings);
     }
