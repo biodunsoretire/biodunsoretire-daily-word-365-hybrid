@@ -17,13 +17,14 @@
     },
     "matthew-henry": {
       "expectedApiSha256": "dd7ed69db2c66469328b6b397f352ad9b8de7b693e33fd848ef2cfb57a97f967",
-      "packagedDirectoryTreeSha": "183428094d12ca0102d5205e1e2ecb95a9d292ec",
+      "packagedDirectoryTreeSha": "daebe21e75a37b0dda64c91aea8ef3f5fcc3768d",
       "verifiedLicenseUrl": "https://creativecommons.org/publicdomain/mark/1.0/",
       "changedUpstreamApiSha256": "e381a8dd7d2c9a2bd8d1c3b444a9cde2a8dd11b11c73b0e8c149c4c477c3ad28",
       "changedUpstreamObservedAt": "2026-12-30T22:00:54Z",
       "changedUpstreamTextDirection": "rtl",
       "holdReason": "English commentary metadata changed unexpectedly; preserve previously verified pack until upstream revision is reviewed.",
-      "verifiedSourceCommit": "4db87d94c6e804b3bd44abea999eec711bd5b50b"
+      "verifiedSourceCommit": "4db87d94c6e804b3bd44abea999eec711bd5b50b",
+      "verifiedPackSelection": "Pinned PWA source commit with SNG.json.gz excluded from the distributable package"
     }
   }
 }
