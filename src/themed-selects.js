@@ -37,6 +37,8 @@
   }
   function rebuild(state){
     const select=state.select,menu=state.menu;
+    menu.classList.toggle("dw365-select-grid-menu",select.classList.contains("dw365-select-grid"));
+    menu.classList.toggle("dw365-select-book-menu",select.classList.contains("dw365-select-book"));
     menu.replaceChildren();
     [...select.options].forEach((option,index)=>{
       if(option.parentElement?.tagName==="OPTGROUP"){
