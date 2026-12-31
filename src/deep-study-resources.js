@@ -1,4 +1,6 @@
 const SOURCE = "https://raw.githubusercontent.com/biodunsoretire/bible-study-app/main";
+const ISBE_ARTICLES_SOURCE = "https://raw.githubusercontent.com/biodunsoretire/bible-study-app/d3defc46503a1f9100df1a6e0b892e4cd9cb2e86/isbe.json.gz";
+const ISBE_HEADINGS_SOURCE = "https://raw.githubusercontent.com/biodunsoretire/bible-study-app/2aa6a46ebebaa14c194561340ae675fac3b835a4/isbe-headings.json";
 const DB_NAME = "dw365-hybrid-study-resources";
 const DB_VERSION = 2;
 const STORE = "resources";
@@ -113,7 +115,7 @@ export async function getISBEArticles() {
     isbeCache = cached;
     return cached;
   }
-  const response = await fetch(SOURCE + "/isbe.json.gz", { cache: "no-cache" });
+  const response = await fetch(ISBE_ARTICLES_SOURCE, { cache: "no-cache" });
   if (!response.ok) throw new Error("The ISBE 1915 archive could not be downloaded (" + response.status + ").");
   if (typeof DecompressionStream !== "function") throw new Error("This Android WebView does not support compressed archive extraction.");
   const stream = response.body.pipeThrough(new DecompressionStream("gzip"));
@@ -136,7 +138,7 @@ export async function getISBEIndex() {
   if (isbeMatcher) return isbeMatcher;
   let headings = await get("isbe-headings-1915");
   if (!Array.isArray(headings) || headings.length < 9000) {
-    const response = await fetch(SOURCE + "/isbe-headings.json", { cache: "no-cache" });
+    const response = await fetch(ISBE_HEADINGS_SOURCE, { cache: "no-cache" });
     if (!response.ok) throw new Error("The ISBE headword index could not be downloaded (" + response.status + ").");
     headings = await response.json();
     if (!Array.isArray(headings) || headings.length < 9000) throw new Error("The ISBE headword index appears incomplete.");
