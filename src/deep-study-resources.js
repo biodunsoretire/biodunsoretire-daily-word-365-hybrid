@@ -163,18 +163,18 @@ export async function getISBEIndex() {
     }
     const keys = new Map();
     for (const articleKey of headings) {
-      for (const alias of String(articleKey || "").split(/\\s*;\\s*/)) {
-        const term = alias.replace(/\\s*\\(\\d+\\)\\s*$/, "").trim();
-        const words = term.split(/\\s+/).filter(Boolean);
+      for (const alias of String(articleKey || "").split(/\s*;\s*/)) {
+        const term = alias.replace(/\s*\(\d+\)\s*$/, "").trim();
+        const words = term.split(/\s+/).filter(Boolean);
         if (!term || (words.length === 1 && (words[0].length < 3 || STOPWORDS.has(words[0].toLowerCase())))) continue;
         const normalized = normalize(term);
         if (normalized && !keys.has(normalized)) keys.set(normalized, articleKey);
       }
     }
     isbeMatcher = [...keys.entries()].sort((a, b) => b[0].length - a[0].length);
-    const escaped = value => value.replace(/[.*+?^\${}()|[\\]\\\\]/g, "\\$&").replace(/\\s+/g, "[\\\\s-]+");
+    const escaped = value => value.replace(/[.*+?^\${}()|[\]\\]/g, "\\$&").replace(/\s+/g, "[\\s-]+");
     const alternatives = isbeMatcher.map(([normalized]) => escaped(normalized)).join("|");
-    isbeRegex = alternatives ? new RegExp("\\\\b(" + alternatives + ")\\\\b", "gi") : null;
+    isbeRegex = alternatives ? new RegExp("\\b(" + alternatives + ")\\b", "gi") : null;
     return isbeMatcher;
   })();
   try { return await isbeIndexPromise; }
