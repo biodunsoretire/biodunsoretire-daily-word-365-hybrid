@@ -62,9 +62,6 @@ async function loadBundledCommentaryChapter(slug, usfm, chapter) {
   return payload?.[String(chapter)] || null;
 }
 export async function loadOnlineCommentaryChapter(slug, usfm, chapter) {
-  if (slug === "matthew-henry" && usfm === "SNG") {
-    throw new Error("Matthew Henry's Song of Solomon commentary is withheld pending separate source and redistribution-rights verification.");
-  }
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), 8000);
   try {
@@ -160,7 +157,6 @@ export async function getCommentaryChapter(bookName, chapter, slug) {
   if (!["matthew-henry","john-gill"].includes(slug)) throw new Error("Unknown commentary source.");
   const chapterNumber = Number(chapter);
   if (!Number.isInteger(chapterNumber) || chapterNumber < 1 || chapterNumber > book[2]) throw new Error("Invalid commentary chapter.");
-  if (slug === "matthew-henry" && book[3] === "SNG") throw new Error("Matthew Henry’s Song of Solomon commentary is withheld pending separate source and redistribution-rights verification.");
   const cacheKey = "commentary-v4:" + slug + ":" + book[3] + ":" + chapterNumber;
   if (chapterCache.has(cacheKey)) return chapterCache.get(cacheKey);
   const saved = await read(cacheKey);
