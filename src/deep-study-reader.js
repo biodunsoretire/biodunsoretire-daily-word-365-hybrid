@@ -415,7 +415,7 @@ import { BOOKS, getReaderVerseCount } from "./data/programme-365.mjs";
       status.textContent = "Webster 1828 saved (" + count.toLocaleString() + " headwords). ISBE 1915 remains unavailable pending contributor-rights and territorial review.";
       prepare.textContent = "Webster saved offline";
     } catch (error) {
-      status.textContent = "Reference preparation stopped: " + (error?.message || "download failed") + ". You can retry while connected.";
+      status.textContent = "Webster 1828 preparation stopped: " + (error?.message || "download failed") + ". You can retry while connected.";
       prepare.disabled = false;
     }
   }
