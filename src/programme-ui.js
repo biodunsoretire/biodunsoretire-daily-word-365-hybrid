@@ -340,14 +340,23 @@ function cascadePlanBookSelection(){
 }
 $("plan-sticky-book").addEventListener("change",cascadePlanBookSelection);
 $("plan-sticky-book").addEventListener("dw365:reselect",cascadePlanBookSelection);
-$("plan-sticky-chapter").addEventListener("change",()=>{
+async function handlePlanChapterSelection(){
  const chapter=Number($("plan-sticky-chapter").value),book=$("plan-sticky-book").value;
  if(!chapter)return;
  const sourceIndex=getDailyReading(planDay).findIndex(item=>item.name===book&&Number(item.c)===chapter);
- openPlanReference(book,chapter,0,sourceIndex);
- setTimeout(()=>openPlanSelect($("plan-sticky-verse")),120);
+ await openPlanReference(book,chapter,0,sourceIndex);
+ // Open the verse grid only after the new chapter has finished rendering.
+ // This prevents a delayed timer from reopening a stale chapter's menu.
+ if(activePlanReference?.name===book&&Number(activePlanReference.c)===chapter&&!$("plan-chapter-reader").hidden)
+  openPlanSelect($("plan-sticky-verse"));
+}
+$("plan-sticky-chapter").addEventListener("change",handlePlanChapterSelection);
+$("plan-sticky-chapter").addEventListener("dw365:reselect",handlePlanChapterSelection);
+$("plan-sticky-verse").addEventListener("change",()=>{
+ const value=$("plan-sticky-verse").value;
+ window.DW365Selects?.close($("plan-sticky-verse"));
+ if(value)selectPlanVerse(value);
 });
-$("plan-sticky-verse").addEventListener("change",()=>{const value=$("plan-sticky-verse").value;if(value)selectPlanVerse(value);});
 if(planAudioPlugin?.addListener)planAudioPlugin.addListener("state",state=>{
  if(state?.context!=="reading-plan")return;
  if(state.label&&activePlanReference){
