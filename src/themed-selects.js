@@ -72,7 +72,11 @@
     const rect=trigger.getBoundingClientRect(),below=window.innerHeight-rect.bottom,above=rect.top;
     menu.classList.toggle("dw365-select-up",below<Math.min(260,menu.scrollHeight||260)&&above>below);
     menu.hidden=false;trigger.setAttribute("aria-expanded","true");wrapper.classList.add("is-open");openMenu=state;
-    menu.style.position="fixed";menu.style.left=rect.left+"px";menu.style.width=rect.width+"px";menu.style.right="auto";
+    menu.style.position="fixed";
+    const gridMenu=menu.classList.contains("dw365-select-grid-menu");
+    const menuWidth=gridMenu?Math.min(Math.max(0,window.innerWidth-24),Math.max(rect.width,320)):rect.width;
+    const menuLeft=gridMenu?Math.max(12,Math.min(window.innerWidth-menuWidth-12,rect.left+(rect.width-menuWidth)/2)):rect.left;
+    menu.style.left=menuLeft+"px";menu.style.width=menuWidth+"px";menu.style.right="auto";
     menu.style.top=menu.classList.contains("dw365-select-up")?"auto":(rect.bottom+5)+"px";
     menu.style.bottom=menu.classList.contains("dw365-select-up")?(window.innerHeight-rect.top+5)+"px":"auto";
     if(menu.parentElement!==document.body)document.body.append(menu);
