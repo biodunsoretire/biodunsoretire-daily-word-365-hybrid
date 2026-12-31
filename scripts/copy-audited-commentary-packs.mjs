@@ -7,7 +7,7 @@ import { BOOKS } from "../src/data/programme-365.mjs";
 const sourceRoot = path.resolve(process.argv[2] || "pwa-source");
 const destinationRoot = path.resolve(process.argv[3] || "www/offline-library/commentaries");
 const sourceCommit = execFileSync("git", ["-C", sourceRoot, "rev-parse", "HEAD"], { encoding: "utf8" }).trim();
-const expectedSourceCommit = "16b0b69b83a6d4daf64ffd4a7b88cd4adbcec700";
+const expectedSourceCommit = "7d4d908571d6ca532dc3936dbf6ce9994ee11f31";
 if (sourceCommit !== expectedSourceCommit) throw new Error("Commentary source checkout mismatch: " + sourceCommit);
 
 const lock = JSON.parse(await readFile(path.resolve("src/offline-library/commentary-source-lock.json"), "utf8"));
