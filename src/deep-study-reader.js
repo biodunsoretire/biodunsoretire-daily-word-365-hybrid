@@ -1,5 +1,5 @@
 import { getWebsterEntry, getISBEArticle, findISBEEntities, prepareWebsterOffline, prepareISBEOffline } from "./deep-study-resources.js";
-import { getCommentaryChapter } from "./deep-study-commentary.js";
+import { getCommentaryChapter, splitCommentaryForTts } from "./deep-study-commentary.js";
 import { BOOKS, getReaderVerseCount } from "./data/programme-365.mjs";
 
 (() => {
@@ -277,7 +277,47 @@ import { BOOKS, getReaderVerseCount } from "./data/programme-365.mjs";
           appendCommentaryReferenceLinks(content, part.slice(end), book, chapter, false);
         });
       }
-      modalBody.append(heading, content);
+      const popupContent = [heading];
+      if (isHenry && audioPlugin) {
+        const speakButton = document.createElement("button");
+        speakButton.type = "button";
+        speakButton.className = "deep-study-commentary-link";
+        speakButton.textContent = "Listen to this paragraph";
+        speakButton.setAttribute("aria-label", "Read this Matthew Henry paragraph aloud");
+        speakButton.addEventListener("click", async () => {
+          speakButton.disabled = true;
+          try {
+            const chunks = splitCommentaryForTts(commentaryText, 2400);
+            if (!chunks.length) throw new Error("This commentary paragraph has no readable text.");
+            const referenceLabel = book + " " + chapter + ":" + section.startVerse;
+            const audioOptions = {
+              queue: chunks.map(text => ({
+                text,
+                label: referenceLabel,
+                book,
+                chapter: Number(chapter),
+                verse: Number(section.startVerse)
+              })),
+              rate: 1.0,
+              voice: "",
+              language: "en-US",
+              repeat: false,
+              title: "Daily Word 365 · Matthew Henry",
+              context: "deep-study",
+              refillEnabled: false
+            };
+            await audioPlugin.start(window.DW365TtsControl?.withPreferences(audioOptions) || audioOptions);
+            status.textContent = "Reading Matthew Henry " + section.label + " in " + chunks.length + " consecutive audio sections.";
+          } catch (error) {
+            status.textContent = "Could not read this Matthew Henry paragraph: " + (error?.message || "audio unavailable");
+          } finally {
+            speakButton.disabled = false;
+          }
+        });
+        popupContent.push(speakButton);
+      }
+      popupContent.push(content);
+      modalBody.append(...popupContent);
       const note = document.createElement("p");
       note.className = "deep-study-source-note";
       note.textContent = sourceName + " commentary. Commentary data is cached on this device after it is opened.";
