@@ -79,9 +79,16 @@ test("online commentary fallback treats a missing chapter as unavailable", async
   finally { globalThis.fetch = originalFetch; }
 });
 
-test("Matthew Henry Song of Solomon is never fetched through the online fallback", async () => {
+test("Matthew Henry Song of Solomon is available through the documented fallback", async () => {
   const originalFetch = globalThis.fetch;
-  globalThis.fetch = async () => { throw new Error("Must not fetch held edition."); };
-  try { await assert.rejects(loadOnlineCommentaryChapter("matthew-henry","SNG",1),/withheld pending separate source/); }
-  finally { globalThis.fetch = originalFetch; }
+  let requested = "";
+  globalThis.fetch = async url => {
+    requested = String(url);
+    return { ok:true, status:200, json:async()=>({ chapter:{ content:[{ type:"verse", number:1, content:[{ text:"Song of Solomon commentary." }] }] } }) };
+  };
+  try {
+    const payload = await loadOnlineCommentaryChapter("matthew-henry","SNG",1);
+    assert.equal(requested,"https://bible.helloao.org/api/c/matthew-henry/SNG/1.json");
+    assert.equal(payload.chapter.content[0].content[0].text,"Song of Solomon commentary.");
+  } finally { globalThis.fetch = originalFetch; }
 });
