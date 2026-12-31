@@ -3,7 +3,7 @@ const ISBE_ARTICLES_SOURCE = "https://raw.githubusercontent.com/biodunsoretire/b
 const ISBE_HEADINGS_SOURCE = "https://raw.githubusercontent.com/biodunsoretire/bible-study-app/2aa6a46ebebaa14c194561340ae675fac3b835a4/isbe-headings.json";
 const DB_NAME = "dw365-hybrid-study-resources";
 // Version 2 may already exist on devices from earlier app builds; never request a lower version.
-const DB_VERSION = 3;
+const DB_VERSION = 4;
 const STORE = "resources";
 const WEBSTER_BOUNDS = [
   ["a","bark-bared"],["bark-bound","circumstantiality"],["circumstantially","demoniacs"],
@@ -23,9 +23,15 @@ function db() {
   if (dbPromise) return dbPromise;
   dbPromise = new Promise((resolve, reject) => {
     const request = indexedDB.open(DB_NAME, DB_VERSION);
-    request.onupgradeneeded = () => {
+    request.onupgradeneeded = event => {
       const database = request.result;
       if (!database.objectStoreNames.contains(STORE)) database.createObjectStore(STORE);
+      // Clear stale ISBE entries from earlier test builds before restoring the pinned 1915 archive.
+      if (event.oldVersion < 4 && database.objectStoreNames.contains(STORE)) {
+        const store = event.target.transaction.objectStore(STORE);
+        store.delete("isbe-articles-1915");
+        store.delete("isbe-headings-1915");
+      }
     };
     request.onsuccess = () => resolve(request.result);
     request.onerror = () => reject(request.error || new Error("Study resource storage is unavailable."));
