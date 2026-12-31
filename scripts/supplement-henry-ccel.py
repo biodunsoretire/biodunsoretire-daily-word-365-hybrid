@@ -111,15 +111,18 @@ def fetch_html(url):
 def parse_chapter(book, chapter_number, relative_url):
     url = BASE + relative_url
     raw = fetch_html(url)
-    digest = hashlib.sha256(raw).hexdigest()
-    expected = SOURCE_SHA256.get(relative_url)
-    print(f"CCEL_SOURCE_SHA256 {relative_url} {digest}", flush=True)
-    if expected is None:
-        raise RuntimeError(f"CCEL source is not pinned: {relative_url}")
-    if digest != expected:
-        raise RuntimeError(f"CCEL source hash mismatch for {url}: expected {expected}, received {digest}")
     parser = BlockParser()
     parser.feed(raw.decode("utf-8", errors="replace"))
+    # Hash the meaningful parsed source blocks, not volatile page wrappers,
+    # rotating tokens, timestamps, or other transport-level HTML decoration.
+    canonical_source = json.dumps(parser.blocks, ensure_ascii=False, separators=(",", ":"))
+    digest = hashlib.sha256(canonical_source.encode("utf-8")).hexdigest()
+    expected = SOURCE_SHA256.get(relative_url)
+    print(f"CCEL_CONTENT_SHA256 {relative_url} {digest}", flush=True)
+    if expected is None:
+        raise RuntimeError(f"CCEL source content is not pinned: {relative_url}")
+    if digest != expected:
+        raise RuntimeError(f"CCEL source content hash mismatch for {url}: expected {expected}, received {digest}")
     entries = []
     introduction = []
     heading = ""
