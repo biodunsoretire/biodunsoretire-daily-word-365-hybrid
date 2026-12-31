@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { parseWebsterCsv, websterPartFor, getISBEArticles, getISBEIndex } from "../deep-study-resources.js";
+import { gzipSync } from "node:zlib";
 
 test("Webster 1828 segments cover their sorted boundary headwords", () => {
   assert.equal(websterPartFor("a"), 0);
@@ -24,7 +25,60 @@ test("Webster CSV parser preserves HTML and unescapes quoted fields", () => {
   assert.equal(Object.keys(entries).length, 2);
 });
 
-test("unverified ISBE content and headword indexing remain blocked", async () => {
-  await assert.rejects(getISBEArticles(), /ISBE article text is disabled.*redistribution rights/i);
-  await assert.rejects(getISBEIndex(), /ISBE word highlighting is disabled.*redistribution rights/i);
+test("the original 1915 ISBE archive and headword index load and cache", async () => {
+  const previousFetch = globalThis.fetch;
+  const previousIndexedDB = globalThis.indexedDB;
+  const values = new Map();
+  const database = {
+    objectStoreNames: { contains: () => true },
+    transaction() {
+      const transaction = {};
+      const store = {
+        get(key) {
+          const request = {};
+          queueMicrotask(() => { request.result = values.get(key); request.onsuccess?.(); });
+          return request;
+        },
+        put(value, key) {
+          values.set(key, value);
+          queueMicrotask(() => transaction.oncomplete?.());
+        }
+      };
+      transaction.objectStore = () => store;
+      return transaction;
+    }
+  };
+  globalThis.indexedDB = {
+    open() {
+      const request = {};
+      queueMicrotask(() => { request.result = database; request.onsuccess?.(); });
+      return request;
+    }
+  };
+  const articles = Array.from({ length: 9001 }, (_, index) => ({ key: "ARTICLE " + index, text: "1915 edition test text" }));
+  const archive = gzipSync(Buffer.from(JSON.stringify(articles)));
+  const requested = [];
+  globalThis.fetch = async url => {
+    requested.push(String(url));
+    if (String(url).endsWith("/isbe-headings.json")) {
+      return { ok: true, status: 200, json: async () => ["ABRAHAM", "MOUNT SINAI"] };
+    }
+    if (String(url).endsWith("/isbe.json.gz")) {
+      return { ok: true, status: 200, body: new Response(archive).body };
+    }
+    throw new Error("Unexpected ISBE source URL: " + url);
+  };
+  try {
+    const index = await getISBEIndex();
+    assert.ok(index.some(([normalised]) => normalised === "abraham"));
+    const loaded = await getISBEArticles();
+    assert.equal(loaded.length, 9001);
+    assert.equal(loaded[0].key, "ARTICLE 0");
+    assert.ok(requested.some(url => url.endsWith("/isbe-headings.json")));
+    assert.ok(requested.some(url => url.endsWith("/isbe.json.gz")));
+  } finally {
+    globalThis.fetch = previousFetch;
+    if (previousIndexedDB === undefined) delete globalThis.indexedDB;
+    else globalThis.indexedDB = previousIndexedDB;
+  }
 });
