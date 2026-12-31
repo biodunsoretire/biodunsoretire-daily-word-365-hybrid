@@ -61,7 +61,7 @@ test("the original 1915 ISBE archive and headword index load and cache", async (
   globalThis.fetch = async url => {
     requested.push(String(url));
     if (String(url).endsWith("/isbe-headings.json")) {
-      return { ok: true, status: 200, json: async () => ["ABRAHAM", "MOUNT SINAI"] };
+      return { ok: true, status: 200, json: async () => ["ABRAHAM", "MOUNT SINAI", ...Array.from({ length: 8999 }, (_, index) => "TEST HEADING " + index)] };
     }
     if (String(url).endsWith("/isbe.json.gz")) {
       return { ok: true, status: 200, body: new Response(archive).body };
