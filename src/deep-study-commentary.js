@@ -1,7 +1,8 @@
 import { BOOKS } from "./data/programme-365.mjs";
 
 const DB_NAME = "dw365-hybrid-study-resources";
-const DB_VERSION = 2;
+// Shared study-resource database is upgraded to version 3 by deep-study-resources.js.
+const DB_VERSION = 3;
 const STORE = "resources";
 let dbPromise;
 const chapterCache = new Map();
