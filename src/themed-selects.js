@@ -37,8 +37,12 @@
   }
   function rebuild(state){
     const select=state.select,menu=state.menu;
-    menu.classList.toggle("dw365-select-grid-menu",select.classList.contains("dw365-select-grid"));
+    const isGrid=select.classList.contains("dw365-select-grid");
+    menu.classList.toggle("dw365-select-grid-menu",isGrid);
     menu.classList.toggle("dw365-select-book-menu",select.classList.contains("dw365-select-book"));
+    menu.style.display=isGrid?"grid":"";
+    menu.style.gridTemplateColumns=isGrid?"repeat(5,minmax(0,1fr))":"";
+    menu.style.gap=isGrid?"4px":"";
     menu.replaceChildren();
     [...select.options].forEach((option,index)=>{
       if(option.parentElement?.tagName==="OPTGROUP"){
@@ -47,6 +51,7 @@
       }
       const item=document.createElement("button");
       item.type="button";item.className="dw365-select-option";item.setAttribute("role","option");
+      if(isGrid){item.style.display="grid";item.style.placeItems="center";item.style.width="auto";item.style.minWidth="0";item.style.minHeight="40px";item.style.padding="6px 3px";item.style.textAlign="center";item.style.whiteSpace="nowrap";}
       item.textContent=option.label||option.textContent;
       item.disabled=option.disabled||(option.parentElement?.disabled??false);
       item.setAttribute("aria-selected",String(index===select.selectedIndex));
@@ -110,7 +115,7 @@
   window.DW365Selects={
     open(select){if(select&&!enhanced.has(select))enhance(select);const state=enhanced.get(select);if(!state)return false;return openState(state);},
     close(select){const state=enhanced.get(select);if(state&&openMenu===state)closeOpenMenu();},
-    refresh(select){const state=enhanced.get(select);if(state)rebuild(state);}
+    refresh(select){const state=enhanced.get(select);if(state){if(openMenu===state)closeOpenMenu();rebuild(state);}}
   };
   document.addEventListener("click",event=>{if(openMenu&&!openMenu.wrapper.contains(event.target)&&!openMenu.menu.contains(event.target))closeOpenMenu();});
   document.addEventListener("keydown",event=>{if(event.key==="Escape")closeOpenMenu();});
