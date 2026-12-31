@@ -42,7 +42,7 @@ CHAPTERS = {
     },
 }
 SOURCE_SHA256 = {
-    "mhc2/mhc2.iiSam.xxiv.html": "6313105f6b7e9640a35449e2da24315e2298f2896536fc7745299262e752e66d",
+    "mhc2/mhc2.iiSam.xxiv.html": "b3dae5a7fcff2ffa30785726775a3541a718e6bade71d7766661628c1b058330",
     "mhc2/mhc2.iiSam.xxv.html": "3e4be71642d2f90303daf9c080e756ff92b16d8d7f80413e6936d7acf6aeb9f1",
     "mhc4/mhc4.Jonah.iii.html": "4cba27dd5fe917156a114ee3e6bd6c8db7c40e0265d6910c97245e3e6fdc9aeb",
     "mhc4/mhc4.Jonah.iv.html": "cefb6914a7521a1cfbe50240105178dca836bf907088780ba832c98f6ab8c1aa",
