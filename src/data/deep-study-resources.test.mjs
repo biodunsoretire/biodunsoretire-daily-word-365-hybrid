@@ -24,7 +24,7 @@ test("Webster CSV parser preserves HTML and unescapes quoted fields", () => {
   assert.equal(Object.keys(entries).length, 2);
 });
 
-test("unverified ISBE content is blocked and no headword index is loaded", async () => {
-  await assert.rejects(getISBEArticles(), /temporarily unavailable.*redistribution rights/i);
-  assert.deepEqual(await getISBEIndex(), []);
+test("unverified ISBE content and headword indexing remain blocked", async () => {
+  await assert.rejects(getISBEArticles(), /ISBE article text is disabled.*redistribution rights/i);
+  await assert.rejects(getISBEIndex(), /ISBE word highlighting is disabled.*redistribution rights/i);
 });
