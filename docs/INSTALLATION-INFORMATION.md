@@ -78,7 +78,7 @@ cd android
 ./gradlew assembleDebug --stacktrace
 ```
 
-The sequence above now includes the workflow's material build, notice, resource-manifest, toolchain, native TTS, widget, and APK compilation steps. The CI workflow additionally signs the APK with repository secrets and uploads a temporary artifact; those secret values must never be copied into the source archive. For a clean checkout, run the toolchain verification only after `npx cap add android` has generated the Android project. The workflow remains authoritative: review `.github/workflows/android-debug.yml` at the exact source commit and reconcile any future workflow change with this document. The workflow currently references GitHub Actions by major-version tags (`@v4`, `@v3`) and uses `ubuntu-latest`; those are not immutable runner inputs, so exact rebuild reproducibility still requires recording or pinning the resolved action commit SHAs and runner/tool versions for the release build.
+The sequence above now includes the workflow's material build, notice, resource-manifest, toolchain, native TTS, widget, and APK compilation steps. The CI workflow additionally signs the APK with repository secrets and uploads temporary artifacts; those secret values must never be copied into the source archive. For a clean checkout, run the toolchain verification only after `npx cap add android` has generated the Android project. The workflow remains authoritative: review `.github/workflows/android-debug.yml` at the exact source commit and reconcile any future workflow change with this document. The action references and Ubuntu runner are pinned as documented in the later **CI action pinning update** section; the hosted runner image itself remains a recorded, versioned environment rather than an immutable image.
 
 ## Installing a modified build
 
@@ -118,7 +118,7 @@ The exact signed APK from run #964 was independently downloaded. APK SHA-256: `e
 
 A separate clean build from the extracted source archive has not yet been completed. The available independent execution environment has Node.js 22.16.0 rather than the required Node.js 24, has no configured Android SDK, and has no outbound network/DNS access to obtain the required external source checkouts or packages. An attempted `npm ci` timed out. Therefore the successful CI build must not be described as an independently reproduced build from the extracted recipient archive.
 
-The workflow still uses mutable GitHub Action major tags (`actions/checkout@v4`, `actions/setup-node@v4`, `actions/setup-java@v4`, `actions/upload-artifact@v4`, and `android-actions/setup-android@v3`) and `ubuntu-latest`. Pin their verified commit SHAs and record the actual runner/tool versions before claiming exact reproducibility.
+The earlier mutable-action warning is superseded by the **CI action pinning update** below: the workflow now uses full action commit SHAs and `ubuntu-24.04`, and records the hosted-runner image and tool versions. The runner image remains hosted infrastructure and is not itself immutable.
 
 
 ## CI action pinning update
