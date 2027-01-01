@@ -138,3 +138,48 @@ The new exhaustive web-asset verifier correctly exposed a packaging representati
 The verifier has now been corrected to recognise this Android/Capacitor gzip normalisation: for a `.gz` source asset, it checks the APK's path without the suffix and compares the decompressed source bytes against the packaged APK bytes. All other assets continue to require exact path and byte equality. The check runs after the normal APK build and again after the clean extracted-source rebuild.
 
 The verifier fix is commit `8b15161ead5adcf7b469a4a7e8a9008a5ec1d533`. The installation-information assessment is documented in commit `ebc11208fc3189217f7b89503fa7bf004e9da751`. Fresh Android CI on the latest head is required before treating this final correspondence check as passed. The PR remains draft/open/unmerged; no release or public publication has been authorised.
+
+
+## Run #991 — exact current-head Corresponding Source and APK verification
+
+Android workflow run #991 (run ID `53213462068`) passed on the exact PR #56 head `20ce3174a612a3c8f93731f464fc705ca3316128`. Reader foundation run #701 (run ID `53213447726`) also passed. The Android run passed all 35 workflow steps, including:
+
+- verification that every generated `www/` web asset matches its packaged APK payload; gzip-normalised assets are checked by comparing the decompressed source bytes with the APK payload;
+- persistent APK signing;
+- assembly of the commit-pinned recipient Corresponding Source archive;
+- a fresh Android project rebuild from the extracted Corresponding Source archive, with tests, resource checks, web build and APK compilation;
+- upload of the source archive and signed APK.
+
+The permanent GitHub Release step was skipped.
+
+### Independently downloaded and checked artifacts
+
+The source artifact (GitHub artifact ID `18431162684`) was downloaded and inspected. The outer artifact ZIP is 3,107,016 bytes; SHA-256:
+
+`6b08a32803a16379d03153faeb557a79b5e010ee8cb6f14eeb7abad04aba8344`
+
+It contains exactly the source tar.gz and its SHA-256 sidecar. The tar.gz is 3,105,404 bytes; SHA-256:
+
+`8c177c6f24e90e69387339fe96888f32ae1b1e18494e0699866cb16a6b811aa5`
+
+The sidecar independently matches that hash. The tar.gz opens successfully and contains 253 entries. Its root `SOURCE-BUNDLE-README.txt` has real line breaks (no literal `\\n` sequences) and identifies both the checked-out commit and PR source head as `20ce3174a612a3c8f93731f464fc705ca3316128`. It records all four immutable external PWA input commits, links to the build/install/source/provenance records, and explicitly excludes private signing keys, passwords, CI secrets and generated build outputs.
+
+The signed APK artifact (GitHub artifact ID `18431730418`) is 32,949,293 bytes; outer ZIP SHA-256:
+
+`bad46635c4dc0e793548cc04a6ef2326be89a5a906da683d25229bffe4cd0741`
+
+The extracted `Daily-Word-365-Hybrid.apk` is 33,600,448 bytes; SHA-256:
+
+`148c89798b5ce87db95b4073700eca8ae71eeba561b9b8e1f59fa4c6516c19d1`
+
+Both artifacts are temporary GitHub Actions artifacts, not public releases. At inspection, the source artifact expiry was 1 April 2027 and the APK artifact expiry was 31 January 2027.
+
+### What this proves — and what it does not
+
+The exact-current-head source archive exists, its sidecar integrity is independently verified, its metadata points to the exact PR head, and CI successfully rebuilt the Android project from the extracted archive plus the separately pinned external inputs. The APK web-asset correspondence verifier also passed in both the normal build and the extracted-source rebuild. This resolves the prior failed gzip-path assumption.
+
+This is strong engineering evidence for the source snapshot and the generated web payloads. It is not a claim that the APK is bit-for-bit reproducible, nor a complete legal opinion or a proof that every third-party/API resource is covered by the DW365 GPL grant. The separate licence and provenance boundaries remain in force. The source artifact's 90-day retention is not a permanent public Corresponding Source offer; a durable source-delivery location and a matching binary/source distribution process must be established before public GPL-labelled binary distribution.
+
+The earlier "not yet assembled", "not yet passed" and "clean extracted-source rebuild not verified" statements in this historical inventory are superseded for the exact PR head above by Run #991 and this independent inspection. Historical run evidence remains for traceability.
+
+PR #56 remains draft, open and unmerged. No permanent release, public APK publication or public downloads-page change has been authorised.
