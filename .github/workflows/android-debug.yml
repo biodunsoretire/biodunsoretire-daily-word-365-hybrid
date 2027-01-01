@@ -34,6 +34,27 @@ jobs:
           ref: cc2d01246d9f640b8a56f582da81537fe8ef954c
           path: pwa-source
 
+      - name: Check out the immutable Webster 1828 source snapshot
+        uses: actions/checkout@v4
+        with:
+          repository: biodunsoretire/bible-study-app
+          ref: 7d4d908571d6ca532dc3936dbf6ce9994ee11f31
+          path: pwa-webster-source
+
+      - name: Check out the immutable ISBE 1915 article archive
+        uses: actions/checkout@v4
+        with:
+          repository: biodunsoretire/bible-study-app
+          ref: d3defc46503a1f9100df1a6e0b892e4cd9cb2e86
+          path: pwa-isbe-archive-source
+
+      - name: Check out the immutable ISBE 1915 headings index
+        uses: actions/checkout@v4
+        with:
+          repository: biodunsoretire/bible-study-app
+          ref: 2aa6a46ebebaa14c194561340ae675fac3b835a4
+          path: pwa-isbe-headings-source
+
       - name: Set up Node.js 24
         uses: actions/setup-node@v4
         with:
@@ -56,11 +77,14 @@ jobs:
       - name: Generate BSB paragraph reference map from the audited PWA pack
         run: node scripts/generate-bsb-paragraph-map.mjs ./pwa-source/offline-library
 
+      - name: Verify immutable Webster and ISBE source commits and file hashes
+        run: node scripts/verify-study-resource-sources.mjs ./pwa-webster-source ./pwa-isbe-archive-source ./pwa-isbe-headings-source
+
       - name: Validate the 365-day programme and reader foundations
         run: npm test
 
       - name: Check programme and reader JavaScript syntax
-        run: node --check scripts/generate-resource-notices.mjs && node --check src/resource-licences.js && node --check src/translation-service.mjs && node --check src/display-settings.js && node --check src/independent-bible-reader.js && node --check scripts/copy-audited-translation-packs.mjs && node --check src/navigation.js && node --check src/memory-verse.js && node --check src/programme-ui.js && node --check src/bible-reader.js && node --check src/rebuilt-bible-reader-ui.js && node --check src/deep-study-reader.js && node --check src/deep-study-resources.js && node --check src/deep-study-commentary.js && node --check src/ministry-tools.js && node --check src/strongs-lexicon-worker.js && node --check scripts/install-native-tts.mjs && node --check src/data/deep-study-resources.test.mjs && node --check src/data/deep-study-commentary.test.mjs
+        run: node --check scripts/verify-study-resource-sources.mjs && node --check scripts/generate-resource-notices.mjs && node --check src/resource-licences.js && node --check src/translation-service.mjs && node --check src/display-settings.js && node --check src/independent-bible-reader.js && node --check scripts/copy-audited-translation-packs.mjs && node --check src/navigation.js && node --check src/memory-verse.js && node --check src/programme-ui.js && node --check src/bible-reader.js && node --check src/rebuilt-bible-reader-ui.js && node --check src/deep-study-reader.js && node --check src/deep-study-resources.js && node --check src/deep-study-commentary.js && node --check src/ministry-tools.js && node --check src/strongs-lexicon-worker.js && node --check scripts/install-native-tts.mjs && node --check src/data/deep-study-resources.test.mjs && node --check src/data/deep-study-commentary.test.mjs
 
       - name: Build web assets
         run: npm run build
