@@ -58,22 +58,29 @@ node scripts/generate-bsb-paragraph-map.mjs ./pwa-source/offline-library
 node scripts/verify-study-resource-sources.mjs ./pwa-webster-source ./pwa-isbe-archive-source ./pwa-isbe-headings-source
 npm test
 
+npm test
 npm run build
 node scripts/generate-npm-notices.mjs ./www
 mkdir -p www/third-party-licenses
 cp src/licenses/Apache-2.0.txt www/third-party-licenses/Apache-2.0.txt
+printf '\\n## Android runtime dependency notice\\n\\nThe previously completed PR #54 Android dependency audit recorded 122 of 123 runtime Maven coordinates as Apache License 2.0; the remaining com.google.guava:listenablefuture:1.0 POM omitted a licence declaration but the upstream Guava project is Apache-2.0 licensed. The full Apache-2.0 text is included at third-party-licenses/Apache-2.0.txt. This carried-forward inventory is not a substitute for reviewing the exact current APK runtime graph.\\n' >> www/THIRD-PARTY-NOTICES.md
+test -s www/licenses/GPL-3.0.txt
+cmp LICENSE www/licenses/GPL-3.0.txt
 node scripts/copy-audited-translation-packs.mjs ./pwa-source/offline-library ./www/offline-library/bible
 node scripts/generate-resource-notices.mjs ./www/offline-library/bible ./www/offline-library
-
+node -e "const m=require('./www/offline-library/resource-manifest.json'); if(m.editions.length!==17 || !m.resources.length || !m.studyResources || m.studyResources.length!==5) throw Error('Resource manifest assertion failed'); const s=m.studyResources.find(x=>x.id==='STRONGS'); if(!s || !/^[a-f0-9]{64}$/.test(s.packaged?.sha256||'')) throw Error('Strong lexicon asset hash missing'); if(!m.studyResources.some(x=>x.id==='WEBSTER1828' && x.immutableSource?.fileCount===14)) throw Error('Webster source lock missing'); if(!m.studyResources.some(x=>x.id==='ISBE1915' && x.immutableSource?.articles?.gitBlobSha)) throw Error('ISBE source lock missing');"
 npx cap add android
 node scripts/verify-android-toolchain.mjs
 node scripts/install-native-tts.mjs
+grep -q "DailyWordWidgetProvider" android/app/src/main/AndroidManifest.xml
+test -s android/app/src/main/res/xml/dw365_daily_widget_info.xml
+test -s android/app/src/main/res/layout/dw365_daily_widget.xml
 npx cap sync android
 cd android
 ./gradlew assembleDebug --stacktrace
 ```
 
-The workflow also verifies the generated resource manifest, GPL text, Android widget packaging, and signing of the resulting APK. For a clean checkout, run the toolchain verification only after `npx cap add android` has generated the Android project. The commands above are a reproducibility outline; the exact CI workflow remains the authoritative sequence and must be kept in sync with this document.
+The sequence above now includes the workflow's material build, notice, resource-manifest, toolchain, native TTS, widget, and APK compilation steps. The CI workflow additionally signs the APK with repository secrets and uploads a temporary artifact; those secret values must never be copied into the source archive. For a clean checkout, run the toolchain verification only after `npx cap add android` has generated the Android project. The workflow remains authoritative: review `.github/workflows/android-debug.yml` at the exact source commit and reconcile any future workflow change with this document. The workflow currently references GitHub Actions by major-version tags (`@v4`, `@v3`) and uses `ubuntu-latest`; those are not immutable runner inputs, so exact rebuild reproducibility still requires recording or pinning the resolved action commit SHAs and runner/tool versions for the release build.
 
 ## Installing a modified build
 
