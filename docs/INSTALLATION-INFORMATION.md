@@ -166,6 +166,8 @@ Suggested public wording (replace the bracketed fields only after the release ha
 
 Keep every version's source archive and checksum available for as long as the corresponding APK remains offered or distributed by the project. Never replace an older version's source archive with a newer snapshot. Preserve the exact source commit, APK hash, source archive hash, signing-certificate fingerprint, workflow run and release URL in the manifest. Maintain a second controlled backup of each published source archive and checksum; GitHub Actions workflow artifacts are temporary and are not the permanent offer.
 
+The current tar.gz contains the complete tracked Daily Word 365 project tree but identifies the four separately licensed PWA input snapshots by immutable commit rather than embedding the full external repositories. Before each public release, verify that those exact commits remain publicly fetchable and that their own licences permit the intended build and access. Keep durable, separately licensed copies or mirrors of any required external input snapshots if their original locations cannot be relied upon; do not imply that the DW365 GPL grant covers them.
+
 If an APK remains available from another location, provide a clear, adjacent source link from that same download location and keep the source offer equally accessible and free. Reassess the delivery arrangement with counsel before changing hosting or distribution methods.
 
 **Publication gate:** this document and workflow change prepare the mechanism only. They do not publish a release, create a version tag, alter the public downloads page, or authorise distribution of a GPL-labelled APK. Obtain explicit approval for those actions separately.
