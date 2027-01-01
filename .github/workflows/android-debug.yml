@@ -77,7 +77,7 @@ jobs:
       - name: Generate BSB paragraph reference map from the audited PWA pack
         run: node scripts/generate-bsb-paragraph-map.mjs ./pwa-source/offline-library
 
-      - name: Verify immutable Webster and ISBE source commits and file hashes
+      - name: Verify immutable Webster 1828 and ISBE 1915 commits and all source file hashes
         run: node scripts/verify-study-resource-sources.mjs ./pwa-webster-source ./pwa-isbe-archive-source ./pwa-isbe-headings-source
 
       - name: Validate the 365-day programme and reader foundations
