@@ -8,6 +8,16 @@ on:
         required: false
         type: string
         default: ""
+  pull_request:
+    branches: [main]
+    paths:
+      - 'package.json'
+      - 'package-lock.json'
+      - 'capacitor.config.ts'
+      - 'src/**'
+      - 'scripts/**'
+      - 'native-tts/**'
+      - '.github/workflows/android-debug.yml'
   push:
     paths:
       - 'package.json'
