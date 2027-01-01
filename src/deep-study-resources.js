@@ -1,4 +1,11 @@
-const SOURCE = "https://raw.githubusercontent.com/biodunsoretire/bible-study-app/main";
+const WEBSTER_SOURCE = "https://raw.githubusercontent.com/biodunsoretire/bible-study-app/7d4d908571d6ca532dc3936dbf6ce9994ee11f31";
+const ISBE_ARTICLES_SOURCE = "https://raw.githubusercontent.com/biodunsoretire/bible-study-app/d3defc46503a1f9100df1a6e0b892e4cd9cb2e86/isbe.json.gz";
+const ISBE_HEADINGS_SOURCE = "https://raw.githubusercontent.com/biodunsoretire/bible-study-app/2aa6a46ebebaa14c194561340ae675fac3b835a4/isbe-headings.json";
+export const RESOURCE_SOURCE_LOCK = Object.freeze({
+  websterBase: WEBSTER_SOURCE,
+  isbeArticles: ISBE_ARTICLES_SOURCE,
+  isbeHeadings: ISBE_HEADINGS_SOURCE
+});
 const DB_NAME = "dw365-hybrid-study-resources";
 const DB_VERSION = 1;
 const STORE = "resources";
@@ -75,7 +82,7 @@ export async function getWebsterEntry(word) {
   let entries = await get(partKey);
   if (!entries) {
     const filename = "webster1828-" + String(index + 1).padStart(2, "0") + ".csv";
-    const csv = await fetchText(SOURCE + "/dictionaries/" + filename);
+    const csv = await fetchText(WEBSTER_SOURCE + "/dictionaries/" + filename);
     entries = parseWebsterCsv(csv);
     if (Object.keys(entries).length < 300) throw new Error("The Webster 1828 data segment appears incomplete.");
     await put(partKey, entries);
@@ -90,7 +97,7 @@ export async function prepareWebsterOffline(onProgress = () => {}) {
     let entries = await get(key);
     if (!entries) {
       const filename = "webster1828-" + String(i + 1).padStart(2, "0") + ".csv";
-      const csv = await fetchText(SOURCE + "/dictionaries/" + filename);
+      const csv = await fetchText(WEBSTER_SOURCE + "/dictionaries/" + filename);
       entries = parseWebsterCsv(csv);
       if (Object.keys(entries).length < 300) throw new Error("Webster segment " + (i + 1) + " appears incomplete.");
       await put(key, entries);
@@ -108,7 +115,7 @@ export async function getISBEArticles() {
     isbeCache = cached;
     return cached;
   }
-  const response = await fetch(SOURCE + "/isbe.json.gz", { cache: "no-cache" });
+  const response = await fetch(ISBE_ARTICLES_SOURCE, { cache: "no-cache" });
   if (!response.ok) throw new Error("The ISBE 1915 archive could not be downloaded (" + response.status + ").");
   if (typeof DecompressionStream !== "function") throw new Error("This Android WebView does not support compressed archive extraction.");
   const stream = response.body.pipeThrough(new DecompressionStream("gzip"));
@@ -131,7 +138,7 @@ export async function getISBEIndex() {
   if (isbeMatcher) return isbeMatcher;
   let headings = await get("isbe-headings-1915");
   if (!Array.isArray(headings) || headings.length < 9000) {
-    const response = await fetch(SOURCE + "/isbe-headings.json", { cache: "no-cache" });
+    const response = await fetch(ISBE_HEADINGS_SOURCE, { cache: "no-cache" });
     if (!response.ok) throw new Error("The ISBE headword index could not be downloaded (" + response.status + ").");
     headings = await response.json();
     if (!Array.isArray(headings) || headings.length < 9000) throw new Error("The ISBE headword index appears incomplete.");
