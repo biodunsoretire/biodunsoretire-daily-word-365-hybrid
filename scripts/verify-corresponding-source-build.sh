@@ -49,5 +49,6 @@ npx cap sync android
   cd android
   ./gradlew assembleDebug --stacktrace
 )
+python3 scripts/verify-apk-web-assets.py android/app/build/outputs/apk/debug/app-debug.apk
 
-echo "PASS: Android debug APK rebuilt from the extracted Corresponding Source archive."
+echo "PASS: Android debug APK rebuilt from the extracted Corresponding Source archive and all generated web assets match byte-for-byte."
