@@ -111,3 +111,16 @@ The exact signed APK from run #964 was independently downloaded. APK SHA-256: `e
 A separate clean build from the extracted source archive has not yet been completed. The available independent execution environment has Node.js 22.16.0 rather than the required Node.js 24, has no configured Android SDK, and has no outbound network/DNS access to obtain the required external source checkouts or packages. An attempted `npm ci` timed out. Therefore the successful CI build must not be described as an independently reproduced build from the extracted recipient archive.
 
 The workflow still uses mutable GitHub Action major tags (`actions/checkout@v4`, `actions/setup-node@v4`, `actions/setup-java@v4`, `actions/upload-artifact@v4`, and `android-actions/setup-android@v3`) and `ubuntu-latest`. Pin their verified commit SHAs and record the actual runner/tool versions before claiming exact reproducibility.
+
+
+## CI action pinning update
+
+The Android workflow now pins its GitHub Actions dependencies to full commit SHAs rather than mutable major-version tags:
+
+- `actions/checkout` v4.2.2 — `11bd71901bbe5b1630ceea73d27597364c9af683`
+- `actions/setup-node` v4.4.0 — `49933ea5288caeca8642d1e84afbd3f7d6820020`
+- `actions/setup-java` v4.7.1 — `c5195efecf7bdfc987ee8bae7a71cb8b11521c00`
+- `android-actions/setup-android` v3.2.2 — `9fc6c4e9069bf8d3d10b2204b1fb8f6ef7065407`
+- `actions/upload-artifact` v4.6.2 — `ea165f8d65b6e75b540449e92b4886f43607fa02`
+
+The runner label is now `ubuntu-24.04` rather than `ubuntu-latest`. The workflow also records the actual hosted-runner image metadata, OS release, kernel, Node/npm, Java, Android SDK manager and ADB versions. This narrows mutable CI inputs but does not make the hosted runner image immutable; the recorded image version and tool outputs from the next successful run must be retained with the build evidence.
