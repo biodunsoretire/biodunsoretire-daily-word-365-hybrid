@@ -209,7 +209,7 @@ jobs:
           build outputs. Recipients build and sign modified versions with their own key.
           The external source repositories remain separately licensed; consult their
           own licence terms before redistributing those inputs.
-          EOF
+        EOF
           tar -czf "$RUNNER_TEMP/$ARCHIVE_NAME" -C "$STAGE" .
           (cd "$RUNNER_TEMP" && sha256sum "$ARCHIVE_NAME" > "$ARCHIVE_NAME.sha256")
           test -s "$RUNNER_TEMP/$ARCHIVE_NAME"
