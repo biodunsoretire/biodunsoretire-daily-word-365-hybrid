@@ -110,15 +110,15 @@ The project nevertheless provides the practical instructions above: recipients c
 The normal GPL obligations remain in force independently of §6: provide the applicable Corresponding Source and licence notices with the covered binary distribution, preserve third-party licence boundaries, and do not impose extra restrictions on recipients' GPL rights.
 
 
-## Exact PR #56 CI evidence and independent rebuild status
+## PR #56 CI evidence and independent rebuild status
 
-The latest PR #56 source head `1fa56bbddffd0b55e09425794d5b0a24d8314880` passed Android workflow run #964 (push) and run #965 (pull request). Reader foundation run #689 also passed. The Android run completed `npm ci`, source-input verification, tests, web build, third-party notice generation, resource-manifest assertions, Android toolchain verification, native TTS and widget checks, APK compilation, persistent signing and temporary artifact uploads. The permanent GitHub Release step was skipped.
+The earlier run #964/#965 results and APK/source hashes below are retained as historical evidence for their respective commit. The statement in that earlier record that a clean extracted-source rebuild had not yet been completed is **superseded** by the later successful source-archive rebuild validations recorded in `docs/CORRESPONDING-SOURCE-MANIFEST.md`, including Android runs #1016/#1017 and the latest-head runs #1018/#1019.
 
-The exact signed APK from run #964 was independently downloaded. APK SHA-256: `ecf92f48cfbc3957ec905b67787c7f4b1f53ffef36837375cea351c4d9ab1d63` (33,600,451 bytes). Its temporary artifact ZIP SHA-256 is `c68ccb1c2bb908902139c18f78d22c8bc71bfbb6e13ae61e8bc7611c686163b7`. The corresponding source archive for the same commit was independently checksum-verified; its tar.gz SHA-256 is `e42216b00d6f642398f9f9966ff279f65ac326d0b1dfa22c3937176bd322e3d5`.
+The latest PR #56 head `16da0403117f239df599e34ed0799da8480f8cca` passed Android push run #1018 (ID `53216770208`) and Android pull-request run #1019 (ID `53216774385`), each with all 43 steps successful. Reader foundation run #715 (ID `53216774387`) also passed all 13 steps. Both Android runs completed APK compilation and signing, APK web-asset correspondence verification, recipient Corresponding Source archive assembly, clean Android rebuild from the extracted archive plus the separately pinned external inputs, and source/APK artifact uploads. The permanent GitHub Release step was skipped in both runs.
 
-A separate clean build from the extracted source archive has not yet been completed. The available independent execution environment has Node.js 22.16.0 rather than the required Node.js 24, has no configured Android SDK, and has no outbound network/DNS access to obtain the required external source checkouts or packages. An attempted `npm ci` timed out. Therefore the successful CI build must not be described as an independently reproduced build from the extracted recipient archive.
+The independent artifact inspection and exact hashes from run #1016 are recorded in the source manifest. Runs #1018/#1019 establish that the later documentation head also passes the same archive assembly and extracted-source rebuild workflow. These checks are engineering evidence; they do not establish bit-for-bit reproducibility or replace the separate legal and third-party licence boundaries.
 
-The earlier mutable-action warning is superseded by the **CI action pinning update** below: the workflow now uses full action commit SHAs and `ubuntu-24.04`, and records the hosted-runner image and tool versions. The runner image remains hosted infrastructure and is not itself immutable.
+The earlier mutable-action warning is superseded by the **CI action pinning update** below: the workflow uses full action commit SHAs and `ubuntu-24.04`, and records the hosted-runner image and tool versions. The runner image remains hosted infrastructure and is not itself immutable.
 
 
 ## CI action pinning update
