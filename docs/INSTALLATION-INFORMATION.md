@@ -95,11 +95,19 @@ If an official Daily Word 365 Hybrid installation is already present and Android
 
 Changing the application ID creates a separate app identity. Uninstalling the official app can remove its local app data, so backup is important.
 
-The official release signing key and CI signing secrets are not included in the source package. Whether these alternative signing and installation steps satisfy all applicable GPLv3 section 6 Installation Information obligations is a legal question reserved for counsel; this draft does not assume that the answer is automatically yes.
+The official release signing key and CI signing secrets are not included in the source package. Recipients use their own signing keys for modified builds; the original developer's private signing key is not required and must never be distributed.
 
-## GPLv3 section 6 review
+## GPLv3 section 6 — project compliance assessment
 
-Counsel and engineering review must determine whether the Android app/device scenario qualifies as a GPLv3 User Product, what Installation Information is required, and how source and installation information must accompany every distributed binary. This draft is not a conclusion that section 6 applies or that its requirements have been met.
+**Distribution model assessed:** Daily Word 365 is offered as a free standalone APK download for installation by recipients on Android phones they already own. The app is not supplied as part of a sale, lease, or other transaction transferring possession and use of an Android phone to the recipient.
+
+On that stated distribution model, the project’s compliance assessment is that GPLv3 §6's additional Installation Information requirement for a “User Product” is **not triggered**. Section 6 ties that additional requirement to conveying object code as part of a transaction in which possession and use of the User Product is transferred to the recipient. Merely offering an APK for installation on a recipient's existing device is not such a transfer transaction.
+
+This is a reasoned project compliance assessment, not a formal legal opinion. If Daily Word 365 is later preinstalled on devices or distributed as part of a transaction transferring a phone or other User Product, reassess §6 before that distribution.
+
+The project nevertheless provides the practical instructions above: recipients can build from the Corresponding Source, sign modified APKs with their own keys, and install them. A different signing certificate may require uninstalling the official app first (with possible loss of local app data), or changing the modified build's application ID to install it separately. The original private signing key is neither needed nor supplied.
+
+The normal GPL obligations remain in force independently of §6: provide the applicable Corresponding Source and licence notices with the covered binary distribution, preserve third-party licence boundaries, and do not impose extra restrictions on recipients' GPL rights.
 
 
 ## Exact PR #56 CI evidence and independent rebuild status
