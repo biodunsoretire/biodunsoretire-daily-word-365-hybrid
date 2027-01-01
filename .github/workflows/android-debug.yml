@@ -95,13 +95,19 @@ jobs:
         run: npm test
 
       - name: Check programme and reader JavaScript syntax
-        run: node --check scripts/verify-study-resource-sources.mjs && node --check scripts/generate-npm-notices.mjs && node --check scripts/generate-resource-notices.mjs && node --check src/resource-licences.js && node --check src/translation-service.mjs && node --check src/display-settings.js && node --check src/independent-bible-reader.js && node --check scripts/copy-audited-translation-packs.mjs && node --check src/navigation.js && node --check src/memory-verse.js && node --check src/programme-ui.js && node --check src/bible-reader.js && node --check src/rebuilt-bible-reader-ui.js && node --check src/deep-study-reader.js && node --check src/deep-study-resources.js && node --check src/deep-study-commentary.js && node --check src/ministry-tools.js && node --check src/strongs-lexicon-worker.js && node --check scripts/install-native-tts.mjs && node --check src/data/deep-study-resources.test.mjs && node --check src/data/deep-study-commentary.test.mjs
+        run: node --check scripts/verify-study-resource-sources.mjs && node --check scripts/generate-npm-notices.mjs && node --check scripts/verify-android-toolchain.mjs && node --check scripts/generate-resource-notices.mjs && node --check src/resource-licences.js && node --check src/translation-service.mjs && node --check src/display-settings.js && node --check src/independent-bible-reader.js && node --check scripts/copy-audited-translation-packs.mjs && node --check src/navigation.js && node --check src/memory-verse.js && node --check src/programme-ui.js && node --check src/bible-reader.js && node --check src/rebuilt-bible-reader-ui.js && node --check src/deep-study-reader.js && node --check src/deep-study-resources.js && node --check src/deep-study-commentary.js && node --check src/ministry-tools.js && node --check src/strongs-lexicon-worker.js && node --check scripts/install-native-tts.mjs && node --check src/data/deep-study-resources.test.mjs && node --check src/data/deep-study-commentary.test.mjs
 
       - name: Build web assets
         run: npm run build
 
       - name: Generate npm third-party licence texts and notices
         run: node scripts/generate-npm-notices.mjs ./www
+
+      - name: Include Apache 2.0 notice for Android runtime dependencies
+        run: |
+          mkdir -p www/third-party-licenses
+          cp src/licenses/Apache-2.0.txt www/third-party-licenses/Apache-2.0.txt
+          printf '\n## Android runtime dependency notice\n\nThe previously completed PR #54 Android dependency audit recorded 122 of 123 runtime Maven coordinates as Apache License 2.0; the remaining com.google.guava:listenablefuture:1.0 POM omitted a licence declaration but the upstream Guava project is Apache-2.0 licensed. The full Apache-2.0 text is included at third-party-licenses/Apache-2.0.txt. This carried-forward inventory is not a substitute for reviewing the exact current APK runtime graph.\n' >> www/THIRD-PARTY-NOTICES.md
 
       - name: Verify bundled GPL text matches repository licence
         run: test -s www/licenses/GPL-3.0.txt && cmp LICENSE www/licenses/GPL-3.0.txt
@@ -117,6 +123,9 @@ jobs:
 
       - name: Generate the independent Android project
         run: npx cap add android
+
+      - name: Verify pinned Android build toolchain
+        run: node scripts/verify-android-toolchain.mjs
 
       - name: Install the independent background TTS service
         run: node scripts/install-native-tts.mjs
