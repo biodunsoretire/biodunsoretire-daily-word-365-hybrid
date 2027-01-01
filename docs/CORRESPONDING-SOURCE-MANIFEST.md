@@ -183,3 +183,20 @@ This is strong engineering evidence for the source snapshot and the generated we
 The earlier "not yet assembled", "not yet passed" and "clean extracted-source rebuild not verified" statements in this historical inventory are superseded for the exact PR head above by Run #991 and this independent inspection. Historical run evidence remains for traceability.
 
 PR #56 remains draft, open and unmerged. No permanent release, public APK publication or public downloads-page change has been authorised.
+
+
+## Run #993 — latest-head archive, APK and clean rebuild verification
+
+Android workflow run #993 (run ID `53214092777`) completed successfully on PR #56 head `f5ddcbd07c1cd244a7387491202b07e305698ce6`. The single `build-debug` job succeeded. All build, resource/licence validation, APK payload correspondence, persistent signing, source archive assembly, clean rebuild from the extracted Corresponding Source archive, and artifact upload steps passed. The permanent GitHub Release step was skipped.
+
+The source artifact (ID `18431756167`) and signed APK artifact (ID `18431258016`) were downloaded independently.
+
+- Source artifact ZIP: 3,108,718 bytes; GitHub-reported digest `60c46e79e76352dc2556c0a6bfaad0a26c08e55c06efeaba8f56229ea8254fee`.
+- Nested Corresponding Source tar.gz: 3,107,182 bytes. Its SHA-256 sidecar independently verifies successfully. The archive opens and contains 253 entries.
+- The root `SOURCE-BUNDLE-README.txt` uses real line breaks and identifies the exact checked-out commit and PR head as `f5ddcbd07c1cd244a7387491202b07e305698ce6`. It records the four immutable external input commits, build instructions, source manifest, provenance and third-party notice paths, and excludes private signing keys, passwords and CI secrets.
+- Signed APK artifact ZIP: 32,949,304 bytes; GitHub-reported digest `f13085725aa1cea273532e85914818d890faf4fb4731ea03f11343af3faf9d18`.
+- Extracted `Daily-Word-365-Hybrid.apk`: 33,600,451 bytes; SHA-256 `18a75b08d4445f61ae13395651f5cb17d83713607484c76aa6d256b562657403`.
+
+The source artifact is temporary and expires 1 April 2027; the APK artifact expires 31 January 2027. These workflow artifacts are not a permanent public source offer or public release. Run #993 therefore confirms the latest-head clean extracted-source rebuild and independent archive integrity, but the durable source-delivery mechanism and adjacent APK/source links still need to be prepared and reviewed before any public GPL-labelled binary distribution.
+
+This is engineering verification, not a claim of bit-for-bit reproducibility, a complete legal opinion, or blanket relicensing of third-party resources. PR #56 remains draft, open and unmerged. No permanent release or public downloads-page change has been authorised.
