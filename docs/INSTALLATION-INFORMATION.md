@@ -132,3 +132,40 @@ The Android workflow now pins its GitHub Actions dependencies to full commit SHA
 - `actions/upload-artifact` v4.6.2 — `ea165f8d65b6e75b540449e92b4886f43607fa02`
 
 The runner label is now `ubuntu-24.04` rather than `ubuntu-latest`. The workflow also records the actual hosted-runner image metadata, OS release, kernel, Node/npm, Java, Android SDK manager and ADB versions. This narrows mutable CI inputs but does not make the hosted runner image immutable; the recorded image version and tool outputs from the next successful run must be retained with the build evidence.
+
+
+## Permanent public Corresponding Source offer — release procedure
+
+For each approved public APK release, the same GitHub Release must contain all four files:
+
+1. `Daily-Word-365-Hybrid.apk` — the signed APK.
+2. `Daily-Word-365-Hybrid.apk.sha256` — SHA-256 checksum for that exact APK.
+3. `Corresponding-Source.tar.gz` — the commit-pinned Corresponding Source archive produced by the same workflow run and source commit as the APK.
+4. `Corresponding-Source.tar.gz.sha256` — SHA-256 checksum for that exact source archive.
+
+The release workflow verifies both checksum sidecars before creating the release. It is gated so a permanent release can only be manually dispatched from the repository's `main` branch with an explicitly supplied version tag. Do not dispatch it until the compliance review is approved, the release commit is authorised, and the matching public APK/source offer has been approved.
+
+The archive README identifies the exact checked-out source commit and the four separately licensed external input commits. The source package must be reviewed with its licence/provenance notices; the DW365 GPL grant does not relicense third-party materials. The official private Android signing key and CI secrets are never included. Recipients build modified versions and sign with their own keys.
+
+### Downloads-page placement
+
+Whenever the APK is offered from the public Daily Word 365 downloads page, place the matching Corresponding Source archive link and its checksum link immediately beside the APK download. The link must identify the exact version and source commit and must be free to access without registration, payment, or a separate permission request. The GitHub Release page should also carry both binary and source assets together, with the APK checksum and source checksum.
+
+Suggested public wording (replace the bracketed fields only after the release has actually been published):
+
+> **Daily Word 365 Android [VERSION] — GPL-3.0-or-later**
+>
+> - [Download Android APK]
+> - [Download matching Corresponding Source archive — commit `[SOURCE COMMIT]`]
+> - [Verify source archive SHA-256]
+> - [Verify APK SHA-256]
+>
+> The source archive and checksum are provided free of charge with this release. Original Daily Word 365 software is licensed under GPL-3.0-or-later. Third-party Bible translations, commentaries, dictionaries, libraries and other resources remain subject to their own licences; see the included third-party notices.
+
+### Retention and continuity
+
+Keep every version's source archive and checksum available for as long as the corresponding APK remains offered or distributed by the project. Never replace an older version's source archive with a newer snapshot. Preserve the exact source commit, APK hash, source archive hash, signing-certificate fingerprint, workflow run and release URL in the manifest. Maintain a second controlled backup of each published source archive and checksum; GitHub Actions workflow artifacts are temporary and are not the permanent offer.
+
+If an APK remains available from another location, provide a clear, adjacent source link from that same download location and keep the source offer equally accessible and free. Reassess the delivery arrangement with counsel before changing hosting or distribution methods.
+
+**Publication gate:** this document and workflow change prepare the mechanism only. They do not publish a release, create a version tag, alter the public downloads page, or authorise distribution of a GPL-labelled APK. Obtain explicit approval for those actions separately.
