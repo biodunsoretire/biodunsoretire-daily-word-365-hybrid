@@ -1,0 +1,67 @@
+# Corresponding Source manifest — v2.1.7 compliance review
+
+**Status:** engineering inventory draft for the v2.1.7 Build 612 baseline. This is not yet a final legal determination or a verified binary-to-source correspondence statement.
+
+## Project source tree
+
+The source package must retain the complete repository revision and, at minimum, the following project-controlled inputs:
+
+- `src/` — application JavaScript/modules, HTML, CSS, bundled lexicon and resource source locks.
+- `scripts/` — build, validation, resource import, source verification, notice generation and native-service integration scripts.
+- `native-tts/` — native TTS service source, if present in the exact release revision.
+- `capacitor.config.ts` — Capacitor application and plugin configuration.
+- `package.json` and `package-lock.json` — direct and transitive npm dependency declarations and exact lock resolution.
+- `.github/workflows/android-debug.yml` — CI build sequence, pinned external checkouts and validation steps.
+- `LICENSE`, `COPYRIGHT.md`, `TRADEMARKS.md`, `src/licenses/` and the generated third-party notice files — licence texts and attribution records.
+- `docs/` — build, source, installation, licensing, provenance and compliance instructions.
+
+The final Corresponding Source archive must use the exact reviewed commit, not merely the current branch name.
+
+## Immutable external build inputs
+
+| Input | Repository | Commit / identity | Purpose |
+|---|---|---|---|
+| PWA translation source and paragraph metadata | `biodunsoretire/bible-study-app` | `cc2d01246d9f640b8a56f582da81537fe8ef954c` | Translation packs and BSB paragraph reference metadata |
+| Webster 1828 dictionary | `biodunsoretire/bible-study-app` | `7d4d908571d6ca532dc3936dbf6ce9994ee11f31` | 14 immutable CSV source segments |
+| ISBE 1915 article archive | `biodunsoretire/bible-study-app` | `d3defc46503a1f9100df1a6e0b892e4cd9cb2e86` | Original 1915 article archive |
+| ISBE 1915 headings index | `biodunsoretire/bible-study-app` | `2aa6a46ebebaa14c194561340ae675fac3b835a4` | Original 1915 headword index |
+
+Webster and ISBE file identities are recorded in `src/offline-library/webster-source-lock.json` and `src/offline-library/isbe-source-lock.json`. The CI source verifier checks all 14 Webster CSV blob IDs and both ISBE blob IDs.
+
+## Third-party data included or accessed by the application
+
+- **Strong's lexicon:** bundled at `src/offline-library/lexicon/strongs.json`; its exact Git blob is `d57f12759e585822fbdaac0e591f76ace77d0fd2`. The generated resource manifest records the packaged SHA-256 and checks 14,197 entries.
+- **Webster 1828:** runtime download from the pinned PWA commit, then stored in IndexedDB for offline lookup. It is not copied into the web build by the v2.1.7 baseline.
+- **ISBE 1915:** runtime download of the pinned article archive and headings index, then stored in IndexedDB. The exact original 1915 edition is identified in the source lock; later revised editions are excluded.
+- **Matthew Henry and John Gill:** v2.1.7 Build 612 retrieves commentary chapters from the HelloAO API and caches the responses. The prior verified complete offline packs and their hashes are separately recorded in `src/offline-library/commentary-source-lock.json` from merged PR #54. Those packs are not to be described as bundled in this Build 612 baseline unless the exact binary is shown to contain them.
+- **Bible editions:** the edition-level source/licence register is `src/data/translation-provenance.json`; actual packaged Bible files are inventoried by the generated `resource-manifest.json`. Restricted API editions remain subject to their own publisher/API terms.
+
+The generated study-resource provenance register is `src/data/study-resource-provenance.json`. It distinguishes bundled assets, pinned runtime downloads, and live API chapter caching.
+
+## Build environment and instructions
+
+- Node.js 24; `npm ci` from the committed lockfile.
+- Java 21 (Temurin).
+- Capacitor CLI / Android package versions resolved from the npm lockfile.
+- Gradle wrapper 9.8.2; official distribution checksum and wrapper JAR checksum verified by `scripts/verify-android-toolchain.mjs`.
+- Android Gradle Plugin 9.4.1; checked by the toolchain verifier.
+- Android SDK and platform tools.
+
+The authoritative step sequence is `.github/workflows/android-debug.yml` and the review draft `docs/INSTALLATION-INFORMATION.md`. Capacitor generates `www/` and `android/` during CI; they are generated build outputs, not substitutes for the source and instructions that create them.
+
+## Signing and excluded secrets
+
+The official APK is signed using GitHub Actions secrets. The private keystore, passwords and private signing material are not part of the Corresponding Source archive. Recipients can create a modified build with their own signing key; the Android package-signature/update behaviour and GPLv3 section 6 consequences are discussed in `docs/GPLV3-ANDROID-COMPLIANCE.md`. This manifest does not decide whether any additional Installation Information is legally required.
+
+## Open correspondence checks
+
+Before a GPL-labelled binary is distributed, record and verify:
+
+1. The exact release tag, source commit, CI run, APK SHA-256 and signing certificate fingerprint.
+2. The full file inventory of the final APK against this source manifest, including native libraries, fonts, icons, images, audio and other media.
+3. The actual Android runtime dependency graph and every corresponding licence/notice file.
+4. Whether any generated, vendored or downloaded material required for the build is absent from the source package.
+5. Whether all scripts and instructions reproduce the same application behaviour and binary-relevant assets.
+6. Whether the exact source and installation information is delivered with each binary in the manner required by the applicable GPLv3 terms.
+
+This document is an inventory for review. It must not be presented as proof that the current APK has already passed every correspondence check.
