@@ -16,6 +16,8 @@ on:
       - 'capacitor.config.ts'
       - 'src/**'
       - 'scripts/**'
+      - 'docs/**'
+      - 'docs/**'
       - 'native-tts/**'
       - '.github/workflows/android-debug.yml'
   push:
