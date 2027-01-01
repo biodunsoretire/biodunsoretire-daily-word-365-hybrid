@@ -11,6 +11,7 @@ on:
   push:
     paths:
       - 'package.json'
+      - 'package-lock.json'
       - 'capacitor.config.ts'
       - 'src/**'
       - 'scripts/**'
@@ -72,7 +73,7 @@ jobs:
           packages: platform-tools
 
       - name: Install project dependencies
-        run: npm install --no-audit --no-fund
+        run: npm ci --no-audit --no-fund
 
       - name: Generate BSB paragraph reference map from the audited PWA pack
         run: node scripts/generate-bsb-paragraph-map.mjs ./pwa-source/offline-library
