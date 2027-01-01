@@ -65,3 +65,11 @@ Before a GPL-labelled binary is distributed, record and verify:
 6. Whether the exact source and installation information is delivered with each binary in the manner required by the applicable GPLv3 terms.
 
 This document is an inventory for review. It must not be presented as proof that the current APK has already passed every correspondence check.
+
+## Build #928 artifact evidence (not a public release)
+
+The Android workflow run #928 built and signed the v2.1.7 compliance-branch test APK from commit `e807c927c57ea048a6d9a6daf166913f19bcfb07`. The temporary artifact is `daily-word-365-hybrid-signed`; the extracted APK is 33,600,353 bytes with SHA-256 `db94bd5abe7ece4e01826b54460f199dd45d7ab9968267ca55ea2c4a8aec9fd3`. The artifact ZIP SHA-256 is `904609add6db7087943659d781fa1ec5ae398ff7dd36e03fc3fab264d8b92b69`. It expires 31 January 2027 and has not been published as a release.
+
+Inspection of the APK confirmed that it contains the generated third-party notice register, the GPL-3.0 and Apache-2.0 licence texts, the 17-edition / 678-file Bible manifest, and the five-resource study manifest. The Strong's lexicon bytes extracted from the APK have SHA-256 `d5f3198ca3534580fb4898a3dba05d19e040ef0a16678e712fa34db18a526f79`, exactly matching the generated manifest's Strong's asset hash. The APK's generated third-party notice file contains the npm dependency register and Android runtime dependency notice.
+
+This confirms those named assets and hashes in the run #928 binary; it is not a complete binary-to-source audit. Run #928 used the earlier PR head above and does not include the later About-screen third-party-notice link regression test or the final documentation-only updates. A fresh build of the latest PR head remains required before using this evidence as the final candidate record.
