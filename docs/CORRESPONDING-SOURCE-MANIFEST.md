@@ -200,3 +200,18 @@ The source artifact (ID `18431756167`) and signed APK artifact (ID `18431258016`
 The source artifact is temporary and expires 1 April 2027; the APK artifact expires 31 January 2027. These workflow artifacts are not a permanent public source offer or public release. Run #993 therefore confirms the latest-head clean extracted-source rebuild and independent archive integrity, but the durable source-delivery mechanism and adjacent APK/source links still need to be prepared and reviewed before any public GPL-labelled binary distribution.
 
 This is engineering verification, not a claim of bit-for-bit reproducibility, a complete legal opinion, or blanket relicensing of third-party resources. PR #56 remains draft, open and unmerged. No permanent release or public downloads-page change has been authorised.
+
+
+## Run #994 — final documentation-head validation and artifact inspection
+
+Android workflow run #994 (run ID `53214864939`) completed successfully on PR #56 head `ac5eac6561aa2134187cf330b8af57f7c3671c4b`. All 43 workflow steps passed, including source/resource/licence checks, Android build, APK web-asset correspondence, persistent signing, Corresponding Source archive assembly, clean Android rebuild from the extracted archive, and both artifact uploads. The permanent GitHub Release step was skipped.
+
+The source artifact (ID `18432226152`) and signed APK artifact (ID `18431717834`) were downloaded and inspected independently.
+
+- Source artifact ZIP: 3,109,335 bytes; GitHub-reported digest `d5f474df9ad63650d44e6bb878a40daf624301bc5940885761f8f8303a9ad93d`.
+- Nested source tar.gz: 3,107,763 bytes; SHA-256 `2c569bbc6646883f714476f770690bd11ecb3e86623f6129dd460f2335325ddb`. The included sidecar matches exactly. The archive opens with 253 entries.
+- Its root `SOURCE-BUNDLE-README.txt` identifies exact source commit and PR head `ac5eac6561aa2134187cf330b8af57f7c3671c4b`, the four immutable external input commits, build instructions, provenance and third-party notice paths, and excludes private signing keys, passwords and CI secrets.
+- Signed APK artifact ZIP: 32,949,287 bytes; GitHub-reported digest `278dbadca43d0e4fcda5adceebd9b0edd33c3c8dc6c66ca997374968d5d12666`.
+- Extracted APK: 33,600,451 bytes; SHA-256 `563809eed22264bc958ee2553659d2b3a429f8804a3cf262b801ef3f8595d25e`.
+
+Both GitHub artifacts are temporary (source expires 1 April 2027; APK expires 31 January 2027). They are not a permanent source offer or public release. The successful clean archive rebuild and independent archive verification confirm the current documentation head, but durable release assets and downloads-page links must still be established before any public GPL-labelled APK distribution.
