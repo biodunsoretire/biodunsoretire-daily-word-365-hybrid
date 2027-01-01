@@ -1,0 +1,59 @@
+{
+  "resource": "International Standard Bible Encyclopaedia (ISBE)",
+  "edition": {
+    "publicationYear": 1915,
+    "publisher": "The Howard-Severance Company",
+    "generalEditor": "James Orr",
+    "volumes": 5,
+    "coverage": "A–Zuzim",
+    "excludedEditions": [
+      "1929 revised edition edited by Melvin Grove Kyle",
+      "1979–1988 Bromiley revised edition"
+    ]
+  },
+  "digitalSource": {
+    "repository": "https://github.com/biodunsoretire/bible-study-app",
+    "articles": {
+      "path": "isbe.json.gz",
+      "commit": "d3defc46503a1f9100df1a6e0b892e4cd9cb2e86",
+      "gitBlobSha": "2f57fbe7944b79c0d24569659fcb41688e799263"
+    },
+    "headings": {
+      "path": "isbe-headings.json",
+      "commit": "2aa6a46ebebaa14c194561340ae675fac3b835a4",
+      "gitBlobSha": "2f761b82a4bfeb59f08df4de55e63308eef20bf7"
+    },
+    "runtimeSourceIsPinned": true,
+    "runtimeArchiveUrl": "https://raw.githubusercontent.com/biodunsoretire/bible-study-app/d3defc46503a1f9100df1a6e0b892e4cd9cb2e86/isbe.json.gz",
+    "runtimeHeadingsUrl": "https://raw.githubusercontent.com/biodunsoretire/bible-study-app/2aa6a46ebebaa14c194561340ae675fac3b835a4/isbe-headings.json"
+  },
+  "rightsEvidence": {
+    "crosswireSwordModule": "ISBE",
+    "crosswireDistributionLicense": "Public Domain",
+    "crosswireRecord": "https://www2.crosswire.org/sword/copyright/ModInfoCopyright.jsp?modName=ISBE",
+    "wikimediaOriginalFiveVolumeScans": "https://commons.wikimedia.org/wiki/Category:International_Standard_Bible_Encyclopedia",
+    "wikimediaClassification": "Public domain in the United States"
+  },
+  "implementation": {
+    "offlineBehaviour": "Download the article archive and headword index into IndexedDB; use them for linked terms and dictionary lookup when offline.",
+    "expectedMinimumArticleCount": 9001,
+    "attribution": "International Standard Bible Encyclopaedia (1915), edited by James Orr, The Howard-Severance Company."
+  },
+  "verificationNotes": [
+    "The bibliographic edition is identified as the original 1915 five-volume Howard-Severance edition edited by James Orr.",
+    "The archive and headword index are pinned to immutable source commits and blob hashes; this establishes provenance, not article-by-article fidelity.",
+    "Project owner has expressly directed proceeding with the original 1915 edition on the basis of its publication year for Nigerian project purposes.",
+    "The 1929 Kyle and 1979–1988 Bromiley revised editions, and later additions, are expressly excluded."
+  ],
+  "rightsReview": {
+    "status": "Project owner has directed use of the original 1915 edition on the basis that its publication year is sufficient for the project's Nigerian public-domain treatment. This is a recorded project decision, not an independent legal opinion.",
+    "approvedEdition": "International Standard Bible Encyclopaedia, original 1915 five-volume Howard-Severance edition, general editor James Orr.",
+    "excludedMaterial": [
+      "1929 revised edition edited by Melvin Grove Kyle",
+      "1979–1988 Bromiley revised edition",
+      "later publisher additions or editorial revisions"
+    ],
+    "territorialNote": "The project will treat the exact 1915 edition as public domain for its Nigerian release based on the owner's stated publication-date position. This record does not assert that publication year alone is the universal duration test for every individually authored contribution under section 19 of the Copyright Act 2022.",
+    "releaseRule": "Use only the pinned original 1915 source archive and index. Do not substitute later revised editions or modern additions. Keep source provenance and checksum verification."
+  }
+}
