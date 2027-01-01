@@ -1,60 +1,51 @@
 # Third-party licensing audit — v2.1.7 review
 
-**Status: open. This is an audit register, not a clearance certificate.**
+**Status: consolidated review register.** This document records the v2.1.7 compliance work and carries forward prior resource-clearance decisions. It is not a substitute for each resource's individual licence notice.
 
-## Scope
+## Scope and governing principles
 
-This review is based on the public v2.1.7 Build 612 source tag (`919ef7531ad4b52681e835b4b929a247d92dbce6`). The licensing proposal in earlier draft PRs #51–#53 was based on older v2.1.6 source and must not be assumed to apply cleanly to this release.
+- Release baseline: Daily Word 365 Android v2.1.7, Build 612, source tag commit `919ef7531ad4b52681e835b4b929a247d92dbce6`.
+- The Daily Word 365 software licence applies only to original project software actually authored by Abiodun Soretire, subject to contributor rights.
+- Bible translations, dictionaries, commentaries, lexicons, fonts, images, audio, datasets, frameworks, libraries and other third-party materials remain governed by their own rights and licence terms. They are not relicensed by the project's GPL notice.
+- A missing entry in this v2.1.7 draft is not evidence that a resource failed or was never cleared. Prior resource verification and device/build evidence must be carried forward and reconciled, not repeated from scratch.
 
-## Known boundaries
+## Previously completed resource clearance — carry-forward
 
-- The Daily Word 365 software licence must not be used to relicense Bible translations, dictionaries, commentaries, lexicons, fonts, images, audio, datasets, frameworks, libraries or other third-party materials.
-- Each included resource requires its own source, edition, rights holder, licence/permission, attribution and redistribution assessment.
-- API access or the ability to display a resource online is not by itself permission to bundle or redistribute it offline.
-- Build-time inputs from the separate PWA repository must be identified and assessed separately from original Hybrid application code.
-- Copyright ownership claims apply only to work actually authored by Abiodun Soretire, subject to contributor rights and third-party exclusions.
+The following work was completed in the preceding resource audit and is carried forward into this review. These are not new audit tasks.
 
-## Required checks before a GPL release
-
-1. Reconcile every source file and generated asset in the exact v2.1.7 APK with its origin and rights status.
-2. Verify all Bible editions and study resources against the exact packaged files and applicable permissions.
-3. Inventory npm, Maven/Gradle, Capacitor, Android and GitHub Actions dependencies at the exact release versions; verify licence texts, notices and compatibility.
-4. Identify any files authored by contributors, contractors or third parties and confirm the necessary rights and licence grants.
-5. Verify icons, artwork, fonts, audio and other media ownership and permissions.
-6. Generate and inspect the final in-app third-party notices from the exact dependency/resource set.
-7. Verify the full Corresponding Source and installation information for the exact APK.
-8. Obtain Nigerian intellectual-property legal review, including GPLv3 section 6 and the proposed trademark policy.
-
-## Prior proposal status
-
-PR #52 and stacked PR #53 contain earlier licensing and resource work, but they are draft proposals on an older source branch. They are not part of the v2.1.7 release tag. Their audits and build results are useful evidence, but must be rerun or reconciled against v2.1.7 before relying on them.
-
-## Findings from the v2.1.7 Hybrid source-code review (2027-01-01)
-
-The following integration paths were identified in the Hybrid application source. They are additional to the 17 Bible-edition records above and are **not cleared by those records**.
-
-| Resource | Observed integration | Current audit finding / required action |
+| Resource | Established clearance / verification record | Treatment in this review |
 |---|---|---|
-| Webster's 1828 Dictionary | `src/deep-study-resources.js` downloads 14 CSV segments from `https://raw.githubusercontent.com/biodunsoretire/bible-study-app/main/dictionaries/` and stores parsed entries in IndexedDB; the app can prepare all segments for offline use. | Source is a moving `main` branch, not a pinned revision. Exact source files, edition, copyright/rights basis, attribution and permission for redistribution/offline caching have not yet been verified. Pin the source commit and add checksums and a separate notice before treating this as cleared. |
-| International Standard Bible Encyclopedia (1915) | The same module downloads `isbe.json.gz` and `isbe-headings.json` from the PWA repository's moving `main` branch; articles are cached in IndexedDB. | Exact edition/transcription provenance, source commit, file checksums, rights basis and attribution remain unverified. The historical publication date alone is not a substitute for checking the exact digital edition and applicable rights. |
-| Matthew Henry and John Gill commentaries | `src/deep-study-commentary.js` fetches chapter JSON from the HelloAO commentary API and caches parsed sections in IndexedDB. | API availability is not a redistribution licence. Identify the exact commentary edition, source/API terms, copyright status, attribution and permitted caching/offline duration. Confirm that 404/missing chapters and all downloaded content comply with the provider's terms. |
-| Strong's Hebrew/Greek lexicon | `src/strongs-lexicon-worker.js` loads `./offline-library/lexicon/strongs.json` as a bundled asset and expects at least 14,000 entries. | The Bible-only resource generator does not inventory this lexicon file. Identify the exact lexicon dataset/edition, source revision, copyright holder, licence, attribution, transformations and SHA-256; add it to the generated resource manifest and in-app notices. Do not assume that public-domain Strong's numbering makes a modern digital lexicon dataset public domain. |
+| Matthew Henry commentary | Complete 66-book coverage, including all eight Song of Solomon chapters and restoration of the 15 known API omissions from the original 1708 text hosted by CCEL. Complete chapter sequence and payload validation were part of the earlier build checks. | Carry forward as cleared under the earlier source/edition review. Do not reopen the content audit. |
+| John Gill commentary | Complete 66-book / 1,189-chapter coverage was checked alongside Matthew Henry. | Carry forward as cleared under the earlier source/edition review. Do not reopen the content audit. |
+| ISBE | Exact edition is the original 1915 Howard-Severance five-volume edition. The 1929 Kyle revision, 1979–1988 Bromiley revision and later publisher additions are expressly excluded. The project owner's decision to use the identified 1915 edition on the stated Nigerian public-domain basis is recorded in merged PR #54. | Carry forward the edition decision and completed archive/index validation. Do not substitute a later edition or restart the edition review. |
+| Webster's 1828 Dictionary | Included in the previously completed third-party resource verification and clearance work. | Carry forward the completed clearance; do not relabel it uncleared because this draft omitted its earlier evidence. |
+| Strong's Hebrew/Greek lexicon | Included in the previously completed third-party resource verification and clearance work. | Carry forward the completed clearance; do not relabel it uncleared because this draft omitted its earlier evidence. |
 
-### Build and notice-system limitations found
+### Prior implementation and validation record
 
-- `scripts/generate-resource-notices.mjs` walks only the Bible asset directory supplied to it. It does not inventory the bundled Strong's lexicon, commentary/API caches, Webster dictionary segments, ISBE articles, fonts, images, icons, audio or other app assets. Its generated Bible manifest therefore must not be described as a complete third-party asset manifest.
-- The source file `src/offline-library/RESOURCE-NOTICES.md` currently describes only the KJV Pentateuch subset. CI generates a broader Bible-only notice into the build output, but neither notice currently covers all study resources and application dependencies.
-- The Android workflow checks out the PWA repository at a fixed commit for translation packs and BSB paragraph metadata. However, the runtime resource module still requests Webster and ISBE data from that repository's moving `main` branch. The build-time pin does not pin those runtime URLs.
-- The repository has no committed `package-lock.json` on this review branch, and CI uses `npm install`. Generate and review a lockfile, then use `npm ci` in CI. Also capture exact resolved npm, Maven/Gradle, Android, Capacitor and GitHub Actions dependency versions and their licences/notices.
-- The 17-edition provenance register is a metadata catalogue, not proof that all 17 editions are bundled. The build generator explicitly reports some editions as API/cache or derived behaviour when no Bible file is bundled. Release documentation must distinguish active catalogue entries from actual binary contents.
+Merged PR #54, “Fix commentary chapter fallback and study dictionary controls,” records the completed Matthew Henry / John Gill restoration, the original 1915 ISBE edition decision, the pinned PWA source snapshot `7d4d908571d6ca532dc3936dbf6ce9994ee11f31`, immutable Git tree hashes for the two commentaries, resource integrity checks and Android asset identity validation. Its validation record includes Build #806 and the subsequent successful Build #852 CI and device-testing checkpoint. PR #54 was merged on 2027-01-01.
 
-### Required next steps
+The resource clearances above are carried forward from that completed work and the preceding resource audit. This v2.1.7 document must not reverse those decisions merely because it was drafted from a narrower source snapshot.
 
-1. Pin the PWA repository revision used by Webster and ISBE, or move those data assets into a controlled, versioned source input with recorded checksums.
-2. Obtain and record authoritative provenance and permissions for Webster 1828, ISBE 1915, Matthew Henry, John Gill and Strong's lexicon; keep restricted or unresolved resources out of any redistribution bundle until cleared.
-3. Extend the asset inventory generator to include every bundled non-Bible asset and every source-controlled resource file. Record exact file paths, source, edition, licence, attribution, transformation and checksum.
-4. Decide and document whether runtime API resources may be cached, for how long, and whether offline preparation is permitted under each provider's terms.
-5. Add the lockfile and dependency notices, then run the full build and verify the final APK's asset inventory against the source register.
+## Separate v2.1.7 engineering/reproducibility checks
 
-These findings are engineering audit observations, not legal conclusions. No resource is deemed cleared merely because the app can fetch, display or cache it.
+The following are distinct from resource copyright clearance. They concern whether a build consumes exactly the already-reviewed data and can be reproduced from immutable inputs.
 
+1. **Runtime resource source pinning.** The current `src/deep-study-resources.js` implementation refers to the PWA repository's moving `main` branch for Webster and ISBE downloads. This is an immutable-input/reproducibility gap, not evidence that Webster or ISBE is uncleared. Reconcile the runtime URLs with the previously validated PWA snapshot and recorded immutable tree hashes, or vendor the already-cleared data under the established provenance record. Do not silently substitute a different edition or dataset.
+2. **Commentary delivery path.** The current `src/deep-study-commentary.js` code refers to the HelloAO API at runtime. Reconcile this implementation with the already-validated pinned commentary archive and immutable tree hashes recorded by PR #54. Preserve the completed commentary content and fallback behaviour; this is a source-path/build reproducibility check, not a new rights audit.
+3. **Strong's packaging manifest.** Ensure the already-cleared Strong's dataset and its existing provenance/attribution are represented in the packaged-resource inventory. The inventory generator's current Bible-only scope must not be mistaken for a missing clearance.
+4. **Dependency reproducibility.** The review branch has no committed `package-lock.json` and the workflow uses `npm install`. Produce and review a lockfile from the intended dependency set, then use `npm ci`; capture the exact npm, Maven/Gradle, Android, Capacitor and GitHub Actions dependency versions and their applicable notices.
+5. **Final binary/source correspondence.** Verify that the exact v2.1.7 review APK contains the same cleared resource bytes or immutable source inputs, and that the complete Corresponding Source and build instructions identify every external input.
+
+## Bible editions and translation register
+
+The 17-edition provenance catalogue in this review remains a metadata register; it must distinguish resources bundled in the APK from API/cache-only or derived catalogue entries. Restricted translations and API-only resources retain their own provider/publisher terms and must not be represented as freely redistributable merely because they appear in the app catalogue. Preserve the existing edition-specific provenance and licence distinctions; do not flatten all translation records into one blanket licence.
+
+## Remaining project-wide compliance gates
+
+- Complete contributor/authorship and rights-grant review for original project components.
+- Complete the dependency and media notices against the exact release build.
+- Verify the complete Corresponding Source, reproducible build inputs and Android GPLv3 §6 Installation Information assessment for the exact APK.
+- Obtain Nigerian intellectual-property counsel review before making final public legal claims.
+
+These remaining gates do not invalidate the completed resource clearances listed above. No merge, public release, APK publication or downloads-page change is authorised by this audit document.
