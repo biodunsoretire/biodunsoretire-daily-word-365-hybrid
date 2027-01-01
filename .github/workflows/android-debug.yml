@@ -196,7 +196,7 @@ jobs:
           STAGE="$RUNNER_TEMP/dw365-corresponding-source"
           mkdir -p "$STAGE/source"
           git archive "$CHECKED_OUT_SHA" | tar -x -C "$STAGE/source"
-          printf '%s\\n' \
+          printf '%s\n' \
             'Daily Word 365 Hybrid — Corresponding Source bundle' \
             '' \
             "Project repository: $GITHUB_REPOSITORY" \
