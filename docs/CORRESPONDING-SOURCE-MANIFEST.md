@@ -94,3 +94,18 @@ The workflow creates a compressed `.tar.gz` archive and a SHA-256 sidecar, then 
 **Verification status:** packaging logic has been added to the review branch, but the new workflow step has not yet completed successfully in CI. The archive is therefore not yet recipient-ready. After the workflow runs, retrieve the artifact, verify its SHA-256 sidecar, inspect its full file inventory, confirm the exact source commit and external-input manifest, extract it into a clean directory, and execute the documented build from that extracted tree. Record the resulting archive hash and validation run here before treating it as verified.
 
 The archive currently exports the tracked project tree at the checked-out commit. It does not bundle the full external PWA repositories, the Android SDK/NDK, Node/Java distributions, or GitHub Actions implementations. Their immutable identities and/or installation instructions are recorded separately; counsel and engineering must confirm whether the final distribution context requires any additional build material to be supplied directly.
+
+
+## Run #959 archive inspection — preliminary pass only
+
+Android workflow run #959 (run ID `53209752846`) completed successfully and produced the temporary artifact `daily-word-365-corresponding-source` (artifact ID `18429611788`). Its nested source archive is `Daily-Word-365-Corresponding-Source-b00fdf92cf26bdf96de65782a2573502084f0c6e.tar.gz`.
+
+Independent inspection of the downloaded artifact confirmed:
+- the outer artifact ZIP contains the tar.gz archive and its SHA-256 sidecar;
+- the sidecar hash matches the actual tar.gz bytes: `c298e22b0d01a8745ff210b95be0ef62e7777075ac8d41876de28dc58cff38ed`;
+- the tar.gz opens successfully and contains 251 entries;
+- the top-level `SOURCE-BUNDLE-README.txt` is present and identifies checked-out commit `b00fdf92cf26bdf96de65782a2573502084f0c6e`, PR source head `6330c189e1d92a1814f0da8fa5ac9b25476c70bf`, the four immutable external source commits, build instructions and third-party provenance paths.
+
+This verifies archive creation, compression, sidecar integrity and the bundle metadata for that earlier snapshot. It does **not** verify the latest PR #56 head `aea48d01499393bcf30a7fe02f5a073c3248a1f4`, nor does it prove a clean rebuild from the extracted archive. The subsequent push workflow run #962 (run ID `53209863409`) failed before creating a job (GitHub reports zero jobs); the PR reader-foundation run #687 passed but does not exercise the Android archive job.
+
+**Current status:** archive packaging has passed a preliminary CI-and-integrity check on the earlier snapshot. A successful Android workflow and a fresh archive for the latest PR head, followed by extracted-source build verification, are still required. Do not treat this preliminary archive as the final recipient source package.
