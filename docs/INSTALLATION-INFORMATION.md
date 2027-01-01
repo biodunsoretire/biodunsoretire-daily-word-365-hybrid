@@ -58,9 +58,10 @@ node scripts/generate-bsb-paragraph-map.mjs ./pwa-source/offline-library
 node scripts/verify-study-resource-sources.mjs ./pwa-webster-source ./pwa-isbe-archive-source ./pwa-isbe-headings-source
 npm test
 
-node scripts/verify-android-toolchain.mjs # after Capacitor generates android/
 npm run build
 node scripts/generate-npm-notices.mjs ./www
+mkdir -p www/third-party-licenses
+cp src/licenses/Apache-2.0.txt www/third-party-licenses/Apache-2.0.txt
 node scripts/copy-audited-translation-packs.mjs ./pwa-source/offline-library ./www/offline-library/bible
 node scripts/generate-resource-notices.mjs ./www/offline-library/bible ./www/offline-library
 
