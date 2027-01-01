@@ -72,7 +72,7 @@ test("the original 1915 ISBE archive and headword index load and cache", async (
   };
   try {
     const index = await getISBEIndex();
-    assert.equal(requestedDatabaseVersion, 3, "study resources must upgrade beyond the existing version 2 database");
+    assert.equal(requestedDatabaseVersion, 4, "study resources must use database version 4 for the ISBE archive/index cache migration");
     assert.ok(index.some(([normalised]) => normalised === "abraham"));
     const loaded = await getISBEArticles();
     assert.equal(loaded.length, 9001);
