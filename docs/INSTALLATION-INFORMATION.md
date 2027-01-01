@@ -140,8 +140,8 @@ For each approved public APK release, the same GitHub Release must contain all f
 
 1. `Daily-Word-365-Hybrid.apk` — the signed APK.
 2. `Daily-Word-365-Hybrid.apk.sha256` — SHA-256 checksum for that exact APK.
-3. `Corresponding-Source.tar.gz` — the commit-pinned Corresponding Source archive produced by the same workflow run and source commit as the APK.
-4. `Corresponding-Source.tar.gz.sha256` — SHA-256 checksum for that exact source archive.
+3. `Daily-Word-365-Corresponding-Source-[SOURCE COMMIT].tar.gz` — the commit-named Corresponding Source archive produced by the same workflow run and source commit as the APK.
+4. `Daily-Word-365-Corresponding-Source-[SOURCE COMMIT].tar.gz.sha256` — SHA-256 checksum for that exact source archive. The original archive filename is preserved in the GitHub Release so the sidecar verifies directly after download.
 
 The release workflow verifies both checksum sidecars before creating the release. It is gated so a permanent release can only be manually dispatched from the repository's `main` branch with an explicitly supplied version tag. Do not dispatch it until the compliance review is approved, the release commit is authorised, and the matching public APK/source offer has been approved.
 
