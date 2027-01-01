@@ -35,54 +35,67 @@ permissions:
 
 jobs:
   build-debug:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - name: Check out hybrid project
-        uses: actions/checkout@v4
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
 
       - name: Check out the PWA translation source for canonical paragraph metadata
-        uses: actions/checkout@v4
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
         with:
           repository: biodunsoretire/bible-study-app
           ref: cc2d01246d9f640b8a56f582da81537fe8ef954c
           path: pwa-source
 
       - name: Check out the immutable Webster 1828 source snapshot
-        uses: actions/checkout@v4
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
         with:
           repository: biodunsoretire/bible-study-app
           ref: 7d4d908571d6ca532dc3936dbf6ce9994ee11f31
           path: pwa-webster-source
 
       - name: Check out the immutable ISBE 1915 article archive
-        uses: actions/checkout@v4
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
         with:
           repository: biodunsoretire/bible-study-app
           ref: d3defc46503a1f9100df1a6e0b892e4cd9cb2e86
           path: pwa-isbe-archive-source
 
       - name: Check out the immutable ISBE 1915 headings index
-        uses: actions/checkout@v4
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
         with:
           repository: biodunsoretire/bible-study-app
           ref: 2aa6a46ebebaa14c194561340ae675fac3b835a4
           path: pwa-isbe-headings-source
 
       - name: Set up Node.js 24
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: 24
 
       - name: Set up Java 21
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@c5195efecf7bdfc987ee8bae7a71cb8b11521c00 # v4.7.1
         with:
           distribution: temurin
           java-version: '21'
 
       - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
+        uses: android-actions/setup-android@9fc6c4e9069bf8d3d10b2204b1fb8f6ef7065407 # v3.2.2
         with:
           packages: platform-tools
+
+      - name: Record runner and build tool versions
+        run: |
+          set -euo pipefail
+          echo "ImageOS=${ImageOS:-unknown}"
+          echo "ImageVersion=${ImageVersion:-unknown}"
+          cat /etc/os-release
+          uname -a
+          node --version
+          npm --version
+          java -version
+          sdkmanager --version
+          adb version
 
       - name: Install project dependencies
         run: npm ci --no-audit --no-fund
@@ -216,7 +229,7 @@ jobs:
           test -s "$RUNNER_TEMP/$ARCHIVE_NAME.sha256"
 
       - name: Upload recipient Corresponding Source archive
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: daily-word-365-corresponding-source
           path: |
@@ -226,7 +239,7 @@ jobs:
           retention-days: 90
 
       - name: Upload consistently signed hybrid APK
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: daily-word-365-hybrid-signed
           path: ${{ runner.temp }}/Daily-Word-365-Hybrid.apk
