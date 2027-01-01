@@ -68,3 +68,8 @@ The generator now emits a schema-version-3 resource manifest and extends `RESOUR
 - Obtain Nigerian intellectual-property counsel review before making final public legal claims.
 
 These remaining gates do not invalidate the completed resource clearances listed above. No merge, public release, APK publication or downloads-page change is authorised by this audit document.
+
+
+## Run #928 APK inspection
+
+The temporary signed CI APK from commit `e807c927c57ea048a6d9a6daf166913f19bcfb07` was extracted and inspected. APK SHA-256: `db94bd5abe7ece4e01826b54460f199dd45d7ab9968267ca55ea2c4a8aec9fd3`. The generated resource manifest inside the APK records Strong's SHA-256 `d5f3198ca3534580fb4898a3dba05d19e040ef0a16678e712fa34db18a526f79`; the extracted Strong's file matches exactly. The APK contains the generated npm third-party notices, Apache-2.0 and GPL-3.0 texts, the 17-edition Bible resource manifest and all five study-resource entries. This is a targeted asset identity check, not the final complete binary/source correspondence audit, and the artifact is not a public release.
