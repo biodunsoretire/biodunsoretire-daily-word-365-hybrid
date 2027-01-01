@@ -16,12 +16,30 @@ test("Matthew Henry entries map the whole paragraph range", () => {
   const sections = parseCommentaryChapter(sample, "matthew-henry", "GEN", 1);
   assert.equal(sections[0].id, "INTRO");
   assert.equal(sections[1].label, "Paragraph 1 (Starting at v. 2; through v. 6)");
-  assert.equal(sections[2].label, "Paragraph 2 (Starting at v. 7)");
+  assert.equal(sections[2].label, "Paragraph 2 (Starting at v. 7; through v. 31)");
   assert.equal(sections[1].startVerse, 2);
   assert.equal(sections[1].endVerse, 6);
   assert.equal(sections[2].startVerse, 7);
-  assert.equal(sections[2].endVerse, 7);
+  assert.equal(sections[2].endVerse, 31);
   assert.equal(sections[1].text, "The first commentary paragraph.");
+});
+
+test("Matthew Henry Ruth 2 final section covers verses 17-23", () => {
+  const ruth = {
+    chapter: {
+      content: [
+        { type:"verse", number:1, content:[{text:"The first section."}] },
+        { type:"verse", number:4, content:[{text:"The second section."}] },
+        { type:"verse", number:17, content:[{text:"Ruth finishes her day's work and reports to Naomi."}] }
+      ]
+    }
+  };
+  const sections = parseCommentaryChapter(ruth, "matthew-henry", "RUT", 2);
+  const finalSection = sections.at(-1);
+  assert.equal(finalSection.startVerse, 17);
+  assert.equal(finalSection.endVerse, 23);
+  assert.equal(finalSection.label, "Paragraph 3 (Starting at v. 17; through v. 23)");
+  assert.match(finalSection.text, /reports to Naomi/);
 });
 
 test("John Gill entries remain anchored to their own verses", () => {
@@ -40,7 +58,7 @@ test("commentary parser safely handles a missing chapter payload", () => {
 test("Matthew Henry paragraph ranges and John Gill verse anchors remain distinct", () => {
   const henry = parseCommentaryChapter(sample, "matthew-henry", "GEN", 1);
   const gill = parseCommentaryChapter(sample, "john-gill", "GEN", 1);
-  assert.deepEqual(henry.slice(1).map(row => [row.startVerse, row.endVerse]), [[2, 6], [7, 7]]);
+  assert.deepEqual(henry.slice(1).map(row => [row.startVerse, row.endVerse]), [[2, 6], [7, 31]]);
   assert.deepEqual(gill.slice(1).map(row => [row.startVerse, row.endVerse]), [[2, 2], [7, 7]]);
 });
 
