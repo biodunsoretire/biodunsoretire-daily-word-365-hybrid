@@ -235,3 +235,15 @@ The push-run artifacts were downloaded and inspected independently:
 - Extracted APK size 33,600,451 bytes; SHA-256 `c32ced687e4ba9868b396ff4832a896718da91d8b7feac94ffbc385bd335cb83`. The included APK sidecar matches exactly.
 
 The source and APK artifacts were produced by the same successful push workflow for the same commit. These remain temporary Actions artifacts (source expiry 1 April 2027; APK expiry 31 January 2027), not the permanent public source offer. The permanent release step was not dispatched, no version tag was created, and the public downloads page was not changed.
+
+## Runs #1018/#1019 — latest PR-head validation
+
+The latest PR #56 head `16da0403117f239df599e34ed0799da8480f8cca` passed both Android workflow triggers:
+
+- Android push run #1018 (ID `53216770208`): completed successfully; all 43 steps passed.
+- Android pull-request run #1019 (ID `53216774385`): completed successfully; all 43 steps passed.
+- Reader foundation run #715 (ID `53216774387`): completed successfully; all 13 steps passed.
+
+Both Android runs passed APK web-asset correspondence verification, signed APK build, recipient Corresponding Source archive assembly, clean Android rebuild from the extracted archive plus the four separately pinned external inputs, and uploads of both temporary artifacts. No step failed. The permanent GitHub Release step was skipped in both runs. These runs validate the latest documentation/source-offer workflow head; the independent byte-level artifact inspection and exact artifact hashes from run #1016 remain recorded above for that earlier code head. The temporary Actions artifacts are not a permanent public Corresponding Source offer.
+
+The workflow's release step remains gated by a manually supplied version tag, dispatch from `main`, and the separate `confirm_publication=true` input. No release tag or permanent GitHub Release has been created, and the public downloads page has not been changed. PR #56 remains open, draft and unmerged.
