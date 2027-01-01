@@ -5,6 +5,7 @@ on:
     branches:
       - release/v2.1.1-build606
       - licensing/gpl-3.0-or-later-v2.1.6
+      - feat/offline-gill-henry-packs
     paths:
       - 'package.json'
       - 'capacitor.config.ts'
@@ -18,13 +19,14 @@ on:
         description: "Optional version tag for a permanent signed APK release"
         required: false
         type: string
-        default: "v2.1.6"
+        default: ""
   push:
     branches:
       - release/v2.1.1-build606
       - fix/oycb-complete-offline-text
       - licensing/gpl-3.0-or-later-v2.1.6
       - feat/offline-gill-henry-packs
+      - fix/commentary-fallback-and-dictionary-ui
     paths:
       - 'package.json'
       - 'capacitor.config.ts'
@@ -47,7 +49,7 @@ jobs:
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           repository: biodunsoretire/bible-study-app
-          ref: 4db87d94c6e804b3bd44abea999eec711bd5b50b
+          ref: 7d4d908571d6ca532dc3936dbf6ce9994ee11f31
           path: pwa-source
 
       - name: Set up Node.js 24
@@ -72,14 +74,17 @@ jobs:
       - name: Generate BSB paragraph reference map from the audited PWA pack
         run: node scripts/generate-bsb-paragraph-map.mjs ./pwa-source/offline-library
 
-      - name: Generate documented Matthew Henry paragraph navigation from the PWA offline pack
+      - name: Restore the 15 API-omitted Matthew Henry chapters from original CCEL text
+        run: python scripts/supplement-henry-ccel.py ./pwa-source
+
+      - name: Generate complete Matthew Henry paragraph navigation from the supplemented PWA pack
         run: node scripts/generate-henry-paragraph-map.mjs ./pwa-source/offline-library
 
       - name: Validate the 365-day programme and reader foundations
         run: npm test
 
       - name: Check programme and reader JavaScript syntax
-        run: node --check scripts/generate-npm-notices.mjs && node --check scripts/generate-resource-notices.mjs && node --check src/resource-licences.js && node --check src/translation-service.mjs && node --check src/display-settings.js && node --check src/whats-new.mjs && node --check src/independent-bible-reader.js && node --check scripts/copy-audited-translation-packs.mjs && node --check scripts/copy-audited-commentary-packs.mjs && node --check src/navigation.js && node --check src/memory-verse.js && node --check src/programme-ui.js && node --check src/bible-reader.js && node --check src/rebuilt-bible-reader-ui.js && node --check src/deep-study-reader.js && node --check src/deep-study-resources.js && node --check src/deep-study-commentary.js && node --check src/ministry-tools.js && node --check src/strongs-lexicon-worker.js && node --check scripts/install-native-tts.mjs && node --check src/tts-control-centre.js && node --check src/data/deep-study-resources.test.mjs && node --check src/data/deep-study-commentary.test.mjs
+        run: python -m py_compile scripts/supplement-henry-ccel.py && node --check scripts/verify-commentary-assets.mjs && node --check scripts/generate-npm-notices.mjs && node --check scripts/generate-resource-notices.mjs && node --check src/resource-licences.js && node --check src/translation-service.mjs && node --check src/display-settings.js && node --check src/whats-new.mjs && node --check src/independent-bible-reader.js && node --check scripts/copy-audited-translation-packs.mjs && node --check scripts/copy-audited-commentary-packs.mjs && node --check src/navigation.js && node --check src/memory-verse.js && node --check src/programme-ui.js && node --check src/bible-reader.js && node --check src/rebuilt-bible-reader-ui.js && node --check src/deep-study-reader.js && node --check src/deep-study-resources.js && node --check src/deep-study-commentary.js && node --check src/ministry-tools.js && node --check src/strongs-lexicon-worker.js && node --check scripts/install-native-tts.mjs && node --check src/tts-control-centre.js && node --check src/data/deep-study-resources.test.mjs && node --check src/data/deep-study-commentary.test.mjs
 
       - name: Build web assets
         run: npm run build
@@ -149,6 +154,8 @@ jobs:
 
       - name: Synchronise Capacitor plugins and assets
         run: npx cap sync android
+      - name: Verify commentary packs are present in the synced Android assets
+        run: node scripts/verify-commentary-assets.mjs
 
       - name: Build debug APK
         working-directory: android

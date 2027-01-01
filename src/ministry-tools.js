@@ -95,10 +95,16 @@ function populateChapters(){
 fill(bookSelect,BOOKS,row=>row[1],row=>row[1]);
 window.DW365Selects?.refresh(bookSelect);
 populateChapters();
-bookSelect.addEventListener("change",()=>{populateChapters();setTimeout(()=>openMinistrySelect(chapterSelect),80);});
-chapterSelect.addEventListener("change",()=>{populateSections();setTimeout(()=>openMinistrySelect(sectionSelect),120);});
+const handleBookCascade=()=>{populateChapters();setTimeout(()=>openMinistrySelect(chapterSelect),80);};
+const handleChapterCascade=()=>{populateSections();setTimeout(()=>openMinistrySelect(sectionSelect),120);};
+const handleSectionSelection=()=>showCommentary();
+bookSelect.addEventListener("change",handleBookCascade);
+bookSelect.addEventListener("dw365:reselect",handleBookCascade);
+chapterSelect.addEventListener("change",handleChapterCascade);
+chapterSelect.addEventListener("dw365:reselect",handleChapterCascade);
 sourceSelect.addEventListener("change",()=>{populateChapters();setTimeout(()=>openMinistrySelect(bookSelect),80);});
-sectionSelect.addEventListener("change",showCommentary);
+sectionSelect.addEventListener("change",handleSectionSelection);
+sectionSelect.addEventListener("dw365:reselect",handleSectionSelection);
 commentaryHost.addEventListener("dw365:chapter-swipe",event=>{
  const delta=Number(event.detail?.delta)||0;
  if(!delta)return;
@@ -174,10 +180,16 @@ if(audioPlugin?.addListener)audioPlugin.addListener("state",state=>{
 
 function normalized(value){return String(value||"").toLocaleLowerCase().normalize("NFKC").replace(/[^\p{L}\p{N}]+/gu," ").trim();}
 function showDictionaryEntry(kind,key,entry){
- dictionaryEntry.replaceChildren();const title=document.createElement("h3");title.textContent=key;const body=document.createElement("div");body.className="ministry-entry";
+ dictionaryEntry.replaceChildren();
+ const header=document.createElement("div");header.className="deep-study-reference-head";
+ const title=document.createElement("h3");title.textContent=key;
+ const close=document.createElement("button");close.type="button";close.textContent="Close";close.setAttribute("aria-label","Close dictionary entry");
+ close.addEventListener("click",()=>{dictionaryEntry.replaceChildren();dictionaryQuery.focus();});
+ header.append(title,close);
+ const body=document.createElement("div");body.className="ministry-entry";
  if(kind==="webster"){const parsed=document.createElement("div");parsed.innerHTML=entry||"";body.textContent=parsed.textContent||"No definition text is available.";}
  else body.textContent=entry?.text||"No encyclopaedia article text is available.";
- dictionaryEntry.append(title,body);
+ dictionaryEntry.append(header,body);
 }
 $("ministry-dictionary-search").addEventListener("click",async()=>{
  const query=dictionaryQuery.value.trim();dictionaryResults.replaceChildren();dictionaryEntry.replaceChildren();

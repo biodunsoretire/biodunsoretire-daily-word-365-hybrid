@@ -1,6 +1,7 @@
 import { readdir, readFile, mkdir, writeFile } from "node:fs/promises";
 import { resolve, join } from "node:path";
 import { gunzipSync } from "node:zlib";
+import { BOOKS, getReaderVerseCount } from "../src/data/programme-365.mjs";
 
 const offlineRoot = resolve(process.argv[2] || "../pwa-source/offline-library");
 const sourceDir = join(offlineRoot, "commentaries", "matthew-henry");
@@ -19,7 +20,7 @@ if (files.length < 66) throw new Error("Expected the complete 66-book Matthew He
 const map = {};
 let chaptersScanned = 0, paragraphs = 0;
 
-for (const file of files.filter(name => name.toUpperCase() !== "SNG.JSON.GZ")) {
+for (const file of files) {
   const bookId = file.replace(/\.json\.gz$/i, "").toUpperCase();
   const bytes = await readFile(join(sourceDir, file));
   const pack = JSON.parse(gunzipSync(bytes).toString("utf8"));
@@ -27,7 +28,8 @@ for (const file of files.filter(name => name.toUpperCase() !== "SNG.JSON.GZ")) {
   for (const [chapterNumber, data] of Object.entries(pack || {})) {
     if (!/^\d+$/.test(chapterNumber)) continue;
     const chapter = data?.chapter;
-    if (!chapter) continue;
+    if (!chapter) throw new Error("Missing Matthew Henry chapter payload: " + bookId + " " + chapterNumber);
+    if (!Array.isArray(chapter.content)) throw new Error("Invalid Matthew Henry chapter content: " + bookId + " " + chapterNumber);
     const rows = [];
     if (extractText(chapter.introduction).trim()) {
       rows.push({ id: "INTRO", label: "Chapter Introduction / Overview", startVerse: null, endVerse: null });
@@ -38,7 +40,7 @@ for (const file of files.filter(name => name.toUpperCase() !== "SNG.JSON.GZ")) {
       .filter(item => item.text);
     entries.forEach((entry, index) => {
       const nextVerse = entries[index + 1]?.verse;
-      const endVerse = Number.isFinite(nextVerse) ? Math.max(entry.verse, nextVerse - 1) : entry.verse;
+      const endVerse = Number.isFinite(nextVerse) ? Math.max(entry.verse, nextVerse - 1) : getReaderVerseCount(bookId, Number(chapterNumber));
       rows.push({
         id: "V" + entry.verse + "_" + index,
         label: "Paragraph " + (index + 1) + " (Starting at v. " + entry.verse + (endVerse > entry.verse ? "; through v. " + endVerse : "") + ")",
@@ -52,7 +54,11 @@ for (const file of files.filter(name => name.toUpperCase() !== "SNG.JSON.GZ")) {
   }
   if (Object.keys(book).length) map[bookId] = book;
 }
-if (Object.keys(map).length < 60 || !paragraphs) throw new Error("Matthew Henry paragraph metadata is incomplete; found " + Object.keys(map).length + " books and " + paragraphs + " paragraphs.");
+if (Object.keys(map).length !== 66 || chaptersScanned !== 1189 || !paragraphs) throw new Error("Matthew Henry paragraph metadata is incomplete; found " + Object.keys(map).length + " books, " + chaptersScanned + " chapters and " + paragraphs + " paragraphs.");
+for (const book of BOOKS) {
+  const chapterIds = Object.keys(map[book[3]] || {}).map(Number).sort((a,b)=>a-b);
+  if (chapterIds.length !== Number(book[2]) || chapterIds.some((chapter,index)=>chapter!==index+1)) throw new Error("Matthew Henry paragraph map is incomplete for " + book[3] + ".");
+}
 await mkdir(resolve(output, ".."), { recursive: true });
 const payload = { schemaVersion: 1, source: "PWA offline Matthew Henry commentary pack", books: map };
 await writeFile(output, "export const HENRY_PARAGRAPH_MAP = " + JSON.stringify(payload) + ";\n");

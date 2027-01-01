@@ -36,6 +36,9 @@ if (screen && !screen.dataset.independentReaderMounted) {
   const bookLabel=el("label"), book=el("select",{"aria-label":"Book"});
   const chapterLabel=el("label"), chapter=el("select",{"aria-label":"Chapter"});
   const verseLabel=el("label"), verse=el("select",{"aria-label":"Verse"});
+  chapter.classList.add("dw365-select-grid");
+  verse.classList.add("dw365-select-grid");
+  book.classList.add("dw365-select-book");
   translationLabel.append(translation);bookLabel.append(book);chapterLabel.append(chapter);verseLabel.append(verse);
   nav.append(translationLabel,bookLabel,chapterLabel,verseLabel);
   const controls=el("div",{className:"independent-reader-controls"});
@@ -145,6 +148,7 @@ if (screen && !screen.dataset.independentReaderMounted) {
   const populateVerseOptions=count=>{
     const total=Math.max(1,Number(count)||1);
     verse.replaceChildren(...makeVerseOptions(total).map(number=>new Option(String(number),String(number))));
+    verse.disabled=false;
     state.verse=Math.min(Math.max(1,Number(state.verse)||1),total);
     verse.value=String(state.verse);
     window.DW365Selects?.refresh(verse);
@@ -678,18 +682,41 @@ if (screen && !screen.dataset.independentReaderMounted) {
     try{if(typeof select.showPicker==="function")select.showPicker();else select.focus();}
     catch{select.focus();}
   }
-  book.addEventListener("change",()=>{void openPassage(book.value,1,1);setTimeout(()=>openPicker(chapter),80);});
-  book.addEventListener("change",syncGospelPlaylist);
-
+  function handleBookSelection(){
+    const selected=book.value;
+    const row=state.availableBooks.find(item=>bookIdOf(item)===selected);
+    if(!row)return;
+    invalidateReaderAudio();
+    state.book=selected;
+    state.chapters=chaptersForBook(row);
+    state.chapter=state.chapters.includes(state.chapter)?state.chapter:(state.chapters[0]||1);
+    state.verse=1;
+    chapter.replaceChildren(...state.chapters.map(number=>new Option(String(number),String(number))));
+    chapter.value=String(state.chapter);
+    window.DW365Selects?.refresh(chapter);
+    verse.replaceChildren();
+    verse.disabled=true;
+    window.DW365Selects?.refresh(verse);
+    syncGospelPlaylist();
+    setStatus("Choose a chapter to continue.");
+    setTimeout(()=>openPicker(chapter),80);
+  }
+  book.addEventListener("change",handleBookSelection);
+  book.addEventListener("dw365:reselect",handleBookSelection);
   function handleChapterSelection(){
     const selected=Number(chapter.value);
     if(!selected)return;
-    void openPassage(state.book,selected,1);
-    setTimeout(()=>openPicker(verse),100);
+    invalidateReaderAudio();
+    state.chapter=selected;
+    state.verse=1;
+    const count=verseCountFor(state.book,selected);
+    populateVerseOptions(count);
+    setStatus("Choose a verse to open "+(bookRow()?.[1]||state.book)+" "+selected+".");
+    openPicker(verse);
   }
   function handleVerseSelection(){
     const selected=Number(verse.value);
-    if(selected>0)selectVerse(selected);
+    if(selected>0)void openPassage(state.book,state.chapter,selected);
   }
   chapter.addEventListener("change",handleChapterSelection);
   chapter.addEventListener("dw365:reselect",handleChapterSelection);

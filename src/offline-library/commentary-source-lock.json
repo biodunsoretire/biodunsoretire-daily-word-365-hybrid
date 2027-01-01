@@ -6,25 +6,56 @@
   "commentaries": {
     "john-gill": {
       "expectedApiSha256": "0e81a2501864d62b751403c475ab1e7392f1526eb4eebca09faeab3b36c1949c",
-      "packagedDirectoryTreeSha": "1e4592b7858fa53221d507b256a1562797b193c2",
+      "packagedDirectoryTreeSha": "7ac9060c0cf67314e98605e9674a21adf8262178",
       "verifiedLicenseUrl": "https://creativecommons.org/publicdomain/mark/1.0/",
       "observedTextDirection": "rtl",
       "metadataObservedAt": "2026-12-30T22:06:01Z",
       "metadataHoldReason": "The API catalogue reports RTL for an English commentary although its pinned content SHA-256 is unchanged; preserve only the previously verified packaged tree until upstream metadata is corrected.",
       "observedAt": "2026-12-30",
       "holdReason": "English commentary catalogue metadata reports textDirection=rtl; preserve the exact previously verified pack until the metadata is corrected.",
-      "verifiedSourceCommit": "4db87d94c6e804b3bd44abea999eec711bd5b50b"
+      "verifiedSourceCommit": "7d4d908571d6ca532dc3936dbf6ce9994ee11f31"
     },
     "matthew-henry": {
-      "expectedApiSha256": "dd7ed69db2c66469328b6b397f352ad9b8de7b693e33fd848ef2cfb57a97f967",
-      "packagedDirectoryTreeSha": "daebe21e75a37b0dda64c91aea8ef3f5fcc3768d",
+      "packagedDirectoryTreeSha": "2fa8cec5a536f4f5df3cbada8274283036f1c35f",
       "verifiedLicenseUrl": "https://creativecommons.org/publicdomain/mark/1.0/",
-      "changedUpstreamApiSha256": "e381a8dd7d2c9a2bd8d1c3b444a9cde2a8dd11b11c73b0e8c149c4c477c3ad28",
-      "changedUpstreamObservedAt": "2026-12-30T22:00:54Z",
-      "changedUpstreamTextDirection": "rtl",
-      "holdReason": "English commentary metadata changed unexpectedly; preserve previously verified pack until upstream revision is reviewed.",
-      "verifiedSourceCommit": "4db87d94c6e804b3bd44abea999eec711bd5b50b",
-      "verifiedPackSelection": "Pinned PWA source commit with SNG.json.gz excluded from the distributable package"
+      "verifiedSourceCommit": "7d4d908571d6ca532dc3936dbf6ce9994ee11f31",
+      "verifiedPackSelection": "Complete 66-book PWA source archive; 1,174 HelloAO API chapters plus 15 original CCEL chapters restored during the Hybrid build.",
+      "expectedBookCount": 66,
+      "expectedChapterCount": 1189,
+      "supplementalSource": {
+        "edition": "Matthew Henry, Commentary on the Whole Bible (1708), original unabridged CCEL transcription",
+        "sourceRoot": "https://ccel.org/ccel/henry/",
+        "sourceVolumes": [
+          "mhc2",
+          "mhc4",
+          "mhc5"
+        ],
+        "missingChapterCount": 15,
+        "chapterMap": {
+          "2SA": [
+            "mhc2/mhc2.iiSam.xxiv.html",
+            "mhc2/mhc2.iiSam.xxv.html"
+          ],
+          "JON": [
+            "mhc4/mhc4.Jonah.iii.html",
+            "mhc4/mhc4.Jonah.iv.html",
+            "mhc4/mhc4.Jonah.v.html"
+          ],
+          "MAT": [
+            "mhc5/mhc5.Matt.xx.html",
+            "mhc5/mhc5.Matt.xxi.html",
+            "mhc5/mhc5.Matt.xxii.html",
+            "mhc5/mhc5.Matt.xxiii.html",
+            "mhc5/mhc5.Matt.xxiv.html",
+            "mhc5/mhc5.Matt.xxv.html",
+            "mhc5/mhc5.Matt.xxvi.html",
+            "mhc5/mhc5.Matt.xxvii.html",
+            "mhc5/mhc5.Matt.xxviii.html",
+            "mhc5/mhc5.Matt.xxix.html"
+          ]
+        },
+        "requiredTotalChapters": 1189
+      }
     }
   }
 }

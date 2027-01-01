@@ -328,21 +328,53 @@ $("plan-reader-verses").addEventListener("dw365:chapter-swipe",event=>{
 $("plan-reader-play-once").addEventListener("click", () => playPlanReaderAudio(false));
 $("plan-reader-play-repeat").addEventListener("click", () => playPlanReaderAudio(true));
 
-$("plan-sticky-book").addEventListener("change",()=>{
+function cascadePlanBookSelection(){
  const book=$("plan-sticky-book").value;
+ const previousChapter=activePlanReference?.name===book?Number(activePlanReference.c):0;
  activePlanReference=null;activePlanVerses=[];
  populatePlanChapters(book);
- window.DW365Selects?.refresh($("plan-sticky-chapter"));
- setTimeout(()=>openPlanSelect($("plan-sticky-chapter")),80);
-});
-$("plan-sticky-chapter").addEventListener("change",()=>{
+ const chapter=$("plan-sticky-chapter");
+ if(previousChapter&&[...chapter.options].some(option=>Number(option.value)===previousChapter))chapter.value=String(previousChapter);
+ window.DW365Selects?.refresh(chapter);
+ setTimeout(()=>openPlanSelect(chapter),80);
+}
+$("plan-sticky-book").addEventListener("change",cascadePlanBookSelection);
+$("plan-sticky-book").addEventListener("dw365:reselect",cascadePlanBookSelection);
+function handlePlanChapterSelection(){
  const chapter=Number($("plan-sticky-chapter").value),book=$("plan-sticky-book").value;
- if(!chapter)return;
+ if(!chapter||!book)return;
+ const bookRow=BOOKS.find(row=>row[1]===book);
+ if(!bookRow)return;
  const sourceIndex=getDailyReading(planDay).findIndex(item=>item.name===book&&Number(item.c)===chapter);
- openPlanReference(book,chapter,0,sourceIndex);
- setTimeout(()=>openPlanSelect($("plan-sticky-verse")),120);
-});
-$("plan-sticky-verse").addEventListener("change",()=>{const value=$("plan-sticky-verse").value;if(value)selectPlanVerse(value);});
+ ++planReaderRequestToken;
+ activePlanIndex=sourceIndex;
+ activePlanReference={name:book,c:chapter};
+ activePlanVerses=[];
+ $("programme-dashboard").hidden=true;
+ $("plan-chapter-reader").hidden=false;
+ $("plan-reader-title").textContent=book+" "+chapter;
+ $("plan-reader-verses").replaceChildren();
+ $("plan-reader-status").textContent="Choose a verse to open the passage.";
+ $("plan-reader-prev").disabled=sourceIndex<1;
+ $("plan-reader-next").disabled=sourceIndex<0||sourceIndex>=getDailyReading(planDay).length-1;
+ const verseSelect=$("plan-sticky-verse");
+ verseSelect.replaceChildren();
+ const count=getReaderVerseCount(bookRow[3],chapter);
+ for(let n=1;n<=count;n++){const option=document.createElement("option");option.value=String(n);option.textContent=String(n);verseSelect.append(option);}
+ verseSelect.disabled=count<1;
+ window.DW365Selects?.refresh(verseSelect);
+ openPlanSelect(verseSelect);
+}
+$("plan-sticky-chapter").addEventListener("change",handlePlanChapterSelection);
+$("plan-sticky-chapter").addEventListener("dw365:reselect",handlePlanChapterSelection);
+function handlePlanVerseSelection(){
+ const value=Number($("plan-sticky-verse").value);
+ const reference=activePlanReference,sourceIndex=activePlanIndex;
+ window.DW365Selects?.close($("plan-sticky-verse"));
+ if(value&&reference)void openPlanReference(reference.name,reference.c,value,sourceIndex);
+}
+$("plan-sticky-verse").addEventListener("change",handlePlanVerseSelection);
+$("plan-sticky-verse").addEventListener("dw365:reselect",handlePlanVerseSelection);
 if(planAudioPlugin?.addListener)planAudioPlugin.addListener("state",state=>{
  if(state?.context!=="reading-plan")return;
  if(state.label&&activePlanReference){

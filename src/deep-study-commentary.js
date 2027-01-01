@@ -1,7 +1,8 @@
-import { BOOKS } from "./data/programme-365.mjs";
+import { BOOKS, getReaderVerseCount } from "./data/programme-365.mjs";
 
 const DB_NAME = "dw365-hybrid-study-resources";
-const DB_VERSION = 2;
+// Keep in lockstep with deep-study-resources.js; both modules share this IndexedDB database.
+const DB_VERSION = 4;
 const STORE = "resources";
 let dbPromise;
 const chapterCache = new Map();
@@ -48,8 +49,8 @@ function extractText(value) {
   return "";
 }
 async function loadBundledCommentaryChapter(slug, usfm, chapter) {
-  const url = "./offline-library/commentaries/" + slug + "/" + usfm + ".json.gz";
-  const response = await fetch(url, { cache: "force-cache" });
+  const url = new URL("./offline-library/commentaries/" + slug + "/" + usfm + ".json.gz", document.baseURI);
+  const response = await fetch(url.href, { cache: "no-cache" });
   if (!response.ok) {
     if (response.status === 404) return null;
     throw new Error("Verified offline commentary could not be loaded (" + response.status + ").");
@@ -61,6 +62,26 @@ async function loadBundledCommentaryChapter(slug, usfm, chapter) {
   const payload = await new Response(stream).json();
   return payload?.[String(chapter)] || null;
 }
+export async function loadOnlineCommentaryChapter(slug, usfm, chapter) {
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 8000);
+  try {
+    const url = "https://bible.helloao.org/api/c/" +
+      encodeURIComponent(slug) + "/" + encodeURIComponent(usfm) + "/" + encodeURIComponent(chapter) + ".json";
+    const response = await fetch(url, { cache: "no-store", signal: controller.signal });
+    if (response.status === 404) return null;
+    if (!response.ok) throw new Error("Commentary source returned HTTP " + response.status + ".");
+    const payload = await response.json();
+    if (!payload?.chapter) throw new Error("The online commentary response did not contain a chapter.");
+    return payload;
+  } catch (error) {
+    if (error?.name === "AbortError") throw new Error("The online commentary request timed out. Check your connection and try again.");
+    throw error;
+  } finally {
+    clearTimeout(timeout);
+  }
+}
+
 export function splitCommentaryForTts(value, maxChars = 2400) {
   const text = String(value ?? "").replace(/\\s+/gu, " ").trim();
   if (!text) return [];
@@ -118,7 +139,9 @@ export function parseCommentaryChapter(data, slug, usfm, chapter) {
   let paragraphNumber = 1;
   entries.forEach((entry, index) => {
     const next = entries[index + 1]?.verse;
-    const endVerse = isHenry && Number.isFinite(next) ? Math.max(entry.verse, next - 1) : entry.verse;
+    const endVerse = isHenry
+      ? (Number.isFinite(next) ? Math.max(entry.verse, next - 1) : getReaderVerseCount(usfm, chapter))
+      : entry.verse;
     sections.push({
       id:"V" + entry.verse + "_" + index,
       label:isHenry
@@ -137,16 +160,25 @@ export async function getCommentaryChapter(bookName, chapter, slug) {
   if (!["matthew-henry","john-gill"].includes(slug)) throw new Error("Unknown commentary source.");
   const chapterNumber = Number(chapter);
   if (!Number.isInteger(chapterNumber) || chapterNumber < 1 || chapterNumber > book[2]) throw new Error("Invalid commentary chapter.");
-  const cacheKey = "commentary-v3:" + slug + ":" + book[3] + ":" + chapterNumber;
+  // v5 recalculates terminal Matthew Henry paragraph ranges through the final chapter verse.
+  const cacheKey = "commentary-v5:" + slug + ":" + book[3] + ":" + chapterNumber;
   if (chapterCache.has(cacheKey)) return chapterCache.get(cacheKey);
   const saved = await read(cacheKey);
   if (Array.isArray(saved)) {
     chapterCache.set(cacheKey, saved);
     return saved;
   }
-  const data = await loadBundledCommentaryChapter(slug, book[3], chapterNumber);
-  if (!data) throw new Error("This chapter is not included in the verified offline " + slug + " commentary pack.");
+  let data = await loadBundledCommentaryChapter(slug, book[3], chapterNumber);
+  let source = "bundled offline pack";
+  if (!data) {
+    source = "online verified commentary source";
+    data = await loadOnlineCommentaryChapter(slug, book[3], chapterNumber);
+  }
+  if (!data) {
+    throw new Error("This chapter is not present in the bundled " + slug + " pack or the online commentary source.");
+  }
   const sections = parseCommentaryChapter(data, slug, book[3], chapterNumber);
+  if (!sections.length) throw new Error("The " + source + " returned no readable commentary sections for this chapter.");
   await write(cacheKey, sections);
   chapterCache.set(cacheKey, sections);
   return sections;
