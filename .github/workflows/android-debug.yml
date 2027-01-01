@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       release_tag:
-        description: "Optional version tag to publish this signed APK as a permanent GitHub Release (for example v2.1.0)"
+        description: "After approval, publish the signed APK, commit-named Corresponding Source archive and both SHA-256 files as a permanent GitHub Release (dispatch from main only)"
         required: false
         type: string
         default: ""
@@ -305,8 +305,8 @@ jobs:
           gh release create "$RELEASE_TAG" \
             "$RUNNER_TEMP/Daily-Word-365-Hybrid.apk#Daily-Word-365-Hybrid.apk" \
             "$RUNNER_TEMP/Daily-Word-365-Hybrid.apk.sha256#Daily-Word-365-Hybrid.apk.sha256" \
-            "$SOURCE_ARCHIVE#Corresponding-Source.tar.gz" \
-            "$SOURCE_ARCHIVE.sha256#Corresponding-Source.tar.gz.sha256" \
+            "$SOURCE_ARCHIVE" \
+            "$SOURCE_ARCHIVE.sha256" \
             --repo "$GITHUB_REPOSITORY" \
             --target "$GITHUB_SHA" \
             --title "Daily Word 365 Android $RELEASE_TAG" \
