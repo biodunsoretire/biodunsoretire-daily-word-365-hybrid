@@ -57,8 +57,6 @@ git -C pwa-isbe-headings-source checkout 2aa6a46ebebaa14c194561340ae675fac3b835a
 node scripts/generate-bsb-paragraph-map.mjs ./pwa-source/offline-library
 node scripts/verify-study-resource-sources.mjs ./pwa-webster-source ./pwa-isbe-archive-source ./pwa-isbe-headings-source
 npm test
-
-npm test
 npm run build
 node scripts/generate-npm-notices.mjs ./www
 mkdir -p www/third-party-licenses
