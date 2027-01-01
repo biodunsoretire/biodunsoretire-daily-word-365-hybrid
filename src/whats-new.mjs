@@ -71,10 +71,12 @@ import { shouldShowWhatsNew, WHATS_NEW_STORAGE_KEY } from "./data/whats-new-stat
 
     try {
       const info = await appPlugin.getInfo();
-      installedVersion = String(info?.version || "").trim();
+      const version = String(info?.version || "").trim();
       const build = String(info?.build || "").trim();
-      const display = installedVersion
-        ? "Version " + installedVersion + (build ? " · Build " + build : "")
+      // Include a release-note revision so a corrected package with the same Android version/build can show its welcome notice once.
+      installedVersion = [version, build, "release-notes-r2"].filter(Boolean).join("-");
+      const display = version
+        ? "Version " + version + (build ? " · Build " + build : "")
         : "Version information is unavailable.";
 
       if (versionLabel) versionLabel.textContent = display;
