@@ -215,3 +215,23 @@ The source artifact (ID `18432226152`) and signed APK artifact (ID `18431717834`
 - Extracted APK: 33,600,451 bytes; SHA-256 `563809eed22264bc958ee2553659d2b3a429f8804a3cf262b801ef3f8595d25e`.
 
 Both GitHub artifacts are temporary (source expires 1 April 2027; APK expires 31 January 2027). They are not a permanent source offer or public release. The successful clean archive rebuild and independent archive verification confirm the current documentation head, but durable release assets and downloads-page links must still be established before any public GPL-labelled APK distribution.
+
+
+## Run #1016 — final source-offer workflow validation and independent artifact verification
+
+The final source-offer workflow changes were validated on commit `e82ef2a99c303c11e339ff88e4ed891854b98951`.
+
+- Android push run #1016 (ID `53216160560`): completed successfully, all 43 steps passed.
+- Android pull-request run #1017 (ID `53216166139`): completed successfully, all 43 steps passed.
+- Reader foundation run #714 (ID `53216166140`): completed successfully, all 13 steps passed.
+- Both Android runs completed the APK build/signing, Corresponding Source assembly, clean Android rebuild from the extracted source archive, and artifact uploads. No permanent release was created.
+
+The push-run artifacts were downloaded and inspected independently:
+
+- Source artifact ID `18431903667`, ZIP size 3,111,765 bytes, GitHub digest `sha256:1fe223e054ea90cc3342efecdf3ed4e62cd15e1eccb2de6b7b2a0674c7680d8a`.
+- Nested commit-named source tar.gz size 3,110,201 bytes; SHA-256 `e5e4ba6237c9636329777b05c80fce222367ebbee7026f8790f591f341b75145`. The included sidecar matches exactly. The archive opens and contains 253 entries.
+- The archive README identifies exact commit and PR head `e82ef2a99c303c11e339ff88e4ed891854b98951`, all four immutable external input commits, build and notice locations, and the exclusion of private signing keys, passwords and CI secrets.
+- Signed APK artifact ID `18432387230`, ZIP size 32,949,515 bytes, GitHub digest `sha256:10ba1e22992de61c2825313e2bd777d96c59aae975c75260ae636663741496c7`.
+- Extracted APK size 33,600,451 bytes; SHA-256 `c32ced687e4ba9868b396ff4832a896718da91d8b7feac94ffbc385bd335cb83`. The included APK sidecar matches exactly.
+
+The source and APK artifacts were produced by the same successful push workflow for the same commit. These remain temporary Actions artifacts (source expiry 1 April 2027; APK expiry 31 January 2027), not the permanent public source offer. The permanent release step was not dispatched, no version tag was created, and the public downloads page was not changed.
