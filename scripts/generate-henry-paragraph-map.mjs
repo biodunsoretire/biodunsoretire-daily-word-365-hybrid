@@ -1,7 +1,7 @@
 import { readdir, readFile, mkdir, writeFile } from "node:fs/promises";
 import { resolve, join } from "node:path";
 import { gunzipSync } from "node:zlib";
-import { BOOKS } from "../src/data/programme-365.mjs";
+import { BOOKS, getReaderVerseCount } from "../src/data/programme-365.mjs";
 
 const offlineRoot = resolve(process.argv[2] || "../pwa-source/offline-library");
 const sourceDir = join(offlineRoot, "commentaries", "matthew-henry");
@@ -40,7 +40,7 @@ for (const file of files) {
       .filter(item => item.text);
     entries.forEach((entry, index) => {
       const nextVerse = entries[index + 1]?.verse;
-      const endVerse = Number.isFinite(nextVerse) ? Math.max(entry.verse, nextVerse - 1) : entry.verse;
+      const endVerse = Number.isFinite(nextVerse) ? Math.max(entry.verse, nextVerse - 1) : getReaderVerseCount(bookId, Number(chapterNumber));
       rows.push({
         id: "V" + entry.verse + "_" + index,
         label: "Paragraph " + (index + 1) + " (Starting at v. " + entry.verse + (endVerse > entry.verse ? "; through v. " + endVerse : "") + ")",
