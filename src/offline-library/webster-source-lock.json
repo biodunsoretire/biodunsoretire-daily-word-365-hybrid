@@ -9,59 +9,59 @@
     "expectedFileCount": 14,
     "files": [
       {
-        "path": "webster1828-01.csv",
+        "path": "dictionaries/webster1828-01.csv",
         "gitBlobSha": "a847a4b7fc006703353b91524ddd85dc497ca58e"
       },
       {
-        "path": "webster1828-02.csv",
+        "path": "dictionaries/webster1828-02.csv",
         "gitBlobSha": "6e465c0524ab6129fe21ec6808ae5de8c46a39d4"
       },
       {
-        "path": "webster1828-03.csv",
+        "path": "dictionaries/webster1828-03.csv",
         "gitBlobSha": "5de9b6525dc54620928ceae484a5c98b227193ce"
       },
       {
-        "path": "webster1828-04.csv",
+        "path": "dictionaries/webster1828-04.csv",
         "gitBlobSha": "f068345c42f531b25c974f4a63c925e987da4c80"
       },
       {
-        "path": "webster1828-05.csv",
+        "path": "dictionaries/webster1828-05.csv",
         "gitBlobSha": "93505a5b89d5700b837a7962f87633d167759975"
       },
       {
-        "path": "webster1828-06.csv",
+        "path": "dictionaries/webster1828-06.csv",
         "gitBlobSha": "8e259c07bc604746629aa1ad3d404d693b48d1cc"
       },
       {
-        "path": "webster1828-07.csv",
+        "path": "dictionaries/webster1828-07.csv",
         "gitBlobSha": "900cad7f2785cc1b30e6b8fee54b1e318548defd"
       },
       {
-        "path": "webster1828-08.csv",
+        "path": "dictionaries/webster1828-08.csv",
         "gitBlobSha": "4eccaa90990c54e7147053625111292f83d268f3"
       },
       {
-        "path": "webster1828-09.csv",
+        "path": "dictionaries/webster1828-09.csv",
         "gitBlobSha": "bc86fb81aec5a483963ec82b05cc11961b2ad718"
       },
       {
-        "path": "webster1828-10.csv",
+        "path": "dictionaries/webster1828-10.csv",
         "gitBlobSha": "2f4ed1b0234845fc259a65ec0e5ad617d38b3639"
       },
       {
-        "path": "webster1828-11.csv",
+        "path": "dictionaries/webster1828-11.csv",
         "gitBlobSha": "e98582e4e2089b4432a30c913cd102a0a69de0cd"
       },
       {
-        "path": "webster1828-12.csv",
+        "path": "dictionaries/webster1828-12.csv",
         "gitBlobSha": "12b0edbb3e96a375bde522ab1e086c1ef8851663"
       },
       {
-        "path": "webster1828-13.csv",
+        "path": "dictionaries/webster1828-13.csv",
         "gitBlobSha": "2d2f70439c479cb9850dfdcbc73ea73ab9182bf1"
       },
       {
-        "path": "webster1828-14.csv",
+        "path": "dictionaries/webster1828-14.csv",
         "gitBlobSha": "c09349eb4e488cfdac0e05c8951d28770e979cb2"
       }
     ]
