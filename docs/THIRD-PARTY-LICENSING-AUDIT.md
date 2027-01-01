@@ -73,3 +73,8 @@ These remaining gates do not invalidate the completed resource clearances listed
 ## Run #928 APK inspection
 
 The temporary signed CI APK from commit `e807c927c57ea048a6d9a6daf166913f19bcfb07` was extracted and inspected. APK SHA-256: `db94bd5abe7ece4e01826b54460f199dd45d7ab9968267ca55ea2c4a8aec9fd3`. The generated resource manifest inside the APK records Strong's SHA-256 `d5f3198ca3534580fb4898a3dba05d19e040ef0a16678e712fa34db18a526f79`; the extracted Strong's file matches exactly. The APK contains the generated npm third-party notices, Apache-2.0 and GPL-3.0 texts, the 17-edition Bible resource manifest and all five study-resource entries. This is a targeted asset identity check, not the final complete binary/source correspondence audit, and the artifact is not a public release.
+
+
+## Media asset inventory carried forward
+
+A targeted inspection of the run #928 APK is recorded in `docs/MEDIA-ASSET-INVENTORY.md`. No font or recorded-audio files were found in that APK. Native launcher and splash graphics are present; they visually show a blue abstract template mark rather than the DW365 Bible identity. The prior repository audit's source icons (`src/icon.svg`, `src/icon-192.png`, `src/icon-512.png`) still have an unresolved origin/creator record and were not used for the run #928 native launcher assets. The generated native mark must be traced to the exact Capacitor template/licence, and the DW365 source icons must not be represented as original owner artwork until their provenance is confirmed. This is a genuine separate media-provenance gate, not a reopening of the cleared Bible/commentary/dictionary resources.
