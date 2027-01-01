@@ -8,6 +8,11 @@ on:
         required: false
         type: string
         default: ""
+      confirm_publication:
+        description: "I explicitly approve public publication of this APK and its matching Corresponding Source"
+        required: true
+        type: boolean
+        default: false
   pull_request:
     branches: [main]
     paths:
@@ -270,8 +275,13 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           RELEASE_TAG: ${{ inputs.release_tag }}
+          CONFIRM_PUBLICATION: ${{ inputs.confirm_publication }}
         run: |
           set -euo pipefail
+          if [[ "$CONFIRM_PUBLICATION" != "true" ]]; then
+            echo "::error::Public publication requires the explicit confirm_publication checkbox."
+            exit 1
+          fi
           if [[ "$GITHUB_REF" != "refs/heads/main" ]]; then
             echo "::error::Permanent releases may only be created by manually dispatching this workflow from main after approval."
             exit 1
