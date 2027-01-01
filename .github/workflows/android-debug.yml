@@ -155,6 +155,9 @@ jobs:
         working-directory: android
         run: ./gradlew assembleDebug --stacktrace
 
+      - name: Verify all generated web assets match APK bytes
+        run: python3 scripts/verify-apk-web-assets.py android/app/build/outputs/apk/debug/app-debug.apk
+
       - name: Sign APK with persistent hybrid signing key
         env:
           ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
