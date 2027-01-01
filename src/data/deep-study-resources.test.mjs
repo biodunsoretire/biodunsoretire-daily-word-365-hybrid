@@ -41,7 +41,7 @@ test("runtime Webster and ISBE URLs are pinned to the previously verified immuta
   const webster = JSON.parse(await readFile(new URL("../offline-library/webster-source-lock.json", import.meta.url), "utf8"));
   assert.equal(webster.source.commit, "7d4d908571d6ca532dc3936dbf6ce9994ee11f31");
   assert.equal(webster.source.files.length, 14);
-  assert.ok(webster.source.files.every(file => /^[a-f0-9]{40}$/.test(file.gitBlobSha)));
+  assert.ok(webster.source.files.every(file => file.path.startsWith("dictionaries/") && /^[a-f0-9]{40}$/.test(file.gitBlobSha)));
   const isbe = JSON.parse(await readFile(new URL("../offline-library/isbe-source-lock.json", import.meta.url), "utf8"));
   assert.equal(isbe.digitalSource.articles.gitBlobSha, "2f57fbe7944b79c0d24569659fcb41688e799263");
   assert.equal(isbe.digitalSource.headings.gitBlobSha, "2f761b82a4bfeb59f08df4de55e63308eef20bf7");
