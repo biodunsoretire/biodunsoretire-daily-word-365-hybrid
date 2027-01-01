@@ -280,6 +280,10 @@ jobs:
             echo "::error::Release tag must use the format vMAJOR.MINOR.PATCH (for example v2.1.8)."
             exit 1
           fi
+          if git ls-remote --tags origin "refs/tags/$RELEASE_TAG" | grep -q .; then
+            echo "::error::The requested release tag already exists; refusing to move or reuse it."
+            exit 1
+          fi
           SOURCE_ARCHIVE="$(find "$RUNNER_TEMP" -maxdepth 1 -type f -name 'Daily-Word-365-Corresponding-Source-*.tar.gz' -print -quit)"
           test -n "$SOURCE_ARCHIVE"
           test -s "$SOURCE_ARCHIVE"
@@ -288,6 +292,15 @@ jobs:
           test -s "$RUNNER_TEMP/Daily-Word-365-Hybrid.apk.sha256"
           (cd "$RUNNER_TEMP" && sha256sum -c "$(basename "$SOURCE_ARCHIVE").sha256")
           (cd "$RUNNER_TEMP" && sha256sum -c "Daily-Word-365-Hybrid.apk.sha256")
+          cat > "$RUNNER_TEMP/release-notes.md" <<EOF
+          Daily Word 365 Android $RELEASE_TAG.
+
+          This release includes the signed APK and the matching Corresponding Source archive for commit $GITHUB_SHA, plus SHA-256 checksum files for both downloads. The Corresponding Source archive is provided at no charge alongside the APK.
+
+          Original Daily Word 365 software is offered under GNU GPL-3.0-or-later. Third-party Bible editions, study resources, libraries, artwork, fonts and API content retain their own licences; see the bundled notices and source documentation.
+
+          Recipients may build and sign modified versions with their own Android signing key. The official private signing key is not distributed.
+          EOF
           gh release create "$RELEASE_TAG" \
             "$RUNNER_TEMP/Daily-Word-365-Hybrid.apk#Daily-Word-365-Hybrid.apk" \
             "$RUNNER_TEMP/Daily-Word-365-Hybrid.apk.sha256#Daily-Word-365-Hybrid.apk.sha256" \
@@ -296,4 +309,4 @@ jobs:
             --repo "$GITHUB_REPOSITORY" \
             --target "$GITHUB_SHA" \
             --title "Daily Word 365 Android $RELEASE_TAG" \
-            --notes "Daily Word 365 Android $RELEASE_TAG.\n\nThis release includes the signed APK and the matching Corresponding Source archive for commit $GITHUB_SHA, plus SHA-256 checksum files for both downloads. The Corresponding Source archive is provided at no charge alongside the APK. Original DW365 software is offered under GNU GPL-3.0-or-later; third-party Bible editions, study resources, libraries, artwork, fonts and API content retain their own licences. See the bundled notices and source documentation. Recipients may build and sign modified versions with their own Android signing key; the official private signing key is not distributed."
+            --notes-file "$RUNNER_TEMP/release-notes.md"
