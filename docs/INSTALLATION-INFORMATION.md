@@ -8,7 +8,7 @@
 
 The tagged repository source is the starting point for identifying the source corresponding to Build 612. The final source package must be checked against the exact binary and must include all project-authored source, configuration, scripts and build instructions needed to generate, install and run the covered work.
 
-The Android CI workflow also checks out the separate `biodunsoretire/bible-study-app` repository as a build-time source for paragraph metadata and translation resources. Those materials are not automatically covered by the Daily Word 365 software licence; their individual rights, permissions and corresponding source obligations must be assessed separately.
+The Android CI workflow also checks out the separate `biodunsoretire/bible-study-app` repository as a build-time source for paragraph metadata and translation resources. For this compliance branch, that external input is pinned to commit `cc2d01246d9f640b8a56f582da81537fe8ef954c` rather than the moving `main` branch, so subsequent builds use a fixed PWA source revision. The prior Build #902 run completed before this pin was added and therefore remains evidence of a successful build, not proof of an immutable external-input record. Those materials are not automatically covered by the Daily Word 365 software licence; their individual rights, permissions and corresponding source obligations must be assessed separately.
 
 ## Build environment currently declared by CI
 
