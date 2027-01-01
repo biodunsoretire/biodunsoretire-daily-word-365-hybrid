@@ -19,7 +19,7 @@ on:
         description: "Optional version tag for a permanent signed APK release"
         required: false
         type: string
-        default: "v2.1.6"
+        default: ""
   push:
     branches:
       - release/v2.1.1-build606
