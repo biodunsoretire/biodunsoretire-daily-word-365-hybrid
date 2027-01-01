@@ -61,7 +61,7 @@ npm run build
 node scripts/generate-npm-notices.mjs ./www
 mkdir -p www/third-party-licenses
 cp src/licenses/Apache-2.0.txt www/third-party-licenses/Apache-2.0.txt
-printf '\\n## Android runtime dependency notice\\n\\nThe previously completed PR #54 Android dependency audit recorded 122 of 123 runtime Maven coordinates as Apache License 2.0; the remaining com.google.guava:listenablefuture:1.0 POM omitted a licence declaration but the upstream Guava project is Apache-2.0 licensed. The full Apache-2.0 text is included at third-party-licenses/Apache-2.0.txt. This carried-forward inventory is not a substitute for reviewing the exact current APK runtime graph.\\n' >> www/THIRD-PARTY-NOTICES.md
+printf '\n## Android runtime dependency notice\n\nThe previously completed PR #54 Android dependency audit recorded 122 of 123 runtime Maven coordinates as Apache License 2.0; the remaining com.google.guava:listenablefuture:1.0 POM omitted a licence declaration but the upstream Guava project is Apache-2.0 licensed. The full Apache-2.0 text is included at third-party-licenses/Apache-2.0.txt. This carried-forward inventory is not a substitute for reviewing the exact current APK runtime graph.\n' >> www/THIRD-PARTY-NOTICES.md
 test -s www/licenses/GPL-3.0.txt
 cmp LICENSE www/licenses/GPL-3.0.txt
 node scripts/copy-audited-translation-packs.mjs ./pwa-source/offline-library ./www/offline-library/bible
