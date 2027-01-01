@@ -36,3 +36,12 @@ The existing Daily Word 365 app remains available as a separate product. This pr
 5. Run side-by-side installation, lifecycle, offline, reminder, audio and release-signing tests.
 
 No existing-app migration is planned. The two editions remain independently installable and maintainable.
+
+
+## Software licensing proposal
+
+The intended licence for original Daily Word 365 Hybrid software authored by Abiodun Soretire is **GNU General Public License version 3 or (at your option) any later version (GPL-3.0-or-later)**. The `LICENSE` file contains the complete GPL version 3 text; this paragraph records the intended “or later” grant for eligible original project code.
+
+This proposed grant does not relicense Bible translations, commentaries, dictionaries, lexicons, datasets, fonts, artwork, frameworks, libraries, APIs or other third-party materials. Their individual copyright owners and licence terms remain applicable. See `COPYRIGHT.md`, `TRADEMARKS.md` and `docs/THIRD-PARTY-LICENSING-AUDIT.md`.
+
+**Compliance status:** this is a licensing proposal under review, not a declaration that all repository contents are owned by one person or that the current APK is ready for GPL distribution. The authorship/contributor register, complete Corresponding Source package, Android installation information and final legal review remain required before any GPL-labelled public binary is distributed.
