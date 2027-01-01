@@ -1,4 +1,4 @@
-import { BOOKS } from "./data/programme-365.mjs";
+import { BOOKS, getReaderVerseCount } from "./data/programme-365.mjs";
 
 const DB_NAME = "dw365-hybrid-study-resources";
 // Keep in lockstep with deep-study-resources.js; both modules share this IndexedDB database.
@@ -139,7 +139,9 @@ export function parseCommentaryChapter(data, slug, usfm, chapter) {
   let paragraphNumber = 1;
   entries.forEach((entry, index) => {
     const next = entries[index + 1]?.verse;
-    const endVerse = isHenry && Number.isFinite(next) ? Math.max(entry.verse, next - 1) : entry.verse;
+    const endVerse = isHenry
+      ? (Number.isFinite(next) ? Math.max(entry.verse, next - 1) : getReaderVerseCount(usfm, chapter))
+      : entry.verse;
     sections.push({
       id:"V" + entry.verse + "_" + index,
       label:isHenry
