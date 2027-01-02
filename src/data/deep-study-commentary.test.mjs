@@ -159,7 +159,8 @@ test("fresh-install airplane-mode loading reads uncached chapters from both bund
         }
       }
     };
-    return new Response(gzipSync(Buffer.from(JSON.stringify(chapterPack))));
+    const jsonBytes = Buffer.from(JSON.stringify(chapterPack));
+    return new Response(address.includes("/john-gill/") ? jsonBytes : gzipSync(jsonBytes));
   };
   try {
     for (const slug of ["matthew-henry", "john-gill"]) {
