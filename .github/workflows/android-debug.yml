@@ -272,7 +272,18 @@ jobs:
           echo "Downloaded Build #897 APK SHA-256: $BASELINE_SHA"
           test "$BASELINE_SHA" = "5aa7dd4a8b6fc222f4867d2d32adb3d1e246392e1053e8864203f6abbab1f16c"
           BUILD_TOOLS="$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -n 1)"
-          BASELINE_SIG="$(unzip -Z1 "$BASELINE_APK" | grep -E '^META-INF/[^/]+\\.RSA
+          BASELINE_SIG="$(unzip -Z1 "$BASELINE_APK" | grep -E '^META-INF/[^/]+[.]RSA$' | head -n 1)"
+          CANDIDATE_SIG="$(unzip -Z1 "$RUNNER_TEMP/Daily-Word-365-Hybrid.apk" | grep -E '^META-INF/[^/]+[.]RSA$' | head -n 1)"
+          test -n "$BASELINE_SIG"
+          test -n "$CANDIDATE_SIG"
+          unzip -p "$BASELINE_APK" "$BASELINE_SIG" > "$RUNNER_TEMP/build897-signature.rsa"
+          unzip -p "$RUNNER_TEMP/Daily-Word-365-Hybrid.apk" "$CANDIDATE_SIG" > "$RUNNER_TEMP/candidate-signature.rsa"
+          BASELINE_CERT="$(keytool -printcert -file "$RUNNER_TEMP/build897-signature.rsa" | awk -F': ' '/SHA256:/ {print $2}')"
+          CANDIDATE_CERT="$(keytool -printcert -file "$RUNNER_TEMP/candidate-signature.rsa" | awk -F': ' '/SHA256:/ {print $2}')"
+          echo "Public Build #897 signing certificate SHA-256: $BASELINE_CERT"
+          echo "Candidate signing certificate SHA-256: $CANDIDATE_CERT"
+          test -n "$BASELINE_CERT"
+          test "$BASELINE_CERT" = "$CANDIDATE_CERT"
           echo "Public Build #897 and candidate use the same signing certificate: $BASELINE_CERT"
           echo no | "$ANDROID_HOME/cmdline-tools/latest/bin/avdmanager" create avd \
             -n dw365-build897-update-test \
