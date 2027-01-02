@@ -49,7 +49,7 @@ function extractText(value) {
   return "";
 }
 export async function loadBundledCommentaryChapter(slug, usfm, chapter) {
-  const url = new URL("./offline-library/commentaries/" + slug + "/" + usfm + ".json.gz", document.baseURI);
+  const url = new URL("./offline-library/commentaries/" + slug + "/" + usfm + ".json", document.baseURI);
   // Always use the original WebView fetch for a packaged asset. Do not mask a
   // missing/broken local pack with an online request: complete offline packs
   // are an acceptance requirement, so every local failure must be explicit.
@@ -204,8 +204,8 @@ export async function getCommentaryChapter(bookName, chapter, slug) {
   if (!["matthew-henry","john-gill"].includes(slug)) throw new Error("Unknown commentary source.");
   const chapterNumber = Number(chapter);
   if (!Number.isInteger(chapterNumber) || chapterNumber < 1 || chapterNumber > book[2]) throw new Error("Invalid commentary chapter.");
-  // v5 recalculates terminal Matthew Henry paragraph ranges through the final chapter verse.
-  const cacheKey = "commentary-v6:" + slug + ":" + book[3] + ":" + chapterNumber;
+  // v7 uses the uncompressed JSON assets actually packaged under www/offline-library.
+  const cacheKey = "commentary-v7:" + slug + ":" + book[3] + ":" + chapterNumber;
   if (chapterCache.has(cacheKey)) return chapterCache.get(cacheKey);
   const saved = await read(cacheKey);
   if (Array.isArray(saved)) {
