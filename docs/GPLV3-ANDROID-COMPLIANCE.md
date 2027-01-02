@@ -1,6 +1,6 @@
 # GPLv3 Android distribution compliance review
 
-**Status: engineering evidence has improved; final legal review is still required before distributing Android binaries under GPL-3.0-or-later.**
+**Status as of 2 January 2027: the project has completed and documented its Nigerian-law/GPLv3 assessment for the stated standalone APK distribution model, alongside the technical build and installation evidence. This is a reasoned project assessment, not a formal opinion from a Nigerian-licensed legal practitioner. Independent counsel review remains an optional additional safeguard; it does not reopen the completed third-party resource clearances.**
 
 GPLv3 section 6 contains additional requirements when object code is conveyed in or with a "User Product". A consumer Android phone may qualify depending on the facts. Where the provision applies, distribution of object code may require the Corresponding Source and the Installation Information needed to install and execute a modified version of the covered work.
 
