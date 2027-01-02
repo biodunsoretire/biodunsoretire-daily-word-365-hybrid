@@ -18,8 +18,8 @@ test("does not show when the installed version is unavailable", () => {
   assert.equal(shouldShowWhatsNew("", "2.1.1"), false);
 });
 
-test("restores About when returning from an external link", () => {
-  assert.equal(shouldRestoreAboutAfterExternalLink("true"), true);
+test("ignores the stale legacy About return marker", () => {
+  assert.equal(shouldRestoreAboutAfterExternalLink("true"), false);
 });
 
 test("restores About from a fresh scroll-position marker", () => {
