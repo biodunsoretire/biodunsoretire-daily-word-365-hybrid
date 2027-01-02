@@ -12,7 +12,7 @@ The Android workflow checks out these separate PWA inputs at immutable revisions
 
 | Purpose | Repository | Pinned commit |
 |---|---|---|
-| Translation source and BSB paragraph metadata | `biodunsoretire/bible-study-app` | `cc2d01246d9f640b8a56f582da81537fe8ef954c` |
+| Translation source and BSB paragraph metadata | `biodunsoretire/bible-study-app` | `7d4d908571d6ca532dc3936dbf6ce9994ee11f31` |
 | Webster 1828 dictionary segments | `biodunsoretire/bible-study-app` | `7d4d908571d6ca532dc3936dbf6ce9994ee11f31` |
 | Original 1915 ISBE article archive | `biodunsoretire/bible-study-app` | `d3defc46503a1f9100df1a6e0b892e4cd9cb2e86` |
 | Original 1915 ISBE headings index | `biodunsoretire/bible-study-app` | `2aa6a46ebebaa14c194561340ae675fac3b835a4` |
@@ -43,7 +43,7 @@ npm ci --no-audit --no-fund
 
 # Check out the pinned source inputs used by CI:
 git clone https://github.com/biodunsoretire/bible-study-app.git pwa-source
-git -C pwa-source checkout cc2d01246d9f640b8a56f582da81537fe8ef954c
+git -C pwa-source checkout 7d4d908571d6ca532dc3936dbf6ce9994ee11f31
 
 git clone https://github.com/biodunsoretire/bible-study-app.git pwa-webster-source
 git -C pwa-webster-source checkout 7d4d908571d6ca532dc3936dbf6ce9994ee11f31
