@@ -6,8 +6,11 @@ on:
       - release/v2.1.1-build606
       - licensing/gpl-3.0-or-later-v2.1.6
       - feat/offline-gill-henry-packs
+      - main
     paths:
       - 'package.json'
+      - 'package-lock.json'
+      - 'docs/**'
       - 'capacitor.config.ts'
       - 'src/**'
       - 'scripts/**'
@@ -20,6 +23,11 @@ on:
         required: false
         type: string
         default: ""
+      confirm_publication:
+        description: "I explicitly approve public publication of this APK and its matching Corresponding Source"
+        required: true
+        type: boolean
+        default: false
   push:
     branches:
       - release/v2.1.1-build606
@@ -27,8 +35,11 @@ on:
       - licensing/gpl-3.0-or-later-v2.1.6
       - feat/offline-gill-henry-packs
       - fix/commentary-fallback-and-dictionary-ui
+      - main
     paths:
       - 'package.json'
+      - 'package-lock.json'
+      - 'docs/**'
       - 'capacitor.config.ts'
       - 'src/**'
       - 'scripts/**'
@@ -40,7 +51,7 @@ permissions:
 
 jobs:
   build-debug:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - name: Check out hybrid project
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
@@ -51,6 +62,27 @@ jobs:
           repository: biodunsoretire/bible-study-app
           ref: 7d4d908571d6ca532dc3936dbf6ce9994ee11f31
           path: pwa-source
+
+      - name: Check out the immutable Webster 1828 source snapshot
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          repository: biodunsoretire/bible-study-app
+          ref: 7d4d908571d6ca532dc3936dbf6ce9994ee11f31
+          path: pwa-webster-source
+
+      - name: Check out the immutable ISBE 1915 article archive
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          repository: biodunsoretire/bible-study-app
+          ref: d3defc46503a1f9100df1a6e0b892e4cd9cb2e86
+          path: pwa-isbe-archive-source
+
+      - name: Check out the immutable ISBE 1915 headings index
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          repository: biodunsoretire/bible-study-app
+          ref: 2aa6a46ebebaa14c194561340ae675fac3b835a4
+          path: pwa-isbe-headings-source
 
       - name: Set up Node.js 24
         uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
@@ -74,6 +106,9 @@ jobs:
       - name: Generate BSB paragraph reference map from the audited PWA pack
         run: node scripts/generate-bsb-paragraph-map.mjs ./pwa-source/offline-library
 
+      - name: Verify immutable Webster 1828 and ISBE 1915 source commits and file hashes
+        run: node scripts/verify-study-resource-sources.mjs ./pwa-webster-source ./pwa-isbe-archive-source ./pwa-isbe-headings-source
+
       - name: Restore the 15 API-omitted Matthew Henry chapters from original CCEL text
         run: python scripts/supplement-henry-ccel.py ./pwa-source
 
@@ -84,12 +119,21 @@ jobs:
         run: npm test
 
       - name: Check programme and reader JavaScript syntax
-        run: python -m py_compile scripts/supplement-henry-ccel.py && node --check scripts/verify-commentary-assets.mjs && node --check scripts/generate-npm-notices.mjs && node --check scripts/generate-resource-notices.mjs && node --check src/resource-licences.js && node --check src/translation-service.mjs && node --check src/display-settings.js && node --check src/whats-new.mjs && node --check src/independent-bible-reader.js && node --check scripts/copy-audited-translation-packs.mjs && node --check scripts/copy-audited-commentary-packs.mjs && node --check src/navigation.js && node --check src/memory-verse.js && node --check src/programme-ui.js && node --check src/bible-reader.js && node --check src/rebuilt-bible-reader-ui.js && node --check src/deep-study-reader.js && node --check src/deep-study-resources.js && node --check src/deep-study-commentary.js && node --check src/ministry-tools.js && node --check src/strongs-lexicon-worker.js && node --check scripts/install-native-tts.mjs && node --check src/tts-control-centre.js && node --check src/data/deep-study-resources.test.mjs && node --check src/data/deep-study-commentary.test.mjs
+        run: python -m py_compile scripts/supplement-henry-ccel.py && node --check scripts/verify-study-resource-sources.mjs && node --check scripts/verify-commentary-assets.mjs && node --check scripts/generate-npm-notices.mjs && node --check scripts/generate-resource-notices.mjs && node --check src/resource-licences.js && node --check src/translation-service.mjs && node --check src/display-settings.js && node --check src/whats-new.mjs && node --check src/independent-bible-reader.js && node --check scripts/copy-audited-translation-packs.mjs && node --check scripts/copy-audited-commentary-packs.mjs && node --check src/navigation.js && node --check src/memory-verse.js && node --check src/programme-ui.js && node --check src/bible-reader.js && node --check src/rebuilt-bible-reader-ui.js && node --check src/deep-study-reader.js && node --check src/deep-study-resources.js && node --check src/deep-study-commentary.js && node --check src/ministry-tools.js && node --check src/strongs-lexicon-worker.js && node --check scripts/install-native-tts.mjs && node --check src/tts-control-centre.js && node --check src/data/deep-study-resources.test.mjs && node --check src/data/deep-study-commentary.test.mjs
 
       - name: Build web assets
         run: npm run build
       - name: Generate npm third-party licence texts and notices
         run: node scripts/generate-npm-notices.mjs ./www
+
+      - name: Include Apache 2.0 notice for Android runtime dependencies
+        run: |
+          mkdir -p www/third-party-licenses
+          cp src/licenses/Apache-2.0.txt www/third-party-licenses/Apache-2.0.txt
+          printf '\\n## Android runtime dependency notice\\n\\nThe previously completed PR #54 Android dependency audit recorded 122 of 123 runtime Maven coordinates as Apache License 2.0; the remaining com.google.guava:listenablefuture:1.0 POM omitted a licence declaration but the upstream Guava project is Apache-2.0 licensed. The full Apache-2.0 text is included at third-party-licenses/Apache-2.0.txt. This carried-forward inventory is not a substitute for reviewing the exact current APK runtime graph.\\n' >> www/THIRD-PARTY-NOTICES.md
+
+      - name: Verify bundled GPL text matches repository licence
+        run: test -s www/licenses/GPL-3.0.txt && cmp LICENSE www/licenses/GPL-3.0.txt
 
       - name: Import and validate audited PWA translation packs
         run: node scripts/copy-audited-translation-packs.mjs ./pwa-source/offline-library ./www/offline-library/bible
@@ -135,7 +179,7 @@ jobs:
         run: node scripts/generate-resource-notices.mjs ./www/offline-library/bible ./www/offline-library
 
       - name: Verify generated resource manifest and notices
-        run: test -s www/offline-library/resource-manifest.json && test -s www/offline-library/RESOURCE-NOTICES.md && node -e "const m=require('./www/offline-library/resource-manifest.json'); if(m.editions.length!==18) throw Error('Expected 18 edition records'); if(!m.resources.length) throw Error('No packaged Bible resources found'); console.log(m.resources.length+' resource files indexed across '+m.editions.length+' editions')"
+        run: test -s www/offline-library/resource-manifest.json && test -s www/offline-library/RESOURCE-NOTICES.md && node -e "const m=require('./www/offline-library/resource-manifest.json'); if(m.editions.length!==18) throw Error('Expected 18 edition records'); if(!m.resources.length) throw Error('No packaged Bible resources found'); if(!m.studyResources || m.studyResources.length!==5) throw Error('Expected five study-resource records'); const s=m.studyResources.find(x=>x.id==='STRONGS'); if(!s || !/^[a-f0-9]{64}$/.test(s.packaged?.sha256||'')) throw Error('Strong lexicon asset hash missing'); if(!m.studyResources.some(x=>x.id==='WEBSTER1828' && x.immutableSource?.fileCount===14)) throw Error('Webster source lock missing'); if(!m.studyResources.some(x=>x.id==='ISBE1915' && x.immutableSource?.articles?.gitBlobSha)) throw Error('ISBE source lock missing'); console.log(m.resources.length+' Bible files, '+m.studyResources.length+' study resources, '+m.editions.length+' edition records indexed')"
 
       - name: Generate the independent Android project
         run: npx cap add android
@@ -160,6 +204,9 @@ jobs:
       - name: Build debug APK
         working-directory: android
         run: ./gradlew assembleDebug --stacktrace
+
+      - name: Verify all generated web assets match APK bytes
+        run: python3 scripts/verify-apk-web-assets.py android/app/build/outputs/apk/debug/app-debug.apk
 
       - name: Sign APK with persistent hybrid signing key
         env:
@@ -186,25 +233,70 @@ jobs:
             --out "$RUNNER_TEMP/Daily-Word-365-Hybrid.apk" \
             "$RUNNER_TEMP/app-aligned.apk"
           "$BUILD_TOOLS/apksigner" verify --verbose "$RUNNER_TEMP/Daily-Word-365-Hybrid.apk"
+          (cd "$RUNNER_TEMP" && sha256sum Daily-Word-365-Hybrid.apk > Daily-Word-365-Hybrid.apk.sha256)
           rm -f "$RUNNER_TEMP/dw365-hybrid-release.jks" "$RUNNER_TEMP/app-aligned.apk"
+
+      - name: Assemble recipient Corresponding Source archive
+        env:
+          PR_HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          set -euo pipefail
+          CHECKED_OUT_SHA="$(git rev-parse HEAD)"
+          test "$CHECKED_OUT_SHA" = "$GITHUB_SHA"
+          ARCHIVE_NAME="Daily-Word-365-Corresponding-Source-${CHECKED_OUT_SHA}.tar.gz"
+          STAGE="$RUNNER_TEMP/dw365-corresponding-source"
+          mkdir -p "$STAGE/source"
+          git archive "$CHECKED_OUT_SHA" | tar -x -C "$STAGE/source"
+          printf '%s\\n' \\
+            'Daily Word 365 Hybrid — Corresponding Source bundle' \\
+            '' \\
+            "Project repository: $GITHUB_REPOSITORY" \\
+            "Checked-out source commit: $CHECKED_OUT_SHA" \\
+            "Pull request source head (when applicable): $PR_HEAD_SHA" \\
+            'Archive scope: complete tracked project tree at the checked-out commit.' \\
+            'Software licence: GNU GPL-3.0-or-later for original DW365 software only.' \\
+            'External PWA inputs are pinned in the Android workflow and source/provenance records.' \\
+            'Private signing keys, passwords and CI secrets are not included.' \\
+            > "$STAGE/SOURCE-BUNDLE-README.txt"
+          tar -czf "$RUNNER_TEMP/$ARCHIVE_NAME" -C "$STAGE" source
+          sha256sum "$RUNNER_TEMP/$ARCHIVE_NAME" > "$RUNNER_TEMP/$ARCHIVE_NAME.sha256"
+
+      - name: Rebuild Android project from extracted Corresponding Source archive
+        run: bash scripts/verify-corresponding-source-build.sh "$RUNNER_TEMP/Daily-Word-365-Corresponding-Source-${GITHUB_SHA}.tar.gz" ./pwa-source ./pwa-webster-source ./pwa-isbe-archive-source ./pwa-isbe-headings-source
+
+      - name: Upload recipient Corresponding Source archive
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: daily-word-365-corresponding-source
+          path: ${{ runner.temp }}/Daily-Word-365-Corresponding-Source-*.tar.gz*
+          if-no-files-found: error
+          retention-days: 90
 
       - name: Upload consistently signed hybrid APK
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: daily-word-365-hybrid-signed
-          path: ${{ runner.temp }}/Daily-Word-365-Hybrid.apk
+          path: |
+            ${{ runner.temp }}/Daily-Word-365-Hybrid.apk
+            ${{ runner.temp }}/Daily-Word-365-Hybrid.apk.sha256
           if-no-files-found: error
           retention-days: 30
 
       - name: Publish validated Daily Word 365 Android release
-        if: ${{ (github.ref == 'refs/heads/release/v2.1.1-build606') || (inputs.release_tag != '') }}
+        if: ${{ github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.confirm_publication == true && inputs.release_tag != '' }}
         env:
           GH_TOKEN: ${{ github.token }}
-          RELEASE_TAG: ${{ inputs.release_tag || 'v2.1.7' }}
+          RELEASE_TAG: ${{ inputs.release_tag }}
         run: |
           set -euo pipefail
           node -e 'const p = process.env.RELEASE_TAG.split("."); if (p.length !== 3 || p[0] !== "v2" || p.some((x, i) => i > 0 && (!Number.isInteger(Number(x)) || Number(x) < 0))) { console.error("Release tag must use vMAJOR.MINOR.PATCH."); process.exit(1); }'
-          gh release create "$RELEASE_TAG" "$RUNNER_TEMP/Daily-Word-365-Hybrid.apk#Daily-Word-365-Hybrid.apk" \
+          sha256sum -c "$RUNNER_TEMP/Daily-Word-365-Hybrid.apk.sha256"
+          sha256sum -c "$RUNNER_TEMP/Daily-Word-365-Corresponding-Source-${GITHUB_SHA}.tar.gz.sha256"
+          gh release create "$RELEASE_TAG" \
+            "$RUNNER_TEMP/Daily-Word-365-Hybrid.apk#Daily-Word-365-Hybrid.apk" \
+            "$RUNNER_TEMP/Daily-Word-365-Hybrid.apk.sha256#Daily-Word-365-Hybrid.apk.sha256" \
+            "$RUNNER_TEMP/Daily-Word-365-Corresponding-Source-${GITHUB_SHA}.tar.gz#Daily-Word-365-Corresponding-Source-${GITHUB_SHA}.tar.gz" \
+            "$RUNNER_TEMP/Daily-Word-365-Corresponding-Source-${GITHUB_SHA}.tar.gz.sha256#Daily-Word-365-Corresponding-Source-${GITHUB_SHA}.tar.gz.sha256" \
             --repo "$GITHUB_REPOSITORY" \
             --target "$GITHUB_SHA" \
             --title "Daily Word 365 Android $RELEASE_TAG" \
