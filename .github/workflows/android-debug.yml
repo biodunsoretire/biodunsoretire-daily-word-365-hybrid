@@ -257,6 +257,7 @@ jobs:
           echo "$BADGING" | grep -F "versionCode='613' versionName='2.1.8'"
 
       - name: Install public Build #897 APK and verify 2.1.8 update compatibility in Android emulator
+        timeout-minutes: 12
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -299,15 +300,34 @@ jobs:
             -gpu swiftshader_indirect -accel off > "$RUNNER_TEMP/dw365-emulator.log" 2>&1 &
           EMULATOR_PID=$!
           trap 'adb emu kill >/dev/null 2>&1 || true; kill "$EMULATOR_PID" >/dev/null 2>&1 || true' EXIT
-          adb wait-for-device
+          if ! timeout 120 adb wait-for-device; then
+            echo "::error::ADB did not connect to the Android emulator within 120 seconds."
+            cat "$RUNNER_TEMP/dw365-emulator.log" || true
+            exit 1
+          fi
           BOOTED=0
-          for attempt in $(seq 1 180); do
+          for attempt in $(seq 1 90); do
             if [ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = "1" ]; then BOOTED=1; break; fi
             sleep 2
           done
-          test "$BOOTED" = "1"
-          adb install "$BASELINE_APK"
-          adb install -r "$RUNNER_TEMP/Daily-Word-365-Hybrid.apk"
+          if [ "$BOOTED" != "1" ]; then
+            echo "::error::Android emulator did not finish booting within 180 seconds."
+            adb devices -l || true
+            cat "$RUNNER_TEMP/dw365-emulator.log" || true
+            exit 1
+          fi
+          if ! timeout 180 adb install "$BASELINE_APK"; then
+            echo "::error::Public Build #897 APK installation failed or timed out."
+            adb logcat -d -t 500 || true
+            cat "$RUNNER_TEMP/dw365-emulator.log" || true
+            exit 1
+          fi
+          if ! timeout 180 adb install -r "$RUNNER_TEMP/Daily-Word-365-Hybrid.apk"; then
+            echo "::error::Candidate APK in-place update failed or timed out."
+            adb logcat -d -t 500 || true
+            cat "$RUNNER_TEMP/dw365-emulator.log" || true
+            exit 1
+          fi
           PACKAGE_STATE="$(adb shell dumpsys package io.github.biodunsoretire.dailyword365hybrid)"
           echo "$PACKAGE_STATE" | grep -F "versionName=2.1.8"
           echo "$PACKAGE_STATE" | grep -F "versionCode=613"
