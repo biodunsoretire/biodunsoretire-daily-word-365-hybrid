@@ -7,7 +7,6 @@ on:
       - licensing/gpl-3.0-or-later-v2.1.6
       - feat/offline-gill-henry-packs
       - main
-      - docs/v218-about-and-licence
     paths:
       - 'package.json'
       - 'package-lock.json'
@@ -37,6 +36,7 @@ on:
       - feat/offline-gill-henry-packs
       - fix/commentary-fallback-and-dictionary-ui
       - main
+      - docs/v218-about-and-licence
     paths:
       - 'package.json'
       - 'package-lock.json'
