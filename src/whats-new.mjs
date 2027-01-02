@@ -11,6 +11,19 @@ import { shouldShowWhatsNew, shouldRestoreAboutAfterExternalLink, WHATS_NEW_STOR
   let installedVersion = "";
   let returnToAbout = false;
   let suppressWelcomeForThisLaunch = false;
+  let aboutReturnScrollTop = 0;
+  const ABOUT_RETURN_MAX_AGE_MS = 15 * 60 * 1000;
+
+  function readAboutReturn() {
+    try {
+      const raw = localStorage.getItem(RETURN_TO_ABOUT_STORAGE_KEY);
+      if (!raw) return null;
+      if (raw === "true") return { at: Date.now(), scrollTop: 0 };
+      const value = JSON.parse(raw);
+      if (!value || !Number.isFinite(value.at) || Date.now() - value.at > ABOUT_RETURN_MAX_AGE_MS || Date.now() < value.at) return null;
+      return { at: value.at, scrollTop: Number.isFinite(value.scrollTop) ? Math.max(0, value.scrollTop) : 0 };
+    } catch { return null; }
+  }
 
   function readSeenVersion() {
     try { return localStorage.getItem(WHATS_NEW_STORAGE_KEY) || ""; }
@@ -32,107 +45,25 @@ import { shouldShowWhatsNew, shouldRestoreAboutAfterExternalLink, WHATS_NEW_STOR
     }
     about.hidden = false;
     about.setAttribute("aria-hidden", "false");
+    const body = about.querySelector(".dw365-about-body");
+    if (body) {
+      body.scrollTop = aboutReturnScrollTop;
+      // Wait for the modal to participate in layout before applying the saved position.
+      requestAnimationFrame(() => requestAnimationFrame(() => { body.scrollTop = aboutReturnScrollTop; }));
+    }
     $("dw365-about-close")?.focus();
   }
 
   function restoreAboutAfterExternalLink() {
-    let pending = false;
-    try {
-      pending = shouldRestoreAboutAfterExternalLink(localStorage.getItem(RETURN_TO_ABOUT_STORAGE_KEY));
-      if (pending) localStorage.removeItem(RETURN_TO_ABOUT_STORAGE_KEY);
-    } catch { /* Continue without restoration if storage is unavailable. */ }
-    if (pending) showAbout();
+    const pending = readAboutReturn();
+    if (!pending) return false;
+    aboutReturnScrollTop = pending.scrollTop;
+    // Hide any welcome overlay synchronously before restoring About.
+    if (modal) {
+      modal.hidden = true;
+      modal.setAttribute("aria-hidden", "true");
+    }
+    showAbout();
+    try { localStorage.removeItem(RETURN_TO_ABOUT_STORAGE_KEY); } catch { /* Restoration already completed in this view. */ }
+    return true;
   }
-
-  // Remember the open About screen before an external document/site is opened.
-  // Android may recreate the WebView when the user returns from that link.
-  $("dw365-about-modal")?.addEventListener("click", event => {
-    const link = event.target.closest("a[href]");
-    if (!link || link.target !== "_blank") return;
-    try { localStorage.setItem(RETURN_TO_ABOUT_STORAGE_KEY, "true"); }
-    catch { /* The current About screen remains usable without storage. */ }
-  }, true);
-
-  function showWhatsNew(fromAbout = false) {
-    if (!modal) return;
-    returnToAbout = fromAbout;
-    const about = $("dw365-about-modal");
-    if (about) {
-      about.hidden = true;
-      about.setAttribute("aria-hidden", "true");
-    }
-    modal.hidden = false;
-    modal.setAttribute("aria-hidden", "false");
-    $("dw365-whats-new-continue")?.focus();
-  }
-
-  function closeWhatsNew() {
-    if (!modal) return;
-    modal.hidden = true;
-    modal.setAttribute("aria-hidden", "true");
-    saveSeenVersion();
-    if (returnToAbout) {
-      showAbout();
-      $("dw365-about-whats-new")?.focus();
-    } else {
-      $("screen-home")?.querySelector("button")?.focus();
-    }
-    returnToAbout = false;
-  }
-
-  closeButtons.forEach(button => button.addEventListener("click", closeWhatsNew));
-  modal?.addEventListener("click", event => {
-    if (event.target === modal) closeWhatsNew();
-  });
-  $("dw365-about-whats-new")?.addEventListener("click", () => showWhatsNew(true));
-
-  // Restore immediately on a WebView reload, and on return from an external
-  // browser/custom tab when the original WebView stayed alive.
-  try {
-    suppressWelcomeForThisLaunch = shouldRestoreAboutAfterExternalLink(localStorage.getItem(RETURN_TO_ABOUT_STORAGE_KEY));
-  } catch { /* Storage may be unavailable in restricted browser contexts. */ }
-  restoreAboutAfterExternalLink();
-  document.addEventListener("visibilitychange", () => {
-    if (!document.hidden) restoreAboutAfterExternalLink();
-  });
-
-  async function initialiseVersionAndReleaseNotes() {
-    const capacitor = window.Capacitor;
-    if (!capacitor || capacitor.getPlatform?.() !== "android") return;
-
-    const appPlugin = capacitor.Plugins?.App;
-    if (appPlugin?.addListener) {
-      appPlugin.addListener("appStateChange", state => {
-        if (state?.isActive) restoreAboutAfterExternalLink();
-      }).catch?.(() => {});
-    }
-    if (!appPlugin?.getInfo) {
-      if (versionLabel) versionLabel.textContent = "Version information is unavailable.";
-      return;
-    }
-
-    try {
-      const info = await appPlugin.getInfo();
-      const version = String(info?.version || "").trim();
-      const build = String(info?.build || "").trim();
-      // Include a release-note revision so a corrected package with the same Android version/build can show its welcome notice once.
-      installedVersion = [version, build, "release-notes-r2"].filter(Boolean).join("-");
-      const display = version
-        ? "Version " + version + (build ? " · Build " + build : "")
-        : "Version information is unavailable.";
-
-      if (versionLabel) versionLabel.textContent = display;
-      if (modalVersion) modalVersion.textContent = display;
-      const updateVersion = $("dw365-update-version");
-      if (updateVersion) updateVersion.textContent = display;
-
-      if (!suppressWelcomeForThisLaunch && shouldShowWhatsNew(installedVersion, readSeenVersion())) {
-        showWhatsNew(false);
-      }
-    } catch {
-      if (versionLabel) versionLabel.textContent = "Version information is unavailable.";
-    }
-  }
-
-  initialiseVersionAndReleaseNotes();
-})();
