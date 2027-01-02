@@ -164,6 +164,24 @@ jobs:
       - name: Generate the independent Android project
         run: npx cap add android
 
+      - name: Set Android update identity for the next build
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path("android/app/build.gradle")
+          s = p.read_text()
+          import re
+          s, code_count = re.subn(r'versionCode\\s+1\\b', 'versionCode 613', s, count=1)
+          s, name_count = re.subn(r'versionName\\s+"1\\.0"', 'versionName "2.1.8"', s, count=1)
+          if code_count != 1 or name_count != 1:
+              raise SystemExit("Unexpected generated Gradle version fields; refusing an unverified edit")
+          p.write_text(s)
+          print("Configured Daily Word 365 Android versionName 2.1.8 and versionCode 613.")
+          PY
+          grep -q 'versionCode 613' android/app/build.gradle
+          grep -q 'versionName "2.1.8"' android/app/build.gradle
+
       - name: Verify pinned Android build toolchain
         run: node scripts/verify-android-toolchain.mjs
 
