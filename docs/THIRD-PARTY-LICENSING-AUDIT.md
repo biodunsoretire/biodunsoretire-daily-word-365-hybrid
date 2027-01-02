@@ -40,7 +40,7 @@ The following are distinct from resource copyright clearance. They concern wheth
 
 ## Bible editions and translation register
 
-The 17-edition provenance catalogue in this review remains a metadata register; it must distinguish resources bundled in the APK from API/cache-only or derived catalogue entries. Restricted translations and API-only resources retain their own provider/publisher terms and must not be represented as freely redistributable merely because they appear in the app catalogue. Preserve the existing edition-specific provenance and licence distinctions; do not flatten all translation records into one blanket licence.
+The 18-edition provenance catalogue in this review remains a metadata register; it must distinguish resources bundled in the APK from API/cache-only or derived catalogue entries. Restricted translations and API-only resources retain their own provider/publisher terms and must not be represented as freely redistributable merely because they appear in the app catalogue. Preserve the existing edition-specific provenance and licence distinctions; do not flatten all translation records into one blanket licence.
 
 ## Dependency audit evidence carried forward from merged PR #54
 
@@ -78,7 +78,7 @@ This closes the previously listed project-preparation tasks to the extent descri
 
 ## Run #928 APK inspection
 
-The temporary signed CI APK from commit `e807c927c57ea048a6d9a6daf166913f19bcfb07` was extracted and inspected. APK SHA-256: `db94bd5abe7ece4e01826b54460f199dd45d7ab9968267ca55ea2c4a8aec9fd3`. The generated resource manifest inside the APK records Strong's SHA-256 `d5f3198ca3534580fb4898a3dba05d19e040ef0a16678e712fa34db18a526f79`; the extracted Strong's file matches exactly. The APK contains the generated npm third-party notices, Apache-2.0 and GPL-3.0 texts, the 17-edition Bible resource manifest and all five study-resource entries. This is a targeted asset identity check, not the final complete binary/source correspondence audit, and the artifact is not a public release.
+The temporary signed CI APK from commit `e807c927c57ea048a6d9a6daf166913f19bcfb07` was extracted and inspected. APK SHA-256: `db94bd5abe7ece4e01826b54460f199dd45d7ab9968267ca55ea2c4a8aec9fd3`. The generated resource manifest inside the APK records Strong's SHA-256 `d5f3198ca3534580fb4898a3dba05d19e040ef0a16678e712fa34db18a526f79`; the extracted Strong's file matches exactly. The APK contains the generated npm third-party notices, Apache-2.0 and GPL-3.0 texts, the 18-edition Bible resource manifest and all five study-resource entries. This is a targeted asset identity check, not the final complete binary/source correspondence audit, and the artifact is not a public release.
 
 
 ## Media asset inventory carried forward
