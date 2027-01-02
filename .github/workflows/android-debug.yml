@@ -104,7 +104,6 @@ jobs:
       - name: Install Android emulator system image for update-install verification
         run: |
           SDKMANAGER="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
-          yes | "$SDKMANAGER" --licenses >/dev/null
           "$SDKMANAGER" --install "platforms;android-35" "system-images;android-35;google_apis;x86_64" "emulator"
 
       - name: Install project dependencies
