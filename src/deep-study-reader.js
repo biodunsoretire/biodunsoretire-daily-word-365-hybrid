@@ -1,5 +1,5 @@
 import { getWebsterEntry, getISBEArticle, findISBEEntities, prepareWebsterOffline, prepareISBEOffline } from "./deep-study-resources.js";
-import { getCommentaryChapter } from "./deep-study-commentary.js";
+import { getCommentaryChapter, splitCommentaryForTts } from "./deep-study-commentary.js";
 import { BOOKS, getReaderVerseCount } from "./data/programme-365.mjs";
 
 (() => {
@@ -48,6 +48,45 @@ import { BOOKS, getReaderVerseCount } from "./data/programme-365.mjs";
     "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;"
   })[char]);
 
+  function addPopupListenButton(label, text, itemLabel, title, reference = null) {
+    if (!audioPlugin) return null;
+    const readable = String(text || "").replace(/\\s+/g, " ").trim();
+    if (!readable) return null;
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "deep-study-commentary-link";
+    button.textContent = label;
+    button.setAttribute("aria-label", label);
+    button.addEventListener("click", async () => {
+      button.disabled = true;
+      try {
+        const chunks = splitCommentaryForTts(readable, 2400);
+        if (!chunks.length) throw new Error("This entry has no readable text.");
+        const audioOptions = {
+          queue: chunks.map(text => ({
+            text,
+            label: itemLabel,
+            ...(reference || {})
+          })),
+          rate: 1.0,
+          voice: "",
+          language: "en-US",
+          repeat: false,
+          title,
+          context: "deep-study",
+          refillEnabled: false
+        };
+        await audioPlugin.start(window.DW365TtsControl?.withPreferences(audioOptions) || audioOptions);
+        status.textContent = "Reading " + itemLabel + " in " + chunks.length + " audio section(s).";
+      } catch (error) {
+        status.textContent = "Could not read " + itemLabel + ": " + (error?.message || "audio unavailable");
+      } finally {
+        button.disabled = false;
+      }
+    });
+    return button;
+  }
+
   function openReferenceModal(kind, key) {
     modal.hidden = false;
     modalTitle.textContent = kind === "webster" ? "Webster's 1828 Dictionary: " + key : "ISBE (1915): " + key;
@@ -63,13 +102,19 @@ import { BOOKS, getReaderVerseCount } from "./data/programme-365.mjs";
       if (kind === "webster") {
         const holder = document.createElement("div");
         holder.innerHTML = entry;
-        modalBody.textContent = holder.textContent || holder.innerText || "No definition text is available.";
+        const entryText = holder.textContent || holder.innerText || "No definition text is available.";
+        modalBody.textContent = entryText;
+        const listen = addPopupListenButton("Listen to this entry", entryText, "Webster 1828 · " + key, "Daily Word 365 · Webster 1828");
+        if (listen) modalBody.prepend(listen);
         const source = document.createElement("p");
         source.className = "deep-study-source-note";
         source.textContent = "Noah Webster, An American Dictionary of the English Language (1828). Public-domain text; source data distributed under CC BY-SA 4.0.";
         modalBody.append(source);
       } else {
-        modalBody.textContent = entry.text || "No article text is available.";
+        const entryText = entry.text || "No article text is available.";
+        modalBody.textContent = entryText;
+        const listen = addPopupListenButton("Listen to this entry", entryText, "ISBE · " + key, "Daily Word 365 · ISBE 1915");
+        if (listen) modalBody.prepend(listen);
         const source = document.createElement("p");
         source.className = "deep-study-source-note";
         source.textContent = "International Standard Bible Encyclopaedia (1915), edited by James Orr.";
@@ -104,6 +149,9 @@ import { BOOKS, getReaderVerseCount } from "./data/programme-365.mjs";
       source.className = "deep-study-source-note";
       source.textContent = "James Strong's Hebrew and Greek dictionaries (1890/1894), digitised by Open Scriptures. Public-domain source text.";
       modalBody.append(heading, details, definition, source);
+      const listenText = [heading.textContent, details.textContent, definition.textContent].filter(Boolean).join(". ");
+      const listen = addPopupListenButton("Listen to this entry", listenText, "Strong's · " + code, "Daily Word 365 · Strong's Lexicon");
+      if (listen) modalBody.prepend(listen);
     } catch (error) {
       modalBody.textContent = "The offline Strong's entry could not be loaded: " + (error?.message || "unknown error");
     }
@@ -250,7 +298,9 @@ import { BOOKS, getReaderVerseCount } from "./data/programme-365.mjs";
       }
       modalBody.textContent = "";
       const heading = document.createElement("strong");
-      heading.textContent = section.label || book + " " + chapter + ":" + verseNumber;
+      const headingText = section.label || book + " " + chapter + ":" + verseNumber;
+      if (isHenry) appendCommentaryReferenceLinks(heading, headingText, book, chapter, true);
+      else appendCommentaryReferenceLinks(heading, headingText, book, chapter, false);
       heading.style.display = "block";
       heading.style.marginBottom = "12px";
       const content = document.createElement("div");
@@ -277,13 +327,24 @@ import { BOOKS, getReaderVerseCount } from "./data/programme-365.mjs";
           appendCommentaryReferenceLinks(content, part.slice(end), book, chapter, false);
         });
       }
-      modalBody.append(heading, content);
+      const popupContent = [heading];
+      const listenLabel = isHenry ? "Listen to this paragraph" : "Listen to this verse";
+      const listenButton = addPopupListenButton(
+        listenLabel,
+        commentaryText,
+        book + " " + chapter + ":" + verseNumber + " · John Gill",
+        "Daily Word 365 · " + sourceName,
+        { book, chapter: Number(chapter), verse: Number(verseNumber) }
+      );
+      if (listenButton) popupContent.push(listenButton);
+      popupContent.push(content);
+      modalBody.append(...popupContent);
       const note = document.createElement("p");
       note.className = "deep-study-source-note";
       note.textContent = sourceName + " commentary. Commentary data is cached on this device after it is opened.";
       modalBody.append(note);
     } catch (error) {
-      modalBody.textContent = sourceName + " could not be loaded. Connect to the internet and try again. (" + (error?.message || "Load failed") + ")";
+      modalBody.textContent = sourceName + " could not be loaded from the bundled offline resource. Check that the app update completed correctly, then try again. (" + (error?.message || "Load failed") + ")";
     }
   }
 
@@ -756,7 +817,7 @@ import { BOOKS, getReaderVerseCount } from "./data/programme-365.mjs";
     }
     navChapter.value=""; navChapter.disabled=navChapter.options.length<=1;
   }
-  navBook?.addEventListener("change", () => {
+  function handleDeepBookSelection() {
     if (!activeContext) return;
     requestToken++;
     if (audioPlugin && audioActive) { audioPlugin.stop().catch(() => {}); audioActive=false; }
@@ -767,12 +828,25 @@ import { BOOKS, getReaderVerseCount } from "./data/programme-365.mjs";
     updateReturnToDailyVisibility();
     window.DW365Selects?.refresh(navChapter);
     setTimeout(()=>openDeepSelect(navChapter),80);
-  });
+  }
+  navBook?.addEventListener("change", handleDeepBookSelection);
+  navBook?.addEventListener("dw365:reselect", handleDeepBookSelection);
 
   function handleDeepChapterSelection() {
     if (!activeContext || !Number(navChapter.value)) return;
-    open({...activeContext,chapter:Number(navChapter.value),verse:0});
-    setTimeout(()=>openDeepSelect(navVerse),120);
+    const selectedBook=activeContext.book,selectedChapter=Number(navChapter.value);
+    const bookRow=BOOKS.find(row=>row[1]===selectedBook);
+    if(!bookRow)return;
+    requestToken++;
+    activeContext={...activeContext,book:selectedBook,chapter:selectedChapter,verse:0};
+    resetDeepVerseOptions();
+    const count=getReaderVerseCount(bookRow[3],selectedChapter);
+    for(let n=1;n<=count;n++){const option=document.createElement("option");option.value=String(n);option.textContent=String(n);navVerse.append(option);}
+    navVerse.disabled=count<1;
+    window.DW365Selects?.refresh(navVerse);
+    status.textContent="Choose a verse to open this Deep Study passage.";
+    updateReturnToDailyVisibility();
+    openDeepSelect(navVerse);
   }
   navChapter?.addEventListener("change", handleDeepChapterSelection);
   navChapter?.addEventListener("dw365:reselect", handleDeepChapterSelection);
@@ -789,10 +863,14 @@ import { BOOKS, getReaderVerseCount } from "./data/programme-365.mjs";
     return true;
   }
 
-  function handleDeepVerseSelection() {
-    const number = Number(navVerse.value);
-    if (!number || !focusDeepStudyVerse(number)) return;
-    window.DW365Selects?.refresh(navVerse);
+  async function handleDeepVerseSelection() {
+    const number=Number(navVerse.value);
+    window.DW365Selects?.close(navVerse);
+    if(!number||!activeContext)return;
+    const target={...activeContext,verse:number};
+    await open(target);
+    if(activeContext?.book===target.book&&Number(activeContext?.chapter)===Number(target.chapter)&&Number(activeContext?.verse)===number)
+      window.DW365Selects?.refresh(navVerse);
   }
   navVerse?.addEventListener("change", handleDeepVerseSelection);
   navVerse?.addEventListener("dw365:reselect", handleDeepVerseSelection);
@@ -807,7 +885,8 @@ import { BOOKS, getReaderVerseCount } from "./data/programme-365.mjs";
     void open({...activeContext,book:nextBook[1],chapter:nextChapter,verse:1});
   });
   window.addEventListener("dw365:translation-changed",()=>{
-    if(activeContext&&!panel.hidden&&activeRenderedTranslation!==window.DailyWordHybridReader?.getSelectedTranslation?.())
+    // A translation change in Bible Reader must not navigate to Deep Study.
+    if(window.DailyWordHybridNavigation?.getActive?.()==="deep-study"&&activeContext&&!panel.hidden&&activeRenderedTranslation!==window.DailyWordHybridReader?.getSelectedTranslation?.())
       void open({...activeContext});
   });
   window.addEventListener("dw365:screen-shown",event=>{

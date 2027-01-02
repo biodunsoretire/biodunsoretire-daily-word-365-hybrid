@@ -43,17 +43,41 @@ function appendCommentaryReferences(container,text,contextBook,contextChapter,in
 }
 $("ministry-scripture-close")?.addEventListener("click",()=>{scriptureModal.hidden=true;});
 scriptureModal?.addEventListener("click",event=>{if(event.target===scriptureModal)scriptureModal.hidden=true;});
+function scrollCommentaryBelowSticky(card){
+ // The Ministry selector is sticky and overlays the reading area. Align the
+ // selected commentary immediately below its live bottom edge, not behind it.
+ card.scrollIntoView({behavior:"smooth",block:"start"});
+ requestAnimationFrame(()=>{
+  const stack=$("ministry-sticky-stack");
+  const cardTop=card.getBoundingClientRect().top;
+  const stackBottom=stack?.getBoundingClientRect().bottom||0;
+  const delta=cardTop-stackBottom-12;
+  if(Math.abs(delta)<2)return;
+  let scroller=card.parentElement;
+  while(scroller&&scroller!==document.body&&scroller!==document.documentElement){
+   const style=getComputedStyle(scroller);
+   if(/auto|scroll|overlay/.test(style.overflowY)&&scroller.scrollHeight>scroller.clientHeight+2)break;
+   scroller=scroller.parentElement;
+  }
+  if(scroller&&scroller!==document.body&&scroller!==document.documentElement)scroller.scrollBy({top:delta,behavior:"smooth"});
+  else window.scrollBy({top:delta,behavior:"smooth"});
+ });
+}
 function showCommentary(){
  const selectedId=sectionSelect.value;
  const section=commentarySections.find(item=>String(item.id)===selectedId);
  commentaryHost.replaceChildren();
  if(!section){activeCommentary=null;return;}
  activeCommentary=section;
- const card=document.createElement("article");card.className="ministry-entry ministry-commentary-active";
- const heading=document.createElement("strong");heading.textContent=section.label;
+ const card=document.createElement("article");card.className="ministry-entry ministry-commentary-active is-selected";
+ card.tabIndex=-1;card.setAttribute("aria-current","true");card.setAttribute("aria-label","Selected "+section.label);
+ card.style.outline="2px solid currentColor";card.style.outlineOffset="2px";card.style.borderLeft="5px solid currentColor";card.style.scrollMarginBlock="0px";
+ const heading=document.createElement("strong");appendCommentaryReferences(heading,section.label,selectedBook()[1],Number(chapterSelect.value)||1,sourceSelect.value==="matthew-henry");
  const body=document.createElement("div");body.style.whiteSpace="normal";body.style.marginTop="10px";body.className="ministry-commentary-text";
  appendCommentaryReferences(body,section.text,selectedBook()[1],Number(chapterSelect.value)||1,sourceSelect.value==="matthew-henry");
  card.append(heading,body);commentaryHost.append(card);
+ scrollCommentaryBelowSticky(card);
+ card.focus({preventScroll:true});
  const isHenry=sourceSelect.value==="matthew-henry";
  commentaryStatus.textContent=selectedBook()[1]+" "+chapterSelect.value+" · "+(isHenry?"Matthew Henry paragraph":"John Gill verse")+" · "+section.label;
 }
@@ -78,7 +102,15 @@ async function populateSections(){
  try{
   const sections=await getCommentaryChapter(book[1],chapter,source);
   if(token!==commentaryLoadToken)return;
+  const pendingLabel=sectionSelect.selectedOptions?.[0]?.textContent||"";
   commentarySections=sections;
+  // Use exact parser IDs while preserving a verse/paragraph the user may
+  // already have selected from the provisional list during asynchronous load.
+  fill(sectionSelect,sections,item=>item.id,item=>item.label);
+  window.DW365Selects?.refresh(sectionSelect);
+  sectionSelect.disabled=sections.length===0;
+  const preserved=sections.find(item=>item.label===pendingLabel);
+  if(sections.length)sectionSelect.value=String((preserved||sections[0]).id);
   showCommentary();
  }catch(error){
   if(token!==commentaryLoadToken)return;
@@ -95,10 +127,16 @@ function populateChapters(){
 fill(bookSelect,BOOKS,row=>row[1],row=>row[1]);
 window.DW365Selects?.refresh(bookSelect);
 populateChapters();
-bookSelect.addEventListener("change",()=>{populateChapters();setTimeout(()=>openMinistrySelect(chapterSelect),80);});
-chapterSelect.addEventListener("change",()=>{populateSections();setTimeout(()=>openMinistrySelect(sectionSelect),120);});
+const handleBookCascade=()=>{populateChapters();setTimeout(()=>openMinistrySelect(chapterSelect),80);};
+const handleChapterCascade=()=>{populateSections();setTimeout(()=>openMinistrySelect(sectionSelect),120);};
+const handleSectionSelection=()=>showCommentary();
+bookSelect.addEventListener("change",handleBookCascade);
+bookSelect.addEventListener("dw365:reselect",handleBookCascade);
+chapterSelect.addEventListener("change",handleChapterCascade);
+chapterSelect.addEventListener("dw365:reselect",handleChapterCascade);
 sourceSelect.addEventListener("change",()=>{populateChapters();setTimeout(()=>openMinistrySelect(bookSelect),80);});
-sectionSelect.addEventListener("change",showCommentary);
+sectionSelect.addEventListener("change",handleSectionSelection);
+sectionSelect.addEventListener("dw365:reselect",handleSectionSelection);
 commentaryHost.addEventListener("dw365:chapter-swipe",event=>{
  const delta=Number(event.detail?.delta)||0;
  if(!delta)return;
@@ -174,10 +212,16 @@ if(audioPlugin?.addListener)audioPlugin.addListener("state",state=>{
 
 function normalized(value){return String(value||"").toLocaleLowerCase().normalize("NFKC").replace(/[^\p{L}\p{N}]+/gu," ").trim();}
 function showDictionaryEntry(kind,key,entry){
- dictionaryEntry.replaceChildren();const title=document.createElement("h3");title.textContent=key;const body=document.createElement("div");body.className="ministry-entry";
+ dictionaryEntry.replaceChildren();
+ const header=document.createElement("div");header.className="deep-study-reference-head";
+ const title=document.createElement("h3");title.textContent=key;
+ const close=document.createElement("button");close.type="button";close.textContent="Close";close.setAttribute("aria-label","Close dictionary entry");
+ close.addEventListener("click",()=>{dictionaryEntry.replaceChildren();dictionaryQuery.focus();});
+ header.append(title,close);
+ const body=document.createElement("div");body.className="ministry-entry";
  if(kind==="webster"){const parsed=document.createElement("div");parsed.innerHTML=entry||"";body.textContent=parsed.textContent||"No definition text is available.";}
  else body.textContent=entry?.text||"No encyclopaedia article text is available.";
- dictionaryEntry.append(title,body);
+ dictionaryEntry.append(header,body);
 }
 $("ministry-dictionary-search").addEventListener("click",async()=>{
  const query=dictionaryQuery.value.trim();dictionaryResults.replaceChildren();dictionaryEntry.replaceChildren();

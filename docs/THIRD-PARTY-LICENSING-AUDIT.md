@@ -1,122 +1,86 @@
-# Third-party licensing audit — Hybrid
+# Third-party licensing audit — v2.1.7 review
 
-**Status: in progress; not a clearance certificate.**
+**Status: consolidated review register.** This document records the v2.1.7 compliance work and carries forward prior resource-clearance decisions. It is not a substitute for each resource's individual licence notice.
 
-This register supplements [translation provenance](TRANSLATION-PROVENANCE.md) and [resource notices](../src/offline-library/RESOURCE-NOTICES.md). Source records must be refreshed against the exact packaged files before each release.
+## Scope and governing principles
 
-## Repository and build findings
+- Release baseline: Daily Word 365 Android v2.1.7, Build 612, protected public Android workflow run #897, source commit `ca2758b611cf88dd379b9719d5a4ae4c31262012`; extracted APK SHA-256 `5aa7dd4a8b6fc222f4867d2d32adb3d1e246392e1053e8864203f6abbab1f16c`.
+- The Daily Word 365 software licence applies only to original project software actually authored by Abiodun Soretire, subject to contributor rights.
+- Bible translations, dictionaries, commentaries, lexicons, fonts, images, audio, datasets, frameworks, libraries and other third-party materials remain governed by their own rights and licence terms. They are not relicensed by the project's GPL notice.
+- A missing entry in this v2.1.7 draft is not evidence that a resource failed or was never cleared. Prior resource verification and device/build evidence must be carried forward and reconciled, not repeated from scratch.
 
-- The root `package.json` directly declares `@capacitor/android ^9.2.0`, `@capacitor/core ^9.2.0`, `@capacitor/local-notifications ^9.0.0`, `@capacitor/cli ^9.2.0` and `typescript ^5.9.3`.
-- A committed npm `package-lock.json` (lockfile version 3; 97 package records including the root project) was generated for the exact v2.1.6 package manifest at commit `cd55323cdb1a4e0085791bd81908c4d3785bee39`. The lockfile workflow completed successfully and the Android build and dependency-audit workflows use `npm ci`, not floating `npm install`.
-- The Android platform directory is intentionally generated in CI by `npx cap add android`; there are no committed Gradle build files or Gradle wrapper to inspect in the source tree. Its Android Gradle Plugin, Gradle wrapper, AndroidX/Capacitor Maven dependencies and their transitive closure must be collected from the generated project.
-- The native TTS service uses Android framework APIs, Android `TextToSpeech`, `Notification`, `PowerManager`, and `org.json`. The Capacitor plugin imports `androidx.core.content.ContextCompat` and Capacitor plugin APIs. The actual resolved AndroidX and Capacitor artifacts still require the generated Gradle report.
-- The Android build workflow uses GitHub Actions pinned to immutable commits. The exact revisions and MIT licences are recorded in [WORKFLOW-DEPENDENCIES.md](WORKFLOW-DEPENDENCIES.md). These are workflow dependencies, not APK runtime libraries.
-- The native TTS source is copied into the generated Android project by `scripts/install-native-tts.mjs`; this script does not itself download or bundle a third-party TTS engine. Speech is delegated to the Android system's installed TTS engine.
-- The Android workflow also checks out the PWA repository as a build-time source for paragraph metadata and audited translation packs. That source content retains its own licence and attribution; it is not converted into GPL-covered software by copying it into the APK.
-- The current build creates a signed APK using private GitHub Actions signing secrets. Do not publish signing keys, passwords, aliases or other secrets in source archives or compliance materials.
+## Previously completed resource clearance — carry-forward
 
-## Workflow action provenance
+The following work was completed in the preceding resource audit and is carried forward into this review. These are not new audit tasks.
 
-The GitHub Actions used by the build and audit workflows are pinned to immutable commit SHAs on this branch. Their upstream MIT licences and exact revisions are recorded in [WORKFLOW-DEPENDENCIES.md](WORKFLOW-DEPENDENCIES.md). These are CI/build dependencies, not libraries bundled into the APK.
+| Resource | Established clearance / verification record | Treatment in this review |
+|---|---|---|
+| Matthew Henry commentary | Complete 66-book coverage, including all eight Song of Solomon chapters and restoration of the 15 known API omissions from the original 1708 text hosted by CCEL. Complete chapter sequence and payload validation were part of the earlier build checks. | Carry forward as cleared under the earlier source/edition review. Do not reopen the content audit. |
+| John Gill commentary | Complete 66-book / 1,189-chapter coverage was checked alongside Matthew Henry. | Carry forward as cleared under the earlier source/edition review. Do not reopen the content audit. |
+| ISBE | Exact edition is the original 1915 Howard-Severance five-volume edition. The 1929 Kyle revision, 1979–1988 Bromiley revision and later publisher additions are expressly excluded. The project owner's decision to use the identified 1915 edition on the stated Nigerian public-domain basis is recorded in merged PR #54. | Carry forward the edition decision and completed archive/index validation. Do not substitute a later edition or restart the edition review. |
+| Webster's 1828 Dictionary | Included in the previously completed third-party resource verification and clearance work. | Carry forward the completed clearance; do not relabel it uncleared because this draft omitted its earlier evidence. |
+| Strong's Hebrew/Greek lexicon | Included in the previously completed third-party resource verification and clearance work. | Carry forward the completed clearance; do not relabel it uncleared because this draft omitted its earlier evidence. |
 
-## Dependency audit action
+### Prior implementation and validation record
 
-A dedicated workflow, `.github/workflows/dependency-audit.yml`, now resolves the same npm and generated Android project used by the build, records:
-1. the complete installed npm package tree and package-declared licence metadata;
-2. Gradle `debugCompileClasspath` and `debugRuntimeClasspath` dependency reports;
-3. Gradle buildscript/plugin dependencies.
+Merged PR #54, “Fix commentary chapter fallback and study dictionary controls,” records the completed Matthew Henry / John Gill restoration, the original 1915 ISBE edition decision, the pinned PWA source snapshot `7d4d908571d6ca532dc3936dbf6ce9994ee11f31`, immutable Git tree hashes for the two commentaries, resource integrity checks and Android asset identity validation. Its validation record includes Build #806 and the subsequent successful Build #852 CI and device-testing checkpoint. PR #54 was merged on 2027-01-01.
 
-Its report artifact is evidence for the exact CI run only. The committed npm lockfile now pins the npm graph, but the generated Gradle/Android toolchain is still not pinned to a fully reproducible baseline. Any package with missing, ambiguous, custom, dual or incompatible licence metadata must be manually checked against its upstream licence text and actual use.
+The resource clearances above are carried forward from that completed work and the preceding resource audit. This v2.1.7 document must not reverse those decisions merely because it was drafted from a narrower source snapshot.
 
-## In-app software notice generation
+## Separate v2.1.7 engineering/reproducibility checks
 
-The Android build now includes:
-- the full Apache License 2.0 text for the Apache-licensed Android runtime graph;
-- `src/THIRD-PARTY-NOTICES.md`, copied into the web assets;
-- `scripts/generate-npm-notices.mjs`, which inventories installed lockfile-resolved npm packages and copies available package licence/NOTICE files into `www/third-party-licenses/`;
-- an About-screen link to the generated notice register.
+The following are distinct from resource copyright clearance. They concern whether a build consumes exactly the already-reviewed data and can be reproduced from immutable inputs.
 
-The npm notice generator is included in the Android CI build. The first successful v2.1.6-baseline artifact (run [52849574869](https://github.com/biodunsoretire/biodunsoretire-daily-word-365-hybrid/actions/runs/52849574869), artifact ID 18281474158) was inspected. Its generated register contains 95 package-version records. Three records had declared licence metadata but no standalone licence file in the published package: `bplist-parser@0.3.1`, `bplist-parser@0.3.2` (MIT; copyright © 2012 Near Infinity Corporation), and `stream-buffers@2.2.0` (Unlicense). The notice generator now embeds the corresponding MIT and Unlicense texts as explicit fallback files and fails the build if any future package has neither a standalone nor a supplied licence text. This fix is committed after the inspected artifact and must be verified in the next Android build before the notice register is treated as complete.
+1. **Runtime resource source pinning — corrected on this branch.** `src/deep-study-resources.js` now pins Webster 1828 to PWA commit `7d4d908571d6ca532dc3936dbf6ce9994ee11f31`; all 14 CSV file Git blob IDs are recorded in `src/offline-library/webster-source-lock.json`. The original 1915 ISBE article archive and headword index use the exact immutable commits and blob IDs already recorded in merged PR #54; those values are now carried into `src/offline-library/isbe-source-lock.json` and used directly by the runtime module. Focused tests assert all three immutable runtime URLs and both ISBE blob identities. These are source-identity/reproducibility records and do not reopen the completed resource clearance.
+2. **Commentary delivery path — protected Build #897 binary verified.** The exact public Build #897 APK was independently inspected. It contains 66 Matthew Henry book JSON assets with 1,189 parseable chapters and 66 John Gill book JSON assets with 1,189 parseable chapters. The runtime source loads the pinned bundled commentary chapter first, retains the documented online fallback only when a bundled chapter is absent, and caches parsed sections in IndexedDB using the v5 cache key. The complete offline packs, their immutable source selection, the 15 original 1708 CCEL Matthew Henry supplements, and the prior rights/edition clearance are carried forward from PR #54. Do not substitute changed live API catalogue content for these pinned packs. The APK's exact hash and artifact identity are recorded in `docs/CORRESPONDING-SOURCE-MANIFEST.md`.
 
-## Known content boundaries
+3. **Strong's packaging manifest.** Ensure the already-cleared Strong's dataset and its existing provenance/attribution are represented in the packaged-resource inventory. The inventory generator's current Bible-only scope must not be mistaken for a missing clearance.
+4. **Dependency reproducibility — lockfile carried forward.** A lockfile was already generated and verified with `npm ci` in the completed PR #54 dependency work. That exact lockfile v3 dependency resolution has now been carried into this v2.1.7 review branch and reconciled with the current `package.json` direct dependencies (the prior branch-only `@capacitor/app` entry was removed; current package version `0.1.0` is reflected). The Android workflow now uses `npm ci --no-audit --no-fund`, and the lockfile is included in the workflow path filter. The latest v2.1.7 branch still needs a fresh CI `npm ci` run before this carry-forward is treated as validated against the exact branch manifest.
+5. **Final binary/source correspondence.** Verify that the exact v2.1.7 review APK contains the same cleared resource bytes or immutable source inputs, and that the complete Corresponding Source and build instructions identify every external input.
 
-- KJV: the packaged Hybrid resource manifest currently lists all 66 books as generated build resources in CI, while the checked-in source manifest identifies only five Pentateuch assets. Verify the generated manifest and the exact packaged text edition at each build. The standardized 1769 KJV text is treated as public domain; separately assess any editorial apparatus or markup.
-- BSB: identified in the provenance register as dedicated to the public domain; verify exact edition and source files.
-- NLT, AMP and MSG: publisher/API.Bible governed; API access is not a licence to bundle full texts or redistribute chapter caches beyond the applicable agreement.
-- IBO, HAU, LXX, LXXEXT and BLI: retain their respective CC BY-SA or CC BY terms, required attribution, change notices and ShareAlike obligations.
-- WEY, LSG, OST, HEB, GRK and LAT: use only the exact editions and territorial rights basis recorded in the provenance register; do not generalise clearance to other editions.
-- **YOR has been removed from the app because of copyright restrictions.** It is not an included or cleared Hybrid translation and must not be represented as one in release notices or the generated resource inventory. OYCB is a distinct edition and must not be confused with YOR.
-- **ISBE (1915) is not cleared.** The project owner's intended pre-Karr public-domain edition has not yet been tied to the actual compressed article/headword data by source archive, transcription provenance and checksum. This licensing branch disables ISBE access and download in the Hybrid module and About/Downloads UI. Do not restore it until the exact edition, digital source and territorial rights are verified.
-- Dictionaries, commentaries, Strong's/lexicon data, fonts, icons, audio, images and other assets require their own source and licence evidence. Scripture permission does not clear accompanying apparatus or media. The Hybrid branch now verifies HelloAO's current Public Domain Mark 1.0 metadata before displaying John Gill or Matthew Henry chapters, and withholds ISBE pending source clearance.
+## Bible editions and translation register
 
-## Latest automated dependency inventory (30 December 2026)
+The 18-edition provenance catalogue in this review remains a metadata register; it must distinguish resources bundled in the APK from API/cache-only or derived catalogue entries. Restricted translations and API-only resources retain their own provider/publisher terms and must not be represented as freely redistributable merely because they appear in the app catalogue. Preserve the existing edition-specific provenance and licence distinctions; do not flatten all translation records into one blanket licence.
 
-The corrected dependency-audit workflow completed successfully on the licensing branch:
-- Run: [52812256407](https://github.com/biodunsoretire/biodunsoretire-daily-word-365-hybrid/actions/runs/52812256407)
-- Evidence artifact: `dw365-android-dependency-audit` (ID `18265897987`; SHA-256 `9edd87a2c98c0db5e676284bdc49a48031ac623d1c93032ffd4928c94e9c5315`; expires 29 January 2027).
-- 95 installed npm package/version records were inventoried. All 95 declare a package licence identifier: 72 MIT, 9 ISC, 8 BlueOak-1.0.0, 3 Apache-2.0, 2 Unlicense and 1 0BSD. These are package metadata declarations, not an independent legal review of every upstream licence or use.
-- 288 Maven coordinates were examined across generated Gradle reports. POMs were found for all 288; 254 declare a licence and 34 do not.
-- The generated Android runtime graph contains 123 coordinates. POM metadata declares Apache License 2.0 for 122; the remaining `com.google.guava:listenablefuture:1.0` has no licence declaration in its POM, but the upstream Google Guava project is Apache-2.0 licensed. The full Apache 2.0 text is included in `src/licenses/Apache-2.0.txt` and copied into the APK web assets.
-- The generated Gradle build-tool graph contains 143 coordinates; 33 have no licence declared in their POM. These are currently identified in the build environment graph, not as Android runtime packages, but still need classification and upstream licence verification.
-- The compile graph contains 72 coordinates, all with POM licence declarations.
+## Dependency audit evidence carried forward from merged PR #54
 
-**Interpretation:** the npm graph is now locked and its package licence files are collected into the APK's generated `THIRD-PARTY-NOTICES.md`. The runtime Maven graph is Apache-2.0 covered and the Apache text is included. The 33 POM entries without licence declarations are confined to the Gradle build-tool graph, not the APK runtime closure; classify and verify those build-only tools before treating the build environment audit as complete. The Gradle/Android toolchain still needs a reproducible version baseline.
+The following work is prior completed evidence and is not being repeated as a new audit:
 
-### Upstream licence classification of the 33 build-tool coordinates
+- npm dependency inventory: 95 installed package name/version entries, with declared licence metadata and the upstream licence files collected by `scripts/generate-npm-notices.mjs`. The current branch carries forward that notice generator and now runs it against the lockfile-resolved `node_modules` tree to place licence texts and a package register into the Android web assets.
+- Android/Maven inventory: the earlier audit examined 288 coordinates across generated Gradle reports. The Android runtime graph contained 123 coordinates; 122 declared Apache-2.0, and `com.google.guava:listenablefuture:1.0` was the one runtime POM omission, classified against the upstream Guava project licence. The full Apache-2.0 text is carried into `src/licenses/Apache-2.0.txt` and copied into the generated Android notices.
+- Build-tool graph: 143 coordinates, with 33 POM licence declarations missing. The earlier audit recorded upstream project-level classifications for these build-only dependencies. Those classifications are retained as review evidence, not treated as proof that every exact version licence text has been verified.
+- Prior report artifacts and run references remain in the original PR #54 audit record: npm/Gradle report run 52713761033 and the later POM inventory run 52850258400. Do not rerun the full broad inventory unless the actual dependency graph changes.
 
-The dependency-audit artifact for run 52850258400 confirms all 33 POM entries without embedded licence declarations belong to the Gradle build-tool graph. The sole additional POM omission is the Android runtime coordinate `com.google.guava:listenablefuture:1.0`. The exact missing-POM coordinates and preliminary upstream project-level classifications are:
+The current branch adds a separate CI check for the generated Android toolchain: Gradle 9.8.2 distribution and wrapper JAR checksums, Android Gradle Plugin 9.4.1, and the expected Java-only Capacitor Android template. The script also inserts the official Gradle distribution checksum if absent. A fresh run against this PR's generated Android project is still required.
 
-- **Apache-2.0:** `com.google.auto.value:auto-value-annotations:1.6.2`; `com.google.code.gson:gson:2.8.0`, `2.8.5`; `com.google.guava:failureaccess:1.0.2`, `guava:18.0`, `guava:27.0.1-jre`, `guava:32.0.1-jre`, `guava:33.3.1-jre`, `guava:33.4.0-jre`, `listenablefuture:9999.0-empty-to-avoid-conflict-with-guava`; `com.google.jimfs:jimfs:1.1`; `com.sun.xml.fastinfoset:FastInfoset:1.2.16`; `commons-codec:commons-codec:1.11`, `1.17.1`; `commons-io:commons-io:2.16.1`; `commons-logging:commons-logging:1.2`; `org.apache.commons:commons-compress:1.27.1`, `commons-lang3:3.16.0`; and Apache HttpComponents `httpclient:4.5.14`, `httpclient:4.5.6`, `httpcore:4.4.16`, `httpmime:4.5.6`.
-- **BSD-3-Clause:** `com.google.protobuf:protobuf-java:3.19.3`, `3.22.3`, `3.25.5`; and `protobuf-java-util:3.22.3`, `3.25.5`.
-- **Eclipse Distribution License 1.0:** `com.sun.istack:istack-commons-runtime:3.0.8`; `jakarta.activation:jakarta.activation-api:1.2.1`; and `jakarta.xml.bind:jakarta.xml.bind-api:2.3.2`.
-- **CDDL 1.1 / GPL-2.0 with Classpath Exception:** `org.glassfish.jaxb:jaxb-runtime:2.3.2` and `org.glassfish.jaxb:txw2:2.3.2`.
-- **MIT:** `org.slf4j:slf4j-api:1.7.30`.
+## Study-resource notice generation
 
-The runtime omission `com.google.guava:listenablefuture:1.0` is an Apache-2.0 Guava project artifact and is separately included in the generated runtime notice set. The build-tool coordinates are not bundled in the APK; nevertheless, retain this inventory and verify the exact upstream licence files for each selected version before treating the source-build toolchain as fully audited. These are upstream project-level classifications, not a legal compatibility opinion or a substitute for exact version licence-text retention.
+`src/data/study-resource-provenance.json` now records five non-Bible resources in the Build 612 baseline: Strong's lexicon, Webster 1828, original 1915 ISBE, Matthew Henry and John Gill. The resource-notice generator validates Strong's 14,197 entries (8,674 Hebrew and 5,523 Greek) and emits the exact packaged SHA-256; includes Webster's 14 source file identities; carries forward the ISBE article/index commit and blob IDs; and embeds the earlier Matthew Henry / John Gill complete-pack tree hashes and source commit from PR #54.
 
-Upstream references: [Google R8 third-party library licence register](https://r8.googlesource.com/r8.git/+/0f1f4f79a2045f0c5b5dcb92c7c9b23f62c3a746/LIBRARY-LICENSE); [Apache Maven dependency catalogue for HttpComponents and Commons libraries](https://maven.apache.org/plugins/maven-javadoc-plugin/dependencies.html); [Apache Commons dependency catalogue](https://maven.apache.org/components/plugins/maven-changes-plugin/dependencies.html).
+Important implementation distinction: the protected Build #897 v2.1.7 APK contains and uses the pinned offline Matthew Henry and John Gill packs (66 books / 1,189 chapters each). The live HelloAO catalogue is not the authoritative source for the packaged content and must not silently replace it. Any live API fallback remains subject to the applicable provider terms. This is a delivery/content-identity distinction, not a reversal of the completed rights clearance. Do not silently replace the validated offline packs with changed live API content.
 
-## Authorship review
+The generator now emits a schema-version-3 resource manifest and extends `RESOURCE-NOTICES.md` to include these study resources as well as the 18 translation editions. It verifies actual packaged Strong's asset bytes and references the immutable source-lock records. A new CI assertion checks that the manifest contains all five study resources and the source identities. The Android About screen now links directly to the generated `THIRD-PARTY-NOTICES.md`, so recipients can open the full npm licence register and bundled licence texts from within the app. CI run #928 has already passed npm installation, npm licence collection, study-resource manifest generation and the generated Android toolchain verification; the APK build/signing steps are still running.
 
-The commit-history review is recorded in [AUTHORSHIP-REVIEW.md](AUTHORSHIP-REVIEW.md). Git history identifies the repository account authors but does not prove sole authorship, assignments or rights in copied material. Owner confirmation and any necessary contributor grants remain required.
+## Current compliance position — 2 January 2027
 
-## Required release evidence
+The following work is now completed or validated on the PR #56 review branch:
 
-For every distributed resource, record: exact title/edition, author/publisher, source URL and pinned revision, copyright notice, licence identifier and version, territory/term basis where relevant, permitted use, modifications, attribution text, packaged path, checksum and approval status.
+- The project-owner's express sole-authorship declaration for original DW365 application work is recorded, with third-party materials expressly excluded (`docs/AUTHORSHIP-REVIEW.md`).
+- The earlier completed resource clearances listed above remain carried forward. They have not been restarted.
+- Dependency licence notices, the Android Apache-2.0 notice, resource manifests, translation provenance, Strong's packaged hash, Webster/ISBE immutable source identities and media-template provenance are represented in the review branch and checked by CI.
+- The Corresponding Source archive is assembled by CI and the Android project has been rebuilt successfully from the extracted archive plus its separately pinned external inputs. Generated web payloads are checked against the APK.
+- The standalone-APK GPLv3 §6 assessment and modified-build installation instructions are documented in `docs/INSTALLATION-INFORMATION.md` and `docs/GPLV3-ANDROID-COMPLIANCE.md`.
+- Android push run #1031, pull-request run #1032 and Reader foundation run #721 passed on PR head `b41e0f8fde84760ee8cf0f961224caa98cffa877`.
+- A second private source backup has been provisioned and retrieval-identity checked for the recorded source snapshot `084fbb415a1b13f42614f940f292cb58426017e8`. It is a private archival copy, not a public source offer.
 
-Do not mark this audit complete until:
-1. Every distributed file is mapped to original DW365 authorship or a specific third-party licence.
-2. All permissions cover the actual distribution and transformation method.
-3. API caches and restricted resources comply with their publisher agreements.
-4. Every required notice is included in the Android distribution.
-5. The npm and generated Gradle reports have been reviewed, and dependency versions are pinned.
-6. A Nigerian IP lawyer has reviewed uncertain rights and the final arrangement.
+This closes the previously listed project-preparation tasks to the extent described by the recorded evidence. It does not turn the engineering checks into a claim of bit-for-bit reproducibility, exhaustive binary-to-source mapping, or blanket relicensing of third-party material. The Nigerian-law and GPLv3 assessment already completed for this project is carried forward; independent Nigerian IP counsel remains an optional additional safeguard before public distribution, not a reason to repeat completed resource audits. The public release procedure, matching permanent source offer and exact release snapshot must still be executed only after explicit owner approval. No merge, public release, APK publication or downloads-page change is authorised by this audit document.
 
-## First generated dependency report (CI run 52713761033)
 
-The generated audit workflow completed successfully on 2026-12-30. Its artifact is `dw365-android-dependency-audit` (GitHub Actions artifact ID `18225871290`; run [52713761033](https://github.com/biodunsoretire/biodunsoretire-daily-word-365-hybrid/actions/runs/52713761033)).
+## Run #928 APK inspection
 
-### npm graph
+The temporary signed CI APK from commit `e807c927c57ea048a6d9a6daf166913f19bcfb07` was extracted and inspected. APK SHA-256: `db94bd5abe7ece4e01826b54460f199dd45d7ab9968267ca55ea2c4a8aec9fd3`. The generated resource manifest inside the APK records Strong's SHA-256 `d5f3198ca3534580fb4898a3dba05d19e040ef0a16678e712fa34db18a526f79`; the extracted Strong's file matches exactly. The APK contains the generated npm third-party notices, Apache-2.0 and GPL-3.0 texts, the 18-edition Bible resource manifest and all five study-resource entries. This is a targeted asset identity check, not the final complete binary/source correspondence audit, and the artifact is not a public release.
 
-- 95 installed package name/version entries were recorded.
-- Every entry had a package-declared licence field. Reported identifiers: MIT (72), ISC (9), BlueOak-1.0.0 (8), Apache-2.0 (3), Unlicense (2), 0BSD (1).
-- Resolved direct packages in this run: `@capacitor/android 9.2.1`, `@capacitor/cli 9.2.1`, `@capacitor/core 9.2.1`, `@capacitor/local-notifications 9.0.1`, `typescript 5.9.3`.
-- These are package metadata declarations, not yet independently verified licence texts. Blue Oak entries and any packages with non-SPDX/ambiguous expressions need manual review.
-- At the time of this initial audit snapshot no lockfile existed; the later licensing-branch commit added `package-lock.json` and verified it with `npm ci`.
 
-### Generated Android/Gradle graph
+## Media asset inventory carried forward
 
-- `debugRuntimeClasspath` report contains 123 distinct group:artifact:version coordinates across the dependency tree, including AndroidX, Kotlin standard library/coroutines and their transitive dependencies.
-- `debugCompileClasspath` report contains 72 distinct coordinates.
-- Root Gradle build environment contains 143 distinct coordinates, including Android Gradle Plugin 9.4.1, Kotlin Gradle Plugin 2.2.10 and Android build tooling. These are predominantly build-time dependencies and must be distinguished from libraries packaged in the APK.
-- The generated app build environment report is empty because build plugins are resolved from the root build environment in this generated Capacitor project.
-- The dependency reports list coordinates and versions, not authoritative licence texts. A coordinate count is not a licence clearance. Each selected runtime artifact and relevant build plugin still needs its upstream POM/licence text reviewed; Maven metadata may be incomplete or ambiguous.
-
-### Next technical steps
-
-1. Capture selected/resolved artifacts and their POM licence declarations (not every evicted version printed in dependency paths).
-2. Independently review each licence and required notice; flag missing, ambiguous, custom, dual and copyleft licences.
-3. Review the committed npm lockfile and pin the generated Android/Gradle toolchain to reproducible versions.
-4. Re-run the audit after pinning and compare the generated graph with the APK's actual packaged libraries.
-
-The successful workflow proves that the inventory collection works. It does **not** prove that every dependency is cleared for redistribution or that the Android dependency audit is complete.
+A targeted inspection of the run #928 APK is recorded in `docs/MEDIA-ASSET-INVENTORY.md`. No font or recorded-audio files were found in that APK. Native launcher and splash graphics are present; they visually show a blue abstract template mark rather than the DW365 Bible identity. The prior repository audit's source icons (`src/icon.svg`, `src/icon-192.png`, `src/icon-512.png`) still have an unresolved origin/creator record and were not used for the run #928 native launcher assets. The generated native mark must be traced to the exact Capacitor template/licence, and the DW365 source icons must not be represented as original owner artwork until their provenance is confirmed. This is a genuine separate media-provenance gate, not a reopening of the cleared Bible/commentary/dictionary resources.

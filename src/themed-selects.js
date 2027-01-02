@@ -37,6 +37,12 @@
   }
   function rebuild(state){
     const select=state.select,menu=state.menu;
+    const isGrid=select.classList.contains("dw365-select-grid");
+    menu.classList.toggle("dw365-select-grid-menu",isGrid);
+    menu.classList.toggle("dw365-select-book-menu",select.classList.contains("dw365-select-book"));
+    menu.style.display=isGrid?"grid":"";
+    menu.style.gridTemplateColumns=isGrid?"repeat(5,minmax(0,1fr))":"";
+    menu.style.gap=isGrid?"4px":"";
     menu.replaceChildren();
     [...select.options].forEach((option,index)=>{
       if(option.parentElement?.tagName==="OPTGROUP"){
@@ -45,6 +51,7 @@
       }
       const item=document.createElement("button");
       item.type="button";item.className="dw365-select-option";item.setAttribute("role","option");
+      if(isGrid){item.style.display="grid";item.style.placeItems="center";item.style.width="auto";item.style.minWidth="0";item.style.minHeight="40px";item.style.padding="6px 3px";item.style.textAlign="center";item.style.whiteSpace="nowrap";}
       item.textContent=option.label||option.textContent;
       item.disabled=option.disabled||(option.parentElement?.disabled??false);
       item.setAttribute("aria-selected",String(index===select.selectedIndex));
@@ -70,7 +77,11 @@
     const rect=trigger.getBoundingClientRect(),below=window.innerHeight-rect.bottom,above=rect.top;
     menu.classList.toggle("dw365-select-up",below<Math.min(260,menu.scrollHeight||260)&&above>below);
     menu.hidden=false;trigger.setAttribute("aria-expanded","true");wrapper.classList.add("is-open");openMenu=state;
-    menu.style.position="fixed";menu.style.left=rect.left+"px";menu.style.width=rect.width+"px";menu.style.right="auto";
+    menu.style.position="fixed";
+    const gridMenu=menu.classList.contains("dw365-select-grid-menu");
+    const menuWidth=gridMenu?Math.min(Math.max(0,window.innerWidth-24),Math.max(rect.width,320)):rect.width;
+    const menuLeft=gridMenu?Math.max(12,Math.min(window.innerWidth-menuWidth-12,rect.left+(rect.width-menuWidth)/2)):rect.left;
+    menu.style.left=menuLeft+"px";menu.style.width=menuWidth+"px";menu.style.right="auto";
     menu.style.top=menu.classList.contains("dw365-select-up")?"auto":(rect.bottom+5)+"px";
     menu.style.bottom=menu.classList.contains("dw365-select-up")?(window.innerHeight-rect.top+5)+"px":"auto";
     if(menu.parentElement!==document.body)document.body.append(menu);
@@ -104,7 +115,7 @@
   window.DW365Selects={
     open(select){if(select&&!enhanced.has(select))enhance(select);const state=enhanced.get(select);if(!state)return false;return openState(state);},
     close(select){const state=enhanced.get(select);if(state&&openMenu===state)closeOpenMenu();},
-    refresh(select){const state=enhanced.get(select);if(state)rebuild(state);}
+    refresh(select){const state=enhanced.get(select);if(state){const keepOpen=openMenu===state;rebuild(state);if(keepOpen){state.menu.hidden=false;state.trigger.setAttribute("aria-expanded","true");state.wrapper.classList.add("is-open");const target=state.menu.querySelector('[aria-selected="true"]:not(:disabled)')||state.menu.querySelector('[role="option"]:not(:disabled)');target?.focus({preventScroll:true});}}}
   };
   document.addEventListener("click",event=>{if(openMenu&&!openMenu.wrapper.contains(event.target)&&!openMenu.menu.contains(event.target))closeOpenMenu();});
   document.addEventListener("keydown",event=>{if(event.key==="Escape")closeOpenMenu();});

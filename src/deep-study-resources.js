@@ -1,6 +1,10 @@
-const SOURCE = "https://raw.githubusercontent.com/biodunsoretire/bible-study-app/main";
+const WEBSTER_SOURCE = "https://raw.githubusercontent.com/biodunsoretire/bible-study-app/7d4d908571d6ca532dc3936dbf6ce9994ee11f31";
+const ISBE_ARTICLES_SOURCE = "https://raw.githubusercontent.com/biodunsoretire/bible-study-app/d3defc46503a1f9100df1a6e0b892e4cd9cb2e86/isbe.json.gz";
+const ISBE_HEADINGS_SOURCE = "https://raw.githubusercontent.com/biodunsoretire/bible-study-app/2aa6a46ebebaa14c194561340ae675fac3b835a4/isbe-headings.json";
+export const RESOURCE_SOURCE_LOCK = Object.freeze({ websterBase: WEBSTER_SOURCE, isbeArticles: ISBE_ARTICLES_SOURCE, isbeHeadings: ISBE_HEADINGS_SOURCE });
 const DB_NAME = "dw365-hybrid-study-resources";
-const DB_VERSION = 2;
+// Version 2 may already exist on devices from earlier app builds; never request a lower version.
+const DB_VERSION = 4;
 const STORE = "resources";
 const WEBSTER_BOUNDS = [
   ["a","bark-bared"],["bark-bound","circumstantiality"],["circumstantially","demoniacs"],
@@ -11,6 +15,8 @@ const WEBSTER_BOUNDS = [
 ];
 let dbPromise;
 let isbeCache = null;
+let isbeArticlesPromise = null;
+let isbeIndexPromise = null;
 let isbeMatcher = null;
 let isbeRegex = null;
 
@@ -21,7 +27,8 @@ function db() {
     request.onupgradeneeded = event => {
       const database = request.result;
       if (!database.objectStoreNames.contains(STORE)) database.createObjectStore(STORE);
-      if (event.oldVersion < 2 && database.objectStoreNames.contains(STORE)) {
+      // Clear stale ISBE entries from earlier test builds before restoring the pinned 1915 archive.
+      if (event.oldVersion < 4 && database.objectStoreNames.contains(STORE)) {
         const store = event.target.transaction.objectStore(STORE);
         store.delete("isbe-articles-1915");
         store.delete("isbe-headings-1915");
@@ -50,10 +57,24 @@ async function put(key, value) {
     transaction.onabort = () => reject(transaction.error || new Error("Could not save the study resource."));
   });
 }
+async function fetchResource(url, options = {}, timeoutMs = 30000, consume = response => response) {
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    const response = await fetch(url, { ...options, signal: controller.signal });
+    return await consume(response);
+  } catch (error) {
+    if (error?.name === "AbortError") throw new Error("The study resource download timed out. Check your connection and try again.");
+    throw error;
+  } finally {
+    clearTimeout(timeout);
+  }
+}
 async function fetchText(url) {
-  const response = await fetch(url, { cache: "no-cache" });
-  if (!response.ok) throw new Error("Resource download failed (" + response.status + ").");
-  return response.text();
+  return fetchResource(url, { cache: "no-cache" }, 30000, response => {
+    if (!response.ok) throw new Error("Resource download failed (" + response.status + ").");
+    return response.text();
+  });
 }
 export function parseWebsterCsv(csv) {
   const entries = Object.create(null);
@@ -80,7 +101,7 @@ export async function getWebsterEntry(word) {
   let entries = await get(partKey);
   if (!entries) {
     const filename = "webster1828-" + String(index + 1).padStart(2, "0") + ".csv";
-    const csv = await fetchText(SOURCE + "/dictionaries/" + filename);
+    const csv = await fetchText(WEBSTER_SOURCE + "/dictionaries/" + filename);
     entries = parseWebsterCsv(csv);
     if (Object.keys(entries).length < 300) throw new Error("The Webster 1828 data segment appears incomplete.");
     await put(partKey, entries);
@@ -95,7 +116,7 @@ export async function prepareWebsterOffline(onProgress = () => {}) {
     let entries = await get(key);
     if (!entries) {
       const filename = "webster1828-" + String(i + 1).padStart(2, "0") + ".csv";
-      const csv = await fetchText(SOURCE + "/dictionaries/" + filename);
+      const csv = await fetchText(WEBSTER_SOURCE + "/dictionaries/" + filename);
       entries = parseWebsterCsv(csv);
       if (Object.keys(entries).length < 300) throw new Error("Webster segment " + (i + 1) + " appears incomplete.");
       await put(key, entries);
@@ -107,7 +128,27 @@ export async function prepareWebsterOffline(onProgress = () => {}) {
   return total;
 }
 export async function getISBEArticles() {
-  throw new Error("ISBE is temporarily unavailable pending verification of its exact source edition and redistribution rights.");
+  if (isbeCache) return isbeCache;
+  if (isbeArticlesPromise) return isbeArticlesPromise;
+  isbeArticlesPromise = (async () => {
+    const cached = await get("isbe-articles-1915");
+    if (Array.isArray(cached) && cached.length > 9000) {
+      isbeCache = cached;
+      return cached;
+    }
+    const articles = await fetchResource(ISBE_ARTICLES_SOURCE, { cache: "no-cache" }, 90000, async response => {
+      if (!response.ok) throw new Error("The ISBE 1915 archive could not be downloaded (" + response.status + ").");
+      if (typeof DecompressionStream !== "function") throw new Error("This Android WebView does not support compressed archive extraction.");
+      const stream = response.body.pipeThrough(new DecompressionStream("gzip"));
+      return JSON.parse(await new Response(stream).text());
+    });
+    if (!Array.isArray(articles) || articles.length < 9000) throw new Error("The ISBE archive appears incomplete.");
+    await put("isbe-articles-1915", articles);
+    isbeCache = articles;
+    return articles;
+  })();
+  try { return await isbeArticlesPromise; }
+  catch (error) { isbeArticlesPromise = null; throw error; }
 }
 export async function prepareISBEOffline() {
   await getISBEIndex();
@@ -119,31 +160,36 @@ const SENTENCE_START_NAMES = new Set("aaron abraham abram absalom achan adam ado
 const BIBLICAL_CONCEPTS = new Set("altar altars angel angels ark atonement baptism baptisms blood blessing blessings brethren cherub cherubim church churches covenant covenants creation devil disciples doctrine doctrines faith fasting flesh forgiveness gentiles glory gospel grace heaven heavens hell holy ghost incense israelites kingdom kingdoms lamb law laws mercy messiah miracle miracles offering offerings prophet prophets prophecy priest priests redemption resurrection sabbath sabbaths sacrifice sacrifices salvation satan scripture scriptures sin sins soul souls spirit spirits tabernacle temple temples testament tithe tithes worship worshipping".split(/\s+/));
 function normalize(value) { return String(value || "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim(); }
 export async function getISBEIndex() {
-  // Do not fetch, cache or index unverified third-party encyclopedia data.
-  return [];
-  let headings = await get("isbe-headings-1915");
-  if (!Array.isArray(headings) || headings.length < 9000) {
-    const response = await fetch(SOURCE + "/isbe-headings.json", { cache: "no-cache" });
-    if (!response.ok) throw new Error("The ISBE headword index could not be downloaded (" + response.status + ").");
-    headings = await response.json();
-    if (!Array.isArray(headings) || headings.length < 9000) throw new Error("The ISBE headword index appears incomplete.");
-    await put("isbe-headings-1915", headings);
-  }
-  const keys = new Map();
-  for (const articleKey of headings) {
-    for (const alias of String(articleKey || "").split(/\s*;\s*/)) {
-      const term = alias.replace(/\s*\(\d+\)\s*$/, "").trim();
-      const words = term.split(/\s+/).filter(Boolean);
-      if (!term || (words.length === 1 && (words[0].length < 3 || STOPWORDS.has(words[0].toLowerCase())))) continue;
-      const normalized = normalize(term);
-      if (normalized && !keys.has(normalized)) keys.set(normalized, articleKey);
+  if (isbeMatcher) return isbeMatcher;
+  if (isbeIndexPromise) return isbeIndexPromise;
+  isbeIndexPromise = (async () => {
+    let headings = await get("isbe-headings-1915");
+    if (!Array.isArray(headings) || headings.length < 9000) {
+      headings = await fetchResource(ISBE_HEADINGS_SOURCE, { cache: "no-cache" }, 20000, async response => {
+        if (!response.ok) throw new Error("The ISBE headword index could not be downloaded (" + response.status + ").");
+        return response.json();
+      });
+      if (!Array.isArray(headings) || headings.length < 9000) throw new Error("The ISBE headword index appears incomplete.");
+      await put("isbe-headings-1915", headings);
     }
-  }
-  isbeMatcher = [...keys.entries()].sort((a, b) => b[0].length - a[0].length);
-  const escaped = value => value.replace(/[.*+?^\${}()|[\]\\]/g, "\\$&").replace(/\s+/g, "[\\s-]+");
-  const alternatives = isbeMatcher.map(([normalized]) => escaped(normalized)).join("|");
-  isbeRegex = alternatives ? new RegExp("\\b(" + alternatives + ")\\b", "gi") : null;
-  return isbeMatcher;
+    const keys = new Map();
+    for (const articleKey of headings) {
+      for (const alias of String(articleKey || "").split(/\s*;\s*/)) {
+        const term = alias.replace(/\s*\(\d+\)\s*$/, "").trim();
+        const words = term.split(/\s+/).filter(Boolean);
+        if (!term || (words.length === 1 && (words[0].length < 3 || STOPWORDS.has(words[0].toLowerCase())))) continue;
+        const normalized = normalize(term);
+        if (normalized && !keys.has(normalized)) keys.set(normalized, articleKey);
+      }
+    }
+    isbeMatcher = [...keys.entries()].sort((a, b) => b[0].length - a[0].length);
+    const escaped = value => value.replace(/[.*+?^\${}()|[\]\\]/g, "\\$&").replace(/\s+/g, "[\\s-]+");
+    const alternatives = isbeMatcher.map(([normalized]) => escaped(normalized)).join("|");
+    isbeRegex = alternatives ? new RegExp("\\b(" + alternatives + ")\\b", "gi") : null;
+    return isbeMatcher;
+  })();
+  try { return await isbeIndexPromise; }
+  catch (error) { isbeIndexPromise = null; throw error; }
 }
 export async function findISBEEntities(text) {
   const keys = await getISBEIndex();

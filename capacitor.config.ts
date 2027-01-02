@@ -2,7 +2,7 @@ import type { CapacitorConfig } from '@capacitor/cli';
 
 const config: CapacitorConfig = {
   appId: 'io.github.biodunsoretire.dailyword365hybrid',
-  appName: 'Daily Word 365 - Hybrid',
+  appName: 'Daily Word 365',
   webDir: 'www',
   bundledWebRuntime: false,
   android: {
