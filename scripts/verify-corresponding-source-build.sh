@@ -59,7 +59,7 @@ node scripts/verify-commentary-assets.mjs
 python3 scripts/verify-apk-web-assets.py android/app/build/outputs/apk/debug/app-debug.apk
 BUILD_TOOLS="$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -n 1)"
 BADGING="$("$BUILD_TOOLS/aapt" dump badging android/app/build/outputs/apk/debug/app-debug.apk | head -n 1)"
-echo "$BADGING" | grep -F "name=\x27io.github.biodunsoretire.dailyword365hybrid\x27"
-echo "$BADGING" | grep -F "versionCode=\x27613\x27 versionName=\x272.1.8\x27"
+echo "$BADGING" | grep -F "name='io.github.biodunsoretire.dailyword365hybrid'"
+echo "$BADGING" | grep -F "versionCode='613' versionName='2.1.8'"
 
 echo "PASS: Android debug APK rebuilt from the extracted Corresponding Source archive and all generated web assets match byte-for-byte."
