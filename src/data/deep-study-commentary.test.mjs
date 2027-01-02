@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { parseCommentaryChapter, splitCommentaryForTts, loadOnlineCommentaryChapter, getCommentaryChapter } from "../deep-study-commentary.js";
+import { parseCommentaryChapter, splitCommentaryForTts, loadOnlineCommentaryChapter, loadBundledCommentaryChapter, getCommentaryChapter } from "../deep-study-commentary.js";
 import { gzipSync } from "node:zlib";
 
 const sample = {
@@ -185,4 +185,60 @@ test("fresh-install airplane-mode loading reads uncached chapters from both bund
     if (previousWindow === undefined) delete globalThis.window;
     else globalThis.window = previousWindow;
   }
+});
+
+
+async function withBundledAssetFetch(fetcher, run) {
+  const previousDocument = globalThis.document;
+  const previousWindow = globalThis.window;
+  globalThis.document = { baseURI: "https://localhost/index.html" };
+  globalThis.window = { CapacitorWebFetch: fetcher };
+  try { await run(); }
+  finally {
+    if (previousDocument === undefined) delete globalThis.document;
+    else globalThis.document = previousDocument;
+    if (previousWindow === undefined) delete globalThis.window;
+    else globalThis.window = previousWindow;
+  }
+}
+
+test("bundled commentary request rejection reports the exact packaged URL", async () => {
+  await withBundledAssetFetch(async () => { throw new TypeError("Failed to fetch"); }, async () => {
+    await assert.rejects(
+      loadBundledCommentaryChapter("matthew-henry", "SNG", 1),
+      error => error.message.includes("OFFLINE COMMENTARY ASSET REQUEST FAILED") &&
+        error.message.includes("https://localhost/offline-library/commentaries/matthew-henry/SNG.json.gz") &&
+        error.message.includes("Failed to fetch")
+    );
+  });
+});
+
+test("bundled commentary HTTP 404 is explicit and cannot trigger an online fallback", async () => {
+  await withBundledAssetFetch(async () => new Response("missing", { status:404 }), async () => {
+    await assert.rejects(
+      loadBundledCommentaryChapter("john-gill", "SNG", 1),
+      error => error.message.includes("OFFLINE COMMENTARY ASSET HTTP 404") &&
+        error.message.includes("/john-gill/SNG.json.gz")
+    );
+  });
+});
+
+test("bundled commentary reports invalid JSON separately from fetch failures", async () => {
+  await withBundledAssetFetch(async () => new Response("{not-json"), async () => {
+    await assert.rejects(
+      loadBundledCommentaryChapter("matthew-henry", "GEN", 1),
+      error => error.message.includes("OFFLINE COMMENTARY JSON PARSE FAILED") &&
+        error.message.includes("/matthew-henry/GEN.json.gz")
+    );
+  });
+});
+
+test("bundled commentary rejects an absent chapter payload after successful JSON parsing", async () => {
+  await withBundledAssetFetch(async () => new Response(JSON.stringify({ "2": { chapter: { content: [] } } })), async () => {
+    await assert.rejects(
+      loadBundledCommentaryChapter("john-gill", "SNG", 1),
+      error => error.message.includes("OFFLINE COMMENTARY CHAPTER MISSING OR INVALID") &&
+        error.message.includes("chapter 1")
+    );
+  });
 });
