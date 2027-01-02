@@ -173,7 +173,7 @@ test("fresh-install airplane-mode loading reads uncached chapters from both bund
     for (const slug of ["matthew-henry", "john-gill"]) {
       const sections = await getCommentaryChapter("Genesis", 2, slug);
       assert.ok(sections.some(section => section.text.includes("Complete bundled commentary text.")), slug + " uncached chapter must load from its bundled archive");
-      assert.ok(bundleRequests.some(url => url.includes("/" + slug + "/GEN.json.gz")), slug + " bundled archive must be requested");
+      assert.ok(bundleRequests.some(url => url.includes("/" + slug + "/GEN.json")), slug + " bundled archive must be requested");
     }
     assert.deepEqual(networkRequests, [], "offline chapter loading must not depend on the online commentary API");
   } finally {
@@ -207,7 +207,7 @@ test("bundled commentary request rejection reports the exact packaged URL", asyn
     await assert.rejects(
       loadBundledCommentaryChapter("matthew-henry", "SNG", 1),
       error => error.message.includes("OFFLINE COMMENTARY ASSET REQUEST FAILED") &&
-        error.message.includes("https://localhost/offline-library/commentaries/matthew-henry/SNG.json.gz") &&
+        error.message.includes("https://localhost/offline-library/commentaries/matthew-henry/SNG.json") &&
         error.message.includes("Failed to fetch")
     );
   });
@@ -218,7 +218,7 @@ test("bundled commentary HTTP 404 is explicit and cannot trigger an online fallb
     await assert.rejects(
       loadBundledCommentaryChapter("john-gill", "SNG", 1),
       error => error.message.includes("OFFLINE COMMENTARY ASSET HTTP 404") &&
-        error.message.includes("/john-gill/SNG.json.gz")
+        error.message.includes("/john-gill/SNG.json")
     );
   });
 });
@@ -228,7 +228,7 @@ test("bundled commentary reports invalid JSON separately from fetch failures", a
     await assert.rejects(
       loadBundledCommentaryChapter("matthew-henry", "GEN", 1),
       error => error.message.includes("OFFLINE COMMENTARY JSON PARSE FAILED") &&
-        error.message.includes("/matthew-henry/GEN.json.gz")
+        error.message.includes("/matthew-henry/GEN.json")
     );
   });
 });
