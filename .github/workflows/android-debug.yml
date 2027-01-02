@@ -130,7 +130,7 @@ jobs:
         run: |
           mkdir -p www/third-party-licenses
           cp src/licenses/Apache-2.0.txt www/third-party-licenses/Apache-2.0.txt
-          printf '\\n## Android runtime dependency notice\\n\\nThe previously completed PR #54 Android dependency audit recorded 122 of 123 runtime Maven coordinates as Apache License 2.0; the remaining com.google.guava:listenablefuture:1.0 POM omitted a licence declaration but the upstream Guava project is Apache-2.0 licensed. The full Apache-2.0 text is included at third-party-licenses/Apache-2.0.txt. This carried-forward inventory is not a substitute for reviewing the exact current APK runtime graph.\\n' >> www/THIRD-PARTY-NOTICES.md
+          printf '\n## Android runtime dependency notice\n\nThe previously completed PR #54 Android dependency audit recorded 122 of 123 runtime Maven coordinates as Apache License 2.0; the remaining com.google.guava:listenablefuture:1.0 POM omitted a licence declaration but the upstream Guava project is Apache-2.0 licensed. The full Apache-2.0 text is included at third-party-licenses/Apache-2.0.txt. This carried-forward inventory is not a substitute for reviewing the exact current APK runtime graph.\n' >> www/THIRD-PARTY-NOTICES.md
 
       - name: Verify bundled GPL text matches repository licence
         run: test -s www/licenses/GPL-3.0.txt && cmp LICENSE www/licenses/GPL-3.0.txt
@@ -247,17 +247,16 @@ jobs:
           STAGE="$RUNNER_TEMP/dw365-corresponding-source"
           mkdir -p "$STAGE/source"
           git archive "$CHECKED_OUT_SHA" | tar -x -C "$STAGE/source"
-          printf '%s\\n' \\
-            'Daily Word 365 Hybrid — Corresponding Source bundle' \\
-            '' \\
-            "Project repository: $GITHUB_REPOSITORY" \\
-            "Checked-out source commit: $CHECKED_OUT_SHA" \\
-            "Pull request source head (when applicable): $PR_HEAD_SHA" \\
-            'Archive scope: complete tracked project tree at the checked-out commit.' \\
-            'Software licence: GNU GPL-3.0-or-later for original DW365 software only.' \\
-            'External PWA inputs are pinned in the Android workflow and source/provenance records.' \\
-            'Private signing keys, passwords and CI secrets are not included.' \\
-            > "$STAGE/SOURCE-BUNDLE-README.txt"
+          printf '%s\n' \
+            'Daily Word 365 Hybrid — Corresponding Source bundle' \
+            '' \
+            "Project repository: $GITHUB_REPOSITORY" \
+            "Checked-out source commit: $CHECKED_OUT_SHA" \
+            "Pull request source head (when applicable): $PR_HEAD_SHA" \
+            'Archive scope: complete tracked project tree at the checked-out commit.' \
+            'Software licence: GNU GPL-3.0-or-later for original DW365 software only.' \
+            'External PWA inputs are pinned in the Android workflow and source/provenance records.' \
+            'Private signing keys, passwords and CI secrets are not included.'          > "$STAGE/SOURCE-BUNDLE-README.txt"
           tar -czf "$RUNNER_TEMP/$ARCHIVE_NAME" -C "$STAGE" source
           sha256sum "$RUNNER_TEMP/$ARCHIVE_NAME" > "$RUNNER_TEMP/$ARCHIVE_NAME.sha256"
 
