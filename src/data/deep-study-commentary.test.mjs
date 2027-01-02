@@ -117,6 +117,7 @@ test("fresh-install airplane-mode loading reads uncached chapters from both bund
   const previousFetch = globalThis.fetch;
   const previousIndexedDB = globalThis.indexedDB;
   const previousDocument = globalThis.document;
+  const previousWindow = globalThis.window;
   globalThis.document = { baseURI: "https://dailyword365.example/index.html" };
   const saved = new Map();
   const database = {
@@ -146,23 +147,27 @@ test("fresh-install airplane-mode loading reads uncached chapters from both bund
   };
   const bundleRequests = [];
   const networkRequests = [];
-  globalThis.fetch = async url => {
-    const address = String(url);
-    if (address.startsWith("https://bible.helloao.org/")) {
-      networkRequests.push(address);
-      throw new Error("Network is disabled in this test.");
-    }
-    bundleRequests.push(address);
-    const chapterPack = {
-      "2": {
-        chapter: {
-          introduction: "Bundled offline chapter introduction.",
-          content: [{ type: "verse", number: 1, content: [{ text: "Complete bundled commentary text." }] }]
+  globalThis.window = {
+    CapacitorWebFetch: async url => {
+      const address = String(url);
+      bundleRequests.push(address);
+      const chapterPack = {
+        "2": {
+          chapter: {
+            introduction: "Bundled offline chapter introduction.",
+            content: [{ type: "verse", number: 1, content: [{ text: "Complete bundled commentary text." }] }]
+          }
         }
-      }
-    };
-    const jsonBytes = Buffer.from(JSON.stringify(chapterPack));
-    return new Response(address.includes("/john-gill/") ? jsonBytes : gzipSync(jsonBytes));
+      };
+      const jsonBytes = Buffer.from(JSON.stringify(chapterPack));
+      return new Response(address.includes("/john-gill/") ? jsonBytes : gzipSync(jsonBytes));
+    }
+  };
+  // Simulate CapacitorHttp's patched global fetch: local assets must not go
+  // through this native HTTP proxy, and the offline test has no network.
+  globalThis.fetch = async url => {
+    networkRequests.push(String(url));
+    throw new Error("Network is disabled in this test.");
   };
   try {
     for (const slug of ["matthew-henry", "john-gill"]) {
@@ -177,5 +182,7 @@ test("fresh-install airplane-mode loading reads uncached chapters from both bund
     else globalThis.indexedDB = previousIndexedDB;
     if (previousDocument === undefined) delete globalThis.document;
     else globalThis.document = previousDocument;
+    if (previousWindow === undefined) delete globalThis.window;
+    else globalThis.window = previousWindow;
   }
 });
