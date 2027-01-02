@@ -48,7 +48,7 @@ function extractText(value) {
   }
   return "";
 }
-async function loadBundledCommentaryChapter(slug, usfm, chapter) {
+export async function loadBundledCommentaryChapter(slug, usfm, chapter) {
   const url = new URL("./offline-library/commentaries/" + slug + "/" + usfm + ".json.gz", document.baseURI);
   // Always use the original WebView fetch for a packaged asset. Do not mask a
   // missing/broken local pack with an online request: complete offline packs
