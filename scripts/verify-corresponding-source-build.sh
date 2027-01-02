@@ -35,14 +35,13 @@ node scripts/generate-npm-notices.mjs ./www
 mkdir -p www/third-party-licenses
 cp src/licenses/Apache-2.0.txt www/third-party-licenses/Apache-2.0.txt
 printf '\n## Android runtime dependency notice\n\nThe previously completed PR #54 Android dependency audit recorded 122 of 123 runtime Maven coordinates as Apache License 2.0; the remaining com.google.guava:listenablefuture:1.0 POM omitted a licence declaration but the upstream Guava project is Apache-2.0 licensed. The full Apache-2.0 text is included at third-party-licenses/Apache-2.0.txt. This carried-forward inventory is not a substitute for reviewing the exact current APK runtime graph.\n' >> www/THIRD-PARTY-NOTICES.md
-printf '\n## Android runtime dependency notice\n\nThe previously completed PR #54 Android dependency audit recorded 122 of 123 runtime Maven coordinates as Apache License 2.0; the remaining com.google.guava:listenablefuture:1.0 POM omitted a licence declaration but the upstream Guava project is Apache-2.0 licensed. The full Apache-2.0 text is included at third-party-licenses/Apache-2.0.txt. This carried-forward inventory is not a substitute for reviewing the exact current APK runtime graph.\n' >> www/THIRD-PARTY-NOTICES.md
 
 test -s www/licenses/GPL-3.0.txt
 cmp LICENSE www/licenses/GPL-3.0.txt
 node scripts/copy-audited-translation-packs.mjs "$PWA_SOURCE/offline-library" ./www/offline-library/bible
 node scripts/copy-audited-commentary-packs.mjs "$PWA_SOURCE" ./www/offline-library/commentaries
 node scripts/generate-resource-notices.mjs ./www/offline-library/bible ./www/offline-library
-node -e "const m=require('./www/offline-library/resource-manifest.json'); if(m.editions.length!==17 || !m.resources.length || !m.studyResources || m.studyResources.length!==5) throw Error('Resource manifest assertion failed'); const s=m.studyResources.find(x=>x.id==='STRONGS'); if(!s || !/^[a-f0-9]{64}$/.test(s.packaged?.sha256||'')) throw Error('Strong lexicon asset hash missing'); if(!m.studyResources.some(x=>x.id==='WEBSTER1828' && x.immutableSource?.fileCount===14)) throw Error('Webster source lock missing'); if(!m.studyResources.some(x=>x.id==='ISBE1915' && x.immutableSource?.articles?.gitBlobSha)) throw Error('ISBE source lock missing');"
+node -e "const m=require('./www/offline-library/resource-manifest.json'); if(m.editions.length!==18 || !m.resources.length || !m.studyResources || m.studyResources.length!==5) throw Error('Resource manifest assertion failed'); const s=m.studyResources.find(x=>x.id==='STRONGS'); if(!s || !/^[a-f0-9]{64}$/.test(s.packaged?.sha256||'')) throw Error('Strong lexicon asset hash missing'); if(!m.studyResources.some(x=>x.id==='WEBSTER1828' && x.immutableSource?.fileCount===14)) throw Error('Webster source lock missing'); if(!m.studyResources.some(x=>x.id==='ISBE1915' && x.immutableSource?.articles?.gitBlobSha)) throw Error('ISBE source lock missing');"
 
 npx cap add android
 node scripts/verify-android-toolchain.mjs
