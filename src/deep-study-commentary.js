@@ -50,7 +50,14 @@ function extractText(value) {
 }
 async function loadBundledCommentaryChapter(slug, usfm, chapter) {
   const url = new URL("./offline-library/commentaries/" + slug + "/" + usfm + ".json.gz", document.baseURI);
-  const response = await fetch(url.href, { cache: "no-cache" });
+  // CapacitorHttp.enabled patches global fetch through the native HTTP proxy.
+  // Packaged WebView assets must use the original browser fetch retained by
+  // Capacitor as CapacitorWebFetch; otherwise local offline files can fail
+  // with a generic "Failed to fetch" even though they are present in the APK.
+  const assetFetch = typeof window !== "undefined" && typeof window.CapacitorWebFetch === "function"
+    ? window.CapacitorWebFetch.bind(window)
+    : fetch;
+  const response = await assetFetch(url.href, { cache: "no-cache" });
   if (!response.ok) {
     if (response.status === 404) return null;
     throw new Error("Verified offline commentary could not be loaded (" + response.status + ").");
