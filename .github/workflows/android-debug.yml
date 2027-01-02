@@ -167,10 +167,18 @@ jobs:
       - name: Set Android update identity for the next build
         run: |
           set -euo pipefail
-          sed -i -E 's/versionCode[[:space:]]+1([[:space:]]*)$/versionCode 613\\1/; s/versionName[[:space:]]+"1\\.0"/versionName "2.1.8"/' android/app/build.gradle
-          grep -q 'versionCode 613' android/app/build.gradle
-          grep -q 'versionName "2.1.8"' android/app/build.gradle
-          echo "Configured Daily Word 365 Android versionName 2.1.8 and versionCode 613."
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          p = Path("android/app/build.gradle")
+          s = p.read_text()
+          s, n1 = re.subn(r'(?m)^([ \\t]*versionCode[ \\t]+)\\d+([ \\t]*)$', r'\\g<1>613\\g<2>', s, count=1)
+          s, n2 = re.subn(r'(?m)^([ \\t]*versionName[ \\t]+)["\\'][^"\\']+["\\']([ \\t]*)$', r'\\g<1>"2.1.8"\\g<2>', s, count=1)
+          if n1 != 1 or n2 != 1:
+              raise SystemExit(f"Unexpected Gradle version fields: versionCode={n1}, versionName={n2}")
+          p.write_text(s)
+          print("Configured Daily Word 365 Android versionName 2.1.8 and versionCode 613.")
+          PY
 
       - name: Verify pinned Android build toolchain
         run: node scripts/verify-android-toolchain.mjs
