@@ -474,7 +474,8 @@ public class DailyWordTtsPlugin extends Plugin {
                 return;
             }
             boolean accepted = manager.requestPinAppWidget(provider, (Bundle) null, (PendingIntent) null);
-            if (accepted) prefs.edit().putLong("pin_prompt_at", now).apply();
+            // Cool down even when the launcher declines the request, preventing a prompt loop on unsupported launchers.
+            prefs.edit().putLong("pin_prompt_at", now).apply();
             JSObject result = new JSObject();
             result.put("supported", true);
             result.put("alreadyAdded", false);
