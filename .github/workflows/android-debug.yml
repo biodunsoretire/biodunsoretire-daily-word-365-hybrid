@@ -291,10 +291,19 @@ jobs:
           test -n "$BASELINE_CERT"
           test "$BASELINE_CERT" = "$CANDIDATE_CERT"
           echo "Public Build #897 and candidate use the same signing certificate: $BASELINE_CERT"
-          echo no | "$ANDROID_HOME/cmdline-tools/latest/bin/avdmanager" create avd \
+          AVDMANAGER="$ANDROID_HOME/cmdline-tools/latest/bin/avdmanager"
+          AVD_LOG="$RUNNER_TEMP/dw365-avd-create.log"
+          printf 'no\n' | "$AVDMANAGER" create avd --force \
             -n dw365-build897-update-test \
             -k "system-images;android-35;google_apis;x86_64" \
-            --device "pixel_2"
+            >"$AVD_LOG" 2>&1 || { cat "$AVD_LOG"; exit 1; }
+          if ! "$ANDROID_HOME/emulator/emulator" -list-avds | grep -Fxq dw365-build897-update-test; then
+            echo "::error::The Build #897 update-test AVD was not registered."
+            cat "$AVD_LOG"
+            "$AVDMANAGER" list avd || true
+            exit 1
+          fi
+          cat "$AVD_LOG"
           "$ANDROID_HOME/emulator/emulator" -avd dw365-build897-update-test \
             -no-window -no-audio -no-boot-anim -no-snapshot -wipe-data \
             -gpu swiftshader_indirect -accel off > "$RUNNER_TEMP/dw365-emulator.log" 2>&1 &
