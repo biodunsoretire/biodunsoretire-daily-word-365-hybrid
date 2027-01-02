@@ -7,6 +7,10 @@ export function shouldShowWhatsNew(currentVersion, seenVersion) {
   return current.length > 0 && current !== seen;
 }
 
-export function shouldRestoreAboutAfterExternalLink(value) {
-  return value === "true";
+export function shouldRestoreAboutAfterExternalLink(value, now = Date.now()) {
+  if (value === "true") return true;
+  try {
+    const marker = JSON.parse(value);
+    return !!marker && Number.isFinite(marker.at) && now >= marker.at && now - marker.at <= 15 * 60 * 1000;
+  } catch { return false; }
 }
