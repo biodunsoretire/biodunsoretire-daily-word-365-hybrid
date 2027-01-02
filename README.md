@@ -1,38 +1,54 @@
-# Daily Word 365 – Hybrid
+# Daily Word 365
 
-A separate hybrid-native edition of Daily Word 365. This project is developed and released independently from the existing Progressive Web App and Trusted Web Activity (TWA).
+The hybrid-native Android application for Daily Word 365. The Progressive Web App remains a separate edition with its own delivery and update path.
 
 ## App identity
 
-- Display name: Daily Word 365 – Hybrid
+- Display name: Daily Word 365
 - Android application ID: `io.github.biodunsoretire.dailyword365hybrid`
 - Repository: `biodunsoretire/biodunsoretire-daily-word-365-hybrid`
+- Protected public baseline: Android v2.1.7, Build 612, workflow run #897.
 
-The existing Daily Word 365 app remains available as a separate product. This project must not replace it, change its package identity, or require existing users to migrate.
+The Android application retains its own package identity, signing configuration and update path. The Daily Word 365 PWA remains separately available; no forced migration is required.
 
-## Planned architecture
+## Application scope
 
-- **Hybrid shell:** Capacitor with an independently built Android application.
-- **Shared application layer:** Reuse the existing Bible reader, translation catalogue, search, reading plan, memory verse, study tools and offline resources where licensing and technical boundaries permit.
-- **Native Android capabilities:** Implement reminders, notification handling, lifecycle/reboot recovery and other device integrations natively where reliability requires it.
-- **Independent delivery:** Separate package ID, signing configuration, CI workflow, versioning and release artifacts.
+The app includes the Bible Reader, daily Reading Plan, Deep Study, weekly Memory Verse, Ministry Study Tools and offline resources. The hybrid Android edition also provides native background Bible audio, persistent playback notification, the expandable floating audio controls and the home-screen widget.
 
-## Non-negotiable safeguards
+The protected Build #897 APK includes the complete pinned Matthew Henry and John Gill offline commentary packs, each with all 66 books and 1,189 chapters. The runtime loads the bundled chapter first and uses the documented online fallback only when a bundled chapter is absent.
 
-1. Do not modify the existing PWA or TWA repositories as part of this project without separate, explicit approval.
-2. Preserve the existing TWA package `io.github.biodunsoretire.twa`; both editions must be installable side by side.
-3. Treat Run #91 as the behavioural reference for background Bible audio.
-4. Do not modify the existing app's background TTS service, audio queue/refill logic, persistent notification or playback lifecycle.
-5. Keep existing protected pull requests #35 (startup screen) and #65 (background audio queue) open and untouched.
-6. Audit translation and commentary licences before copying or bundling any resource.
-7. Keep credentials, signing keys, API secrets and private configuration out of source control.
+## Technical safeguards
 
-## Development sequence
+- Treat TWA Run #91 as the behavioural reference for background Bible audio.
+- Preserve the native background TTS service, audio queue/refill logic, persistent notification and playback lifecycle.
+- Keep the expandable floating Audio Control Centre as the central playback interface; do not add duplicate in-section Pause/Resume/Stop bars.
+- Preserve the Audio Control Centre Reset function and its reset of TTS engine, language, pitch and speed.
+- Preserve the established Bible Reader, Reading Plan, Deep Study, selector lifecycle, commentary paragraph-range and offline-resource regression protections.
+- Keep protected PR #35 (startup screen) and PR #65 (background audio queue) open and untouched until the user declares “UI optimisation is a wrap”.
+- Keep the PWA and TWA repositories separate from this hybrid project unless separately authorised.
 
-1. Establish the independent Capacitor/Android project and verify its package identity.
-2. Add native reminder scheduling, permission handling, notifications, reboot recovery and timezone/device-policy handling.
-3. Integrate the Bible application layer and permitted offline resources.
-4. Implement and test native background audio independently against the Run #91 behavioural baseline.
-5. Run side-by-side installation, lifecycle, offline, reminder, audio and release-signing tests.
+## Software licence and third-party boundaries
 
-No existing-app migration is planned. The two editions remain independently installable and maintainable.
+Original Daily Word 365 software authored by Abiodun Soretire is intended to be licensed under the GNU General Public License version 3 or (at your option) any later version (GPL-3.0-or-later). The complete GPL version 3 text is in [LICENSE](LICENSE); the intended “or later” grant and scope are recorded in [docs/LICENSING.md](docs/LICENSING.md).
+
+Copyright in original project material remains with Abiodun Soretire, subject to actual contributor rights and excluding third-party material. See [COPYRIGHT.md](COPYRIGHT.md), [TRADEMARKS.md](TRADEMARKS.md) and [docs/AUTHORSHIP-REVIEW.md](docs/AUTHORSHIP-REVIEW.md).
+
+Bible translations, commentaries, dictionaries, lexicons, fonts, images, audio, datasets, APIs, frameworks, libraries and other third-party materials retain their own rights and licence terms. The project's completed third-party resource clearance and provenance work is carried forward in [docs/THIRD-PARTY-LICENSING-AUDIT.md](docs/THIRD-PARTY-LICENSING-AUDIT.md) and the source-specific records. It must not be restarted without a specific evidence-based change to a resource, edition, licence, distribution method or newly discovered fact.
+
+The project-level Nigerian-law and GPLv3 assessment is documented in [docs/GPLV3-ANDROID-COMPLIANCE.md](docs/GPLV3-ANDROID-COMPLIANCE.md). This is the project's reasoned assessment, not a formal legal opinion from a Nigerian-licensed practitioner.
+
+## Build and source delivery
+
+Use Node.js 24 and Java 21. The committed npm lockfile is used with `npm ci --no-audit --no-fund`.
+
+Typical web build and tests:
+
+```sh
+npm ci --no-audit --no-fund
+npm test
+npm run build
+```
+
+The Android build, immutable external inputs, toolchain checks, resource notices, APK asset correspondence and recipient Corresponding Source archive are defined in `.github/workflows/android-debug.yml`. See [docs/INSTALLATION-INFORMATION.md](docs/INSTALLATION-INFORMATION.md) and [docs/CORRESPONDING-SOURCE-MANIFEST.md](docs/CORRESPONDING-SOURCE-MANIFEST.md).
+
+No successful CI build by itself authorises a merge, release tag, public APK publication or downloads-page change. Public release actions require separate explicit approval.

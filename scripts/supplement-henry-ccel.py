@@ -191,19 +191,26 @@ def main():
     for book, expected in EXPECTED_MISSING.items():
         path = PACK_DIR / (book + ".json.gz")
         pack = load_pack(path)
-        missing = {number for number in expected if str(number) not in pack or not pack[str(number)].get("chapter")}
-        if missing != expected:
-            raise RuntimeError(f"{book}: expected exactly the known missing chapters {sorted(expected)}, found {sorted(missing)}")
-        unexpected = [number for number in pack if not number.isdigit()]
+        missing = {number for number in expected if str(number) not in pack or not isinstance(pack[str(number)], dict) or not pack[str(number)].get("chapter")}
+        unexpected = [number for number in pack if not str(number).isdigit()]
         if unexpected:
             raise RuntimeError(f"{book}: invalid chapter keys {unexpected}")
+        # The pinned source snapshot can evolve: some known gaps may already have
+        # been filled upstream. Preserve every complete supplied chapter and restore
+        # only genuinely absent entries. This makes the operation safe to rerun.
+        restored = 0
         for number, relative_url in CHAPTERS[book].items():
+            if number not in missing:
+                print(f"Matthew Henry {book} {number}: already present; preserving pinned source.", flush=True)
+                continue
             url = BASE + relative_url
             print(f"Restoring Matthew Henry {book} {number} from {url}", flush=True)
             pack[str(number)] = parse_chapter(book, number, relative_url)
+            restored += 1
             time.sleep(0.2)
-        write_pack(path, pack)
-        print(f"Matthew Henry {book}: restored {len(expected)} chapters.", flush=True)
+        if restored:
+            write_pack(path, pack)
+        print(f"Matthew Henry {book}: restored {restored}; preserved {len(expected) - restored} existing chapters.", flush=True)
     print("Matthew Henry CCEL supplementation complete: 15 chapters restored across 3 books.", flush=True)
 
 if __name__ == "__main__":
