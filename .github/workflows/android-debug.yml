@@ -99,7 +99,13 @@ jobs:
       - name: Set up Android SDK
         uses: android-actions/setup-android@9fc6c4e9069bf8d3d10b2204b1fb8f6ef7065407
         with:
-          packages: "platform-tools platforms;android-35 system-images;android-35;google_apis;x86_64 emulator"
+          packages: platform-tools
+
+      - name: Install Android emulator system image for update-install verification
+        run: |
+          SDKMANAGER="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          yes | "$SDKMANAGER" --licenses >/dev/null
+          "$SDKMANAGER" --install "platforms;android-35" "system-images;android-35;google_apis;x86_64" "emulator"
 
       - name: Install project dependencies
         run: npm ci --no-audit --no-fund
