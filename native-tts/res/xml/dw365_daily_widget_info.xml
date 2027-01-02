@@ -4,6 +4,7 @@
     android:minHeight="190dp"
     android:label="Daily Word 365"
     android:initialLayout="@layout/dw365_daily_widget"
+    android:previewLayout="@layout/dw365_daily_widget"
     android:updatePeriodMillis="0"
     android:resizeMode="horizontal|vertical"
     android:widgetCategory="home_screen"
