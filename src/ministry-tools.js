@@ -51,12 +51,12 @@ function showCommentary(){
  activeCommentary=section;
  const card=document.createElement("article");card.className="ministry-entry ministry-commentary-active is-selected";
  card.tabIndex=-1;card.setAttribute("aria-current","true");card.setAttribute("aria-label","Selected "+section.label);
- card.style.outline="2px solid currentColor";card.style.outlineOffset="2px";card.style.borderLeft="5px solid currentColor";card.style.scrollMarginBlock="35vh";
+ card.style.outline="2px solid currentColor";card.style.outlineOffset="2px";card.style.borderLeft="5px solid currentColor";card.style.scrollMarginBlock="12px";
  const heading=document.createElement("strong");heading.textContent=section.label;
  const body=document.createElement("div");body.style.whiteSpace="normal";body.style.marginTop="10px";body.className="ministry-commentary-text";
  appendCommentaryReferences(body,section.text,selectedBook()[1],Number(chapterSelect.value)||1,sourceSelect.value==="matthew-henry");
  card.append(heading,body);commentaryHost.append(card);
- card.scrollIntoView({behavior:"smooth",block:"center"});
+ card.scrollIntoView({behavior:"smooth",block:"start"});
  card.focus({preventScroll:true});
  const isHenry=sourceSelect.value==="matthew-henry";
  commentaryStatus.textContent=selectedBook()[1]+" "+chapterSelect.value+" · "+(isHenry?"Matthew Henry paragraph":"John Gill verse")+" · "+section.label;
