@@ -116,6 +116,8 @@ test("Matthew Henry Song of Solomon is available through the documented fallback
 test("fresh-install airplane-mode loading reads uncached chapters from both bundled commentary packs", async () => {
   const previousFetch = globalThis.fetch;
   const previousIndexedDB = globalThis.indexedDB;
+  const previousDocument = globalThis.document;
+  globalThis.document = { baseURI: "https://dailyword365.example/index.html" };
   const saved = new Map();
   const database = {
     objectStoreNames: { contains: () => true },
@@ -173,5 +175,7 @@ test("fresh-install airplane-mode loading reads uncached chapters from both bund
     globalThis.fetch = previousFetch;
     if (previousIndexedDB === undefined) delete globalThis.indexedDB;
     else globalThis.indexedDB = previousIndexedDB;
+    if (previousDocument === undefined) delete globalThis.document;
+    else globalThis.document = previousDocument;
   }
 });
