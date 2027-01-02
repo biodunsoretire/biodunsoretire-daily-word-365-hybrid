@@ -188,6 +188,8 @@ jobs:
         run: node scripts/verify-android-toolchain.mjs
 
       - name: Set Android release version
+        env:
+          DW365_ANDROID_VERSION_CODE: "613"
         run: node scripts/set-android-version.mjs
 
       - name: Install the independent background TTS service
