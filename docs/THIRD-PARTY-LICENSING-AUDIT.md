@@ -60,14 +60,19 @@ Important implementation distinction: this v2.1.7 baseline still retrieves Matth
 
 The generator now emits a schema-version-3 resource manifest and extends `RESOURCE-NOTICES.md` to include these study resources as well as the 17 translation editions. It verifies actual packaged Strong's asset bytes and references the immutable source-lock records. A new CI assertion checks that the manifest contains all five study resources and the source identities. The Android About screen now links directly to the generated `THIRD-PARTY-NOTICES.md`, so recipients can open the full npm licence register and bundled licence texts from within the app. CI run #928 has already passed npm installation, npm licence collection, study-resource manifest generation and the generated Android toolchain verification; the APK build/signing steps are still running.
 
-## Remaining project-wide compliance gates
+## Current compliance position — 2 January 2027
 
-- Complete contributor/authorship and rights-grant review for original project components.
-- Complete the dependency and media notices against the exact release build.
-- Verify the complete Corresponding Source, reproducible build inputs and Android GPLv3 §6 Installation Information assessment for the exact APK.
-- Obtain Nigerian intellectual-property counsel review before making final public legal claims.
+The following work is now completed or validated on the PR #56 review branch:
 
-These remaining gates do not invalidate the completed resource clearances listed above. No merge, public release, APK publication or downloads-page change is authorised by this audit document.
+- The project-owner's express sole-authorship declaration for original DW365 application work is recorded, with third-party materials expressly excluded (`docs/AUTHORSHIP-REVIEW.md`).
+- The earlier completed resource clearances listed above remain carried forward. They have not been restarted.
+- Dependency licence notices, the Android Apache-2.0 notice, resource manifests, translation provenance, Strong's packaged hash, Webster/ISBE immutable source identities and media-template provenance are represented in the review branch and checked by CI.
+- The Corresponding Source archive is assembled by CI and the Android project has been rebuilt successfully from the extracted archive plus its separately pinned external inputs. Generated web payloads are checked against the APK.
+- The standalone-APK GPLv3 §6 assessment and modified-build installation instructions are documented in `docs/INSTALLATION-INFORMATION.md` and `docs/GPLV3-ANDROID-COMPLIANCE.md`.
+- Android push run #1031, pull-request run #1032 and Reader foundation run #721 passed on PR head `b41e0f8fde84760ee8cf0f961224caa98cffa877`.
+- A second private source backup has been provisioned and retrieval-identity checked for the recorded source snapshot `084fbb415a1b13f42614f940f292cb58426017e8`. It is a private archival copy, not a public source offer.
+
+This closes the previously listed project-preparation tasks to the extent described by the recorded evidence. It does not turn the engineering checks into a claim of bit-for-bit reproducibility, exhaustive binary-to-source mapping, or blanket relicensing of third-party material. The Nigerian-law and GPLv3 assessment already completed for this project is carried forward; independent Nigerian IP counsel remains an optional additional safeguard before public distribution, not a reason to repeat completed resource audits. The public release procedure, matching permanent source offer and exact release snapshot must still be executed only after explicit owner approval. No merge, public release, APK publication or downloads-page change is authorised by this audit document.
 
 
 ## Run #928 APK inspection
