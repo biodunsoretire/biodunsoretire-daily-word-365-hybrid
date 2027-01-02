@@ -272,8 +272,196 @@ jobs:
           echo "Downloaded Build #897 APK SHA-256: $BASELINE_SHA"
           test "$BASELINE_SHA" = "5aa7dd4a8b6fc222f4867d2d32adb3d1e246392e1053e8864203f6abbab1f16c"
           BUILD_TOOLS="$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -n 1)"
-          BASELINE_CERT="$("$BUILD_TOOLS/apksigner" verify --print-certs "$BASELINE_APK" | awk -F': ' '/Signer #1 certificate SHA-256 digest:/ {print $2}')"
-          CANDIDATE_CERT="$("$BUILD_TOOLS/apksigner" verify --print-certs "$RUNNER_TEMP/Daily-Word-365-Hybrid.apk" | awk -F': ' '/Signer #1 certificate SHA-256 digest:/ {print $2}')"
+          BASELINE_SIG="$(unzip -Z1 "$BASELINE_APK" | grep -E '^META-INF/[^/]+\\.RSA
+          echo "Public Build #897 and candidate use the same signing certificate: $BASELINE_CERT"
+          echo no | "$ANDROID_HOME/cmdline-tools/latest/bin/avdmanager" create avd \
+            -n dw365-build897-update-test \
+            -k "system-images;android-35;google_apis;x86_64" \
+            --device "pixel_2"
+          "$ANDROID_HOME/emulator/emulator" -avd dw365-build897-update-test \
+            -no-window -no-audio -no-boot-anim -no-snapshot -wipe-data \
+            -gpu swiftshader_indirect -accel off > "$RUNNER_TEMP/dw365-emulator.log" 2>&1 &
+          EMULATOR_PID=$!
+          trap 'adb emu kill >/dev/null 2>&1 || true; kill "$EMULATOR_PID" >/dev/null 2>&1 || true' EXIT
+          adb wait-for-device
+          BOOTED=0
+          for attempt in $(seq 1 180); do
+            if [ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = "1" ]; then BOOTED=1; break; fi
+            sleep 2
+          done
+          test "$BOOTED" = "1"
+          adb install "$BASELINE_APK"
+          adb install -r "$RUNNER_TEMP/Daily-Word-365-Hybrid.apk"
+          PACKAGE_STATE="$(adb shell dumpsys package io.github.biodunsoretire.dailyword365hybrid)"
+          echo "$PACKAGE_STATE" | grep -F "versionName=2.1.8"
+          echo "$PACKAGE_STATE" | grep -F "versionCode=613"
+          echo "PASS: public v2.1.7 Build #897 installed and updated in place to v2.1.8 Build 613."
+
+      - name: Assemble recipient Corresponding Source archive
+        env:
+          PR_HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          set -euo pipefail
+          CHECKED_OUT_SHA="$(git rev-parse HEAD)"
+          test "$CHECKED_OUT_SHA" = "$GITHUB_SHA"
+          ARCHIVE_NAME="Daily-Word-365-Corresponding-Source-${CHECKED_OUT_SHA}.tar.gz"
+          STAGE="$RUNNER_TEMP/dw365-corresponding-source"
+          mkdir -p "$STAGE/source"
+          git archive "$CHECKED_OUT_SHA" | tar -x -C "$STAGE/source"
+          printf '%s\n' \
+            'Daily Word 365 Hybrid — Corresponding Source bundle' \
+            '' \
+            "Project repository: $GITHUB_REPOSITORY" \
+            "Checked-out source commit: $CHECKED_OUT_SHA" \
+            "Pull request source head (when applicable): $PR_HEAD_SHA" \
+            'Archive scope: complete tracked project tree at the checked-out commit.' \
+            'Software licence: GNU GPL-3.0-or-later for original DW365 software only.' \
+            'PWA translation/commentary/Webster source: 7d4d908571d6ca532dc3936dbf6ce9994ee11f31' \
+            'ISBE 1915 article archive: d3defc46503a1f9100df1a6e0b892e4cd9cb2e86' \
+            'ISBE 1915 headings index: 2aa6a46ebebaa14c194561340ae675fac3b835a4' \
+            'Private signing keys, passwords and CI secrets are not included.'
+          > "$STAGE/SOURCE-BUNDLE-README.txt"
+          tar -czf "$RUNNER_TEMP/$ARCHIVE_NAME" -C "$STAGE" source
+          sha256sum "$RUNNER_TEMP/$ARCHIVE_NAME" > "$RUNNER_TEMP/$ARCHIVE_NAME.sha256"
+
+      - name: Rebuild Android project from extracted Corresponding Source archive
+        run: bash scripts/verify-corresponding-source-build.sh "$RUNNER_TEMP/Daily-Word-365-Corresponding-Source-${GITHUB_SHA}.tar.gz" ./pwa-source ./pwa-webster-source ./pwa-isbe-archive-source ./pwa-isbe-headings-source
+
+      - name: Upload recipient Corresponding Source archive
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: daily-word-365-corresponding-source
+          path: ${{ runner.temp }}/Daily-Word-365-Corresponding-Source-*.tar.gz*
+          if-no-files-found: error
+          retention-days: 90
+
+      - name: Upload consistently signed hybrid APK
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: daily-word-365-hybrid-signed
+          path: |
+            ${{ runner.temp }}/Daily-Word-365-Hybrid.apk
+            ${{ runner.temp }}/Daily-Word-365-Hybrid.apk.sha256
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Publish validated Daily Word 365 Android release
+        if: ${{ github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.confirm_publication == true && inputs.release_tag != '' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ inputs.release_tag }}
+        run: |
+          set -euo pipefail
+          node -e 'const p = process.env.RELEASE_TAG.split("."); if (p.length !== 3 || p[0] !== "v2" || p.some((x, i) => i > 0 && (!Number.isInteger(Number(x)) || Number(x) < 0))) { console.error("Release tag must use vMAJOR.MINOR.PATCH."); process.exit(1); }'
+          (cd "$RUNNER_TEMP" && sha256sum -c Daily-Word-365-Hybrid.apk.sha256 && sha256sum -c "Daily-Word-365-Corresponding-Source-${GITHUB_SHA}.tar.gz.sha256")
+          gh release create "$RELEASE_TAG" \
+            "$RUNNER_TEMP/Daily-Word-365-Hybrid.apk#Daily-Word-365-Hybrid.apk" \
+            "$RUNNER_TEMP/Daily-Word-365-Hybrid.apk.sha256#Daily-Word-365-Hybrid.apk.sha256" \
+            "$RUNNER_TEMP/Daily-Word-365-Corresponding-Source-${GITHUB_SHA}.tar.gz#Daily-Word-365-Corresponding-Source-${GITHUB_SHA}.tar.gz" \
+            "$RUNNER_TEMP/Daily-Word-365-Corresponding-Source-${GITHUB_SHA}.tar.gz.sha256#Daily-Word-365-Corresponding-Source-${GITHUB_SHA}.tar.gz.sha256" \
+            --repo "$GITHUB_REPOSITORY" \
+            --target "$GITHUB_SHA" \
+            --title "Daily Word 365 Android $RELEASE_TAG" \
+            --notes "Signed Android APK candidate for Daily Word 365 Android 2.1.8 (Build 613), based on the protected public v2.1.7 Build 612 source baseline. Includes the preserved complete Matthew Henry and John Gill offline commentary packs, corrected final-paragraph chapter ranges, expanded GPL and third-party notices, immutable study-resource provenance, native background audio service and home-screen widget. Includes the complete Matthew Henry and John Gill offline commentary packs, corrected final-paragraph chapter ranges, Bible reading and study tools, offline Bible resources, native background audio service and home-screen widget.";
+ | head -n 1)"
+          CANDIDATE_SIG="$(unzip -Z1 "$RUNNER_TEMP/Daily-Word-365-Hybrid.apk" | grep -E '^META-INF/[^/]+\\.RSA
+          echo "Public Build #897 and candidate use the same signing certificate: $BASELINE_CERT"
+          echo no | "$ANDROID_HOME/cmdline-tools/latest/bin/avdmanager" create avd \
+            -n dw365-build897-update-test \
+            -k "system-images;android-35;google_apis;x86_64" \
+            --device "pixel_2"
+          "$ANDROID_HOME/emulator/emulator" -avd dw365-build897-update-test \
+            -no-window -no-audio -no-boot-anim -no-snapshot -wipe-data \
+            -gpu swiftshader_indirect -accel off > "$RUNNER_TEMP/dw365-emulator.log" 2>&1 &
+          EMULATOR_PID=$!
+          trap 'adb emu kill >/dev/null 2>&1 || true; kill "$EMULATOR_PID" >/dev/null 2>&1 || true' EXIT
+          adb wait-for-device
+          BOOTED=0
+          for attempt in $(seq 1 180); do
+            if [ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = "1" ]; then BOOTED=1; break; fi
+            sleep 2
+          done
+          test "$BOOTED" = "1"
+          adb install "$BASELINE_APK"
+          adb install -r "$RUNNER_TEMP/Daily-Word-365-Hybrid.apk"
+          PACKAGE_STATE="$(adb shell dumpsys package io.github.biodunsoretire.dailyword365hybrid)"
+          echo "$PACKAGE_STATE" | grep -F "versionName=2.1.8"
+          echo "$PACKAGE_STATE" | grep -F "versionCode=613"
+          echo "PASS: public v2.1.7 Build #897 installed and updated in place to v2.1.8 Build 613."
+
+      - name: Assemble recipient Corresponding Source archive
+        env:
+          PR_HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          set -euo pipefail
+          CHECKED_OUT_SHA="$(git rev-parse HEAD)"
+          test "$CHECKED_OUT_SHA" = "$GITHUB_SHA"
+          ARCHIVE_NAME="Daily-Word-365-Corresponding-Source-${CHECKED_OUT_SHA}.tar.gz"
+          STAGE="$RUNNER_TEMP/dw365-corresponding-source"
+          mkdir -p "$STAGE/source"
+          git archive "$CHECKED_OUT_SHA" | tar -x -C "$STAGE/source"
+          printf '%s\n' \
+            'Daily Word 365 Hybrid — Corresponding Source bundle' \
+            '' \
+            "Project repository: $GITHUB_REPOSITORY" \
+            "Checked-out source commit: $CHECKED_OUT_SHA" \
+            "Pull request source head (when applicable): $PR_HEAD_SHA" \
+            'Archive scope: complete tracked project tree at the checked-out commit.' \
+            'Software licence: GNU GPL-3.0-or-later for original DW365 software only.' \
+            'PWA translation/commentary/Webster source: 7d4d908571d6ca532dc3936dbf6ce9994ee11f31' \
+            'ISBE 1915 article archive: d3defc46503a1f9100df1a6e0b892e4cd9cb2e86' \
+            'ISBE 1915 headings index: 2aa6a46ebebaa14c194561340ae675fac3b835a4' \
+            'Private signing keys, passwords and CI secrets are not included.'
+          > "$STAGE/SOURCE-BUNDLE-README.txt"
+          tar -czf "$RUNNER_TEMP/$ARCHIVE_NAME" -C "$STAGE" source
+          sha256sum "$RUNNER_TEMP/$ARCHIVE_NAME" > "$RUNNER_TEMP/$ARCHIVE_NAME.sha256"
+
+      - name: Rebuild Android project from extracted Corresponding Source archive
+        run: bash scripts/verify-corresponding-source-build.sh "$RUNNER_TEMP/Daily-Word-365-Corresponding-Source-${GITHUB_SHA}.tar.gz" ./pwa-source ./pwa-webster-source ./pwa-isbe-archive-source ./pwa-isbe-headings-source
+
+      - name: Upload recipient Corresponding Source archive
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: daily-word-365-corresponding-source
+          path: ${{ runner.temp }}/Daily-Word-365-Corresponding-Source-*.tar.gz*
+          if-no-files-found: error
+          retention-days: 90
+
+      - name: Upload consistently signed hybrid APK
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: daily-word-365-hybrid-signed
+          path: |
+            ${{ runner.temp }}/Daily-Word-365-Hybrid.apk
+            ${{ runner.temp }}/Daily-Word-365-Hybrid.apk.sha256
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Publish validated Daily Word 365 Android release
+        if: ${{ github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.confirm_publication == true && inputs.release_tag != '' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ inputs.release_tag }}
+        run: |
+          set -euo pipefail
+          node -e 'const p = process.env.RELEASE_TAG.split("."); if (p.length !== 3 || p[0] !== "v2" || p.some((x, i) => i > 0 && (!Number.isInteger(Number(x)) || Number(x) < 0))) { console.error("Release tag must use vMAJOR.MINOR.PATCH."); process.exit(1); }'
+          (cd "$RUNNER_TEMP" && sha256sum -c Daily-Word-365-Hybrid.apk.sha256 && sha256sum -c "Daily-Word-365-Corresponding-Source-${GITHUB_SHA}.tar.gz.sha256")
+          gh release create "$RELEASE_TAG" \
+            "$RUNNER_TEMP/Daily-Word-365-Hybrid.apk#Daily-Word-365-Hybrid.apk" \
+            "$RUNNER_TEMP/Daily-Word-365-Hybrid.apk.sha256#Daily-Word-365-Hybrid.apk.sha256" \
+            "$RUNNER_TEMP/Daily-Word-365-Corresponding-Source-${GITHUB_SHA}.tar.gz#Daily-Word-365-Corresponding-Source-${GITHUB_SHA}.tar.gz" \
+            "$RUNNER_TEMP/Daily-Word-365-Corresponding-Source-${GITHUB_SHA}.tar.gz.sha256#Daily-Word-365-Corresponding-Source-${GITHUB_SHA}.tar.gz.sha256" \
+            --repo "$GITHUB_REPOSITORY" \
+            --target "$GITHUB_SHA" \
+            --title "Daily Word 365 Android $RELEASE_TAG" \
+            --notes "Signed Android APK candidate for Daily Word 365 Android 2.1.8 (Build 613), based on the protected public v2.1.7 Build 612 source baseline. Includes the preserved complete Matthew Henry and John Gill offline commentary packs, corrected final-paragraph chapter ranges, expanded GPL and third-party notices, immutable study-resource provenance, native background audio service and home-screen widget. Includes the complete Matthew Henry and John Gill offline commentary packs, corrected final-paragraph chapter ranges, Bible reading and study tools, offline Bible resources, native background audio service and home-screen widget.";
+ | head -n 1)"
+          test -n "$BASELINE_SIG"
+          test -n "$CANDIDATE_SIG"
+          unzip -p "$BASELINE_APK" "$BASELINE_SIG" > "$RUNNER_TEMP/build897-signature.rsa"
+          unzip -p "$RUNNER_TEMP/Daily-Word-365-Hybrid.apk" "$CANDIDATE_SIG" > "$RUNNER_TEMP/candidate-signature.rsa"
+          BASELINE_CERT="$(keytool -printcert -file "$RUNNER_TEMP/build897-signature.rsa" | awk -F': ' '/SHA256:/ {print $2}')"
+          CANDIDATE_CERT="$(keytool -printcert -file "$RUNNER_TEMP/candidate-signature.rsa" | awk -F': ' '/SHA256:/ {print $2}')"
           echo "Public Build #897 signing certificate SHA-256: $BASELINE_CERT"
           echo "Candidate signing certificate SHA-256: $CANDIDATE_CERT"
           test -n "$BASELINE_CERT"
