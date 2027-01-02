@@ -4,7 +4,7 @@
 
 GPLv3 section 6 contains additional requirements when object code is conveyed in or with a "User Product". A consumer Android phone may qualify depending on the facts. Where the provision applies, distribution of object code may require the Corresponding Source and the Installation Information needed to install and execute a modified version of the covered work.
 
-The technical build and modified-install steps are recorded in [INSTALLATION-INFORMATION.md](INSTALLATION-INFORMATION.md), based on source tag `v2.1.7` (Build 612, commit `ca2758b611cf88dd379b9719d5a4ae4c31262012`). That document now records the immutable PWA build inputs, lockfile-based npm installation, generated Android toolchain checks and a tested build/install sequence. It remains a technical review draft, not a legal conclusion that section 6 is satisfied.
+The technical build and modified-install steps are recorded in [INSTALLATION-INFORMATION.md](INSTALLATION-INFORMATION.md), based on the protected public Build #897 source commit `ca2758b611cf88dd379b9719d5a4ae4c31262012` (the Git tag `v2.1.7` separately points to `919ef7531ad4b52681e835b4b929a247d92dbce6`). That document now records the immutable PWA build inputs, lockfile-based npm installation, generated Android toolchain checks and a tested build/install sequence. It remains a technical review draft, not a legal conclusion that section 6 is satisfied.
 
 ## Questions that require counsel and engineering sign-off
 
