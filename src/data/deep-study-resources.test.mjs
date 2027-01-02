@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { parseWebsterCsv, websterPartFor, getISBEArticles, getISBEIndex } from "../deep-study-resources.js";
+import { parseWebsterCsv, websterPartFor, getISBEArticles, getISBEIndex, RESOURCE_SOURCE_LOCK } from "../deep-study-resources.js";
 import { gzipSync } from "node:zlib";
 
 test("Webster 1828 segments cover their sorted boundary headwords", () => {
@@ -84,4 +84,11 @@ test("the original 1915 ISBE archive and headword index load and cache", async (
     if (previousIndexedDB === undefined) delete globalThis.indexedDB;
     else globalThis.indexedDB = previousIndexedDB;
   }
+});
+
+
+test("study resource runtime URLs are pinned to the audited immutable source snapshots", () => {
+  assert.equal(RESOURCE_SOURCE_LOCK.websterBase, "https://raw.githubusercontent.com/biodunsoretire/bible-study-app/7d4d908571d6ca532dc3936dbf6ce9994ee11f31");
+  assert.equal(RESOURCE_SOURCE_LOCK.isbeArticles, "https://raw.githubusercontent.com/biodunsoretire/bible-study-app/d3defc46503a1f9100df1a6e0b892e4cd9cb2e86/isbe.json.gz");
+  assert.equal(RESOURCE_SOURCE_LOCK.isbeHeadings, "https://raw.githubusercontent.com/biodunsoretire/bible-study-app/2aa6a46ebebaa14c194561340ae675fac3b835a4/isbe-headings.json");
 });
