@@ -12,6 +12,7 @@ import { shouldShowWhatsNew, shouldRestoreAboutAfterExternalLink, WHATS_NEW_STOR
   let returnToAbout = false;
   let suppressWelcomeForThisLaunch = false;
   let aboutReturnScrollTop = 0;
+  let aboutReturnInstalledVersion = "";
 
   function readAboutReturn() {
     try {
@@ -19,7 +20,7 @@ import { shouldShowWhatsNew, shouldRestoreAboutAfterExternalLink, WHATS_NEW_STOR
       if (raw === "true") { localStorage.removeItem(RETURN_TO_ABOUT_STORAGE_KEY); return null; }
       if (!shouldRestoreAboutAfterExternalLink(raw, Date.now())) return null;
       const marker = JSON.parse(raw);
-      return { scrollTop: Number.isFinite(marker.scrollTop) ? Math.max(0, marker.scrollTop) : 0 };
+      return { scrollTop: Number.isFinite(marker.scrollTop) ? Math.max(0, marker.scrollTop) : 0, installedVersion: typeof marker.installedVersion === "string" ? marker.installedVersion : "" };
     } catch { return null; }
   }
 
@@ -55,6 +56,7 @@ import { shouldShowWhatsNew, shouldRestoreAboutAfterExternalLink, WHATS_NEW_STOR
     const pending = readAboutReturn();
     if (!pending) return false;
     aboutReturnScrollTop = pending.scrollTop;
+    aboutReturnInstalledVersion = pending.installedVersion;
     if (modal) { modal.hidden = true; modal.setAttribute("aria-hidden", "true"); }
     showAbout();
     try { localStorage.removeItem(RETURN_TO_ABOUT_STORAGE_KEY); } catch { /* Already restored. */ }
@@ -68,7 +70,7 @@ import { shouldShowWhatsNew, shouldRestoreAboutAfterExternalLink, WHATS_NEW_STOR
     if (!link || link.target !== "_blank") return;
     try {
       const body = $("dw365-about-modal")?.querySelector(".dw365-about-body");
-      localStorage.setItem(RETURN_TO_ABOUT_STORAGE_KEY, JSON.stringify({ at: Date.now(), scrollTop: body?.scrollTop || 0 }));
+      localStorage.setItem(RETURN_TO_ABOUT_STORAGE_KEY, JSON.stringify({ at: Date.now(), scrollTop: body?.scrollTop || 0, installedVersion }));
     }
     catch { /* The current About screen remains usable without storage. */ }
   }, true);
@@ -108,7 +110,6 @@ import { shouldShowWhatsNew, shouldRestoreAboutAfterExternalLink, WHATS_NEW_STOR
 
   // Restore immediately on a WebView reload, and on return from an external
   // browser/custom tab when the original WebView stayed alive.
-  suppressWelcomeForThisLaunch = !!readAboutReturn();
   restoreAboutAfterExternalLink();
   document.addEventListener("visibilitychange", () => {
     if (!document.hidden) restoreAboutAfterExternalLink();
@@ -144,6 +145,7 @@ import { shouldShowWhatsNew, shouldRestoreAboutAfterExternalLink, WHATS_NEW_STOR
       const updateVersion = $("dw365-update-version");
       if (updateVersion) updateVersion.textContent = display;
 
+      suppressWelcomeForThisLaunch = !!aboutReturnInstalledVersion && aboutReturnInstalledVersion === installedVersion;
       if (!suppressWelcomeForThisLaunch && shouldShowWhatsNew(installedVersion, readSeenVersion())) {
         showWhatsNew(false);
       }
