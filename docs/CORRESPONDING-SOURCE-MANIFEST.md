@@ -15,13 +15,13 @@ The source package must retain the complete repository revision and, at minimum,
 - `LICENSE`, `COPYRIGHT.md`, `TRADEMARKS.md`, `src/licenses/` and the generated third-party notice files — licence texts and attribution records.
 - `docs/` — build, source, installation, licensing, provenance and compliance instructions.
 
-The final Corresponding Source archive must use the exact reviewed commit, not merely the current branch name.
+The final Corresponding Source archive must use the exact reviewed commit, not merely the current branch name. For this recovery, the protected public binary baseline is v2.1.7 Build 612 / Android workflow run #897, source commit `ca2758b611cf88dd379b9719d5a4ae4c31262012`, APK SHA-256 `5aa7dd4a8b6fc222f4867d2d32adb3d1e246392e1053e8864203f6abbab1f16c`. The compliance changes are being ported onto that source tree; PR #56 historical CI runs are not substituted for fresh validation of the recovery branch.
 
 ## Immutable external build inputs
 
 | Input | Repository | Commit / identity | Purpose |
 |---|---|---|---|
-| PWA translation source and paragraph metadata | `biodunsoretire/bible-study-app` | `cc2d01246d9f640b8a56f582da81537fe8ef954c` | Translation packs and BSB paragraph reference metadata |
+| PWA translation source and paragraph metadata | `biodunsoretire/bible-study-app` | `7d4d908571d6ca532dc3936dbf6ce9994ee11f31` | Translation packs and BSB paragraph reference metadata |
 | Webster 1828 dictionary | `biodunsoretire/bible-study-app` | `7d4d908571d6ca532dc3936dbf6ce9994ee11f31` | 14 immutable CSV source segments |
 | ISBE 1915 article archive | `biodunsoretire/bible-study-app` | `d3defc46503a1f9100df1a6e0b892e4cd9cb2e86` | Original 1915 article archive |
 | ISBE 1915 headings index | `biodunsoretire/bible-study-app` | `2aa6a46ebebaa14c194561340ae675fac3b835a4` | Original 1915 headword index |
@@ -33,7 +33,7 @@ Webster and ISBE file identities are recorded in `src/offline-library/webster-so
 - **Strong's lexicon:** bundled at `src/offline-library/lexicon/strongs.json`; its exact Git blob is `d57f12759e585822fbdaac0e591f76ace77d0fd2`. The generated resource manifest records the packaged SHA-256 and checks 14,197 entries.
 - **Webster 1828:** runtime download from the pinned PWA commit, then stored in IndexedDB for offline lookup. It is not copied into the web build by the v2.1.7 baseline.
 - **ISBE 1915:** runtime download of the pinned article archive and headings index, then stored in IndexedDB. The exact original 1915 edition is identified in the source lock; later revised editions are excluded.
-- **Matthew Henry and John Gill:** v2.1.7 Build 612 retrieves commentary chapters from the HelloAO API and caches the responses. The prior verified complete offline packs and their hashes are separately recorded in `src/offline-library/commentary-source-lock.json` from merged PR #54. Those packs are not to be described as bundled in this Build 612 baseline unless the exact binary is shown to contain them.
+- **Matthew Henry and John Gill:** the protected public Build #897 APK contains the pinned offline packs as bundled assets: 66 books and 1,189 chapters for each commentary. The source uses the bundle-first runtime loader with the documented online fallback only for a missing bundled chapter. The immutable source and directory-tree identities are recorded in `src/offline-library/commentary-source-lock.json`; the exact APK SHA-256 and artifact identity are recorded below.
 - **Bible editions:** the edition-level source/licence register is `src/data/translation-provenance.json`; actual packaged Bible files are inventoried by the generated `resource-manifest.json`. Restricted API editions remain subject to their own publisher/API terms.
 
 The generated study-resource provenance register is `src/data/study-resource-provenance.json`. It distinguishes bundled assets, pinned runtime downloads, and live API chapter caching.
@@ -76,7 +76,7 @@ The Android workflow run #928 built and signed the v2.1.7 compliance-branch test
 
 Inspection of the APK confirmed that it contains the generated third-party notice register, the GPL-3.0 and Apache-2.0 licence texts, the 17-edition / 678-file Bible manifest, and the five-resource study manifest. The Strong's lexicon bytes extracted from the APK have SHA-256 `d5f3198ca3534580fb4898a3dba05d19e040ef0a16678e712fa34db18a526f79`, exactly matching the generated manifest's Strong's asset hash. The APK's generated third-party notice file contains the npm dependency register and Android runtime dependency notice.
 
-This confirms those named assets and hashes in the run #928 binary; it is not a complete binary-to-source audit. Run #928 used the earlier PR head above and does not include the later About-screen third-party-notice link regression test or the final documentation-only updates. A fresh build of the latest PR head was subsequently completed in Run #946, recorded above. The remaining gap is not build success: it is assembling and independently checking the complete Corresponding Source package, proving binary-to-source/resource correspondence, resolving installation-information requirements, and establishing contributor/authorship rights. No source archive has yet been assembled as the recipient-facing Corresponding Source delivery package, and no per-binary source-delivery mechanism has yet been implemented.
+This confirms those named assets and hashes in the run #928 binary; it is not a complete binary-to-source audit. Run #928 used the earlier PR head above and does not include the later About-screen third-party-notice link regression test or the final documentation-only updates. A fresh build of the latest PR head was subsequently completed in Run #946, recorded above. At that earlier PR #56 documentation stage, the remaining gap was assembling and checking the complete Corresponding Source package. Subsequent PR #56 branch runs recorded below validated archive assembly and clean rebuild for those historical source heads. Those runs do not validate the present Build #897 recovery branch; this branch must pass its own matching archive, clean rebuild and binary-asset checks.
 
 
 ## Recipient Corresponding Source archive assembly
@@ -91,7 +91,7 @@ The Android workflow now contains a dedicated **Assemble recipient Corresponding
 
 The workflow creates a compressed `.tar.gz` archive and a SHA-256 sidecar, then uploads both as the temporary artifact `daily-word-365-corresponding-source` with 90-day retention. This is a delivery mechanism for a commit-pinned source snapshot; it is not a public release or a permanent source offer. The external PWA source repositories and their resource contents remain separately licensed and are identified by immutable commits rather than swept into the DW365 GPL grant.
 
-**Verification status:** packaging logic has been added to the review branch, but the new workflow step has not yet completed successfully in CI. The archive is therefore not yet recipient-ready. After the workflow runs, retrieve the artifact, verify its SHA-256 sidecar, inspect its full file inventory, confirm the exact source commit and external-input manifest, extract it into a clean directory, and execute the documented build from that extracted tree. Record the resulting archive hash and validation run here before treating it as verified.
+**Historical verification status:** at the first introduction of the archive step, it had not yet completed CI. Later PR #56 branch runs below superseded that historical status for their own commits. The Build #897 recovery branch still requires its own fresh validation. After the workflow runs, retrieve the artifact, verify its SHA-256 sidecar, inspect its full file inventory, confirm the exact source commit and external-input manifest, extract it into a clean directory, and execute the documented build from that extracted tree. Record the resulting archive hash and validation run here before treating it as verified.
 
 The archive currently exports the tracked project tree at the checked-out commit. It does not bundle the full external PWA repositories, the Android SDK/NDK, Node/Java distributions, or GitHub Actions implementations. Their immutable identities and/or installation instructions are recorded separately; counsel and engineering must confirm whether the final distribution context requires any additional build material to be supplied directly.
 
