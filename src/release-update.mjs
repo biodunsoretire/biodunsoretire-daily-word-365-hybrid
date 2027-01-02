@@ -22,13 +22,8 @@ import {
   function showUpdate(release, apkUrl) {
     if (banner || !document.body) return;
     const tag = String(release.tag_name || "").trim();
-    try {
-      if (localStorage.getItem(UPDATE_PROMPT_KEY) === tag) {
-        const shownAt = readNumber(CHECK_KEY);
-        if (Date.now() - shownAt < RELEASE_CHECK_INTERVAL_MS) return;
-      }
-      localStorage.setItem(UPDATE_PROMPT_KEY, tag);
-    } catch { /* The prompt can still be shown if storage is unavailable. */ }
+    try { localStorage.setItem(UPDATE_PROMPT_KEY, tag); }
+    catch { /* The prompt can still be shown if storage is unavailable. */ }
 
     banner = document.createElement("aside");
     banner.setAttribute("role", "status");
