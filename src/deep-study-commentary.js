@@ -76,6 +76,13 @@ export function parseCommentaryChapter(data, slug, usfm, chapter) {
   });
   return sections;
 }
+export function parseBundledCommentaryPack(pack, slug, usfm, chapterNumber) {
+  const payload = pack?.[String(chapterNumber)];
+  if (!payload?.chapter || !Array.isArray(payload.chapter.content)) {
+    throw new Error("The bundled " + slug + " commentary is incomplete for " + usfm + " " + chapterNumber + ".");
+  }
+  return parseCommentaryChapter(payload, slug, usfm, chapterNumber);
+}
 async function loadBundledChapter(slug, usfm, chapterNumber) {
   const url = PACK_ROOT + "/" + slug + "/" + usfm + ".json.gz";
   const response = await fetch(url, { cache: "force-cache" });
@@ -88,11 +95,7 @@ async function loadBundledChapter(slug, usfm, chapterNumber) {
   }
   const stream = response.body.pipeThrough(new DecompressionStream("gzip"));
   const pack = JSON.parse(await new Response(stream).text());
-  const payload = pack?.[String(chapterNumber)];
-  if (!payload?.chapter || !Array.isArray(payload.chapter.content)) {
-    throw new Error("The bundled " + slug + " commentary is incomplete for " + usfm + " " + chapterNumber + ".");
-  }
-  return parseCommentaryChapter(payload, slug, usfm, chapterNumber);
+  return parseBundledCommentaryPack(pack, slug, usfm, chapterNumber);
 }
 export async function getCommentaryChapter(bookName, chapter, slug) {
   const book = BOOKS.find(row => row[1].toLowerCase() === String(bookName).toLowerCase());
