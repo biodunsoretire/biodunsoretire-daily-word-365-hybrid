@@ -79,6 +79,12 @@ async function populateSections(){
   const sections=await getCommentaryChapter(book[1],chapter,source);
   if(token!==commentaryLoadToken)return;
   commentarySections=sections;
+  // Use the exact IDs returned by the shared parser. John Gill IDs are
+  // verse/index pairs (for example V1_0), not the provisional verse numbers.
+  fill(sectionSelect,sections,item=>item.id,item=>item.label);
+  window.DW365Selects?.refresh(sectionSelect);
+  sectionSelect.disabled=sections.length===0;
+  if(sections.length)sectionSelect.value=String(sections[0].id);
   showCommentary();
  }catch(error){
   if(token!==commentaryLoadToken)return;
