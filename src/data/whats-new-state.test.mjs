@@ -22,6 +22,15 @@ test("restores About when returning from an external link", () => {
   assert.equal(shouldRestoreAboutAfterExternalLink("true"), true);
 });
 
+test("restores About from a fresh scroll-position marker", () => {
+  assert.equal(shouldRestoreAboutAfterExternalLink(JSON.stringify({ at: 1000, scrollTop: 420 }), 2000), true);
+});
+
+test("ignores expired or future About return markers", () => {
+  assert.equal(shouldRestoreAboutAfterExternalLink(JSON.stringify({ at: 1000 }), 1000 + 15 * 60 * 1000 + 1), false);
+  assert.equal(shouldRestoreAboutAfterExternalLink(JSON.stringify({ at: 3000 }), 2000), false);
+});
+
 test("does not restore About without a pending external-link return", () => {
   assert.equal(shouldRestoreAboutAfterExternalLink(null), false);
   assert.equal(shouldRestoreAboutAfterExternalLink("false"), false);
