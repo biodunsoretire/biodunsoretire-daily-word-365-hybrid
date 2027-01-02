@@ -169,14 +169,19 @@ jobs:
           set -euo pipefail
           python3 - <<'PY'
           from pathlib import Path
-          import re
           p = Path("android/app/build.gradle")
-          s = p.read_text()
-          s, n1 = re.subn(r'(?m)^([ \\t]*versionCode[ \\t]+)\\d+([ \\t]*)$', r'\\g<1>613\\g<2>', s, count=1)
-          s, n2 = re.subn(r'(?m)^([ \\t]*versionName[ \\t]+)["\\'][^"\\']+["\\']([ \\t]*)$', r'\\g<1>"2.1.8"\\g<2>', s, count=1)
-          if n1 != 1 or n2 != 1:
-              raise SystemExit(f"Unexpected Gradle version fields: versionCode={n1}, versionName={n2}")
-          p.write_text(s)
+          lines = p.read_text().splitlines()
+          code_hits = [i for i, line in enumerate(lines) if line.strip().startswith("versionCode ")]
+          name_hits = [i for i, line in enumerate(lines) if line.strip().startswith("versionName ")]
+          if len(code_hits) != 1 or len(name_hits) != 1:
+              raise SystemExit(f"Unexpected Gradle version fields: versionCode={len(code_hits)}, versionName={len(name_hits)}")
+          for i in code_hits:
+              indent = lines[i][:len(lines[i]) - len(lines[i].lstrip())]
+              lines[i] = indent + "versionCode 613"
+          for i in name_hits:
+              indent = lines[i][:len(lines[i]) - len(lines[i].lstrip())]
+              lines[i] = indent + 'versionName "2.1.8"'
+          p.write_text("\n".join(lines) + "\n")
           print("Configured Daily Word 365 Android versionName 2.1.8 and versionCode 613.")
           PY
 
