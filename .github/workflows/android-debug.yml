@@ -59,6 +59,13 @@ jobs:
           ref: 7d4d908571d6ca532dc3936dbf6ce9994ee11f31
           path: pwa-commentary-source
 
+      - name: Check out a fresh commentary source snapshot for the clean archive rebuild
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          repository: biodunsoretire/bible-study-app
+          ref: 7d4d908571d6ca532dc3936dbf6ce9994ee11f31
+          path: pwa-commentary-source-clean
+
       - name: Check out the immutable Webster 1828 source snapshot
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
         with:
@@ -263,7 +270,7 @@ jobs:
           bash scripts/verify-corresponding-source-build.sh \
             "$SOURCE_ARCHIVE" \
             "$GITHUB_WORKSPACE/pwa-source" \
-            "$GITHUB_WORKSPACE/pwa-commentary-source" \
+            "$GITHUB_WORKSPACE/pwa-commentary-source-clean" \
             "$GITHUB_WORKSPACE/pwa-webster-source" \
             "$GITHUB_WORKSPACE/pwa-isbe-archive-source" \
             "$GITHUB_WORKSPACE/pwa-isbe-headings-source"
