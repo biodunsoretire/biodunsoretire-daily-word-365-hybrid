@@ -260,3 +260,18 @@ The PR #56 head `ca239b99d719d5725f2d7bfa893e97b4a3e3d9bb` passed:
 Both Android runs validated the Android build and signing, resource/licence checks, APK asset correspondence, Corresponding Source archive assembly, clean rebuild from the extracted source archive and separately pinned external inputs, and temporary artifact uploads. The permanent GitHub Release step was not dispatched. These runs validate commit `ca239b99d719d5725f2d7bfa893e97b4a3e3d9bb`; the subsequent About-screen, README and installation-document finishing-touch commits require fresh CI validation.
 
 The source and APK outputs from these runs are temporary Actions artifacts, not a permanent public source offer. A second controlled backup of each eventual public source archive and checksum has **not** yet been provisioned or retrieval-tested. This remains a publication blocker. No release tag, permanent GitHub Release, public APK publication or downloads-page change has been authorised.
+
+
+## 2 January 2027 — private second-backup retrieval verification
+
+The Corresponding Source package for PR #56 head `084fbb415a1b13f42614f940f292cb58426017e8` has now been committed to the separate private repository `biodunsoretire/daily-word-365-source-backups` on its `main` branch.
+
+- Private backup path: `daily-word-365-corresponding-source.zip`
+- Committed ZIP size: 3,113,068 bytes.
+- ZIP SHA-256: `6127175e93a873dce328ce21b7ff3d5d699cd61de5b73533eb03b7e58581c562`.
+- GitHub blob SHA-1: `224e6a8ed425d039d0f311b0d0e8ac9b35f162f2`.
+- The archive was fetched back from the private repository through the GitHub connector. Its returned Git blob SHA-1 matches the Git blob hash computed over the locally retained upload package, establishing byte identity with the committed Git object.
+- The local package SHA-256 matches the pre-upload checksum recorded above; ZIP integrity test passed.
+- The nested source tar.gz SHA-256 is `b08abab0815962b2e961b0a517882bf579d8b4415bb0240321b926970f2cd9fa`; the included sidecar matches exactly, and the tar archive opens successfully (253 entries).
+
+This closes the second-controlled-backup provisioning and retrieval-identity check for this exact PR head. The backup remains private and is an archival safeguard, not the public Corresponding Source offer. This retrieval check does not constitute a fresh Android rebuild from the private copy; the successful CI clean rebuild from the extracted Corresponding Source archive is separately recorded in the validation runs. Public release publication remains unauthorized.
