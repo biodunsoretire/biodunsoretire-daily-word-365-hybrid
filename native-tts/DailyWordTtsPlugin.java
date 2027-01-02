@@ -1,11 +1,15 @@
 package io.github.biodunsoretire.dailyword365hybrid;
 
 import android.Manifest;
+import android.app.PendingIntent;
+import android.appwidget.AppWidgetManager;
+import android.content.ComponentName;
 import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
 import android.os.Build;
+import android.os.Bundle;
 import android.content.pm.PackageManager;
 import android.content.pm.ResolveInfo;
 import android.provider.Settings;
@@ -431,6 +435,53 @@ public class DailyWordTtsPlugin extends Plugin {
             call.resolve();
         } catch (Exception error) {
             call.reject("Android text-to-speech settings could not be opened.", error);
+        }
+    }
+
+
+    @PluginMethod
+    public void requestPinWidget(PluginCall call) {
+        try {
+            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) {
+                JSObject result = new JSObject();
+                result.put("supported", false);
+                result.put("reason", "Android 8.0 or later is required for the system pin-widget prompt.");
+                call.resolve(result);
+                return;
+            }
+            Context context = getContext();
+            AppWidgetManager manager = AppWidgetManager.getInstance(context);
+            ComponentName provider = new ComponentName(context, DailyWordWidgetProvider.class);
+            int[] installed = manager.getAppWidgetIds(provider);
+            if (installed != null && installed.length > 0) {
+                JSObject result = new JSObject();
+                result.put("supported", true);
+                result.put("alreadyAdded", true);
+                result.put("requestAccepted", false);
+                call.resolve(result);
+                return;
+            }
+            android.content.SharedPreferences prefs = context.getSharedPreferences("daily_word_365_widget", Context.MODE_PRIVATE);
+            long now = System.currentTimeMillis();
+            long lastPrompt = prefs.getLong("pin_prompt_at", 0L);
+            if (lastPrompt > 0L && now >= lastPrompt && now - lastPrompt < 7L * 24L * 60L * 60L * 1000L) {
+                JSObject result = new JSObject();
+                result.put("supported", true);
+                result.put("alreadyAdded", false);
+                result.put("cooldown", true);
+                result.put("requestAccepted", false);
+                call.resolve(result);
+                return;
+            }
+            boolean accepted = manager.requestPinAppWidget(provider, (Bundle) null, (PendingIntent) null);
+            if (accepted) prefs.edit().putLong("pin_prompt_at", now).apply();
+            JSObject result = new JSObject();
+            result.put("supported", true);
+            result.put("alreadyAdded", false);
+            result.put("requestAccepted", accepted);
+            call.resolve(result);
+        } catch (Exception error) {
+            call.reject("Android could not request the Daily Word 365 home-screen widget.", error);
         }
     }
 
