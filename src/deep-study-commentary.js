@@ -87,7 +87,6 @@ async function loadBundledChapter(slug, usfm, chapterNumber) {
   const url = PACK_ROOT + "/" + slug + "/" + usfm + ".json.gz";
   const response = await fetch(url, { cache: "force-cache" });
   if (!response.ok) {
-    if (response.status === 404) return [];
     throw new Error("The offline " + slug + " commentary pack could not be read (" + response.status + ").");
   }
   if (typeof DecompressionStream !== "function") {
