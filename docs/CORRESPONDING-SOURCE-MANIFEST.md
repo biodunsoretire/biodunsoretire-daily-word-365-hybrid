@@ -275,3 +275,20 @@ The Corresponding Source package for PR #56 head `084fbb415a1b13f42614f940f292cb
 - The nested source tar.gz SHA-256 is `b08abab0815962b2e961b0a517882bf579d8b4415bb0240321b926970f2cd9fa`; the included sidecar matches exactly, and the tar archive opens successfully (253 entries).
 
 This closes the second-controlled-backup provisioning and retrieval-identity check for this exact PR head. The backup remains private and is an archival safeguard, not the public Corresponding Source offer. This retrieval check does not constitute a fresh Android rebuild from the private copy; the successful CI clean rebuild from the extracted Corresponding Source archive is separately recorded in the validation runs. Public release publication remains unauthorized.
+
+
+## Final-head validation — Android runs #1031/#1032 and Reader run #721
+
+On PR head `b41e0f8fde84760ee8cf0f961224caa98cffa877`, the final documentation/licensing head at that point:
+
+- Android push run #1031 (ID `53222516330`) completed successfully.
+- Android pull-request run #1032 (ID `53222520808`) completed successfully.
+- Reader foundation run #721 (ID `53222520793`) completed successfully.
+- Both Android runs passed the resource/licence checks, Android debug APK build, generated-web-asset-to-APK payload correspondence, persistent signing, Corresponding Source archive assembly, clean Android rebuild from the extracted archive plus the four separately pinned external inputs, and uploads of both artifacts.
+- The permanent GitHub Release step was skipped in both Android runs. No release tag or public release was created.
+
+Push-run artifacts:
+- Corresponding Source artifact ID `18435270809`, ZIP size 3,114,216 bytes, GitHub artifact digest `sha256:9f7c52c9327891415e6db4808544f3d83e85116ac5d6609b94285e73214a0424`; expires 2 April 2027.
+- Signed APK artifact ID `18434254713`, ZIP size 32,949,692 bytes, GitHub artifact digest `sha256:4e32f1d79f435a19d55ab82a2d0a8d5359246cc33ea81f4c3e620723f15d46ff`; expires 1 February 2027.
+
+These are temporary workflow artifacts, not the permanent public Corresponding Source offer. The private second backup recorded above is for source snapshot `084fbb415a1b13f42614f940f292cb58426017e8`; it is not represented as a backup of this later documentation-only snapshot. The exact final public release snapshot must be archived and backed up as part of its separately authorised release process. The checks above establish successful CI build and clean extracted-source rebuild, not bit-for-bit reproducibility, exhaustive mapping of every binary byte, or a blanket licence for third-party materials.
