@@ -1,4 +1,4 @@
-import { shouldShowWhatsNew, WHATS_NEW_STORAGE_KEY } from "./data/whats-new-state.mjs";
+import { shouldShowWhatsNew, shouldRestoreAboutAfterExternalLink, WHATS_NEW_STORAGE_KEY, RETURN_TO_ABOUT_STORAGE_KEY } from "./data/whats-new-state.mjs";
 
 (() => {
   "use strict";
@@ -8,7 +8,6 @@ import { shouldShowWhatsNew, WHATS_NEW_STORAGE_KEY } from "./data/whats-new-stat
   const versionLabel = $("dw365-app-version");
   const modalVersion = $("dw365-whats-new-version");
   const closeButtons = [$("dw365-whats-new-close"), $("dw365-whats-new-continue")].filter(Boolean);
-  const RETURN_TO_ABOUT_KEY = "dw365-return-to-about-after-external-link";
   let installedVersion = "";
   let returnToAbout = false;
   let suppressWelcomeForThisLaunch = false;
@@ -39,8 +38,8 @@ import { shouldShowWhatsNew, WHATS_NEW_STORAGE_KEY } from "./data/whats-new-stat
   function restoreAboutAfterExternalLink() {
     let pending = false;
     try {
-      pending = localStorage.getItem(RETURN_TO_ABOUT_KEY) === "true";
-      if (pending) localStorage.removeItem(RETURN_TO_ABOUT_KEY);
+      pending = shouldRestoreAboutAfterExternalLink(localStorage.getItem(RETURN_TO_ABOUT_STORAGE_KEY));
+      if (pending) localStorage.removeItem(RETURN_TO_ABOUT_STORAGE_KEY);
     } catch { /* Continue without restoration if storage is unavailable. */ }
     if (pending) showAbout();
   }
@@ -50,7 +49,7 @@ import { shouldShowWhatsNew, WHATS_NEW_STORAGE_KEY } from "./data/whats-new-stat
   $("dw365-about-modal")?.addEventListener("click", event => {
     const link = event.target.closest("a[href]");
     if (!link || link.target !== "_blank") return;
-    try { localStorage.setItem(RETURN_TO_ABOUT_KEY, "true"); }
+    try { localStorage.setItem(RETURN_TO_ABOUT_STORAGE_KEY, "true"); }
     catch { /* The current About screen remains usable without storage. */ }
   }, true);
 
@@ -90,7 +89,7 @@ import { shouldShowWhatsNew, WHATS_NEW_STORAGE_KEY } from "./data/whats-new-stat
   // Restore immediately on a WebView reload, and on return from an external
   // browser/custom tab when the original WebView stayed alive.
   try {
-    suppressWelcomeForThisLaunch = localStorage.getItem(RETURN_TO_ABOUT_KEY) === "true";
+    suppressWelcomeForThisLaunch = shouldRestoreAboutAfterExternalLink(localStorage.getItem(RETURN_TO_ABOUT_STORAGE_KEY));
   } catch { /* Storage may be unavailable in restricted browser contexts. */ }
   restoreAboutAfterExternalLink();
   document.addEventListener("visibilitychange", () => {
