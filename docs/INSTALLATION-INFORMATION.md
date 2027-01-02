@@ -2,7 +2,7 @@
 
 **Release baseline:** Daily Word 365 Android v2.1.7, Build 612, source commit `ca2758b611cf88dd379b9719d5a4ae4c31262012` used by the public Build #897 APK (the Git tag `v2.1.7` separately points to `919ef7531ad4b52681e835b4b929a247d92dbce6` and is not the source snapshot for that APK).
 
-**Compliance branch:** prepares the proposed GPL-3.0-or-later grant for original Daily Word 365 software on that release baseline. This document records the project's reasoned compliance assessment and technical delivery procedure; it is not a formal Nigerian legal opinion, and it does not certify third-party permissions or authorise public distribution.
+**Recovery candidate:** Daily Word 365 Android v2.1.8 / Build 613, derived from the protected Build #897 application source and carrying the completed GPL-3.0-or-later, copyright, provenance and compliance work. This document records the technical source/build/install procedure and the project's reasoned assessment; it is not a formal Nigerian legal opinion, does not relicense third-party material, and does not authorise public distribution.
 
 ## Corresponding source and exact external inputs
 
@@ -32,53 +32,39 @@ These materials are not automatically covered by the Daily Word 365 software lic
 - Android Gradle Plugin 9.4.1
 - Android SDK and platform tools
 
-The Android workflow uses `npm ci --no-audit --no-fund`. A fresh PR #56 run has confirmed that this exact branch's lockfile installs successfully. The generated Android toolchain check and full APK build remain part of the same CI validation.
+The Android workflow uses `npm ci --no-audit --no-fund`. The PR #56 compliance-branch runs are historical evidence for those separate commits, not validation of this Build #897 recovery branch. The recovery candidate's lockfile installation, toolchain check, full APK build and extracted-source rebuild must pass fresh CI on this exact branch.
 
 ## Reproducing the Android build
 
-The following is the corresponding CI sequence. Run it from the repository root using Node.js 24, Java 21 and an installed Android SDK:
+The authoritative command sequence is maintained in `.github/workflows/android-debug.yml` and `scripts/verify-corresponding-source-build.sh`. The workflow checks out the exact immutable external inputs listed above. From the repository root, the core sequence is:
 
 ```bash
 npm ci --no-audit --no-fund
-
-# Check out the pinned source inputs used by CI:
-git clone https://github.com/biodunsoretire/bible-study-app.git pwa-source
-git -C pwa-source checkout 7d4d908571d6ca532dc3936dbf6ce9994ee11f31
-
-git clone https://github.com/biodunsoretire/bible-study-app.git pwa-webster-source
-git -C pwa-webster-source checkout 7d4d908571d6ca532dc3936dbf6ce9994ee11f31
-
-git clone https://github.com/biodunsoretire/bible-study-app.git pwa-isbe-archive-source
-git -C pwa-isbe-archive-source checkout d3defc46503a1f9100df1a6e0b892e4cd9cb2e86
-
-git clone https://github.com/biodunsoretire/bible-study-app.git pwa-isbe-headings-source
-git -C pwa-isbe-headings-source checkout 2aa6a46ebebaa14c194561340ae675fac3b835a4
-
 node scripts/generate-bsb-paragraph-map.mjs ./pwa-source/offline-library
 node scripts/verify-study-resource-sources.mjs ./pwa-webster-source ./pwa-isbe-archive-source ./pwa-isbe-headings-source
+python scripts/supplement-henry-ccel.py ./pwa-source
+node scripts/generate-henry-paragraph-map.mjs ./pwa-source/offline-library
 npm test
 npm run build
 node scripts/generate-npm-notices.mjs ./www
 mkdir -p www/third-party-licenses
 cp src/licenses/Apache-2.0.txt www/third-party-licenses/Apache-2.0.txt
-printf '\n## Android runtime dependency notice\n\nThe previously completed PR #54 Android dependency audit recorded 122 of 123 runtime Maven coordinates as Apache License 2.0; the remaining com.google.guava:listenablefuture:1.0 POM omitted a licence declaration but the upstream Guava project is Apache-2.0 licensed. The full Apache-2.0 text is included at third-party-licenses/Apache-2.0.txt. This carried-forward inventory is not a substitute for reviewing the exact current APK runtime graph.\n' >> www/THIRD-PARTY-NOTICES.md
 test -s www/licenses/GPL-3.0.txt
 cmp LICENSE www/licenses/GPL-3.0.txt
 node scripts/copy-audited-translation-packs.mjs ./pwa-source/offline-library ./www/offline-library/bible
+node scripts/copy-audited-commentary-packs.mjs ./pwa-source ./www/offline-library/commentaries
 node scripts/generate-resource-notices.mjs ./www/offline-library/bible ./www/offline-library
-node -e "const m=require('./www/offline-library/resource-manifest.json'); if(m.editions.length!==18 || !m.resources.length || !m.studyResources || m.studyResources.length!==5) throw Error('Resource manifest assertion failed'); const s=m.studyResources.find(x=>x.id==='STRONGS'); if(!s || !/^[a-f0-9]{64}$/.test(s.packaged?.sha256||'')) throw Error('Strong lexicon asset hash missing'); if(!m.studyResources.some(x=>x.id==='WEBSTER1828' && x.immutableSource?.fileCount===14)) throw Error('Webster source lock missing'); if(!m.studyResources.some(x=>x.id==='ISBE1915' && x.immutableSource?.articles?.gitBlobSha)) throw Error('ISBE source lock missing');"
 npx cap add android
 node scripts/verify-android-toolchain.mjs
+DW365_ANDROID_VERSION_CODE=613 node scripts/set-android-version.mjs
 node scripts/install-native-tts.mjs
-grep -q "DailyWordWidgetProvider" android/app/src/main/AndroidManifest.xml
-test -s android/app/src/main/res/xml/dw365_daily_widget_info.xml
-test -s android/app/src/main/res/layout/dw365_daily_widget.xml
 npx cap sync android
-cd android
-./gradlew assembleDebug --stacktrace
+node scripts/verify-commentary-assets.mjs
+(cd android && ./gradlew assembleDebug --stacktrace)
+python3 scripts/verify-apk-web-assets.py android/app/build/outputs/apk/debug/app-debug.apk
 ```
 
-The sequence above now includes the workflow's material build, notice, resource-manifest, toolchain, native TTS, widget, and APK compilation steps. The CI workflow additionally signs the APK with repository secrets and uploads temporary artifacts; those secret values must never be copied into the source archive. For a clean checkout, run the toolchain verification only after `npx cap add android` has generated the Android project. The workflow remains authoritative: review `.github/workflows/android-debug.yml` at the exact source commit and reconcile any future workflow change with this document. The action references and Ubuntu runner are pinned as documented in the later **CI action pinning update** section; the hosted runner image itself remains a recorded, versioned environment rather than an immutable image.
+The clean Corresponding Source rebuild additionally verifies the generated APK package ID, versionName 2.1.8 and versionCode 613. It rebuilds from the extracted archive plus the separately pinned external inputs, rather than from the working checkout. The exact workflow remains authoritative if these instructions and CI ever differ.
 
 ## Installing a modified build
 
