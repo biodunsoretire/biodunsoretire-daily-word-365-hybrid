@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { shouldShowWhatsNew } from "./whats-new-state.mjs";
+import { shouldShowWhatsNew, shouldRestoreAboutAfterExternalLink } from "./whats-new-state.mjs";
 
 test("shows What's New on first installation", () => {
   assert.equal(shouldShowWhatsNew("2.1.2", null), true);
@@ -16,4 +16,13 @@ test("shows after an app version changes", () => {
 
 test("does not show when the installed version is unavailable", () => {
   assert.equal(shouldShowWhatsNew("", "2.1.1"), false);
+});
+
+test("restores About when returning from an external link", () => {
+  assert.equal(shouldRestoreAboutAfterExternalLink("true"), true);
+});
+
+test("does not restore About without a pending external-link return", () => {
+  assert.equal(shouldRestoreAboutAfterExternalLink(null), false);
+  assert.equal(shouldRestoreAboutAfterExternalLink("false"), false);
 });
