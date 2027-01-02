@@ -255,8 +255,11 @@ jobs:
             "Pull request source head (when applicable): $PR_HEAD_SHA" \
             'Archive scope: complete tracked project tree at the checked-out commit.' \
             'Software licence: GNU GPL-3.0-or-later for original DW365 software only.' \
-            'External PWA inputs are pinned in the Android workflow and source/provenance records.' \
-            'Private signing keys, passwords and CI secrets are not included.'          > "$STAGE/SOURCE-BUNDLE-README.txt"
+            'PWA translation/commentary/Webster source: 7d4d908571d6ca532dc3936dbf6ce9994ee11f31' \
+            'ISBE 1915 article archive: d3defc46503a1f9100df1a6e0b892e4cd9cb2e86' \
+            'ISBE 1915 headings index: 2aa6a46ebebaa14c194561340ae675fac3b835a4' \
+            'Private signing keys, passwords and CI secrets are not included.'
+          > "$STAGE/SOURCE-BUNDLE-README.txt"
           tar -czf "$RUNNER_TEMP/$ARCHIVE_NAME" -C "$STAGE" source
           sha256sum "$RUNNER_TEMP/$ARCHIVE_NAME" > "$RUNNER_TEMP/$ARCHIVE_NAME.sha256"
 
@@ -289,8 +292,7 @@ jobs:
         run: |
           set -euo pipefail
           node -e 'const p = process.env.RELEASE_TAG.split("."); if (p.length !== 3 || p[0] !== "v2" || p.some((x, i) => i > 0 && (!Number.isInteger(Number(x)) || Number(x) < 0))) { console.error("Release tag must use vMAJOR.MINOR.PATCH."); process.exit(1); }'
-          sha256sum -c "$RUNNER_TEMP/Daily-Word-365-Hybrid.apk.sha256"
-          sha256sum -c "$RUNNER_TEMP/Daily-Word-365-Corresponding-Source-${GITHUB_SHA}.tar.gz.sha256"
+          (cd "$RUNNER_TEMP" && sha256sum -c Daily-Word-365-Hybrid.apk.sha256 && sha256sum -c "Daily-Word-365-Corresponding-Source-${GITHUB_SHA}.tar.gz.sha256")
           gh release create "$RELEASE_TAG" \
             "$RUNNER_TEMP/Daily-Word-365-Hybrid.apk#Daily-Word-365-Hybrid.apk" \
             "$RUNNER_TEMP/Daily-Word-365-Hybrid.apk.sha256#Daily-Word-365-Hybrid.apk.sha256" \
