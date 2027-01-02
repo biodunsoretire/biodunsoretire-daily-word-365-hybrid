@@ -43,7 +43,7 @@ node -e "const m=require('./www/offline-library/resource-manifest.json'); if(m.e
 
 npx cap add android
 node scripts/verify-android-toolchain.mjs
-node scripts/set-android-version.mjs
+DW365_ANDROID_VERSION_CODE=613 node scripts/set-android-version.mjs
 node scripts/install-native-tts.mjs
 grep -q "DailyWordWidgetProvider" android/app/src/main/AndroidManifest.xml
 test -s android/app/src/main/res/xml/dw365_daily_widget_info.xml
