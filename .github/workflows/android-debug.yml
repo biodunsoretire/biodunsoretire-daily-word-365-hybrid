@@ -99,7 +99,7 @@ jobs:
       - name: Set up Android SDK
         uses: android-actions/setup-android@9fc6c4e9069bf8d3d10b2204b1fb8f6ef7065407
         with:
-          packages: platform-tools;platforms;android-35;system-images;android-35;google_apis;x86_64;emulator
+          packages: "platform-tools platforms;android-35 system-images;android-35;google_apis;x86_64 emulator"
 
       - name: Install project dependencies
         run: npm ci --no-audit --no-fund
@@ -282,7 +282,7 @@ jobs:
           adb wait-for-device
           BOOTED=0
           for attempt in $(seq 1 180); do
-            if [ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '')" = "1" ]; then BOOTED=1; break; fi
+            if [ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = "1" ]; then BOOTED=1; break; fi
             sleep 2
           done
           test "$BOOTED" = "1"
