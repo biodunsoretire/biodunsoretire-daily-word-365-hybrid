@@ -43,6 +43,26 @@ function appendCommentaryReferences(container,text,contextBook,contextChapter,in
 }
 $("ministry-scripture-close")?.addEventListener("click",()=>{scriptureModal.hidden=true;});
 scriptureModal?.addEventListener("click",event=>{if(event.target===scriptureModal)scriptureModal.hidden=true;});
+function scrollCommentaryBelowSticky(card){
+ // The Ministry selector is sticky and overlays the reading area. Align the
+ // selected commentary immediately below its live bottom edge, not behind it.
+ card.scrollIntoView({behavior:"smooth",block:"start"});
+ requestAnimationFrame(()=>{
+  const stack=$("ministry-sticky-stack");
+  const cardTop=card.getBoundingClientRect().top;
+  const stackBottom=stack?.getBoundingClientRect().bottom||0;
+  const delta=cardTop-stackBottom-12;
+  if(Math.abs(delta)<2)return;
+  let scroller=card.parentElement;
+  while(scroller&&scroller!==document.body&&scroller!==document.documentElement){
+   const style=getComputedStyle(scroller);
+   if(/auto|scroll|overlay/.test(style.overflowY)&&scroller.scrollHeight>scroller.clientHeight+2)break;
+   scroller=scroller.parentElement;
+  }
+  if(scroller&&scroller!==document.body&&scroller!==document.documentElement)scroller.scrollBy({top:delta,behavior:"smooth"});
+  else window.scrollBy({top:delta,behavior:"smooth"});
+ });
+}
 function showCommentary(){
  const selectedId=sectionSelect.value;
  const section=commentarySections.find(item=>String(item.id)===selectedId);
@@ -56,7 +76,7 @@ function showCommentary(){
  const body=document.createElement("div");body.style.whiteSpace="normal";body.style.marginTop="10px";body.className="ministry-commentary-text";
  appendCommentaryReferences(body,section.text,selectedBook()[1],Number(chapterSelect.value)||1,sourceSelect.value==="matthew-henry");
  card.append(heading,body);commentaryHost.append(card);
- card.scrollIntoView({behavior:"smooth",block:"start"});
+ scrollCommentaryBelowSticky(card);
  card.focus({preventScroll:true});
  const isHenry=sourceSelect.value==="matthew-henry";
  commentaryStatus.textContent=selectedBook()[1]+" "+chapterSelect.value+" · "+(isHenry?"Matthew Henry paragraph":"John Gill verse")+" · "+section.label;
