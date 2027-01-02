@@ -15,3 +15,11 @@ test("About screen exposes copyright, licence, trademark, installation and third
     assert.ok(html.includes(href), `Missing About legal link: ${href}`);
   }
 });
+
+
+test("third-party notices reflect the v2.1.8 candidate and carried-forward ISBE clearance", async () => {
+  const notices = await readFile(new URL("../THIRD-PARTY-NOTICES.md", import.meta.url), "utf8");
+  assert.match(notices, /v2\\.1\\.8.*Build 613/);
+  assert.match(notices, /original 1915 five-volume edition/);
+  assert.doesNotMatch(notices, /ISBE is withheld pending verification/i);
+});
