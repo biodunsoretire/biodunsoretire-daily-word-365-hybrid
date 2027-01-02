@@ -60,7 +60,7 @@
       "licence": "Public Domain Mark 1.0 reported in the API commentary catalogue; retain any resource-specific notice.",
       "licenceUrl": "https://creativecommons.org/publicdomain/mark/1.0/",
       "rightsStatus": "cleared-carried-forward; live API content identity remains separately tracked",
-      "delivery": "chapter-api-and-IndexedDB-cache",
+      "delivery": "bundled-pinned-offline-pack-and-IndexedDB-cache",
       "apiCatalogue": "https://bible.helloao.org/api/available_commentaries.json",
       "currentApiSha256": "e381a8dd7d2c9a2bd8d1c3b444a9cde2a8dd11b11c73b0e8c149c4c477c3ad28",
       "currentApiCoverage": {
@@ -75,7 +75,9 @@
         "restoredOriginalCcelChapters": 15
       },
       "attribution": "Matthew Henry, Commentary on the Whole Bible. Preserve the original work's title and the API/source licence notice.",
-      "changes": "Build 612 uses the live chapter API and caches chapter responses. The separately validated PR #54 offline pack contains 66 books and 1,189 chapters, including 15 restored original 1708 CCEL chapters. The current API catalogue reports 65 books and 1,167 chapters and a changed content hash; do not conflate the current live API response with the previously pinned complete pack or silently substitute it."
+      "changes": "Hybrid bundles the immutable, previously verified complete 66-book / 1,189-chapter pack, including 15 original 1708 CCEL chapters restored for API omissions. Runtime reads the bundled gzip chapter assets and caches parsed sections under commentary-v3 keys; no live chapter API fallback.",
+      "packVersion": "v3",
+      "asset": "offline-library/commentaries/matthew-henry/{USFM}.json.gz"
     },
     {
       "id": "JOHN-GILL",
@@ -87,7 +89,7 @@
       "licence": "Public Domain Mark 1.0 reported in the API commentary catalogue; retain any resource-specific notice.",
       "licenceUrl": "https://creativecommons.org/publicdomain/mark/1.0/",
       "rightsStatus": "cleared-carried-forward; pinned pack remains authoritative for prior validation",
-      "delivery": "chapter-api-and-IndexedDB-cache",
+      "delivery": "bundled-pinned-offline-pack-and-IndexedDB-cache",
       "apiCatalogue": "https://bible.helloao.org/api/available_commentaries.json",
       "currentApiSha256": "0e81a2501864d62b751403c475ab1e7392f1526eb4eebca09faeab3b36c1949c",
       "currentApiCoverage": {
@@ -100,7 +102,9 @@
         "chapters": 1189
       },
       "attribution": "John Gill, Exposition of the Old and New Testaments. Preserve the original work's title and the API/source licence notice.",
-      "changes": "Build 612 uses the live chapter API and caches chapter responses. PR #54 preserves the previously verified immutable 66-book / 1,189-chapter pack. The current API catalogue still reports anomalous RTL direction metadata for this English commentary; do not rebuild or replace the pinned pack from changed upstream data without review."
+      "changes": "Hybrid bundles the immutable, previously verified complete 66-book / 1,189-chapter pack. Runtime reads the bundled gzip chapter assets and caches parsed sections under commentary-v3 keys; no live chapter API fallback. The anomalous upstream RTL catalogue metadata is not used to rebuild or replace this pack.",
+      "packVersion": "v3",
+      "asset": "offline-library/commentaries/john-gill/{USFM}.json.gz"
     }
   ]
 }
