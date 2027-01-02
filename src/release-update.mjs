@@ -108,21 +108,46 @@ import {
     document.body.append(dialog);
   }
 
-  async function promptToAddWidget() {
+  async function promptToAddWidget(force = false) {
     const plugin = window.Capacitor?.Plugins?.DailyWordTts;
+    const status = document.getElementById("dw365-widget-action-status");
+    const setStatus = message => { if (status) status.textContent = message; };
     if (!plugin?.requestPinWidget) {
+      setStatus("The Android widget service is unavailable in this installation. Follow the manual steps shown.");
       showWidgetInstructions();
       return;
     }
+    setStatus("Opening Android's Add Widget confirmation…");
     try {
-      const result = await plugin.requestPinWidget();
-      // Android's launcher owns the confirmation UI. If it cannot accept the
-      // request, give the user the standard launcher-based installation route.
-      if (result?.alreadyAdded || result?.cooldown) return;
-      if (!result?.requestAccepted) showWidgetInstructions();
+      const result = await plugin.requestPinWidget({ force });
+      if (result?.alreadyAdded) {
+        setStatus("A Daily Word 365 widget is already on your home screen.");
+        return;
+      }
+      if (result?.cooldown && !force) {
+        setStatus("The automatic widget prompt was recently shown. Use this button to try again.");
+        return;
+      }
+      if (!result?.requestAccepted) {
+        setStatus("Your launcher did not open the automatic prompt. Follow the manual steps shown.");
+        showWidgetInstructions();
+        return;
+      }
+      setStatus("Android has accepted the widget request. Complete the confirmation on your home screen.");
     } catch {
+      setStatus("Android could not open the widget prompt. Follow the manual steps shown.");
       showWidgetInstructions();
     }
+  }
+
+  function wireWidgetAction() {
+    const button = document.getElementById("dw365-add-widget");
+    if (button) button.addEventListener("click", () => promptToAddWidget(true));
+  }
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", wireWidgetAction, { once: true });
+  } else {
+    wireWidgetAction();
   }
 
   async function initialise() {
