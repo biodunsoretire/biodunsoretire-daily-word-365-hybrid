@@ -8,7 +8,7 @@ export function shouldShowWhatsNew(currentVersion, seenVersion) {
 }
 
 export function shouldRestoreAboutAfterExternalLink(value, now = Date.now()) {
-  if (value === "true") return true;
+  if (value === "true") return false; // Retire the un-timestamped legacy marker; it may be stale from an earlier build.
   try {
     const marker = JSON.parse(value);
     return !!marker && Number.isFinite(marker.at) && now >= marker.at && now - marker.at <= 15 * 60 * 1000;
