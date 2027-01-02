@@ -263,12 +263,17 @@ jobs:
           set -euo pipefail
           BASELINE_ZIP="$RUNNER_TEMP/public-build897.zip"
           BASELINE_APK="$RUNNER_TEMP/public-v2.1.7.apk"
-          curl -fsSL -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" \
+          echo "Downloading the exact public Build #897 artifact $BASELINE_ZIP"
+          curl -fL -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" \
             "https://api.github.com/repos/$GITHUB_REPOSITORY/actions/artifacts/18423479145/zip" \
             -o "$BASELINE_ZIP"
+          test -s "$BASELINE_ZIP"
+          echo "Build #897 artifact downloaded: $(stat -c %s "$BASELINE_ZIP") bytes"
+          unzip -t "$BASELINE_ZIP" >/dev/null
           unzip -p "$BASELINE_ZIP" Daily-Word-365-Hybrid.apk > "$BASELINE_APK"
+          test -s "$BASELINE_APK"
           BASELINE_SHA="$(sha256sum "$BASELINE_APK" | awk '{print $1}')"
-          echo "Downloaded Build #897 APK bytes: $(stat -c %s "$BASELINE_APK")"
+          echo "Extracted Build #897 APK: $(stat -c %s "$BASELINE_APK") bytes"
           echo "Downloaded Build #897 APK SHA-256: $BASELINE_SHA"
           test "$BASELINE_SHA" = "5aa7dd4a8b6fc222f4867d2d32adb3d1e246392e1053e8864203f6abbab1f16c"
           BUILD_TOOLS="$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -n 1)"
