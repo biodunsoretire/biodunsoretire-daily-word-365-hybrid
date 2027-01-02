@@ -247,3 +247,16 @@ The latest PR #56 head `16da0403117f239df599e34ed0799da8480f8cca` passed both An
 Both Android runs passed APK web-asset correspondence verification, signed APK build, recipient Corresponding Source archive assembly, clean Android rebuild from the extracted archive plus the four separately pinned external inputs, and uploads of both temporary artifacts. No step failed. The permanent GitHub Release step was skipped in both runs. These runs validate the latest documentation/source-offer workflow head; the independent byte-level artifact inspection and exact artifact hashes from run #1016 remain recorded above for that earlier code head. The temporary Actions artifacts are not a permanent public Corresponding Source offer.
 
 The workflow's release step remains gated by a manually supplied version tag, dispatch from `main`, and the separate `confirm_publication=true` input. No release tag or permanent GitHub Release has been created, and the public downloads page has not been changed. PR #56 remains open, draft and unmerged.
+
+
+## Run #1021/#1022 and #716 — pre-finishing-touch validation
+
+The PR #56 head `ca239b99d719d5725f2d7bfa893e97b4a3e3d9bb` passed:
+
+- Android push run #1021 (ID `53217261374`): completed successfully.
+- Android pull-request run #1022 (ID `53217263508`): completed successfully.
+- Reader foundation run #716 (ID `53217263491`): completed successfully.
+
+Both Android runs validated the Android build and signing, resource/licence checks, APK asset correspondence, Corresponding Source archive assembly, clean rebuild from the extracted source archive and separately pinned external inputs, and temporary artifact uploads. The permanent GitHub Release step was not dispatched. These runs validate commit `ca239b99d719d5725f2d7bfa893e97b4a3e3d9bb`; the subsequent About-screen, README and installation-document finishing-touch commits require fresh CI validation.
+
+The source and APK outputs from these runs are temporary Actions artifacts, not a permanent public source offer. A second controlled backup of each eventual public source archive and checksum has **not** yet been provisioned or retrieval-tested. This remains a publication blocker. No release tag, permanent GitHub Release, public APK publication or downloads-page change has been authorised.
