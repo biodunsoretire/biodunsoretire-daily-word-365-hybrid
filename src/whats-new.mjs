@@ -16,8 +16,8 @@ import { shouldShowWhatsNew, shouldRestoreAboutAfterExternalLink, WHATS_NEW_STOR
   function readAboutReturn() {
     try {
       const raw = localStorage.getItem(RETURN_TO_ABOUT_STORAGE_KEY);
+      if (raw === "true") { localStorage.removeItem(RETURN_TO_ABOUT_STORAGE_KEY); return null; }
       if (!shouldRestoreAboutAfterExternalLink(raw, Date.now())) return null;
-      if (raw === "true") return { scrollTop: 0 };
       const marker = JSON.parse(raw);
       return { scrollTop: Number.isFinite(marker.scrollTop) ? Math.max(0, marker.scrollTop) : 0 };
     } catch { return null; }
