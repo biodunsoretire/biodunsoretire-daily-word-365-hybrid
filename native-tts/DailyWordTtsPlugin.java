@@ -440,6 +440,20 @@ public class DailyWordTtsPlugin extends Plugin {
 
 
     @PluginMethod
+    public void getAppInfo(PluginCall call) {
+        try {
+            android.content.pm.PackageInfo info = getContext().getPackageManager()
+                    .getPackageInfo(getContext().getPackageName(), 0);
+            JSObject result = new JSObject();
+            result.put("version", info.versionName == null ? "" : info.versionName);
+            result.put("packageName", getContext().getPackageName());
+            call.resolve(result);
+        } catch (Exception error) {
+            call.reject("Could not read the installed Daily Word 365 version.", error);
+        }
+    }
+
+    @PluginMethod
     public void requestPinWidget(PluginCall call) {
         try {
             if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) {
