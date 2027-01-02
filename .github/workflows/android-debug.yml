@@ -52,6 +52,13 @@ jobs:
           ref: cc2d01246d9f640b8a56f582da81537fe8ef954c
           path: pwa-source
 
+      - name: Check out the immutable John Gill and Matthew Henry commentary source snapshot
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          repository: biodunsoretire/bible-study-app
+          ref: 7d4d908571d6ca532dc3936dbf6ce9994ee11f31
+          path: pwa-commentary-source
+
       - name: Check out the immutable Webster 1828 source snapshot
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
         with:
@@ -108,6 +115,9 @@ jobs:
       - name: Generate BSB paragraph reference map from the audited PWA pack
         run: node scripts/generate-bsb-paragraph-map.mjs ./pwa-source/offline-library
 
+      - name: Restore the 15 known Matthew Henry chapters absent from the pinned API snapshot
+        run: python3 scripts/supplement-henry-ccel.py ./pwa-commentary-source
+
       - name: Verify immutable Webster 1828 and ISBE 1915 commits and all source file hashes
         run: node scripts/verify-study-resource-sources.mjs ./pwa-webster-source ./pwa-isbe-archive-source ./pwa-isbe-headings-source
 
@@ -115,7 +125,7 @@ jobs:
         run: npm test
 
       - name: Check programme and reader JavaScript syntax
-        run: node --check scripts/verify-study-resource-sources.mjs && node --check scripts/generate-npm-notices.mjs && node --check scripts/verify-android-toolchain.mjs && node --check scripts/generate-resource-notices.mjs && node --check src/resource-licences.js && node --check src/translation-service.mjs && node --check src/display-settings.js && node --check src/independent-bible-reader.js && node --check scripts/copy-audited-translation-packs.mjs && node --check src/navigation.js && node --check src/memory-verse.js && node --check src/programme-ui.js && node --check src/bible-reader.js && node --check src/rebuilt-bible-reader-ui.js && node --check src/deep-study-reader.js && node --check src/deep-study-resources.js && node --check src/deep-study-commentary.js && node --check src/ministry-tools.js && node --check src/strongs-lexicon-worker.js && node --check scripts/install-native-tts.mjs && node --check src/data/deep-study-resources.test.mjs && node --check src/data/deep-study-commentary.test.mjs
+        run: python3 -m py_compile scripts/supplement-henry-ccel.py && node --check scripts/copy-audited-commentary-packs.mjs && node --check scripts/verify-commentary-assets.mjs && node --check scripts/verify-study-resource-sources.mjs && node --check scripts/generate-npm-notices.mjs && node --check scripts/verify-android-toolchain.mjs && node --check scripts/generate-resource-notices.mjs && node --check src/resource-licences.js && node --check src/translation-service.mjs && node --check src/display-settings.js && node --check src/independent-bible-reader.js && node --check scripts/copy-audited-translation-packs.mjs && node --check src/navigation.js && node --check src/memory-verse.js && node --check src/programme-ui.js && node --check src/bible-reader.js && node --check src/rebuilt-bible-reader-ui.js && node --check src/deep-study-reader.js && node --check src/deep-study-resources.js && node --check src/deep-study-commentary.js && node --check src/ministry-tools.js && node --check src/strongs-lexicon-worker.js && node --check scripts/install-native-tts.mjs && node --check src/data/deep-study-resources.test.mjs && node --check src/data/deep-study-commentary.test.mjs
 
       - name: Build web assets
         run: npm run build
@@ -134,6 +144,9 @@ jobs:
 
       - name: Import and validate audited PWA translation packs
         run: node scripts/copy-audited-translation-packs.mjs ./pwa-source/offline-library ./www/offline-library/bible
+
+      - name: Import and validate the exact pinned John Gill and Matthew Henry packs
+        run: node scripts/copy-audited-commentary-packs.mjs ./pwa-commentary-source ./www/offline-library/commentaries
 
       - name: Generate per-edition resource manifest, checksums and licence notices
         run: node scripts/generate-resource-notices.mjs ./www/offline-library/bible ./www/offline-library
@@ -155,6 +168,9 @@ jobs:
 
       - name: Synchronise Capacitor plugins and assets
         run: npx cap sync android
+
+      - name: Verify all 66 books and 1,189 chapters of both commentaries in web and Android assets
+        run: node scripts/verify-commentary-assets.mjs
 
       - name: Build debug APK
         working-directory: android
@@ -218,6 +234,7 @@ jobs:
             '' \
             'Immutable external build inputs used by the Android workflow:' \
             '- Translation source and BSB paragraph metadata: biodunsoretire/bible-study-app @ cc2d01246d9f640b8a56f582da81537fe8ef954c' \
+            '- John Gill and Matthew Henry commentary packs: biodunsoretire/bible-study-app @ 7d4d908571d6ca532dc3936dbf6ce9994ee11f31, with the 15 previously restored original 1708 CCEL Matthew Henry chapters' \
             '- Webster 1828: biodunsoretire/bible-study-app @ 7d4d908571d6ca532dc3936dbf6ce9994ee11f31' \
             '- ISBE 1915 article archive: biodunsoretire/bible-study-app @ d3defc46503a1f9100df1a6e0b892e4cd9cb2e86' \
             '- ISBE 1915 headings index: biodunsoretire/bible-study-app @ 2aa6a46ebebaa14c194561340ae675fac3b835a4' \
@@ -246,6 +263,7 @@ jobs:
           bash scripts/verify-corresponding-source-build.sh \
             "$SOURCE_ARCHIVE" \
             "$GITHUB_WORKSPACE/pwa-source" \
+            "$GITHUB_WORKSPACE/pwa-commentary-source" \
             "$GITHUB_WORKSPACE/pwa-webster-source" \
             "$GITHUB_WORKSPACE/pwa-isbe-archive-source" \
             "$GITHUB_WORKSPACE/pwa-isbe-headings-source"
