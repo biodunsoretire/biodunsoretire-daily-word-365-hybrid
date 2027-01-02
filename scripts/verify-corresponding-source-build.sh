@@ -24,6 +24,8 @@ npm ci --no-audit --no-fund
 
 node scripts/generate-bsb-paragraph-map.mjs "$PWA_SOURCE/offline-library"
 node scripts/verify-study-resource-sources.mjs "$WEBSTER_SOURCE" "$ISBE_ARCHIVE_SOURCE" "$ISBE_HEADINGS_SOURCE"
+python scripts/supplement-henry-ccel.py "$PWA_SOURCE"
+node scripts/generate-henry-paragraph-map.mjs "$PWA_SOURCE/offline-library"
 npm test
 npm run build
 
@@ -35,16 +37,19 @@ printf '\n## Android runtime dependency notice\n\nThe previously completed PR #5
 test -s www/licenses/GPL-3.0.txt
 cmp LICENSE www/licenses/GPL-3.0.txt
 node scripts/copy-audited-translation-packs.mjs "$PWA_SOURCE/offline-library" ./www/offline-library/bible
+node scripts/copy-audited-commentary-packs.mjs "$PWA_SOURCE" ./www/offline-library/commentaries
 node scripts/generate-resource-notices.mjs ./www/offline-library/bible ./www/offline-library
 node -e "const m=require('./www/offline-library/resource-manifest.json'); if(m.editions.length!==17 || !m.resources.length || !m.studyResources || m.studyResources.length!==5) throw Error('Resource manifest assertion failed'); const s=m.studyResources.find(x=>x.id==='STRONGS'); if(!s || !/^[a-f0-9]{64}$/.test(s.packaged?.sha256||'')) throw Error('Strong lexicon asset hash missing'); if(!m.studyResources.some(x=>x.id==='WEBSTER1828' && x.immutableSource?.fileCount===14)) throw Error('Webster source lock missing'); if(!m.studyResources.some(x=>x.id==='ISBE1915' && x.immutableSource?.articles?.gitBlobSha)) throw Error('ISBE source lock missing');"
 
 npx cap add android
 node scripts/verify-android-toolchain.mjs
+node scripts/set-android-version.mjs
 node scripts/install-native-tts.mjs
 grep -q "DailyWordWidgetProvider" android/app/src/main/AndroidManifest.xml
 test -s android/app/src/main/res/xml/dw365_daily_widget_info.xml
 test -s android/app/src/main/res/layout/dw365_daily_widget.xml
 npx cap sync android
+node scripts/verify-commentary-assets.mjs
 (
   cd android
   ./gradlew assembleDebug --stacktrace
