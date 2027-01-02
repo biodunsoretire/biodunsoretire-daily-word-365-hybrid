@@ -76,7 +76,8 @@ for (const spec of specifications) {
   console.log(spec.slug + ": verified and copied " + sourceNames.length + " book packs (" + chapters + " chapters).");
 }
 await writeFile(path.join(path.dirname(destinationRoot), "commentary-manifest.json"), JSON.stringify({
-  schemaVersion: 1,
+  schemaVersion: 2,
+  runtimePackVersion: "v3",
   sourceRepository: "biodunsoretire/bible-study-app",
   sourceCommit,
   sourceLicence: lock.requiredLicenseUrl,
