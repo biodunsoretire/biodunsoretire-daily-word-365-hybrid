@@ -3,7 +3,8 @@ import { BOOKS } from "./data/programme-365.mjs";
 const DB_NAME = "dw365-hybrid-study-resources";
 const DB_VERSION = 1;
 const STORE = "resources";
-const SOURCE = "https://bible.helloao.org/api/c";
+const COMMENTARY_PACK_VERSION = "v3";
+const PACK_ROOT = "/offline-library/commentaries";
 let dbPromise;
 const chapterCache = new Map();
 
@@ -75,30 +76,40 @@ export function parseCommentaryChapter(data, slug, usfm, chapter) {
   });
   return sections;
 }
+export function parseBundledCommentaryPack(pack, slug, usfm, chapterNumber) {
+  const payload = pack?.[String(chapterNumber)];
+  if (!payload?.chapter || !Array.isArray(payload.chapter.content)) {
+    throw new Error("The bundled " + slug + " commentary is incomplete for " + usfm + " " + chapterNumber + ".");
+  }
+  return parseCommentaryChapter(payload, slug, usfm, chapterNumber);
+}
+async function loadBundledChapter(slug, usfm, chapterNumber) {
+  const url = PACK_ROOT + "/" + slug + "/" + usfm + ".json.gz";
+  const response = await fetch(url, { cache: "force-cache" });
+  if (!response.ok) {
+    throw new Error("The offline " + slug + " commentary pack could not be read (" + response.status + ").");
+  }
+  if (typeof DecompressionStream !== "function") {
+    throw new Error("This Android WebView cannot open the compressed offline commentary pack.");
+  }
+  const stream = response.body.pipeThrough(new DecompressionStream("gzip"));
+  const pack = JSON.parse(await new Response(stream).text());
+  return parseBundledCommentaryPack(pack, slug, usfm, chapterNumber);
+}
 export async function getCommentaryChapter(bookName, chapter, slug) {
   const book = BOOKS.find(row => row[1].toLowerCase() === String(bookName).toLowerCase());
   if (!book) throw new Error("Commentary book reference is not recognised.");
   if (!["matthew-henry","john-gill"].includes(slug)) throw new Error("Unknown commentary source.");
   const chapterNumber = Number(chapter);
   if (!Number.isInteger(chapterNumber) || chapterNumber < 1 || chapterNumber > book[2]) throw new Error("Invalid commentary chapter.");
-  const cacheKey = "commentary-v2:" + slug + ":" + book[3] + ":" + chapterNumber;
+  const cacheKey = "commentary-" + COMMENTARY_PACK_VERSION + ":" + slug + ":" + book[3] + ":" + chapterNumber;
   if (chapterCache.has(cacheKey)) return chapterCache.get(cacheKey);
   const saved = await read(cacheKey);
   if (Array.isArray(saved)) {
     chapterCache.set(cacheKey, saved);
     return saved;
   }
-  const response = await fetch(SOURCE + "/" + slug + "/" + book[3] + "/" + chapterNumber + ".json");
-  if (!response.ok) {
-    if (response.status === 404) {
-      await write(cacheKey, []);
-      chapterCache.set(cacheKey, []);
-      return [];
-    }
-    throw new Error("Commentary download failed (" + response.status + ").");
-  }
-  const data = await response.json();
-  const sections = parseCommentaryChapter(data, slug, book[3], chapterNumber);
+  const sections = await loadBundledChapter(slug, book[3], chapterNumber);
   await write(cacheKey, sections);
   chapterCache.set(cacheKey, sections);
   return sections;

@@ -8,7 +8,7 @@
     "cap:sync": "npx cap sync android",
     "android:open": "npx cap open android",
     "android:debug": "npx cap run android",
-    "test": "node --test src/data/*.test.mjs"
+    "test": "node --test src/data/*.test.mjs src/deep-study-commentary.test.mjs"
   },
   "dependencies": {
     "@capacitor/android": "^9.2.0",
