@@ -8,8 +8,10 @@ import { shouldShowWhatsNew, WHATS_NEW_STORAGE_KEY } from "./data/whats-new-stat
   const versionLabel = $("dw365-app-version");
   const modalVersion = $("dw365-whats-new-version");
   const closeButtons = [$("dw365-whats-new-close"), $("dw365-whats-new-continue")].filter(Boolean);
+  const RETURN_TO_ABOUT_KEY = "dw365-return-to-about-after-external-link";
   let installedVersion = "";
   let returnToAbout = false;
+  let suppressWelcomeForThisLaunch = false;
 
   function readSeenVersion() {
     try { return localStorage.getItem(WHATS_NEW_STORAGE_KEY) || ""; }
@@ -21,6 +23,36 @@ import { shouldShowWhatsNew, WHATS_NEW_STORAGE_KEY } from "./data/whats-new-stat
     try { localStorage.setItem(WHATS_NEW_STORAGE_KEY, installedVersion); }
     catch { /* The screen can still be dismissed if storage is unavailable. */ }
   }
+
+  function showAbout() {
+    const about = $("dw365-about-modal");
+    if (!about) return;
+    if (modal) {
+      modal.hidden = true;
+      modal.setAttribute("aria-hidden", "true");
+    }
+    about.hidden = false;
+    about.setAttribute("aria-hidden", "false");
+    $("dw365-about-close")?.focus();
+  }
+
+  function restoreAboutAfterExternalLink() {
+    let pending = false;
+    try {
+      pending = localStorage.getItem(RETURN_TO_ABOUT_KEY) === "true";
+      if (pending) localStorage.removeItem(RETURN_TO_ABOUT_KEY);
+    } catch { /* Continue without restoration if storage is unavailable. */ }
+    if (pending) showAbout();
+  }
+
+  // Remember the open About screen before an external document/site is opened.
+  // Android may recreate the WebView when the user returns from that link.
+  $("dw365-about-modal")?.addEventListener("click", event => {
+    const link = event.target.closest("a[href]");
+    if (!link || link.target !== "_blank") return;
+    try { localStorage.setItem(RETURN_TO_ABOUT_KEY, "true"); }
+    catch { /* The current About screen remains usable without storage. */ }
+  }, true);
 
   function showWhatsNew(fromAbout = false) {
     if (!modal) return;
@@ -41,12 +73,8 @@ import { shouldShowWhatsNew, WHATS_NEW_STORAGE_KEY } from "./data/whats-new-stat
     modal.setAttribute("aria-hidden", "true");
     saveSeenVersion();
     if (returnToAbout) {
-      const about = $("dw365-about-modal");
-      if (about) {
-        about.hidden = false;
-        about.setAttribute("aria-hidden", "false");
-        $("dw365-about-whats-new")?.focus();
-      }
+      showAbout();
+      $("dw365-about-whats-new")?.focus();
     } else {
       $("screen-home")?.querySelector("button")?.focus();
     }
@@ -59,11 +87,26 @@ import { shouldShowWhatsNew, WHATS_NEW_STORAGE_KEY } from "./data/whats-new-stat
   });
   $("dw365-about-whats-new")?.addEventListener("click", () => showWhatsNew(true));
 
+  // Restore immediately on a WebView reload, and on return from an external
+  // browser/custom tab when the original WebView stayed alive.
+  try {
+    suppressWelcomeForThisLaunch = localStorage.getItem(RETURN_TO_ABOUT_KEY) === "true";
+  } catch { /* Storage may be unavailable in restricted browser contexts. */ }
+  restoreAboutAfterExternalLink();
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden) restoreAboutAfterExternalLink();
+  });
+
   async function initialiseVersionAndReleaseNotes() {
     const capacitor = window.Capacitor;
     if (!capacitor || capacitor.getPlatform?.() !== "android") return;
 
     const appPlugin = capacitor.Plugins?.App;
+    if (appPlugin?.addListener) {
+      appPlugin.addListener("appStateChange", state => {
+        if (state?.isActive) restoreAboutAfterExternalLink();
+      }).catch?.(() => {});
+    }
     if (!appPlugin?.getInfo) {
       if (versionLabel) versionLabel.textContent = "Version information is unavailable.";
       return;
@@ -84,7 +127,7 @@ import { shouldShowWhatsNew, WHATS_NEW_STORAGE_KEY } from "./data/whats-new-stat
       const updateVersion = $("dw365-update-version");
       if (updateVersion) updateVersion.textContent = display;
 
-      if (shouldShowWhatsNew(installedVersion, readSeenVersion())) {
+      if (!suppressWelcomeForThisLaunch && shouldShowWhatsNew(installedVersion, readSeenVersion())) {
         showWhatsNew(false);
       }
     } catch {
