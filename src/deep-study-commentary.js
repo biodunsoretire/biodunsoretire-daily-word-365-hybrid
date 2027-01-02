@@ -50,38 +50,61 @@ function extractText(value) {
 }
 async function loadBundledCommentaryChapter(slug, usfm, chapter) {
   const url = new URL("./offline-library/commentaries/" + slug + "/" + usfm + ".json.gz", document.baseURI);
-  // CapacitorHttp.enabled patches global fetch through the native HTTP proxy.
-  // Packaged WebView assets must use the original browser fetch retained by
-  // Capacitor as CapacitorWebFetch; otherwise local offline files can fail
-  // with a generic "Failed to fetch" even though they are present in the APK.
+  // Always use the original WebView fetch for a packaged asset. Do not mask a
+  // missing/broken local pack with an online request: complete offline packs
+  // are an acceptance requirement, so every local failure must be explicit.
   const assetFetch = typeof window !== "undefined" && typeof window.CapacitorWebFetch === "function"
     ? window.CapacitorWebFetch.bind(window)
     : fetch;
-  const response = await assetFetch(url.href, { cache: "no-cache" });
-  if (!response.ok) {
-    if (response.status === 404) return null;
-    throw new Error("Verified offline commentary could not be loaded (" + response.status + ").");
+  let response;
+  try {
+    response = await assetFetch(url.href, { cache: "no-cache" });
+  } catch (error) {
+    throw new Error("OFFLINE COMMENTARY ASSET REQUEST FAILED: " + url.href + " — " +
+      (error?.name || "Error") + ": " + (error?.message || String(error)));
   }
-  // Some Android asset-server/WebView combinations transparently decode a
-  // .gz response when its Content-Encoding header is set; others return the
-  // original gzip bytes. Detect the actual payload before decompressing so
-  // fresh-install offline loads work in either case.
-  const bytes = await response.arrayBuffer();
+  if (!response.ok) {
+    throw new Error("OFFLINE COMMENTARY ASSET HTTP " + response.status + " " +
+      (response.statusText || "") + ": " + url.href);
+  }
+
+  let bytes;
+  try {
+    bytes = await response.arrayBuffer();
+  } catch (error) {
+    throw new Error("OFFLINE COMMENTARY ASSET BODY READ FAILED: " + url.href + " — " +
+      (error?.name || "Error") + ": " + (error?.message || String(error)));
+  }
   const signature = new Uint8Array(bytes, 0, Math.min(2, bytes.byteLength));
   let jsonText;
-  if (signature[0] === 0x1f && signature[1] === 0x8b) {
-    if (typeof DecompressionStream !== "function") {
-      throw new Error("This Android WebView cannot extract the packaged commentary archive.");
+  try {
+    if (signature[0] === 0x1f && signature[1] === 0x8b) {
+      if (typeof DecompressionStream !== "function") {
+        throw new Error("DecompressionStream(gzip) is unavailable in this Android WebView.");
+      }
+      const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream("gzip"));
+      jsonText = await new Response(stream).text();
+    } else {
+      jsonText = new TextDecoder("utf-8").decode(bytes);
     }
-    const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream("gzip"));
-    jsonText = await new Response(stream).text();
-  } else {
-    jsonText = new TextDecoder("utf-8").decode(bytes);
+  } catch (error) {
+    throw new Error("OFFLINE COMMENTARY DECOMPRESSION FAILED: " + url.href + " — " +
+      (error?.name || "Error") + ": " + (error?.message || String(error)));
   }
+
   let payload;
-  try { payload = JSON.parse(jsonText); }
-  catch (error) { throw new Error("The bundled commentary archive is not valid JSON: " + (error?.message || "parse failed")); }
-  return payload?.[String(chapter)] || null;
+  try {
+    payload = JSON.parse(jsonText);
+  } catch (error) {
+    throw new Error("OFFLINE COMMENTARY JSON PARSE FAILED: " + url.href + " — " +
+      (error?.message || "invalid JSON"));
+  }
+  const chapterPayload = payload?.[String(chapter)];
+  if (!chapterPayload || !chapterPayload.chapter || !Array.isArray(chapterPayload.chapter.content)) {
+    throw new Error("OFFLINE COMMENTARY CHAPTER MISSING OR INVALID: " + slug + "/" + usfm +
+      " chapter " + chapter + " in " + url.href);
+  }
+  return chapterPayload;
 }
 export async function loadOnlineCommentaryChapter(slug, usfm, chapter) {
   const controller = new AbortController();
@@ -182,7 +205,7 @@ export async function getCommentaryChapter(bookName, chapter, slug) {
   const chapterNumber = Number(chapter);
   if (!Number.isInteger(chapterNumber) || chapterNumber < 1 || chapterNumber > book[2]) throw new Error("Invalid commentary chapter.");
   // v5 recalculates terminal Matthew Henry paragraph ranges through the final chapter verse.
-  const cacheKey = "commentary-v5:" + slug + ":" + book[3] + ":" + chapterNumber;
+  const cacheKey = "commentary-v6:" + slug + ":" + book[3] + ":" + chapterNumber;
   if (chapterCache.has(cacheKey)) return chapterCache.get(cacheKey);
   const saved = await read(cacheKey);
   if (Array.isArray(saved)) {
