@@ -82,18 +82,46 @@ import {
     }
   }
 
+  function showWidgetInstructions() {
+    if (!document.body || document.getElementById("dw365-widget-help")) return;
+    const dialog = document.createElement("section");
+    dialog.id = "dw365-widget-help";
+    dialog.setAttribute("role", "dialog");
+    dialog.setAttribute("aria-modal", "true");
+    dialog.setAttribute("aria-labelledby", "dw365-widget-help-title");
+    dialog.style.cssText = "position:fixed;z-index:12001;inset:0;display:grid;place-items:center;padding:20px;background:#07152f99;font:15px/1.5 system-ui,sans-serif";
+    const card = document.createElement("div");
+    card.style.cssText = "width:min(100%,420px);padding:22px;border-radius:18px;background:#fff;color:#172033;box-shadow:0 18px 50px #0005";
+    const title = document.createElement("h2");
+    title.id = "dw365-widget-help-title";
+    title.textContent = "Add Daily Word 365 to your home screen";
+    title.style.cssText = "margin:0 0 10px;font-size:20px";
+    const instructions = document.createElement("p");
+    instructions.textContent = "Your launcher did not open the automatic widget prompt. You can still add the widget: close this message, touch and hold an empty area of your home screen, choose Widgets, find Daily Word 365, then touch and hold its widget and place it on your home screen.";
+    const close = document.createElement("button");
+    close.type = "button";
+    close.textContent = "Got it";
+    close.style.cssText = "display:block;width:100%;margin-top:16px;padding:12px;border:0;border-radius:10px;background:#102858;color:#fff;font-weight:700";
+    close.addEventListener("click", () => dialog.remove());
+    card.append(title, instructions, close);
+    dialog.append(card);
+    document.body.append(dialog);
+  }
+
   async function promptToAddWidget() {
     const plugin = window.Capacitor?.Plugins?.DailyWordTts;
-    if (!plugin?.requestPinWidget) return;
+    if (!plugin?.requestPinWidget) {
+      showWidgetInstructions();
+      return;
+    }
     try {
       const result = await plugin.requestPinWidget();
-      // Android's launcher owns the confirmation UI. A false/unsupported result
-      // simply means this launcher cannot display the native pin request.
-      if (result?.requestAccepted) {
-        try { localStorage.setItem("dw365-widget-pin-requested", String(Date.now())); } catch {}
-      }
+      // Android's launcher owns the confirmation UI. If it cannot accept the
+      // request, give the user the standard launcher-based installation route.
+      if (result?.alreadyAdded || result?.cooldown) return;
+      if (!result?.requestAccepted) showWidgetInstructions();
     } catch {
-      // Widget availability must never block app startup.
+      showWidgetInstructions();
     }
   }
 
