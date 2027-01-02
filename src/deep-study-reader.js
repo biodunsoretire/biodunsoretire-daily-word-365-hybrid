@@ -298,7 +298,9 @@ import { BOOKS, getReaderVerseCount } from "./data/programme-365.mjs";
       }
       modalBody.textContent = "";
       const heading = document.createElement("strong");
-      heading.textContent = section.label || book + " " + chapter + ":" + verseNumber;
+      const headingText = section.label || book + " " + chapter + ":" + verseNumber;
+      if (isHenry) appendCommentaryReferenceLinks(heading, headingText, book, chapter, true);
+      else appendCommentaryReferenceLinks(heading, headingText, book, chapter, false);
       heading.style.display = "block";
       heading.style.marginBottom = "12px";
       const content = document.createElement("div");
