@@ -115,7 +115,7 @@
   window.DW365Selects={
     open(select){if(select&&!enhanced.has(select))enhance(select);const state=enhanced.get(select);if(!state)return false;return openState(state);},
     close(select){const state=enhanced.get(select);if(state&&openMenu===state)closeOpenMenu();},
-    refresh(select){const state=enhanced.get(select);if(state){if(openMenu===state)closeOpenMenu();rebuild(state);}}
+    refresh(select){const state=enhanced.get(select);if(state){const keepOpen=openMenu===state;rebuild(state);if(keepOpen){state.menu.hidden=false;state.trigger.setAttribute("aria-expanded","true");state.wrapper.classList.add("is-open");const target=state.menu.querySelector('[aria-selected="true"]:not(:disabled)')||state.menu.querySelector('[role="option"]:not(:disabled)');target?.focus({preventScroll:true});}}}
   };
   document.addEventListener("click",event=>{if(openMenu&&!openMenu.wrapper.contains(event.target)&&!openMenu.menu.contains(event.target))closeOpenMenu();});
   document.addEventListener("keydown",event=>{if(event.key==="Escape")closeOpenMenu();});
