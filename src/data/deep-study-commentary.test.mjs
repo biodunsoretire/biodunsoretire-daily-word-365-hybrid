@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { parseCommentaryChapter, splitCommentaryForTts, loadOnlineCommentaryChapter } from "../deep-study-commentary.js";
+import { parseCommentaryChapter, splitCommentaryForTts, loadOnlineCommentaryChapter, getCommentaryChapter } from "../deep-study-commentary.js";
+import { gzipSync } from "node:zlib";
 
 const sample = {
   chapter: {
@@ -109,4 +110,67 @@ test("Matthew Henry Song of Solomon is available through the documented fallback
     assert.equal(requested,"https://bible.helloao.org/api/c/matthew-henry/SNG/1.json");
     assert.equal(payload.chapter.content[0].content[0].text,"Song of Solomon commentary.");
   } finally { globalThis.fetch = originalFetch; }
+});
+
+
+test("fresh-install airplane-mode loading reads uncached chapters from both bundled commentary packs", async () => {
+  const previousFetch = globalThis.fetch;
+  const previousIndexedDB = globalThis.indexedDB;
+  const saved = new Map();
+  const database = {
+    objectStoreNames: { contains: () => true },
+    transaction() {
+      const transaction = {};
+      transaction.objectStore = () => ({
+        get(key) {
+          const request = {};
+          queueMicrotask(() => { request.result = saved.get(key); request.onsuccess?.(); });
+          return request;
+        },
+        put(value, key) {
+          saved.set(key, value);
+          queueMicrotask(() => transaction.oncomplete?.());
+        }
+      });
+      return transaction;
+    }
+  };
+  globalThis.indexedDB = {
+    open() {
+      const request = {};
+      queueMicrotask(() => { request.result = database; request.onsuccess?.(); });
+      return request;
+    }
+  };
+  const bundleRequests = [];
+  const networkRequests = [];
+  globalThis.fetch = async url => {
+    const address = String(url);
+    if (address.startsWith("https://bible.helloao.org/")) {
+      networkRequests.push(address);
+      throw new Error("Network is disabled in this test.");
+    }
+    bundleRequests.push(address);
+    const chapterPack = {
+      "2": {
+        chapter: {
+          introduction: "Bundled offline chapter introduction.",
+          content: [{ type: "verse", number: 1, content: [{ text: "Complete bundled commentary text." }] }]
+        }
+      }
+    };
+    return new Response(gzipSync(Buffer.from(JSON.stringify(chapterPack))));
+  };
+  try {
+    for (const slug of ["matthew-henry", "john-gill"]) {
+      const sections = await getCommentaryChapter("Genesis", 2, slug);
+      assert.ok(sections.some(section => section.text.includes("Complete bundled commentary text.")), slug + " uncached chapter must load from its bundled archive");
+      assert.ok(bundleRequests.some(url => url.includes("/" + slug + "/GEN.json.gz")), slug + " bundled archive must be requested");
+    }
+    assert.deepEqual(networkRequests, [], "offline chapter loading must not depend on the online commentary API");
+  } finally {
+    globalThis.fetch = previousFetch;
+    if (previousIndexedDB === undefined) delete globalThis.indexedDB;
+    else globalThis.indexedDB = previousIndexedDB;
+  }
 });
