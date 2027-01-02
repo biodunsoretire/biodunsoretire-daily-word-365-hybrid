@@ -1,6 +1,6 @@
 # Android Corresponding Source and installation information — compliance review
 
-**Release baseline:** Daily Word 365 Android v2.1.7, Build 612, source tag `v2.1.7`, commit `ca2758b611cf88dd379b9719d5a4ae4c31262012`.
+**Release baseline:** Daily Word 365 Android v2.1.7, Build 612, source commit `ca2758b611cf88dd379b9719d5a4ae4c31262012` used by the public Build #897 APK (the Git tag `v2.1.7` separately points to `919ef7531ad4b52681e835b4b929a247d92dbce6` and is not the source snapshot for that APK).
 
 **Compliance branch:** prepares the proposed GPL-3.0-or-later grant for original Daily Word 365 software on that release baseline. This document records the project's reasoned compliance assessment and technical delivery procedure; it is not a formal Nigerian legal opinion, and it does not certify third-party permissions or authorise public distribution.
 
