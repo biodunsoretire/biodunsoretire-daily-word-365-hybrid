@@ -1,8 +1,8 @@
-# Android source and installation information — review draft
+# Android Corresponding Source and installation information — compliance review
 
 **Release baseline:** Daily Word 365 Android v2.1.7, Build 612, source tag `v2.1.7`, commit `919ef7531ad4b52681e835b4b929a247d92dbce6`.
 
-**Compliance branch:** GPL-3.0-or-later proposal based on that release baseline. This is a technical draft, not yet a verified Corresponding Source offer or legal conclusion that GPLv3 section 6 is satisfied.
+**Compliance branch:** prepares the proposed GPL-3.0-or-later grant for original Daily Word 365 software on that release baseline. This document records the project's reasoned compliance assessment and technical delivery procedure; it is not a formal Nigerian legal opinion, and it does not certify third-party permissions or authorise public distribution.
 
 ## Corresponding source and exact external inputs
 
@@ -114,7 +114,9 @@ The normal GPL obligations remain in force independently of §6: provide the app
 
 The earlier run #964/#965 results and APK/source hashes below are retained as historical evidence for their respective commit. The statement in that earlier record that a clean extracted-source rebuild had not yet been completed is **superseded** by the later successful source-archive rebuild validations recorded in `docs/CORRESPONDING-SOURCE-MANIFEST.md`, including Android runs #1016/#1017 and the latest-head runs #1018/#1019.
 
-The latest PR #56 head `16da0403117f239df599e34ed0799da8480f8cca` passed Android push run #1018 (ID `53216770208`) and Android pull-request run #1019 (ID `53216774385`), each with all 43 steps successful. Reader foundation run #715 (ID `53216774387`) also passed all 13 steps. Both Android runs completed APK compilation and signing, APK web-asset correspondence verification, recipient Corresponding Source archive assembly, clean Android rebuild from the extracted archive plus the separately pinned external inputs, and source/APK artifact uploads. The permanent GitHub Release step was skipped in both runs.
+The previously validated PR #56 head `16da0403117f239df599e34ed0799da8480f8cca` passed Android push run #1018 (ID `53216770208`) and Android pull-request run #1019 (ID `53216774385`), each with all 43 steps successful. Reader foundation run #715 (ID `53216774387`) also passed all 13 steps. Both Android runs completed APK compilation and signing, APK web-asset correspondence verification, recipient Corresponding Source archive assembly, clean Android rebuild from the extracted archive plus the separately pinned external inputs, and source/APK artifact uploads. The permanent GitHub Release step was skipped in both runs.
+
+The subsequent PR #56 head `ca239b99d719d5725f2d7bfa893e97b4a3e3d9bb` passed Android push run #1021 (ID `53217261374`) and Android pull-request run #1022 (ID `53217263508`). Reader foundation run #716 (ID `53217263491`) also passed. These runs validate the prior documentation head; the present finishing-touch edits require their own fresh CI validation.
 
 The independent artifact inspection and exact hashes from run #1016 are recorded in the source manifest. Runs #1018/#1019 establish that the later documentation head also passes the same archive assembly and extracted-source rebuild workflow. These checks are engineering evidence; they do not establish bit-for-bit reproducibility or replace the separate legal and third-party licence boundaries.
 
@@ -164,10 +166,14 @@ Suggested public wording (replace the bracketed fields only after the release ha
 
 ### Retention and continuity
 
-Keep every version's source archive and checksum available for as long as the corresponding APK remains offered or distributed by the project. Never replace an older version's source archive with a newer snapshot. Preserve the exact source commit, APK hash, source archive hash, signing-certificate fingerprint, workflow run and release URL in the manifest. Maintain a second controlled backup of each published source archive and checksum; GitHub Actions workflow artifacts are temporary and are not the permanent offer.
+Keep every version's source archive and checksum available for as long as the corresponding APK remains offered or distributed by the project. Never replace an older version's source archive with a newer snapshot. Preserve the exact source commit, APK hash, source archive hash, signing-certificate fingerprint, workflow run and release URL in the manifest. Maintain a second controlled backup of each published source archive and checksum; GitHub Actions workflow artifacts are temporary and are not the permanent offer. **Status at this review: the second backup has not yet been provisioned or retrieval-tested. This is a publication blocker, not a completed control.**
 
 The current tar.gz contains the complete tracked Daily Word 365 project tree but identifies the four separately licensed PWA input snapshots by immutable commit rather than embedding the full external repositories. Before each public release, verify that those exact commits remain publicly fetchable and that their own licences permit the intended build and access. Keep durable, separately licensed copies or mirrors of any required external input snapshots if their original locations cannot be relied upon; do not imply that the DW365 GPL grant covers them.
 
 If an APK remains available from another location, provide a clear, adjacent source link from that same download location and keep the source offer equally accessible and free. Reassess the delivery arrangement with counsel before changing hosting or distribution methods.
 
-**Publication gate:** this document and workflow change prepare the mechanism only. They do not publish a release, create a version tag, alter the public downloads page, or authorise distribution of a GPL-labelled APK. Obtain explicit approval for those actions separately.
+### About-screen legal notice
+
+The Android About screen now states that recipients may copy, modify and redistribute the original Daily Word 365 software under GPL-3.0-or-later, links to the complete GPLv3 text, and explains that third-party materials remain under their own licences. It also states the applicable no-warranty position. This notice is limited to the original software covered by the grant; it does not purport to license every bundled or remotely accessed resource.
+
+**Publication gate:** this document and workflow change prepare the mechanism only. The second controlled backup remains unprovisioned and untested. They do not publish a release, create a version tag, alter the public downloads page, or authorise distribution of a GPL-labelled APK. Obtain explicit approval for those actions separately.
