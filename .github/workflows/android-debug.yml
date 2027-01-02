@@ -303,4 +303,4 @@ jobs:
             --repo "$GITHUB_REPOSITORY" \
             --target "$GITHUB_SHA" \
             --title "Daily Word 365 Android $RELEASE_TAG" \
-            --notes "Signed and device-validation-ready Android APK for Daily Word 365 Android 2.1.7 (Build 612). Includes the complete Matthew Henry and John Gill offline commentary packs, corrected final-paragraph chapter ranges, Bible reading and study tools, offline Bible resources, native background audio service and home-screen widget.";
+            --notes "Signed Android APK candidate for Daily Word 365 Android 2.1.8 (Build 613), based on the protected public v2.1.7 Build 612 source baseline. Includes the preserved complete Matthew Henry and John Gill offline commentary packs, corrected final-paragraph chapter ranges, expanded GPL and third-party notices, immutable study-resource provenance, native background audio service and home-screen widget. Includes the complete Matthew Henry and John Gill offline commentary packs, corrected final-paragraph chapter ranges, Bible reading and study tools, offline Bible resources, native background audio service and home-screen widget.";
