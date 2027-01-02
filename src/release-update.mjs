@@ -128,24 +128,29 @@ import {
   async function initialise() {
     const capacitor = window.Capacitor;
     if (!capacitor || capacitor.getPlatform?.() !== "android") return;
-    const app = capacitor.Plugins?.App;
+
+    // The widget request must never depend on the optional App plugin or on
+    // successful version detection. Schedule it independently as soon as the
+    // Android bridge is known to be present.
+    window.setTimeout(() => {
+      if (document.visibilityState === "visible") promptToAddWidget();
+    }, 12000);
+
+    const nativePlugin = capacitor.Plugins?.DailyWordTts;
     try {
-      const info = await app?.getInfo?.();
+      const info = await nativePlugin?.getAppInfo?.();
       installedVersion = String(info?.version || "").trim();
     } catch { installedVersion = ""; }
+
+    // Update notices need a reliable installed version, but widget prompting
+    // remains available even if release metadata cannot be read.
     if (!installedVersion) return;
 
     checkForRelease();
     window.addEventListener("online", checkForRelease);
-    app?.addListener?.("appStateChange", state => {
-      if (state?.isActive) checkForRelease();
-    }).catch?.(() => {});
-
-    // Ask the Android launcher to pin the existing native widget after the
-    // first screen has settled. Android always leaves the final choice to user.
-    window.setTimeout(() => {
-      if (document.visibilityState === "visible") promptToAddWidget();
-    }, 12000);
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "visible") checkForRelease();
+    });
   }
 
   initialise();
