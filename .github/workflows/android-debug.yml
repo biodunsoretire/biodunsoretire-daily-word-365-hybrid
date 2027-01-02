@@ -308,7 +308,7 @@ jobs:
           cat "$AVD_LOG"
           "$ANDROID_HOME/emulator/emulator" -avd dw365-build897-update-test \
             -no-window -no-audio -no-boot-anim -no-snapshot -wipe-data \
-            -gpu swiftshader_indirect -accel off > "$RUNNER_TEMP/dw365-emulator.log" 2>&1 &
+            -gpu swiftshader_indirect -accel on > "$RUNNER_TEMP/dw365-emulator.log" 2>&1 &
           EMULATOR_PID=$!
           trap 'adb emu kill >/dev/null 2>&1 || true; kill "$EMULATOR_PID" >/dev/null 2>&1 || true' EXIT
           if ! timeout 120 adb wait-for-device; then
