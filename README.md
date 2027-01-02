@@ -1,14 +1,14 @@
-# Daily Word 365 – Hybrid
+# Daily Word 365
 
-A separate hybrid-native edition of Daily Word 365. This project is developed and released independently from the existing Progressive Web App and Trusted Web Activity (TWA).
+The hybrid-native Android implementation of Daily Word 365. The Progressive Web App remains a separate edition with its own delivery and update path.
 
 ## App identity
 
-- Display name: Daily Word 365 – Hybrid
+- Display name: Daily Word 365
 - Android application ID: `io.github.biodunsoretire.dailyword365hybrid`
 - Repository: `biodunsoretire/biodunsoretire-daily-word-365-hybrid`
 
-The existing Daily Word 365 app remains available as a separate product. This project must not replace it, change its package identity, or require existing users to migrate.
+The Daily Word 365 PWA remains a separate edition. The Android application retains its own package identity, signing configuration and update path; no forced migration is required.
 
 ## Planned architecture
 
@@ -36,3 +36,12 @@ The existing Daily Word 365 app remains available as a separate product. This pr
 5. Run side-by-side installation, lifecycle, offline, reminder, audio and release-signing tests.
 
 No existing-app migration is planned. The two editions remain independently installable and maintainable.
+
+
+## Software licensing proposal
+
+The intended licence for original Daily Word 365 software authored by Abiodun Soretire is **GNU General Public License version 3 or (at your option) any later version (GPL-3.0-or-later)**. The `LICENSE` file contains the complete GPL version 3 text; this paragraph records the intended “or later” grant for eligible original project code.
+
+This proposed grant does not relicense Bible translations, commentaries, dictionaries, lexicons, datasets, fonts, artwork, frameworks, libraries, APIs or other third-party materials. Their individual copyright owners and licence terms remain applicable. See `COPYRIGHT.md`, `TRADEMARKS.md` and `docs/THIRD-PARTY-LICENSING-AUDIT.md`.
+
+**Compliance status (2 January 2027):** the project-owner authorship declaration and third-party boundary are documented; the Corresponding Source archive has passed CI assembly and clean extracted-archive rebuild checks; Android installation information and the project's Nigerian-law/GPLv3 assessment are recorded; and the latest push, pull-request and Reader foundation validations have passed. These are substantial compliance preparations, not a claim that every repository item is DW365-owned or that a public GPL-labelled binary has been released. The previously completed third-party resource clearances are carried forward and are not being reopened. Before publication, use the matching permanent binary/source release procedure and retain its source snapshot and notices. Independent Nigerian IP counsel may provide an additional review, but this is not a reason to repeat completed resource audits.

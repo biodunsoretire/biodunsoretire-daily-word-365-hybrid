@@ -1,0 +1,106 @@
+{
+  "schemaVersion": 1,
+  "description": "Study-resource inventory for the v2.1.7 Build 612 baseline. This records actual runtime delivery and previously completed rights clearance separately; a live API response is not the same thing as a pinned offline pack.",
+  "resources": [
+    {
+      "id": "STRONGS",
+      "name": "Strong's Hebrew and Greek Lexicon",
+      "kind": "lexicon",
+      "language": "Biblical Hebrew and Koine Greek",
+      "source": "Open Scriptures digitisation of Strong's lexical text",
+      "sourceUrl": "https://github.com/openscriptures/strongs",
+      "licence": "Public-domain underlying lexicon text; preserve the source/digitisation attribution.",
+      "licenceUrl": "https://github.com/openscriptures/strongs",
+      "rightsStatus": "cleared-carried-forward",
+      "delivery": "bundled",
+      "asset": "offline-library/lexicon/strongs.json",
+      "expectedEntries": 14197,
+      "expectedHebrewEntries": 8674,
+      "expectedGreekEntries": 5523,
+      "attribution": "Strong's Hebrew and Greek lexical material; Open Scriptures digitisation. Preserve the source and digitisation attribution.",
+      "changes": "Bundled JSON dataset; the reader normalises Strong's topic codes for lookup. Exact file SHA-256 and entry counts are generated from the APK build asset."
+    },
+    {
+      "id": "WEBSTER1828",
+      "name": "Webster's 1828 Dictionary",
+      "kind": "dictionary",
+      "language": "English",
+      "source": "Previously cleared Webster 1828 parsed dictionary dataset in the Daily Word 365 PWA source snapshot",
+      "sourceUrl": "https://github.com/biodunsoretire/bible-study-app/tree/7d4d908571d6ca532dc3936dbf6ce9994ee11f31/dictionaries",
+      "licence": "CC BY-SA 4.0 (carried forward from the completed project resource audit)",
+      "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "rightsStatus": "cleared-carried-forward",
+      "delivery": "runtime-download-and-IndexedDB-cache",
+      "sourceLock": "src/offline-library/webster-source-lock.json",
+      "attribution": "Webster's 1828 Dictionary; preserve source attribution and the CC BY-SA 4.0 notice.",
+      "changes": "Fourteen CSV segments are fetched from the immutable PWA commit and cached locally for offline lookup. Individual Git blob IDs are recorded in the source lock."
+    },
+    {
+      "id": "ISBE1915",
+      "name": "International Standard Bible Encyclopaedia (original 1915 edition)",
+      "kind": "encyclopaedia",
+      "language": "English",
+      "source": "The Howard-Severance Company, original 1915 five-volume edition edited by James Orr",
+      "sourceUrl": "https://github.com/biodunsoretire/bible-study-app",
+      "licence": "Public domain treatment for the exact original 1915 edition as recorded in the project resource clearance; later revised editions excluded.",
+      "licenceUrl": "https://www2.crosswire.org/sword/copyright/ModInfoCopyright.jsp?modName=ISBE",
+      "rightsStatus": "cleared-carried-forward",
+      "delivery": "runtime-download-and-IndexedDB-cache",
+      "sourceLock": "src/offline-library/isbe-source-lock.json",
+      "attribution": "International Standard Bible Encyclopaedia (1915), edited by James Orr, The Howard-Severance Company.",
+      "changes": "Only the pinned original 1915 archive and headword index are used. The 1929 Kyle and 1979–1988 Bromiley revisions and later additions are excluded."
+    },
+    {
+      "id": "MATTHEW-HENRY",
+      "name": "Matthew Henry Bible Commentary",
+      "kind": "commentary",
+      "language": "English",
+      "source": "Free Use Bible API / Matthew Henry commentary record",
+      "sourceUrl": "https://bible.helloao.org/api/c/matthew-henry/",
+      "licence": "Public Domain Mark 1.0 reported in the API commentary catalogue; retain any resource-specific notice.",
+      "licenceUrl": "https://creativecommons.org/publicdomain/mark/1.0/",
+      "rightsStatus": "cleared-carried-forward; live API content identity remains separately tracked",
+      "delivery": "chapter-api-and-IndexedDB-cache",
+      "apiCatalogue": "https://bible.helloao.org/api/available_commentaries.json",
+      "currentApiSha256": "e381a8dd7d2c9a2bd8d1c3b444a9cde2a8dd11b11c73b0e8c149c4c477c3ad28",
+      "currentApiCoverage": {
+        "books": 65,
+        "chapters": 1167
+      },
+      "previouslyVerifiedApiSha256": "dd7ed69db2c66469328b6b397f352ad9b8de7b693e33fd848ef2cfb57a97f967",
+      "priorCompletePack": {
+        "sourceLock": "src/offline-library/commentary-source-lock.json",
+        "books": 66,
+        "chapters": 1189,
+        "restoredOriginalCcelChapters": 15
+      },
+      "attribution": "Matthew Henry, Commentary on the Whole Bible. Preserve the original work's title and the API/source licence notice.",
+      "changes": "Build 612 uses the live chapter API and caches chapter responses. The separately validated PR #54 offline pack contains 66 books and 1,189 chapters, including 15 restored original 1708 CCEL chapters. The current API catalogue reports 65 books and 1,167 chapters and a changed content hash; do not conflate the current live API response with the previously pinned complete pack or silently substitute it."
+    },
+    {
+      "id": "JOHN-GILL",
+      "name": "John Gill Bible Commentary",
+      "kind": "commentary",
+      "language": "English",
+      "source": "Free Use Bible API / John Gill commentary record",
+      "sourceUrl": "https://bible.helloao.org/api/c/john-gill/",
+      "licence": "Public Domain Mark 1.0 reported in the API commentary catalogue; retain any resource-specific notice.",
+      "licenceUrl": "https://creativecommons.org/publicdomain/mark/1.0/",
+      "rightsStatus": "cleared-carried-forward; pinned pack remains authoritative for prior validation",
+      "delivery": "chapter-api-and-IndexedDB-cache",
+      "apiCatalogue": "https://bible.helloao.org/api/available_commentaries.json",
+      "currentApiSha256": "0e81a2501864d62b751403c475ab1e7392f1526eb4eebca09faeab3b36c1949c",
+      "currentApiCoverage": {
+        "books": 66,
+        "chapters": 1189
+      },
+      "priorCompletePack": {
+        "sourceLock": "src/offline-library/commentary-source-lock.json",
+        "books": 66,
+        "chapters": 1189
+      },
+      "attribution": "John Gill, Exposition of the Old and New Testaments. Preserve the original work's title and the API/source licence notice.",
+      "changes": "Build 612 uses the live chapter API and caches chapter responses. PR #54 preserves the previously verified immutable 66-book / 1,189-chapter pack. The current API catalogue still reports anomalous RTL direction metadata for this English commentary; do not rebuild or replace the pinned pack from changed upstream data without review."
+    }
+  ]
+}
