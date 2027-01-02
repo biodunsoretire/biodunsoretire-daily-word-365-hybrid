@@ -307,3 +307,15 @@ The recovery branch is anchored to the source commit used by the protected publi
 - The APK includes the GPL licence, copyright and trademark notices, and generated third-party notices.
 
 This is the protected binary baseline for the recovery work. The artifact hash matches the known public v2.1.7 APK. The compliance branch's later documentation and engineering controls are being ported onto this exact source baseline; historical CI runs on the separate compliance branch are not represented as validation of this recovery branch. A new matching source archive, clean rebuild, full CI validation and Android update-install test are still required before a successor build can be considered.
+
+
+## Recovery candidate based on the protected baseline
+
+- Recovery branch: `recovery/v217-build897-licensing-compliance`.
+- Integration review: PR #58, targeting `feat/offline-gill-henry-packs`, whose base is the exact Build #897 source commit.
+- Candidate package version: `2.1.8`; Android `versionCode=613`; application ID remains `io.github.biodunsoretire.dailyword365hybrid`.
+- Native launcher label: `Daily Word 365`.
+- The public v2.1.7 APK and its SHA-256 remain unchanged. This candidate is not a public release.
+- Required validation: reader tests; Android dependency licence audit; complete hybrid build; exact APK package/version verification; signing-certificate match against Build #897; emulator install/update test over Build #897; APK/web asset correspondence; recipient Corresponding Source archive; clean extracted-source rebuild.
+
+The PR #58 workflow is the authoritative record of the result of each required validation. Until all checks pass, the candidate is not approved for merging or distribution.
