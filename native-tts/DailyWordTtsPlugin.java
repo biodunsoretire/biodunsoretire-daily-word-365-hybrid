@@ -478,7 +478,8 @@ public class DailyWordTtsPlugin extends Plugin {
             android.content.SharedPreferences prefs = context.getSharedPreferences("daily_word_365_widget", Context.MODE_PRIVATE);
             long now = System.currentTimeMillis();
             long lastPrompt = prefs.getLong("pin_prompt_at", 0L);
-            if (lastPrompt > 0L && now >= lastPrompt && now - lastPrompt < 7L * 24L * 60L * 60L * 1000L) {
+            boolean force = call.getBoolean("force", false);
+            if (!force && lastPrompt > 0L && now >= lastPrompt && now - lastPrompt < 7L * 24L * 60L * 60L * 1000L) {
                 JSObject result = new JSObject();
                 result.put("supported", true);
                 result.put("alreadyAdded", false);
