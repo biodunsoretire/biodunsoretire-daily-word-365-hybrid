@@ -1,14 +1,14 @@
-# Daily Word 365 – Hybrid
+# Daily Word 365
 
-A separate hybrid-native edition of Daily Word 365. This project is developed and released independently from the existing Progressive Web App and Trusted Web Activity (TWA).
+The hybrid-native Android implementation of Daily Word 365. The Progressive Web App remains a separate edition with its own delivery and update path.
 
 ## App identity
 
-- Display name: Daily Word 365 – Hybrid
+- Display name: Daily Word 365
 - Android application ID: `io.github.biodunsoretire.dailyword365hybrid`
 - Repository: `biodunsoretire/biodunsoretire-daily-word-365-hybrid`
 
-The existing Daily Word 365 app remains available as a separate product. This project must not replace it, change its package identity, or require existing users to migrate.
+The Daily Word 365 PWA remains a separate edition. The Android application retains its own package identity, signing configuration and update path; no forced migration is required.
 
 ## Planned architecture
 
@@ -40,7 +40,7 @@ No existing-app migration is planned. The two editions remain independently inst
 
 ## Software licensing proposal
 
-The intended licence for original Daily Word 365 Hybrid software authored by Abiodun Soretire is **GNU General Public License version 3 or (at your option) any later version (GPL-3.0-or-later)**. The `LICENSE` file contains the complete GPL version 3 text; this paragraph records the intended “or later” grant for eligible original project code.
+The intended licence for original Daily Word 365 software authored by Abiodun Soretire is **GNU General Public License version 3 or (at your option) any later version (GPL-3.0-or-later)**. The `LICENSE` file contains the complete GPL version 3 text; this paragraph records the intended “or later” grant for eligible original project code.
 
 This proposed grant does not relicense Bible translations, commentaries, dictionaries, lexicons, datasets, fonts, artwork, frameworks, libraries, APIs or other third-party materials. Their individual copyright owners and licence terms remain applicable. See `COPYRIGHT.md`, `TRADEMARKS.md` and `docs/THIRD-PARTY-LICENSING-AUDIT.md`.
 
