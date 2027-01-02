@@ -36,6 +36,7 @@ on:
       - feat/offline-gill-henry-packs
       - fix/commentary-fallback-and-dictionary-ui
       - main
+      - docs/v218-about-and-licence
     paths:
       - 'package.json'
       - 'package-lock.json'
