@@ -55,11 +55,25 @@ async function loadBundledCommentaryChapter(slug, usfm, chapter) {
     if (response.status === 404) return null;
     throw new Error("Verified offline commentary could not be loaded (" + response.status + ").");
   }
-  if (typeof DecompressionStream !== "function") {
-    throw new Error("This Android WebView cannot extract the packaged commentary archive.");
+  // Some Android asset-server/WebView combinations transparently decode a
+  // .gz response when its Content-Encoding header is set; others return the
+  // original gzip bytes. Detect the actual payload before decompressing so
+  // fresh-install offline loads work in either case.
+  const bytes = await response.arrayBuffer();
+  const signature = new Uint8Array(bytes, 0, Math.min(2, bytes.byteLength));
+  let jsonText;
+  if (signature[0] === 0x1f && signature[1] === 0x8b) {
+    if (typeof DecompressionStream !== "function") {
+      throw new Error("This Android WebView cannot extract the packaged commentary archive.");
+    }
+    const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream("gzip"));
+    jsonText = await new Response(stream).text();
+  } else {
+    jsonText = new TextDecoder("utf-8").decode(bytes);
   }
-  const stream = response.body.pipeThrough(new DecompressionStream("gzip"));
-  const payload = await new Response(stream).json();
+  let payload;
+  try { payload = JSON.parse(jsonText); }
+  catch (error) { throw new Error("The bundled commentary archive is not valid JSON: " + (error?.message || "parse failed")); }
   return payload?.[String(chapter)] || null;
 }
 export async function loadOnlineCommentaryChapter(slug, usfm, chapter) {
