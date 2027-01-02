@@ -177,3 +177,12 @@ If an APK remains available from another location, provide a clear, adjacent sou
 The Android About screen now states that recipients may copy, modify and redistribute the original Daily Word 365 software under GPL-3.0-or-later, links to the complete GPLv3 text, and explains that third-party materials remain under their own licences. It also states the applicable no-warranty position. This notice is limited to the original software covered by the grant; it does not purport to license every bundled or remotely accessed resource.
 
 **Publication gate:** the second private backup is now provisioned and its committed Git object has been retrieval-verified against the original verified package. It remains an archival safeguard, not the public Corresponding Source offer. The release procedure and this document do not publish a release, create a version tag, alter the public downloads page, or authorise distribution of a GPL-labelled APK. Obtain explicit approval for those actions separately.
+
+
+## Final-head CI validation — 2 January 2027
+
+The documentation/licensing head `b41e0f8fde84760ee8cf0f961224caa98cffa877` passed Android push run #1031 (ID `53222516330`), Android pull-request run #1032 (ID `53222520808`), and Reader foundation run #721 (ID `53222520793`). Both Android runs passed APK compilation, generated web-payload correspondence, persistent signing, Corresponding Source archive assembly, clean rebuild from the extracted archive with the separately pinned external inputs, and artifact uploads. The permanent GitHub Release step was skipped.
+
+The push-run source artifact is ID `18435270809` (GitHub artifact digest `sha256:9f7c52c9327891415e6db4808544f3d83e85116ac5d6609b94285e73214a0424`; temporary expiry 2 April 2027). The signed APK artifact is ID `18434254713` (GitHub artifact digest `sha256:4e32f1d79f435a19d55ab82a2d0a8d5359246cc33ea81f4c3e620723f15d46ff`; temporary expiry 1 February 2027). These are temporary CI artifacts, not a permanent public source offer. The separately recorded private backup covers the earlier source snapshot `084fbb415a1b13f42614f940f292cb58426017e8`; the exact final release snapshot must be backed up during the authorised release process.
+
+This validation does not authorise merge, tagging, publication, or a public downloads-page change.
